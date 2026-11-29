@@ -596,7 +596,7 @@ noted, so a repeated name reads as a mistake.
 | Real world cities on procedural maps | Frontier Lab |
 | Birchland (cr.), capital Larchport; Sawbuck, Gritstone, Ptarmigan Point; an English-flavoured northern country, 1985–2025; raids Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid, the Whole Damn Country | Bump Stop |
 | The prairie "out past the grid roads", no real places ($); the Grid Road Series | Prairie Proof Works |
-| A vague prairie today, no real places ($); "the Sixty Mile" highway, Halfbushel and the other highway towns, Sixty Mile Dispatch. Draft names in Wrecker's `docs/NAMES.md`, waiting on Kelbo's OK; whether it shares Prairie Proof Works' prairie is still open | Wrecker (planned) |
+| The same prairie (Kelbo, 29 November 2026), plus "the Sixty Mile" highway, Halfbushel and the other highway towns, and Sixty Mile Dispatch. Draft names in Wrecker's `docs/NAMES.md`, waiting on Kelbo's OK | Wrecker (planned; borrows Prairie Proof Works' world) |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -634,6 +634,11 @@ date or institution.
   Mostograd place or institution there follows Lombard's file above.
 - **Laminar's Tarnovia** (Laminar owns it): Laminar `docs/NAMES.md` and
   `docs/LAMINAR-PLAN.md` section 12.
+- **The prairie of Prairie Proof Works** (PPW owns it): PPW `docs/NAMES.md`.
+  Wrecker shares it (Kelbo, 29 November 2026) and adds the Sixty Mile
+  highway and its towns in its own `docs/NAMES.md`; Grid Road FM, the Gravy
+  Boat Diner and PPW's sponsors can turn up there. Prairie Engine Works'
+  Saskatoon prairie is a separate world.
 
 ---
 
