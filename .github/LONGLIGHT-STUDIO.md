@@ -1,6 +1,6 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November. One reference file for every Longlight game.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November (planned, nothing built). One reference file for every Longlight game.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
@@ -33,6 +33,11 @@
 >
 > **Crumple is retired.** Kelbo deleted the game on 28 November 2026 and
 > it was taken off the site entirely. Its names and storage prefix are free.
+>
+> **Wrecker is planned.** Kelbo started it on 29 November 2026 (repo
+> `Wrecker`, plan in its `docs/PLAN.md` and `docs/PLAN-REVIEW.md`). Nothing
+> is built and it isn't in `projects.json` yet; its address, storage names,
+> world and look are written in below now so no other game takes them.
 
 ---
 
@@ -89,6 +94,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
 | Laminar | [Jxstrr0/Laminar](https://github.com/Jxstrr0/Laminar) | https://laminar.longlight.games/ | Hidden |
 | Prairie Proof Works | [Jxstrr0/Prairie-Proof-Works](https://github.com/Jxstrr0/Prairie-Proof-Works) | https://proofworks.longlight.games/ | Hidden |
+| Wrecker | [Jxstrr0/Wrecker](https://github.com/Jxstrr0/Wrecker) | https://wrecker.longlight.games/ (reserved, not live yet) | Not yet |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
 Kelbo's private and parked repos are not covered here (section 11).
@@ -193,6 +199,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
 | Laminar | `laminar.*` + IndexedDB `laminar` (slots) | none yet (use `laminar-` when one is added) | `LAM1:` (designs `LAMD1:`) |
 | Prairie Proof Works | `ppw.*` + IndexedDB `ppw` (stores `slots`, `meta`) | `ppw-<version>` | `PPW1:` (rifle builds `PPWB1:`; backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`) |
+| Wrecker (planned) | `wrecker.*` + IndexedDB `wrecker` | `wrecker-` | `WRK1:` (truck builds `WRKT1:`; call codes `WRKC1:`; backup file `wrecker-backup-YYYY-MM-DD.txt`). Its saves belong to `wrecker.longlight.games`, which never moves. |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -589,6 +596,7 @@ noted, so a repeated name reads as a mistake.
 | Real world cities on procedural maps | Frontier Lab |
 | Birchland (cr.), capital Larchport; Sawbuck, Gritstone, Ptarmigan Point; an English-flavoured northern country, 1985–2025; raids Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid, the Whole Damn Country | Bump Stop |
 | The prairie "out past the grid roads", no real places ($); the Grid Road Series | Prairie Proof Works |
+| The same prairie (Kelbo, 29 November 2026), plus "the Sixty Mile" highway, Halfbushel and the other highway towns, and Sixty Mile Dispatch. Draft names in Wrecker's `docs/NAMES.md`, waiting on Kelbo's OK | Wrecker (planned; borrows Prairie Proof Works' world) |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -626,6 +634,11 @@ date or institution.
   Mostograd place or institution there follows Lombard's file above.
 - **Laminar's Tarnovia** (Laminar owns it): Laminar `docs/NAMES.md` and
   `docs/LAMINAR-PLAN.md` section 12.
+- **The prairie of Prairie Proof Works** (PPW owns it): PPW `docs/NAMES.md`.
+  Wrecker shares it (Kelbo, 29 November 2026) and adds the Sixty Mile
+  highway and its towns in its own `docs/NAMES.md`; Grid Road FM, the Gravy
+  Boat Diner and PPW's sponsors can turn up there. Prairie Engine Works'
+  Saskatoon prairie is a separate world.
 
 ---
 
@@ -668,6 +681,7 @@ date or institution.
 | "Cobalt lab": bright wind-tunnel lab, Instrument Sans / Spline Sans Mono | Laminar |
 | "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
 | "Scoreboard": plum bars, coral and canola, rounded cards, LED-block meters, Bricolage Grotesque / Red Hat Mono | Prairie Proof Works |
+| "Night highway": dark first, sodium-orange glow, amber flashers, frost-blue readouts, cable tension as a glowing line, Sofia Sans Condensed / Fragment Mono | Wrecker (planned) |
 
 **Open space** (observations, not decisions; Kelbo picks):
 
