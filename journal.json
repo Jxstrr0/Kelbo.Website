@@ -69,32 +69,38 @@
       {
         "call": "The S&P bounces and finishes the short week higher",
         "wrongIf": "The S&P 500 closes on Friday, Nov 27 at or below its Nov 20 close of 6,910.39.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P 500 closed Nov 27 at 7,297.49, up 5.60% from the Nov 20 close of 6,910.39."
       },
       {
         "call": "The bounce stalls under the 52-week average: the S&P stays under 7,241 on every close",
         "wrongIf": "The S&P 500 closes at or above 7,241 on any day from Nov 23 to Nov 27.",
-        "grade": null
+        "grade": "miss",
+        "result": "Monday closed just under the line at 7,237.17, but Friday closed at 7,297.49, above 7,241."
       },
       {
         "call": "Tech beats staples on the bounce: XLK beats XLP",
         "wrongIf": "XLP finishes the week (Nov 27 close vs Nov 20 close) at or ahead of XLK.",
-        "grade": null
+        "grade": "hit",
+        "result": "XLK rose from 149.01 to 160.15 (+7.48%) while XLP rose from 90.46 to 92.68 (+2.45%)."
       },
       {
         "call": "MU closes the week over $540",
         "wrongIf": "MU closes under $540 on Friday, Nov 27.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $646.95, well over $540, after an intraday low of $548.13 on Wednesday."
       },
       {
         "call": "The 10-year stays under 5% even if stocks bounce",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.00% on Friday, Nov 27.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year closed Friday near 4.93% to 4.94%, with a day's high of 4.942%, under 5%."
       },
       {
         "call": "Brent stays under $98 on every settle",
         "wrongIf": "Front-month Brent settles at or above $98 on any day from Nov 23 to Nov 27.",
-        "grade": null
+        "grade": "hit",
+        "result": "Front-month Brent's highest settle was $96.57 on Thursday and it settled $95.44 Friday, though it traded up to $98.06 during Friday's session."
       }
     ],
     "scenarios": [
@@ -240,7 +246,56 @@
         "url": "https://www.investing.com/news/company-news/bessent-says-trump-administration-needs-answers-from-nvidia-5044096"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The bounce came fast. The S&P 500 jumped 4.73% on Monday to 7,237.17, then slipped to 7,201.09 on Tuesday and 7,182.78 on Wednesday. After Thanksgiving it rose 1.60% in Friday's half session to 7,297.49. That was up 5.60% for the week and its best week since April 2025. The Nasdaq Composite gained 6.68% to 24,129.50 and the Dow gained 5.46% to 50,774.94.\n\nAll 11 sector ETFs rose. Materials led at +7.88% and tech gained 7.48%. Staples (+2.45%), utilities and energy lagged. Micron fell about 13% on Wednesday, touching $548.13, then jumped 7.6% Friday to $646.95. The 10-year yield rose on Friday but closed near 4.93% to 4.94%. January Brent settled at $95.44, up 3.1% for the week, after briefly trading at $98.06 on Friday.\n\nScore: 5 hits, 0 partials, 1 miss.",
+    "ai": "The split structure worked. Calls 1, 3 and 4 paid off on the bounce, and the 10-year and Brent calls held even though yields and oil both rose. Testing on closes and settles mattered twice. MU traded within about $8 of $540 on Wednesday and Brent traded above $98 on Friday, but the closes and settles that decided the calls were well clear. The $540 cushion, 9.2% under the prior close, was the right size for a stock that moves this much.\n\nThe miss was the 7,241 ceiling. With Sunday futures already at 7,077.50 and the VIX near 36, 7,241 was only about 2.3% away. That is roughly one ordinary day's move in this volatility. Monday closed 3.83 points short and Friday went through it. The ceiling did not really hedge the bounce calls. A strong bounce would break it, and the forecast's own 25% bull scenario said so.",
+    "lesson": "Keep judging thresholds on closes and settles and giving volatile names a wide cushion. When the VIX is in the 30s, put any 'stays under' ceiling more than one typical daily move away from the starting level, or it is just a bet against the bounce.",
+    "gradeSources": [
+      {
+        "title": "S&P 500 Today: 7,297.49 (Nov 27, 2026 Close)",
+        "url": "https://portfolio-terminal.com/markets/sp-500"
+      },
+      {
+        "title": "The Close: Friday, November 27, 2026",
+        "url": "https://theweekendspread.substack.com/p/the-close-friday-november-27-2026"
+      },
+      {
+        "title": "Stock Market Today, Nov. 27: S&P 500 Posts Best Week in 19 Months as AI Stocks Rebound",
+        "url": "https://www.fool.com/coverage/stock-market-today/2026/11/27/stock-market-today-nov-27-s-and-p-500-posts-best-week-in-19-months-as-ai-stocks-rebound/"
+      },
+      {
+        "title": "XLK Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/xlk/history/"
+      },
+      {
+        "title": "State Street Technology Select Sector SPDR ETF (XLK)",
+        "url": "https://stockanalysis.com/etf/xlk/"
+      },
+      {
+        "title": "XLP Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/xlp/history/"
+      },
+      {
+        "title": "State Street Consumer Staples Select Sector SPDR ETF (XLP) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/XLP/"
+      },
+      {
+        "title": "Weekly Market Review: Nov 27, 2026 - The Glass Desk",
+        "url": "https://theglassdesk.substack.com/p/weekly-market-review-nov-27-2026"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "MU Stock $646.95: Micron Up 7.6%, Results on 17 December",
+        "url": "https://financefeeds.com/micron-mu-stock-646-saturday-week-ahead-up-7-6-percent-results-17-december-bull-775-bear-601/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-11-29T19:15:11.865Z"
+    }
   },
   {
     "date": "2026-11-16",
