@@ -144,6 +144,31 @@ if (projects !== undefined) {
       const twin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
       if (p.image && exists(p.image) && !exists(twin(p.image))) warn("projects.json", `${name}: no sharp version "${twin(p.image)}" (1280x960) of the cover, so big phones show the small one stretched.`);
       if (p.link && !/^https?:\/\//.test(p.link) && !exists(p.link.split(/[?#]/)[0])) error("projects.json", `${name}: the link "${p.link}" points at a file that doesn't exist.`);
+      // A full address (one that starts https://) is a Play button on the
+      // site, so it may only go to a Longlight address: https, no port, and
+      // longlight.games or one name in front of it. A look-alike such as
+      // "x.longlight.games.example" or a plain http:// link is refused.
+      if (typeof p.link === "string" && /^(https?:)?\/\//i.test(p.link.trim())) {
+        let url = null;
+        try { url = new URL(p.link.trim()); } catch {}
+        if (!url || url.protocol !== "https:" || url.port || url.username || !/^([a-z0-9-]+\.)?longlight\.games$/.test(url.hostname)) {
+          error("projects.json", `${name}: the link "${p.link}" must be an https:// address on longlight.games (like "https://scrapline.longlight.games/"), or a page of this site.`);
+        }
+      }
+      // "code" is the View code button: one of the studio's own repos, or empty.
+      if (p.code !== undefined && p.code !== "" && (typeof p.code !== "string" || !/^https:\/\/github\.com\/Jxstrr0\/[A-Za-z0-9._-]+\/?$/.test(p.code))) {
+        error("projects.json", `${name}: "code" should be the game's own repo ("https://github.com/Jxstrr0/<Repo>") or "".`);
+      }
+      // No < or > in any text. The pages write these words as plain text, so
+      // a tag would only show as letters, but none belongs here, and one
+      // turning up means the file was changed by something that shouldn't
+      // have. ("latest" is left out: the deploy copies it from a game's
+      // release title, which may hold a ">", and the pages print it as text.)
+      const angles = (v, where) => {
+        if (typeof v === "string") { if (/[<>]/.test(v)) error("projects.json", `${name}: ${where} has a < or > in it. Write it in plain words.`); }
+        else if (v && typeof v === "object") for (const k of Object.keys(v)) angles(v[k], Array.isArray(v) ? where : `"${k}"`);
+      };
+      for (const k of Object.keys(p)) if (k !== "latest") angles(p[k], `"${k}"`);
       // The card clip plays on the game's cover (640x480, the cover's shape).
       if (p.cardClip !== undefined) {
         if (typeof p.cardClip !== "string" || !/\.mp4$/i.test(p.cardClip)) error("projects.json", `${name}: "cardClip" should be the path of an .mp4 file.`);
@@ -571,7 +596,18 @@ const BRIDGE_HOSTS = [];
 if (exists("passport/registry.json")) {
   let reg = null;
   try { reg = JSON.parse(readFileSync(join(ROOT, "passport/registry.json"), "utf8")); } catch { error("passport/registry.json", "This file isn't valid JSON."); }
+  const stampKeys = new Set();
   for (const g of (reg && reg.games) || []) {
+    // Every word here ends up on the Passport page: plain text only.
+    for (const k of Object.keys(g)) if (typeof g[k] === "string" && /[<>]/.test(g[k])) error("passport/registry.json", `${g.id}'s "${k}" has a < or > in it. Write it in plain words.`);
+    // The accent goes into the page's styles, so it may only be a colour like "#C2621F".
+    if (typeof g.accent !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(g.accent)) error("passport/registry.json", `${g.id}'s accent "${g.accent}" should be a colour written as # and six letters or numbers (like "#C2621F").`);
+    // The stamp key is the one storage name the Passport reads for this game.
+    // It always ends "-passport" or ".passport", so the Passport can never be
+    // pointed at a game's save, and no two games share one.
+    if (typeof g.stampKey !== "string" || !/^[a-z0-9]+[-.]passport$/.test(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" should be the game's storage prefix followed by "-passport" or ".passport" (like "scr-passport").`);
+    else if (stampKeys.has(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" is already used by another game.`);
+    else stampKeys.add(g.stampKey);
     if (g.bridgeUrl == null) continue;
     let url = null;
     try { url = new URL(String(g.bridgeUrl)); } catch {}

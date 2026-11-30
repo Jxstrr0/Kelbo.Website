@@ -13,6 +13,20 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   screenshots) are only used when they are `https://...` or a file on the
   site (`safeAddress`, `cleanProject` in `main.js`); anything else is
   dropped. The Site check also rejects a `now.json` link that isn't one.
+- **Tighter since 30 November 2026** (a test planted 32 bad values in the
+  game list and the Passport registry; the Site check caught 19, now 31;
+  the 13 it missed did nothing on the pages, which write these words as
+  plain text). In `projects.json` a full address in `link` must be
+  `https://` on `longlight.games` or one name in front of it (no
+  look-alike host, no plain `http://`), `code` must be
+  `https://github.com/Jxstrr0/<Repo>` or empty, and no text may hold a `<`
+  or `>` (`latest` is left out: the deploy copies it from a game's release
+  title). In `passport/registry.json` no text may hold one either, `accent`
+  must be `#` and six letters or numbers, and `stampKey` must end
+  `-passport` or `.passport` and belong to one game only. The one plant
+  still let through is a hidden game added to the registry: that is by
+  design, since the registry lists hidden games and the Passport takes
+  `hidden` from `projects.json`.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
