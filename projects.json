@@ -416,6 +416,19 @@
     "featured": false
   },
   {
+    "title": "Wrecker",
+    "tagline": "Build heavy tow trucks, break them in the test yard, then work the storm calls.",
+    "hidden": true,
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A heavy tow truck builder. Fit out three wreckers part by part in a 3D shop, pull in the test yard until something gives, tune, then work the storm calls on the Sixty Mile: pick a call off the dispatch board, rig the recovery by tapping glowing spots (pulleys, anchors, a buried deadman, a catch line), press Pull and watch. Cars in the ditch, rollovers, a jackknifed semi and a pile-up to finish each winter. Nobody is ever hurt: the drivers are out, safe and warm.",
+    "version": "0.16.3.0",
+    "latest": "The accessibility pass",
+    "link": "https://wrecker.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Wrecker",
+    "featured": false
+  },
+  {
     "title": "Pre-market brief",
     "status": "Live",
     "category": "Trading",
