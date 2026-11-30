@@ -92,56 +92,6 @@
     }
   },
   {
-    "title": "Season Ticket",
-    "tagline": "Own a football club and change tactics while the match plays.",
-    "status": "Released",
-    "category": "Game",
-    "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
-    "version": "1.1.2.0",
-    "latest": "A Settings screen on the title, and a loading screen",
-    "link": "https://seasonticket.longlight.games/",
-    "code": "https://github.com/Jxstrr0/SeasonTicket",
-    "image": "assets/covers/season-ticket.jpg",
-    "clip": "assets/clips/season-ticket.mp4",
-    "cardClip": "assets/clips/season-ticket-card.mp4",
-    "shots": [
-      {
-        "src": "assets/shots/season-ticket-1.jpg",
-        "alt": "The manager's office with the laptop showing finances, the desk lamp and the trophy shelf"
-      },
-      {
-        "src": "assets/shots/season-ticket-2.jpg",
-        "alt": "The lineup screen with a formation on the pitch and the tactics settings beside it"
-      },
-      {
-        "src": "assets/shots/season-ticket-3.jpg",
-        "alt": "A live 3D match with modelled players defending the edge of the box and the match stats beside it"
-      },
-      {
-        "src": "assets/shots/season-ticket-4.jpg",
-        "alt": "The Stadium tab with the 3D ground and the stand upgrade options"
-      },
-      {
-        "src": "assets/shots/season-ticket-5.jpg",
-        "alt": "The same ground at night, with the town lit up round it"
-      }
-    ],
-    "featured": true,
-    "guide": {
-      "start": [
-        "On the title screen tap Start a career, choose Easy, Normal, Hard or Very hard, then tap a club; easy clubs have money and a good squad.",
-        "On Make it yours, set the name, colours and crest, decide the homegrown rule now because it is fixed for the career, then tap Start the career.",
-        "Set your team on the Squad and Lineup tabs, then tap the big top-right button: Next week, or Match day to play, or Quick sim to skip watching."
-      ],
-      "tips": [
-        "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
-        "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
-        "To keep a backup, tap your club's name at the top left to open the menu, tap Save code, then Copy or Save backup file."
-      ],
-      "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
-    }
-  },
-  {
     "title": "Funded",
     "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
     "status": "Polishing",
@@ -180,52 +130,6 @@
         "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
       ],
       "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
-    }
-  },
-  {
-    "title": "Lombard",
-    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
-    "status": "Polishing",
-    "category": "Game",
-    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
-    "version": "0.1.1.0",
-    "latest": "A pawn-ticket loading screen and a home screen icon",
-    "link": "https://lombard.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Lombard",
-    "image": "assets/covers/lombard.jpg",
-    "clip": "assets/clips/lombard.mp4",
-    "cardClip": "assets/clips/lombard-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
-      },
-      {
-        "src": "assets/shots/lombard-2.jpg",
-        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
-      },
-      {
-        "src": "assets/shots/lombard-3.jpg",
-        "alt": "Setting a price estimate on the keypad while the customer waits"
-      },
-      {
-        "src": "assets/shots/lombard-4.jpg",
-        "alt": "The Evening Mostograd front page announcing the shop's new owner"
-      }
-    ],
-    "guide": {
-      "start": [
-        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
-        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
-      ],
-      "tips": [
-        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
-        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
-        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
-      ],
-      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
     }
   },
   {
@@ -320,6 +224,102 @@
         "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
       ],
       "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+    }
+  },
+  {
+    "title": "Season Ticket",
+    "tagline": "Own a football club and change tactics while the match plays.",
+    "status": "Released",
+    "category": "Game",
+    "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
+    "version": "1.1.2.0",
+    "latest": "A Settings screen on the title, and a loading screen",
+    "link": "https://seasonticket.longlight.games/",
+    "code": "https://github.com/Jxstrr0/SeasonTicket",
+    "image": "assets/covers/season-ticket.jpg",
+    "clip": "assets/clips/season-ticket.mp4",
+    "cardClip": "assets/clips/season-ticket-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/season-ticket-1.jpg",
+        "alt": "The manager's office with the laptop showing finances, the desk lamp and the trophy shelf"
+      },
+      {
+        "src": "assets/shots/season-ticket-2.jpg",
+        "alt": "The lineup screen with a formation on the pitch and the tactics settings beside it"
+      },
+      {
+        "src": "assets/shots/season-ticket-3.jpg",
+        "alt": "A live 3D match with modelled players defending the edge of the box and the match stats beside it"
+      },
+      {
+        "src": "assets/shots/season-ticket-4.jpg",
+        "alt": "The Stadium tab with the 3D ground and the stand upgrade options"
+      },
+      {
+        "src": "assets/shots/season-ticket-5.jpg",
+        "alt": "The same ground at night, with the town lit up round it"
+      }
+    ],
+    "featured": true,
+    "guide": {
+      "start": [
+        "On the title screen tap Start a career, choose Easy, Normal, Hard or Very hard, then tap a club; easy clubs have money and a good squad.",
+        "On Make it yours, set the name, colours and crest, decide the homegrown rule now because it is fixed for the career, then tap Start the career.",
+        "Set your team on the Squad and Lineup tabs, then tap the big top-right button: Next week, or Match day to play, or Quick sim to skip watching."
+      ],
+      "tips": [
+        "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
+        "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
+        "To keep a backup, tap your club's name at the top left to open the menu, tap Save code, then Copy or Save backup file."
+      ],
+      "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
+    }
+  },
+  {
+    "title": "Lombard",
+    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
+    "version": "0.1.1.0",
+    "latest": "A pawn-ticket loading screen and a home screen icon",
+    "link": "https://lombard.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Lombard",
+    "image": "assets/covers/lombard.jpg",
+    "clip": "assets/clips/lombard.mp4",
+    "cardClip": "assets/clips/lombard-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/lombard-1.jpg",
+        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
+      },
+      {
+        "src": "assets/shots/lombard-2.jpg",
+        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
+      },
+      {
+        "src": "assets/shots/lombard-3.jpg",
+        "alt": "Setting a price estimate on the keypad while the customer waits"
+      },
+      {
+        "src": "assets/shots/lombard-4.jpg",
+        "alt": "The Evening Mostograd front page announcing the shop's new owner"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
+        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
+      ],
+      "tips": [
+        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
+        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
+        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+      ],
+      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
     }
   },
   {
