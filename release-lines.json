@@ -173,5 +173,10 @@
     "line": "Big fields now pay out deeper into the standings.",
     "title": "v1.36.1.0 - Big fields pay deeper",
     "at": "2026-11-28T08:30:13.786Z"
+  },
+  "BumpStop@v1.39.0.0": {
+    "line": "You can now see your rivals on stage.",
+    "title": "v1.39.0.0 - Rivals you can see on stage",
+    "at": "2026-11-30T09:05:57.661Z"
   }
 }
