@@ -228,7 +228,7 @@ site (`"hidden": true`); they are still live at their own addresses.
 | Hull Down | Prototype, **hidden** | 1.8.5.2 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Laminar | In development, **hidden** | 0.9.15.0 | Aero consultancy: shape in 3D, scale model, wind tunnel, real event | Tarnovia, Stavren (2010–2040; rubles) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Prairie Proof Works | Released, **hidden** | 1.1.1.0 | Sport rifle builder: build, break it on the range, tune, then a season of matches and a points race | The prairie "out past the grid roads", no real places ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
-| Wrecker | Polishing, **hidden** | 0.16.3.0 | Heavy tow truck builder: build, pull in the test yard until something gives, tune, then storm calls rigged by tap | Prairie Proof Works' prairie plus the Sixty Mile highway, winter storms, no real places ($) | Portrait first, one thumb | TypeScript, Vite, three 0.187 (npm) |
+| Wrecker | Released, **hidden** | 0.16.3.0 | Heavy tow truck builder: build, pull in the test yard until something gives, tune, then storm calls rigged by tap | Prairie Proof Works' prairie plus the Sixty Mile highway, winter storms, no real places ($) | Portrait first, one thumb | TypeScript, Vite, three 0.187 (npm) |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
 Agent Fleet.
@@ -576,7 +576,7 @@ are as of this snapshot.
 
 ### Wrecker (repo `Wrecker`)
 
-- **Status:** "Polishing", **hidden** (added to `projects.json` on 30 November 2026). The whole of `docs/PLAN.md` was built on 29 and 30 November in about 50 small PRs, up to 0.16.3.0 (`VERSION` file; `docs/STATUS.md` has one line per PR). Its address is `https://wrecker.longlight.games/`. It never moves, because the saves belong to it.
+- **Status:** "Released", **hidden** (added to `projects.json` on 30 November 2026; Kelbo said yes to 1.0 the same day). The whole of `docs/PLAN.md` was built on 29 and 30 November in about 50 small PRs, up to 0.16.3.0 (`VERSION` file; `docs/STATUS.md` has one line per PR). Its address is `https://wrecker.longlight.games/`. It never moves, because the saves belong to it.
 - **Pitch:** a heavy tow truck builder.
   - Three trucks: the Stubblefield Scout (light), the Hauler (medium) and the Thunderhead heavy rotator.
   - Fit them out part by part in a 3D shop, then pull in the test yard until something gives, and tune.
