@@ -15,6 +15,9 @@
 
 .pp-count {
   margin: 0 0 0.75rem;
+  /* One line's height kept free before passport.js fills in "3 of 7 games
+     stamped", so the booklet under it doesn't jump down on a phone. */
+  min-height: 1.6em;
   color: var(--muted);
   font-weight: 500;
 }
