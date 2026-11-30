@@ -927,9 +927,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
   with status Released (1.0 shipped on 2026-11-26), a How to play card
-  and no card clip yet. Its cover is the light 4x4 on the torture loop in
-  photo mode (Turn about 0.12, Zoom about 0.82), captured from the live
-  game with Playwright at 1280×960 with the visit counter blocked; its five
+  and no tall clip yet. Its card clip (2026-11-30, Kelbo) and cover are
+  the light 4x4 crawling through the torture loop's rock garden on lap 1,
+  in photo mode: the game's own Moment slider stepped one frame at a time
+  through the clip (7 s at 30 frames a second) while Turn swings gently
+  round about 0.13 and back (Zoom slider about 0.83, the camera dragged a
+  little lower), recorded from the live game with Playwright at 1280×960
+  (canvas size) with the visit counter blocked. The cover is the clip's
+  first frame. Its five
   screenshots (Build, a washboard ladder run, the damper fade, the report,
   picking a raid) are 390×844 phone captures. Its `publish-release.yml`
   publishes a release when `VERSION` changes, like Laminar's. Kelbo chose
