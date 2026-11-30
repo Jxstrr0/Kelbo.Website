@@ -16,10 +16,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Shown games (Kelbo's ranking, 2026-11-30): Prairie Engine
+  first. Shown games, in Kelbo's order (2026-11-30): Prairie Engine
   Works, Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard;
-  the hidden games follow. `passport/registry.json` and the sections of
-  `gallery.html` follow the same order. Nothing sorts by progress except the
+  the hidden games follow. The art gallery (`gallery.html`) and the
+  Passport's `passport/registry.json` list their games in the same order
+  by hand. Nothing sorts by progress except the
   Projects page's filter buttons (`sortByProgress`). Adding a project should never need an HTML edit. Each project
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be
