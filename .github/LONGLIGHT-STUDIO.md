@@ -1,20 +1,20 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November (planned, nothing built). One reference file for every Longlight game.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November. One reference file for every Longlight game.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
 >
-> **Public edition.** It covers the eleven games in the studio site's
+> **Public edition.** It covers the twelve games in the studio site's
 > `projects.json` and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
 > **Seven games are listed on the site** (27 November 2026): Prairie Engine
 > Works, Scrapline, Season Ticket, Funded, Lombard, Burn Rate and Bump Stop.
-> Four more carry `"hidden": true` in `projects.json`: Frontier Lab (hidden on
+> Five more carry `"hidden": true` in `projects.json`: Frontier Lab (hidden on
 > 15 November, when Burn Rate took its place) and
-> the newest games Hull Down, Laminar and Prairie Proof Works (added
-> 28 November), hidden until Kelbo says to show them. A hidden game has no card, no game page and no devlog or
+> the newest games Hull Down, Laminar, Prairie Proof Works (added
+> 28 November) and Wrecker (added 30 November), hidden until Kelbo says to show them. A hidden game has no card, no game page and no devlog or
 > release lines; its repo and live game stay up, and everything in this file
 > still applies to it.
 >
@@ -34,10 +34,10 @@
 > **Crumple is retired.** Kelbo deleted the game on 28 November 2026 and
 > it was taken off the site entirely. Its names and storage prefix are free.
 >
-> **Wrecker is planned.** Kelbo started it on 29 November 2026 (repo
-> `Wrecker`, plan in its `docs/PLAN.md` and `docs/PLAN-REVIEW.md`). Nothing
-> is built and it isn't in `projects.json` yet; its address, storage names,
-> world and look are written in below now so no other game takes them.
+> **Wrecker is built.** Kelbo started it on 29 November 2026 (repo
+> `Wrecker`, plan in its `docs/PLAN.md` and `docs/PLAN-REVIEW.md`), and the
+> whole plan was built by 30 November. It is in `projects.json` as hidden
+> (30 November), and its profile is in section 7.
 
 ---
 
@@ -94,7 +94,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
 | Laminar | [Jxstrr0/Laminar](https://github.com/Jxstrr0/Laminar) | https://laminar.longlight.games/ | Hidden |
 | Prairie Proof Works | [Jxstrr0/Prairie-Proof-Works](https://github.com/Jxstrr0/Prairie-Proof-Works) | https://proofworks.longlight.games/ | Hidden |
-| Wrecker | [Jxstrr0/Wrecker](https://github.com/Jxstrr0/Wrecker) | https://wrecker.longlight.games/ (reserved, not live yet) | Not yet |
+| Wrecker | [Jxstrr0/Wrecker](https://github.com/Jxstrr0/Wrecker) | https://wrecker.longlight.games/ | Hidden |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
 Kelbo's private and parked repos are not covered here (section 11).
@@ -199,7 +199,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
 | Laminar | `laminar.*` + IndexedDB `laminar` (slots) | none yet (use `laminar-` when one is added) | `LAM1:` (designs `LAMD1:`) |
 | Prairie Proof Works | `ppw.*` + IndexedDB `ppw` (stores `slots`, `meta`) | `ppw-<version>` | `PPW1:` (rifle builds `PPWB1:`; backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`) |
-| Wrecker (planned) | `wrecker.*` + IndexedDB `wrecker` | `wrecker-` | `WRK1:` (truck builds `WRKT1:`; call codes `WRKC1:`; backup file `wrecker-backup-YYYY-MM-DD.txt`). Its saves belong to `wrecker.longlight.games`, which never moves. |
+| Wrecker | `wrecker.*` (including `wrecker.tour`, `wrecker.lessons`) + IndexedDB `wrecker` (three slots) | `wrecker-<version>` | `WRK1:` (truck builds `WRKT1:`; call codes `WRKC1:`, reserved, not built yet; backup file `wrecker-backup-YYYY-MM-DD.txt`). Its saves belong to `wrecker.longlight.games`, which never moves. |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -228,6 +228,7 @@ site (`"hidden": true`); they are still live at their own addresses.
 | Hull Down | Prototype, **hidden** | 1.8.5.2 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Laminar | In development, **hidden** | 0.9.15.0 | Aero consultancy: shape in 3D, scale model, wind tunnel, real event | Tarnovia, Stavren (2010–2040; rubles) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Prairie Proof Works | Released, **hidden** | 1.1.1.0 | Sport rifle builder: build, break it on the range, tune, then a season of matches and a points race | The prairie "out past the grid roads", no real places ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Wrecker | Polishing, **hidden** | 0.16.3.0 | Heavy tow truck builder: build, pull in the test yard until something gives, tune, then storm calls rigged by tap | Prairie Proof Works' prairie plus the Sixty Mile highway, winter storms, no real places ($) | Portrait first, one thumb | TypeScript, Vite, three 0.187 (npm) |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
 Agent Fleet.
@@ -573,6 +574,45 @@ are as of this snapshot.
 - **Saves:** keys `ppw.*`, IndexedDB `ppw` (three slots), caches `ppw-<version>`, save code `PPW1:`, rifle build codes `PPWB1:`, backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`, `persist()` and a 14-day backup reminder.
 - **Gaps and ideas:** a cover, screenshots and a guide before it goes on the site; a second shooter later in a career (in the plan, not built).
 
+### Wrecker (repo `Wrecker`)
+
+- **Status:** "Polishing", **hidden** (added to `projects.json` on 30 November 2026). The whole of `docs/PLAN.md` was built on 29 and 30 November in about 50 small PRs, up to 0.16.3.0 (`VERSION` file; `docs/STATUS.md` has one line per PR). Its address is `https://wrecker.longlight.games/`. It never moves, because the saves belong to it.
+- **Pitch:** a heavy tow truck builder.
+  - Three trucks: the Stubblefield Scout (light), the Hauler (medium) and the Thunderhead heavy rotator.
+  - Fit them out part by part in a 3D shop, then pull in the test yard until something gives, and tune.
+  - Then work the storm calls on the Sixty Mile: pick a call off the dispatch board, rig the recovery by tapping glowing spots (pulleys, anchors, a buried deadman, a catch line on a second drum), press Pull and watch it play.
+  - Three moves: drag, roll and lift.
+  - Storms come by the winter, each with a forecast. Each call pays, minus damage and repairs. There's a dispatch list of rival outfits, and from winter two, a pile-up finale on the last storm of each winter.
+  - Help: a first-call guide, a glossary and four rigging lessons.
+- **Ground rules:** nobody is ever hurt. Every scene is after the fact, and the drivers are out, safe and warm. Made-up towns, firms and makers. Rigging is a game puzzle, not a safety manual. A text test bans injury words and real makers.
+- **Setting and tone:**
+  - Prairie Proof Works' prairie (Kelbo, 29 November), plus the Sixty Mile highway.
+  - Towns: Halfbushel (home), Thimble Lake, Quillberry, Burnt Mitten, Tinplate, Ploughshare Siding, Dunmorrow, Whiteshoal.
+  - Call spots: the Dogleg, Gullet Slough, the Dunmorrow overpass, the Rock Cut, the Tinplate straight, the Ploughshare crossing.
+  - Sixty Mile Dispatch: Darlene Kostiuk at night (the radio voice) and Amrit Gill by day, with Officer Rae Thibodeau at the scene.
+  - Your crew: Mitch Sawatzky, Tom Wojcik, Nadia Haddad, Ruby Tanaka.
+  - The full list is Wrecker's `docs/NAMES.md`.
+  - Cold, calm and a bit dry.
+- **Look:** "Night highway". Dark first: night sky, sodium-orange highway lamps, amber flashers (slower than once a second, steady with reduced motion), frost-blue readouts and cold cable, and red when something gives way, always with a word. Sofia Sans Condensed and Fragment Mono. Calls fill the screen, with the call's own tabs at the bottom.
+- **Sound:** 15 effects and 19 dispatch radio lines, made with ElevenLabs on Kelbo's account. They're credited in its `CREDITS.md`, and the voice lines are listed in `docs/VOICE-LINES.md`.
+- **Stack:**
+  - TypeScript (strict), Vite, three.js 0.187 from npm (its own chunk), plain DOM UI and Vitest.
+  - Pages from Actions, `base: './'`.
+  - The plumbing is adapted from Bump Stop, and the offline service worker (`src/pwa/`) from Prairie Proof Works.
+  - The models are made in Blender from `blender/*.py`.
+  - `publish-release.yml` makes a GitHub Release when `VERSION` changes on `main`.
+- **Rules worth knowing:** the sim (`src/sim/`, `src/data/`) is pure and deterministic.
+  - It uses no physics engine, its own `det.ts` maths, named RNG streams and SI units.
+  - It solves each pull step by step and writes a recording, which the 3D only plays back.
+  - Failures come from the model (line forces, ground hold, tipping, boom capacity), never a dice roll.
+  - Every tuning number is in `src/data/`.
+- **Saves:** keys `wrecker.*`, IndexedDB `wrecker` (three slots), caches `wrecker-<version>`, save code `WRK1:`, truck codes `WRKT1:`, call codes `WRKC1:` (reserved), backup file `wrecker-backup-YYYY-MM-DD.txt`, and a 14-day backup reminder.
+- **Gaps and ideas:**
+  - Before it goes on the site: a cover, screenshots and a guide.
+  - Call codes to share a wreck (`WRKC1:`).
+  - The pull card, as a picture to share.
+  - Returning customers.
+
 ---
 
 ## 8. Names already taken
@@ -596,7 +636,7 @@ noted, so a repeated name reads as a mistake.
 | Real world cities on procedural maps | Frontier Lab |
 | Birchland (cr.), capital Larchport; Sawbuck, Gritstone, Ptarmigan Point; an English-flavoured northern country, 1985–2025; raids Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid, the Whole Damn Country | Bump Stop |
 | The prairie "out past the grid roads", no real places ($); the Grid Road Series | Prairie Proof Works |
-| The same prairie (Kelbo, 29 November 2026), plus "the Sixty Mile" highway, Halfbushel and the other highway towns, and Sixty Mile Dispatch. Draft names in Wrecker's `docs/NAMES.md`, waiting on Kelbo's OK | Wrecker (planned; borrows Prairie Proof Works' world) |
+| The same prairie (Kelbo, 29 November 2026), plus "the Sixty Mile" highway, Halfbushel and the other highway towns, and Sixty Mile Dispatch. Names in Wrecker's `docs/NAMES.md`, approved by Kelbo (29 November 2026) | Wrecker (borrows Prairie Proof Works' world) |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -648,7 +688,7 @@ date or institution.
 
 | Family | Games |
 | --- | --- |
-| Craft career: build or make something part by part, test it, compete or sell, in a workshop that grows | Prairie Engine Works (engines), Scrapline (combat robots), Prairie Proof Works (sport rifles, a dated match calendar instead of a weekly clock) |
+| Craft career: build or make something part by part, test it, compete or sell, in a workshop that grows | Prairie Engine Works (engines), Scrapline (combat robots), Prairie Proof Works (sport rifles, a dated match calendar instead of a weekly clock), Wrecker (heavy tow trucks, storm calls by the winter instead of a weekly clock) |
 | Engineering to a brief: design against a spec, test, read the report | Burn Rate (rocket motors), Hull Down (tanks), Laminar (aerodynamics), Bump Stop (rally-raid suspension, tested to failure, then raced) |
 | Roguelike runs | Funded (prop-firm trading) |
 | Tycoon and management | Season Ticket (football club), Frontier Lab (AI lab), Lombard (pawn shop) |
@@ -681,7 +721,7 @@ date or institution.
 | "Cobalt lab": bright wind-tunnel lab, Instrument Sans / Spline Sans Mono | Laminar |
 | "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
 | "Scoreboard": plum bars, coral and canola, rounded cards, LED-block meters, Bricolage Grotesque / Red Hat Mono | Prairie Proof Works |
-| "Night highway": dark first, sodium-orange glow, amber flashers, frost-blue readouts, cable tension as a glowing line, Sofia Sans Condensed / Fragment Mono | Wrecker (planned) |
+| "Night highway": dark first, sodium-orange glow, amber flashers, frost-blue readouts, cable tension as a glowing line, Sofia Sans Condensed / Fragment Mono | Wrecker |
 
 **Open space** (observations, not decisions; Kelbo picks):
 
