@@ -120,7 +120,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `now.json` feeds the "Now building" strip under the home hero (`updated`
   date plus `items`, each `text` with an optional `link`). Empty items hide
   the strip. The Devlog Writer proposes new lines weekly in its draft PR;
-  also refresh it when Kelbo says what he's working on.
+  also refresh it when Kelbo says what he's working on. Once now.json is a
+  week old (`KEEP_DAYS` 7), the deploy fills the `_site` copy from the two
+  newest releases of games on the site (`.github/scripts/make-now.mjs`,
+  after `make-game-pages.mjs`): "<Title>: <latest>", PR numbers dropped,
+  cut at 90 characters, linked to `game-<slug>.html`, `updated` = that
+  release's date. The repo's now.json never changes; no robot call.
 - The status labels, progress-bar fill amounts and colour stages are in
   `STATUSES` at the top of `main.js`: Complete, Released (solid clay pill),
   Live (clay outline), Polishing, In development, Prototype (purple),
