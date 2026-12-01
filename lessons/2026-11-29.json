@@ -1,0 +1,97 @@
+{
+  "updated": "2026-11-29T17:47:14.463Z",
+  "window": {
+    "from": "2026-11-02",
+    "to": "2026-11-29"
+  },
+  "cards": 19,
+  "lessons": [
+    {
+      "text": "For MU, on a morning when CPI, PPI or PCE is due at 8:30 ET after your newest pre-market print, widen the gap range by about two percentage points on each side of that print instead of one, and keep the centre on the print.",
+      "evidence": {
+        "count": "3 of 3 MU gap calls on inflation-release mornings either missed or landed within 0.4 points of the range edge; 2 of those 3 opens were more than 2 points from t",
+        "dates": [
+          "2026-11-10",
+          "2026-11-13",
+          "2026-11-25"
+        ]
+      },
+      "status": "new"
+    },
+    {
+      "text": "For MU, word each support and resistance trigger around where price settles or closes rather than the first trade through the level, and tell the reader that a poke of a percent or two through a level has been common before it held.",
+      "evidence": {
+        "count": "19 of 24 MU levels graded held were traded through intraday before holding; with the 32 that broke, only 5 of 56 tested levels stopped price without a breach (5",
+        "dates": [
+          "2026-11-03",
+          "2026-11-04",
+          "2026-11-06",
+          "2026-11-10",
+          "2026-11-12",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ]
+      },
+      "status": "new"
+    },
+    {
+      "text": "For MU, when your newest pre-market print is from before 8:00 ET, keep labelling it stale, keep the range about one percentage point wider on each side, and centre the range on the print itself rather than on how recent opens slipped from their prints.",
+      "evidence": {
+        "count": "8 of 9 MU gap calls hit since 2026-11-16 with the widened range (the one partial, 2026-11-23, opened about 10 points above its print); opens landed below the pr",
+        "dates": [
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, when the latest pre-market print is within about 1% of the prior close, call the open flat with a range reaching about 2% on both sides of the prior close, and do not lean either way on the last few hours of drift or on a single quote.",
+      "evidence": {
+        "count": "3 of 3 MU opens after a near-flat print moved about 2% from the prior close (+1.91%, -2.15%, -1.97%), and 2 of those 3 are the only 2 misses in 19 cards, both o",
+        "dates": [
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-13"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, merge supports or resistances that sit within about 1.5% of each other into one zone, and list a next level only when it is clearly further away, so the ladder does not show several layers that are really one area.",
+      "evidence": {
+        "count": "Fixed: 4 of 4 newest cards list merged zones, and only 2 of their 22 MU levels broke, with no cluster breaking in a single move (against 8 breaks on 2026-11-19 ",
+        "dates": [
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27"
+        ]
+      },
+      "status": "retired"
+    },
+    {
+      "text": "For MU, on a day you call a gap up, list the prior close as the gap-fill mark instead of as support, and make first support the next prior-session level below it.",
+      "evidence": {
+        "count": "Fixed: 2 of 2 MU gap-up briefs since last week list the prior close as a gap-fill mark and not as support, and 0 supports set at the prior close broke (3 of 5 b",
+        "dates": [
+          "2026-11-23",
+          "2026-11-27"
+        ]
+      },
+      "status": "retired"
+    }
+  ]
+}

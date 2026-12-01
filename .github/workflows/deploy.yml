@@ -63,6 +63,9 @@ jobs:
       - name: Make each game's own page (with its own link preview)
         run: node .github/scripts/make-game-pages.mjs _site
 
+      - name: Keep the "Now building" strip fresh (from releases, after a week)
+        run: node .github/scripts/make-now.mjs _site
+
       - name: Make the RSS feed (devlog posts and game releases)
         run: node .github/scripts/make-feed.mjs _site
 

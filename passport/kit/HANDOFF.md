@@ -11,7 +11,9 @@ follow when they go on the site.
 2026, spec section 7, item 6). Once it's live, Kelbo opens the Passport on
 his iPhone in Safari and checks the stamp updates on its own. Until that
 passes, no other game's bridge is turned on in the studio site. Every
-game's stamp link and button can ship before then.
+game's stamp link and button can ship before then. **Passed** (26 Nov
+2026, with Prairie Engine Works): a game's bridge can now be turned on as
+soon as its bridge page is live.
 
 Every paragraph ends with the same last step: once the game's PR is live,
 tell the studio site's session "turn on the Passport bridge for <Game>".
@@ -29,7 +31,12 @@ adds its address to `passport.html`'s `frame-src`.
 | Frontier Lab (hidden) | `Jxstrr0/FrontierLab` | `frontierlab` | `frontierlab.passport` | `passportStamp.ts` |
 | Hull Down (hidden) | `Jxstrr0/hull-down` | `hulldown` | `hulldown.passport` | `passportStamp.ts` |
 | Laminar (hidden) | `Jxstrr0/Laminar` | `laminar` | `laminar.passport` | `passportStamp.ts` |
-| Outwash (hidden) | `Jxstrr0/Outwash` | `outwash` | `outwash.passport` | `passportStamp.ts` |
+
+**The button saves, then opens** (26 Nov 2026): in every game, the "Add to
+Longlight Passport" button keeps the stamp with `save` / `saveStamp` just
+before it calls `open` / `openPassport` with that same stamp. Once the
+game's bridge is on, the Passport reads the game's own stamp first and asks
+the player which to keep if the link's stamp is a different one.
 
 Two of Kelbo's badges need a game to send something exact:
 **Thousand Horses** reads PEW's number stat `best_hp` (in hp), and **Title
@@ -198,8 +205,6 @@ The same steps, with each repo's own rules:
   has its own, so nothing needs adding there.
 - **Laminar:** `passportStamp.ts`; key `laminar.passport`; the bridge page
   in `public/`; the button's words in `src/data`.
-- **Outwash:** `passportStamp.ts`; key `outwash.passport`; the bridge page
-  in `public/`; the button's words in `src/data/strings.ts`.
 
 A hidden game's stamp is kept by the Passport but not shown, and earns no
 badge, until the game goes on the site (`"hidden": false` in

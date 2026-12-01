@@ -15,6 +15,11 @@ Live at https://longlight.games/
   That covers pull requests Claude or the robots opened. **Never merge
   someone else's pull request on a green check alone**: the check can't
   tell what a stranger's change does. Tell Kelbo and let him decide.
+- **Dependabot** (`.github/dependabot.yml`; Kelbo, 26 Nov 2026) opens one
+  grouped pull request a month for the GitHub Actions the workflows use.
+  Before merging one, check each new commit hash against the action's own
+  release page; the studio's security scan flags a new pin until that is
+  done. Then it merges on green like Claude's own.
 - After merging, the **Deploy site** run must go green before the live site
   changes. If it fails, the live site keeps the last good version; fix it.
 - **Every change must end up on `main`**, because that's what goes live.
@@ -202,14 +207,16 @@ that part, and update it when how something works changes. The short map:
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
   is hidden (see below), and so are
-  Hull Down, Laminar, Outwash, Mainline (added 2026-11-25), Bump Stop
-  (added 2026-11-25) and Crumple (added 2026-11-26), the newest games,
-  until they're more built.
+  Hull Down and Laminar (added 2026-11-26), Prairie Proof Works
+  (added 2026-11-28) and Wrecker (added 2026-11-30), the newest games,
+  until they're more built. Bump Stop (added hidden 2026-11-25) went on
+  the site on 2026-11-27 (Kelbo), so the site lists seven games.
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
   Frontier Lab's place and Frontier Lab was hidden (Kelbo), so the site
   still lists six games. Their repos and live games stay up. The Whip was
   deleted (Kelbo, 2026-11-25) and taken off the site entirely, like
-  Escapement before it.
+  Escapement before it, and so were Outwash (Kelbo, 2026-11-26),
+  Mainline (Kelbo, 2026-11-27) and Crumple (Kelbo, 2026-11-28).
   Screenshots are `shots` in `assets/shots/` (with `@2x` twins). Status
   names live in `STATUSES` (`main.js`), kept in step with `KNOWN_STATUS` in
   `check-site.mjs`. Notes: "Projects, cards and game pages".

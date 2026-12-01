@@ -13,12 +13,28 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   screenshots) are only used when they are `https://...` or a file on the
   site (`safeAddress`, `cleanProject` in `main.js`); anything else is
   dropped. The Site check also rejects a `now.json` link that isn't one.
+- **Tighter since 30 November 2026** (a test planted 32 bad values in the
+  game list and the Passport registry; the Site check caught 19, now 31;
+  the 13 it missed did nothing on the pages, which write these words as
+  plain text). In `projects.json` a full address in `link` must be
+  `https://` on `longlight.games` or one name in front of it (no
+  look-alike host, no plain `http://`), `code` must be
+  `https://github.com/Jxstrr0/<Repo>` or empty, and no text may hold a `<`
+  or `>` (`latest` is left out: the deploy copies it from a game's release
+  title). In `passport/registry.json` no text may hold one either, `accent`
+  must be `#` and six letters or numbers, and `stampKey` must end
+  `-passport` or `.passport` and belong to one game only. The one plant
+  still let through is a hidden game added to the registry: that is by
+  design, since the registry lists hidden games and the Passport takes
+  `hidden` from `projects.json`.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Shown games (Kelbo, 2026-11-15): Prairie Engine Works, Scrapline,
-  Season Ticket, Funded, Lombard, Burn Rate; the hidden games
-  follow. Nothing sorts by progress except the
+  first. Shown games, in Kelbo's order (2026-11-30): Prairie Engine
+  Works, Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard;
+  the hidden games follow. The art gallery (`gallery.html`) and the
+  Passport's `passport/registry.json` list their games in the same order
+  by hand. Nothing sorts by progress except the
   Projects page's filter buttons (`sortByProgress`). Adding a project should never need an HTML edit. Each project
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be
@@ -50,13 +66,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `sw.js` lets `.mp4` requests go straight to the network. Clips and the
   newer screenshots are recorded from the live game with Playwright at a
   phone size, then cut with ffmpeg. check-site checks the files exist.
-- A game can carry `art` (`assets/art/<slug>.jpg`, 640×480 plus `@2x`):
-  painted key art (Higgsfield, credited in `assets/art/CREDITS.md`) that
-  takes the cover's place at the top of the game page only; cards, the
-  home row, the press kit and the link preview keep `image`. And a `film`
-  (`assets/films/<slug>.mp4`, silent H.264 1280×720, about 10 s, under
-  1.2 MB, with a same-named `.jpg` still): a "Cinematic" section under
-  "See it move", `preload="none"`, labelled as not gameplay.
+- A game can carry `art` (640×480 JPG plus `@2x`), a picture that takes
+  the cover's place at the top of the game page only (cards, the home row,
+  the press kit and the link preview keep `image`), and a `film` (silent
+  H.264 1280×720, about 10 s, under 1.2 MB, with a same-named `.jpg`
+  still): a "Cinematic" section under "See it move", `preload="none"`.
+  No game uses either now: on 2026-11-27 Kelbo had the AI-made Higgsfield
+  key art (Prairie Engine Works, Lombard) and films (Prairie Engine Works,
+  Scrapline) taken off the site, so every game page leads with its
+  in-game cover and the gallery shows only pictures from the games.
+  Prefer an in-game capture if either comes back.
 - A game can also carry a `cardClip` (`assets/clips/<slug>-card.mp4`,
   silent H.264, 640×480 like the cover, 30 frames a second, 6 to 8
   seconds, under 400 KB). `watchClip`/`playClip` fade it in over the card's
@@ -101,7 +120,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `now.json` feeds the "Now building" strip under the home hero (`updated`
   date plus `items`, each `text` with an optional `link`). Empty items hide
   the strip. The Devlog Writer proposes new lines weekly in its draft PR;
-  also refresh it when Kelbo says what he's working on.
+  also refresh it when Kelbo says what he's working on. Once now.json is a
+  week old (`KEEP_DAYS` 7), the deploy fills the `_site` copy from the two
+  newest releases of games on the site (`.github/scripts/make-now.mjs`,
+  after `make-game-pages.mjs`): "<Title>: <latest>", PR numbers dropped,
+  cut at 90 characters, linked to `game-<slug>.html`, `updated` = that
+  release's date. The repo's now.json never changes; no robot call.
 - The status labels, progress-bar fill amounts and colour stages are in
   `STATUSES` at the top of `main.js`: Complete, Released (solid clay pill),
   Live (clay outline), Polishing, In development, Prototype (purple),
@@ -138,7 +162,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
   warms the sky toward clay over the last 20 minutes before it (`--warm`).
   Preview any time with `?at=noon|sunrise|sunset|dusk|night` or
-  `?at=2026-06-21T21:30`. The ray's reach scales with the season
+  `?at=2026-06-21T21:30` (years 1900 to 2200 only, `PREVIEW_FROM` and
+  `PREVIEW_TO`; anything else shows the real time, since a date at the edge
+  of what a browser can hold left the page half drawn). The ray's reach scales with the season
   (`seasonOf`, from day length; `--season` on `<html>`), and
   `solsticeToday` shows the `[data-horizon-badge]` pill on the home hero on
   the longest and shortest days. The Long Night (the evening of the
@@ -548,7 +574,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   - The third dog: `thirdDogLine` follows `sunDogLine` in the daytime
     readout, on the same `sunDogStrength` days.
   - `404.html`: `.lost__head` puts a second copy of the portrait SVG
-    (`.party__dog.lost__dog`) beside "Lost?". It is plain HTML so it shows
+    (`.party__dog.lost__dog`) beside "Wrecked." (it said "Lost?" until the
+    crash test, Nov 2026). It is plain HTML so it shows
     with no script; a change to his markings goes in both files.
 - Glass (2026-10-30): the "Glass" section of `style.css` (just before
   Motion) turns the header, cards (`.continue__card`, `.project`,
@@ -700,6 +727,42 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Update it here first, then recopy.
 ## Pages, sections, logo and header
 
+- Blueprint mode (home page only, Nov 2026, Kelbo's idea #2):
+  `setUpBlueprint` in `main.js` and the "Blueprint mode" section of
+  `style.css` (just before Glass). The `.bp-toggle` button in the bottom
+  corner, or the B key (not while typing or with a dialog open), puts
+  `bp` on `<html>`; the choice is saved as `kelbo.blueprint` ("on").
+  The look is all CSS: one rule strips fills, shadows and filters from
+  everything but the drawing layers, covers go through the `#bp-edges`
+  SVG filter (`feConvolveMatrix` edge finder) and card clips (`video`) are
+  hidden so the still cover is drawn instead. The pencil work is SVG drawn
+  by script: `.bp-hz` in the horizon (hatched ground, the sun as a circle
+  with centre marks where the real sun is, clipped at the horizon, with
+  its label on the side that has room; a 500 ms check redraws it when the
+  sun moves), and `.bp-layer`, the size of the page (dimension lines on
+  the headline and the spotlight, "START HERE" and "THE SPOTLIGHT GAME"
+  leaders, numbered tags on the game cards). `.bp-sheet` under the page is
+  the parts list (from the cards), the notes and the title block. They
+  redraw on resize, and the sheet when the card grid changes. The paper
+  colour is `BLUEPRINT_PAPER` at the top of the section ("purple",
+  Kelbo's pick on 27 Nov 2026, or "blue"; `?paper=purple` or `?paper=blue` previews one without
+  changing it); the colours are the `--bp-*` tokens, purple under
+  `html.bp--purple`. Turning it on or off wipes left to right with a View
+  Transition unless reduced motion is on. The sticky header, dialogs and
+  the badge toast keep solid paper.
+- The crash-test 404 (Nov 2026, Kelbo's idea #6): `.hero--crash` on
+  `404.html` and `setUpCrashTest` in `main.js` (the "Crash test" section of
+  `style.css`). With script on, it unhides `[data-crash-report]` and parks
+  a `.wreck` on the horizon: the 13 `PARTS` (a "404" in three pieces, a
+  bumper, a torn nav bar, a cracked Scrapline card, a sticker, nuts, a
+  spring and the sun hubcap), each resting on the ground or on others.
+  Tapping a part knocks it off and anything resting on it follows; a
+  drag throws a loose part (the hubcap rolls). When all are off, the
+  "Total loss" stamp shows and the button reads "Rebuild the wreck". The
+  "Knock one loose" button does the same from a keyboard. With reduced
+  motion parts drop straight to the ground with no flight. Without
+  script the page is the plain 404.
+
 - The home hero (Horizon plan, `.github/HOME-HORIZON-PLAN.md`, PR 1):
   `.hero--home` scopes its styles; the `h1` is `.hero__name--promise`
   ("Long games for short breaks."; it was "Deep games for small
@@ -811,11 +874,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   game page and Play links, each screenshot as a link to the file).
   Linked from every footer ("Press kit"), in `sitemap.xml` and `sw.js` `CORE`.
 - `gallery.html` is the art gallery: plain HTML, no script. Pictures sit
-  in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`), grouped
+  in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`; three
+  reuse their game's cover from `assets/covers/`), grouped
   under each listed game (`.gallery`, CSS columns so tall and wide mix
   uncropped); each links to its big copy. Every caption says how the
-  picture was made (captured from the live game, a Blender render, or
-  AI key art, which reuses `assets/art/` and `assets/films/` and says so).
+  picture was made (captured from the live game, or a render from the
+  game's own Blender scripts). No AI art (taken off on 2026-11-27).
   Linked from every footer ("Gallery") and the bottom of `games.html`
   (`.games-more`), in `sitemap.xml` and `sw.js` `CORE`. Hidden games stay out.
 - `whats-new.html` is a `data-projects="news"` list: `setUpNews` in
@@ -878,30 +942,24 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   four new screenshots in its Isobar look (Jobs, Shape, the tunnel with
   smoke, the tunnel in dark mode with tufts and the rake) and stays hidden
   (Kelbo). The cover and clips are still the first recordings.
-  Outwash (the grand prix aerodynamics game, "a Laminar game",
-  outwash.longlight.games, repo `Jxstrr0/Outwash`) was added hidden
-  (Kelbo, 2026-11-21). Its cover is the whole Dolgo Ring from above with
-  the car on the main straight, captured from the live game with
-  Playwright; no clip or screenshots yet. Its `publish-release.yml`
-  publishes a release when `VERSION` changes, like Laminar's. Its plan
-  lists it publicly at PR 7, the first playable.
-  Mainline (the train-builder career, 2010 to 2040,
-  mainline.longlight.games, repo `Jxstrr0/Mainline`) was added hidden
-  (Kelbo, 2026-11-25). Its cover is the high-speed nose car in the blue
-  works livery in the works hall, captured from the live game's
-  `?debug=art&look=nose: high-speed&livery=blue` view with Playwright
-  (canvas only, cropped 4:3); no clip or screenshots yet. Its
-  `publish-release.yml` publishes a release when `VERSION` changes, like
-  Outwash's. It isn't on the Now building line while it's hidden.
   Bump Stop (the rally-raid truck builder, bumpstop.longlight.games, repo
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
-  with no cover, clip or screenshots yet. Its `publish-release.yml`
-  publishes a release when `VERSION` changes, like Mainline's. Its plan
-  lists it publicly at PR 8, the first playable, if Kelbo wants.
-  Crumple (the crash-lab game, crumple.longlight.games, repo
-  `Jxstrr0/Crumple`) was added hidden (Kelbo, 2026-11-26) at its PR 0,
-  with no cover, clip or screenshots yet. Its `publish-release.yml`
-  publishes a release when `VERSION` changes, like Mainline's.
+  and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
+  with status Released (1.0 shipped on 2026-11-26), a How to play card
+  and no tall clip yet. Its card clip (2026-11-30, Kelbo) and cover are
+  the light 4x4 crawling through the torture loop's rock garden on lap 1,
+  in photo mode: the game's own Moment slider stepped one frame at a time
+  through the clip (7 s at 30 frames a second) while Turn swings gently
+  round about 0.13 and back (Zoom slider about 0.83, the camera dragged a
+  little lower), recorded from the live game with Playwright at 1280×960
+  (canvas size) with the visit counter blocked. The cover is the clip's
+  first frame. Its five
+  screenshots (Build, a washboard ladder run, the damper fade, the report,
+  picking a raid) are 390×844 phone captures. Its `publish-release.yml`
+  publishes a release when `VERSION` changes, like Laminar's. Kelbo chose
+  (2026-11-27) to have the Release Writer write its card lines (about
+  US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
+  month), so it is not on `SKIP_REPOS`.
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's
@@ -965,7 +1023,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `<dialog>`) and waits for Keep mine or Replace. Links are taken one at a
   time, and one that arrives while the question is open is skipped. The
   store is read again before every write, so a second tab's stamps aren't
-  lost. A kept stamp lives in
+  lost. A link for a game with a bridge waits for that bridge first
+  (`bridgeAnswered`, 3 s at most; 26 Nov 2026, after the second security
+  test: a stranger's link dated today got in ahead of the game's own stamp
+  and outranked it), so the game's own stamp is already there and the link
+  has to ask. Inside another page's frame the Passport shows one line and
+  does nothing else (`framed`, the first thing `passport.js` checks). A kept
+  stamp lives in
   `kelbo.passport.stamps` as `{ games: { id: stamp }, updates }` and is
   checked again when read back. The game page shows an inked ring (headline,
   date) with the stats under it; a toast (`.pp-toast`) says what happened;
@@ -979,7 +1043,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   frame at that game's exact origin, 3 s each (`collect`, `originOf`,
   `readMessage`). `passport.js` (`askBridges`) checks each stamp, refuses one
   that names another game, and keeps the newer without asking (also when
-  the stored stamp is dated after today). The page a game hosts is
+  the stored stamp is dated after today). `collect` calls `onDone(id)` as
+  each bridge answers or times out, which is what lets a stamp link for
+  that game go ahead (`bridgeDone`). The page a game hosts is
   `passport/kit/passport-stamp.html` (its stamp key in a meta tag, so its
   script fingerprint never changes). `check-site.mjs` lets `passport.html`
   add exactly the bridge origins to `frame-src`, and requires each one.

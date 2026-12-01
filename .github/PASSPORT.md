@@ -22,8 +22,10 @@ kit** (26 November 2026, its 1.76.143.0): it keeps its stamp under
 `pew2-passport`, has the Add to Longlight Passport button, and its bridge
 is on (`bridgeUrl` set, `https://pew.longlight.games` in `passport.html`'s
 `frame-src`). The other games add the kit in their own sessions
-(`passport/kit/HANDOFF.md`) and keep `bridgeUrl` at `null` until Kelbo's
-iPhone check with Prairie Engine Works passes (section 7, item 6).
+(`passport/kit/HANDOFF.md`). **The iPhone check passed** (Kelbo, 26
+November 2026, Safari on his iPhone: one dyno pull, then the Passport
+picked up the stamp by itself; section 7, item 6), so each game's bridge
+can now be turned on once its own bridge page is live.
 Kelbo's answers are in section 7.
 
 ---
@@ -54,8 +56,6 @@ stamp link and the bridge, section 3).
 | Frontier Lab | `https://frontierlab.longlight.games` | Hidden | Yes | Link + bridge |
 | Hull Down | `https://hulldown.longlight.games` | Hidden | Yes | Link + bridge |
 | Laminar | `https://laminar.longlight.games` | Hidden | Yes | Link + bridge |
-| Outwash | `https://outwash.longlight.games` | Hidden | Yes | Link + bridge |
-| Mainline | `https://mainline.longlight.games` | Hidden | Yes | Link + bridge |
 
 What else the audit found:
 
@@ -75,9 +75,9 @@ What else the audit found:
 - **Same-site frames see the game's real storage.** Chrome, Firefox and
   Safari split storage only for cross-site frames. A frame from
   `pew.longlight.games` inside `longlight.games` is the same site, so it reads
-  PEW's own localStorage. **This has to be checked on an iPhone in Safari in
-  PR 3** before the bridge is relied on. The link stays the way in that
-  always works.
+  PEW's own localStorage. **Checked on an iPhone in Safari** (26 November
+  2026, with Prairie Engine Works' live bridge). The link stays the way in
+  that always works.
 - **The service worker is already fixed.** `sw.js` has deleted only
   `longlight-*` caches since 7 November (it is now `longlight-4`), so the
   plan's service worker question is settled. The Passport page goes in
@@ -144,6 +144,23 @@ The game's "Add to Longlight Passport" button opens:
   stamp takes back its place. The same stamp again says "Already stamped".
   A link that arrives while the question is open is skipped, and a toast
   says so after. `updates` only counts a Replace that was truly newer.
+- **A link waits for the game's own stamp** (security test, 26 Nov 2026,
+  the first day with a live bridge: a stranger's link dated today, with a
+  huge version, was taken as the game's first stamp a moment before the
+  bridge answered, and the game's own stamp then counted as older, on that
+  visit and the next ones). When the link's game has a bridge, the link is
+  held until that bridge has answered or run out of time (3 seconds at
+  most; a game with no bridge isn't held at all). If the game's own stamp
+  arrived, the link is treated like any link over a stamp you already
+  have: the same stamp says nothing more, a different one asks. So a
+  game's button should save the stamp (`save`) before it opens the link
+  (`open`), which is what the kit's README says.
+- **Never in a frame.** If another page puts the Passport inside a frame,
+  it shows "The Passport only opens as its own page" with a link, and
+  takes no stamp link, opens no bridge and draws no stamps or buttons. A
+  stranger's site already saw an empty Passport in a frame (phones keep a
+  framed page's storage apart), but a page on another longlight.games
+  address saw the real one, and could hide it and steer a tap onto Replace.
 - A stamp is dated no later than tomorrow on the phone's clock (time zones),
   so a wrong date in a game can't block every later update. `ver` is
   numbers and dots, compared number by number.
@@ -182,6 +199,8 @@ How it's built (PR 3):
   came from the game's own address (and counts toward `updates`); so does
   the game's stamp when the stored one is dated after today, which a real
   stamp never is. A toast says which stamps were added or updated.
+  `collect` tells passport.js when each game's bridge is done (`onDone`),
+  which is when a held stamp link for that game goes ahead (section 3A).
 - **Turning a game's bridge on** takes two edits in this repo: its
   `bridgeUrl` in `passport/registry.json`, and its exact address in
   `passport.html`'s `frame-src`. The Site check fails if the address is
@@ -189,9 +208,9 @@ How it's built (PR 3):
   https page on a `longlight.games` game address.
 - **Tested** in Chromium with every address pretended (two games with
   bridges, one game trying to stamp for another, one bridge that never
-  answers, a newer stamp, a visit with nothing new). **Still to check:**
-  an iPhone in Safari, with the first game that adds its bridge (section
-  7, item 6), before any other game turns its bridge on.
+  answers, a newer stamp, a visit with nothing new), and on Kelbo's iPhone
+  in Safari with Prairie Engine Works' live bridge (26 November 2026,
+  passed; section 7, item 6).
 
 ---
 
@@ -245,8 +264,6 @@ there):
 | Frontier Lab | `frontierlab.passport` |
 | Hull Down | `hulldown.passport` |
 | Laminar | `laminar.passport` |
-| Outwash | `outwash.passport` |
-| Mainline | `mainline.passport` |
 
 A new key is a new localStorage key in that game. Scrapline and Burn Rate's
 rules say to ask Kelbo before adding one, so their sessions ask first.
@@ -382,3 +399,5 @@ How the launch pieces are built (PR 6):
 6. **The bridge's iPhone check** (25 November 2026): done with the first
    real game, when it adds its bridge page in PR 5. Kelbo tests that game
    on his iPhone in Safari before any other game turns its bridge on.
+   **Passed** on 26 November 2026 with Prairie Engine Works (1.76.143.0):
+   the stamp appeared by itself after one dyno pull.

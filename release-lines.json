@@ -153,5 +153,35 @@
     "line": "Saves now keep only the information the game actually uses.",
     "title": "v0.1.68.5 - a save keeps only the fields the game has (#118)",
     "at": "2026-11-21T07:45:44.058Z"
+  },
+  "350Chev@v1.76.143.0": {
+    "line": "Prairie Engine Works now awards a Longlight Passport stamp and has a new bridge page.",
+    "title": "v1.76.143.0 - Longlight Passport stamp and bridge page (#324)",
+    "at": "2026-11-26T08:56:56.082Z"
+  },
+  "350Chev@v1.76.144.0": {
+    "line": "The game should now run at a smoother frame rate on desktop.",
+    "title": "v1.76.144.0 - Strip frame saver for desktop FPS (#328)",
+    "at": "2026-11-26T21:58:26.098Z"
+  },
+  "BumpStop@v1.27.0.0": {
+    "line": "Every 3D view now lets you choose Truck, X-ray or Both.",
+    "title": "v1.27.0.0 - Truck, X-ray or Both on every 3D view",
+    "at": "2026-11-27T21:40:32.017Z"
+  },
+  "BumpStop@v1.36.1.0": {
+    "line": "Big fields now pay out deeper into the standings.",
+    "title": "v1.36.1.0 - Big fields pay deeper",
+    "at": "2026-11-28T08:30:13.786Z"
+  },
+  "BumpStop@v1.39.0.0": {
+    "line": "You can now see your rivals on stage.",
+    "title": "v1.39.0.0 - Rivals you can see on stage",
+    "at": "2026-11-30T09:05:57.661Z"
+  },
+  "350Chev@v1.76.144.1": {
+    "line": "The career tour now suggests the V6, and Back up appears above Settings.",
+    "title": "v1.76.144.1 - Career tour suggests the V6; Back up shows above Settings (#332)",
+    "at": "2026-12-01T03:15:41.246Z"
   }
 }

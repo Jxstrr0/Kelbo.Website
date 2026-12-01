@@ -6,6 +6,24 @@
       "body": "Tonight is the longest night of the year in Saskatoon. The sun was up for just 7 hours 43 minutes today, so the lanterns are out along the horizon on every page of the site. It felt like the right night to look back.\n\nSix games. Prairie Engine Works came out on October 16, and Season Ticket reached 1.0 three days later. Lombard and Scrapline joined in November, Burn Rate hit 1.0, and Funded opened its trading desk.\n\n148 versions. Since mid-November every game publishes each new version as a release, and together the six have shipped 148 of them. Prairie Engine Works (52) and Scrapline (49) lead the way.\n\n26 devlog posts, counting this one.\n\nThe site grew up too. In October came Play here, a page for every game and a press kit. In November the studio moved to longlight.games, with its own address for every game. Then the home page became a live sky over Saskatoon, where the sun, moon, stars and weather are the real ones, a freight train rolls past the grain elevator, and you can swipe to wind the day forward. And at the end of the month came the Longlight Passport: play a game, collect its stamp, earn badges and share your card.\n\nThanks for playing, and for reading. The sun's back tomorrow at 9:14 AM, and from here the days get longer."
     },
     {
+      "date": "2026-11-29",
+      "title": "Bump Stop is here: build it, break it, race it",
+      "game": "Bump Stop",
+      "body": "Bump Stop is our newest game, and it's now listed on longlight.games. You build an off-road truck, break it on the test track, read the report on what let go and why, then fix it and race it across the northern country of Birchland. Pick a light 4x4, a heavy truck or a side-by-side.\n\nThe career runs from 1985 to 2025. Prep trucks for privateers or enter your own in raids on gravel, lake ice and snow, with night stages, weather that turns mid-stage and rivals who hold grudges. One-day events add a hill climb, a speed trial, a jump-off and a gravel pit derby.\n\nRaid stages play in 3D with a radio co-driver calling the road ahead. On the test loops you can race your own best run or a friend's ghost truck. The game plays offline once you've visited."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Prairie Engine Works: a smoother drag strip and a Passport stamp",
+      "game": "Prairie Engine Works",
+      "body": "On a computer with Full or Ultra graphics, the drag strip could sit at 30 to 45 frames a second, and nothing stepped in to help. Now the game notices when the strip runs slow and eases off a little detail, one step at a time. It puts the detail back when the frame rate recovers, and leaving the strip restores everything. This shares the Frame saver switch in Settings with the garage.\n\nPrairie Engine Works is also the first game to send a stamp to the Longlight Passport. Tap Add to Longlight Passport under Settings › Save. The stamp holds your best engine, best quarter-mile, team seasons and titles, reputation and shops sold. It's numbers only, and there's nothing to stamp until your first dyno pull."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Season Ticket: a damaged save can't lock the title screen",
+      "game": "Season Ticket",
+      "body": "A save that had been damaged or edited by hand could stop the title screen from working. Reloading just hit the same wall, and the only way out was clearing the site's data.\n\nThat can't happen now. The game checks a saved career more closely before opening it, and treats one it can't show as unreadable. If the title still fails, the next reload opens it once without the saved career. Your save stays stored and is never deleted, and saves from older versions of the game still load."
+    },
+    {
       "date": "2026-11-22",
       "title": "Prairie Engine Works gets you to the garage sooner",
       "game": "Prairie Engine Works",

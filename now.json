@@ -1,9 +1,17 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-11-29",
   "items": [
     {
-      "text": "Funded, a Daily Challenge, achievements and new day types",
-      "link": "https://funded.longlight.games/"
+      "text": "Bump Stop, one-day events, night stages and rival grudges",
+      "link": "https://bumpstop.longlight.games/"
+    },
+    {
+      "text": "Prairie Engine Works, a smoother drag strip and Passport stamps",
+      "link": "https://pew.longlight.games/"
+    },
+    {
+      "text": "Season Ticket, keeping damaged saves from locking the game",
+      "link": "https://seasonticket.longlight.games/"
     }
   ]
 }

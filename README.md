@@ -50,7 +50,7 @@ from their releases, then publishes the files as they are (see
 | `404.html` | The "page not found" screen GitHub shows for any address that doesn't exist |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is. Leave it alone |
 | `.github/workflows/` | The robots: `site-check.yml` (checks every pull request), `deploy.yml` (checks again, then puts the site live), `premarket-brief.yml` (the Morning Writer), `postmarket-recap.yml` (the Grader), `brief-lessons.yml` (the Coach), `devlog-draft.yml` (the Devlog Writer) and `release-lines.yml` (the Release Writer), all below |
-| `.github/scripts/` | What they run: `check-site.mjs` (the mistake finder), `sync-releases.mjs` (fills in game versions from their releases), `make-game-pages.mjs` (makes each game's own page, below), `make-feed.mjs` (makes the RSS feed, `feed.xml`, from the devlog and game releases), `premarket-brief.mjs` (asks Claude for the brief), `postmarket-recap.mjs` (asks Claude how the brief did), `brief-lessons.mjs` (Coach), `devlog-draft.mjs` (Devlog Writer), `release-lines.mjs` (Release Writer), `check-before-save.mjs` (runs the mistake finder on a robot's new work before it is saved; if it fails, nothing is saved) and `claude.mjs` (the one-call-to-Claude code those three share) |
+| `.github/scripts/` | What they run: `check-site.mjs` (the mistake finder), `sync-releases.mjs` (fills in game versions from their releases), `make-game-pages.mjs` (makes each game's own page, below), `make-now.mjs` (fills the "Now building" strip from the newest releases once `now.json` is a week old), `make-feed.mjs` (makes the RSS feed, `feed.xml`, from the devlog and game releases), `premarket-brief.mjs` (asks Claude for the brief), `postmarket-recap.mjs` (asks Claude how the brief did), `brief-lessons.mjs` (Coach), `devlog-draft.mjs` (Devlog Writer), `release-lines.mjs` (Release Writer), `check-before-save.mjs` (runs the mistake finder on a robot's new work before it is saved; if it fails, nothing is saved) and `claude.mjs` (the one-call-to-Claude code those three share) |
 
 ## Editing on your phone
 
@@ -156,7 +156,7 @@ Paste it after the last one and change the values:
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
 bottom, so it's your own ranking (the games shown are Prairie Engine Works,
-Scrapline, Season Ticket, Funded, Lombard, Burn Rate).
+Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard).
 To move something up, cut its block and paste it higher. A new block pasted
 at the bottom shows up last. Only the Projects page's filter buttons run in
 progress order.
@@ -224,7 +224,7 @@ progress order.
 - **hidden**: `true` takes a project off the site (cards, lists, the All
   page, its game page, the robots) but keeps its entry here. Delete the
   line to bring it back. Frontier Lab is hidden for now,
-  and so are Hull Down, Laminar, Outwash, Mainline, Bump Stop and Crumple (new, still being built).
+  and so are Hull Down and Laminar (new, still being built).
 - **featured**: the first game marked `true` (top to bottom in this file)
   is the spotlight game: its Featured card sits under the home page's sky
   and the big "Play" button opens it. To change the spotlight, move another
@@ -306,6 +306,9 @@ you're working on this week (only the first two show). It comes from `now.json`:
 - Every Sunday the Devlog Writer suggests new lines for it from the
   week's game work, in the same pull request as its devlog drafts (see
   below). You can still edit it by hand any time.
+- If nobody touches it for a week, the site fills it by itself from the
+  two newest game releases (each linking to that game's page), so it never
+  sits stale. Edit `now.json` again and your lines come back for a week.
 
 ## The Longlight Passport
 
@@ -433,6 +436,14 @@ bends what's behind it, like Apple's glass; Safari on iPhone can't do
 that part yet, so there you get the ring and fringes only.
 Phones with **Reduce transparency** turned on (Settings, Accessibility,
 Display & Text Size) get plain solid cards instead.
+
+### Blueprint mode
+
+The "Blueprint" button in the bottom corner of the home page (or the B
+key) redraws the page as a line drawing on Longlight purple paper. To change the paper colour, open
+`main.js`, find `BLUEPRINT_PAPER` (search for it) and set it to `"blue"`
+or `"purple"`. To try one without changing anything, add `?paper=purple`
+or `?paper=blue` to the home page address.
 
 ## The live sun
 
