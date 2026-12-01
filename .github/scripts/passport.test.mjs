@@ -360,13 +360,13 @@ test("a stamp link waits for its game's bridge, and the Passport does nothing in
 });
 
 test("every game's stamp key starts with that game's storage prefix", () => {
-  const prefix = { pew: "pew2-", scrapline: "scr-", seasonticket: "seasonticket.", funded: "funded.", lombard: "lombard.", burnrate: "brn-", frontierlab: "frontierlab.", hulldown: "hulldown.", laminar: "laminar." };
+  const prefix = { pew: "pew2-", scrapline: "scr-", seasonticket: "seasonticket.", funded: "funded.", lombard: "lombard.", burnrate: "brn-", frontierlab: "frontierlab.", hulldown: "hulldown.", laminar: "laminar.", bumpstop: "bumpstop." };
   for (const g of registry.games) assert.ok(prefix[g.id] && g.stampKey.startsWith(prefix[g.id]), `${g.id}: ${g.stampKey}`);
 });
 
 // ---- badges ------------------------------------------------------------------------
 
-const SITE = ["pew", "scrapline", "seasonticket", "funded", "lombard", "burnrate"];
+const SITE = ["pew", "scrapline", "funded", "burnrate", "bumpstop", "seasonticket", "lombard"];
 const stampOf = (game, extra = {}) => ({ v: 1, game, ver: "1.0.0.0", updated: "2026-11-25", stats: [{ id: "x", label: "X", value: 1 }], ...extra });
 const stampsFor = (ids, extra = {}) => Object.fromEntries(ids.map((id) => [id, stampOf(id, extra[id])]));
 const earnedIds = (ctx) => Badges.evaluate(Badges.rules(badgeFile), { gameIds: SITE, updates: 0, ...ctx }).filter((b) => b.earned).map((b) => b.id);

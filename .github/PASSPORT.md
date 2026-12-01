@@ -25,7 +25,11 @@ is on (`bridgeUrl` set, `https://pew.longlight.games` in `passport.html`'s
 (`passport/kit/HANDOFF.md`). **The iPhone check passed** (Kelbo, 26
 November 2026, Safari on his iPhone: one dyno pull, then the Passport
 picked up the stamp by itself; section 7, item 6), so each game's bridge
-can now be turned on once its own bridge page is live.
+can now be turned on once its own bridge page is live. **Every game on
+the site has its bridge on** (1 December 2026, Kelbo's pick "Finish the
+Passport"): Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket and
+Lombard joined Prairie Engine Works, each with its address in
+`passport.html`'s `frame-src`.
 Kelbo's answers are in section 7.
 
 ---
@@ -53,6 +57,7 @@ stamp link and the bridge, section 3).
 | Funded | `https://funded.longlight.games` | Yes | Yes | Link + bridge |
 | Lombard | `https://lombard.longlight.games` | Yes | Yes | Link + bridge |
 | Burn Rate | `https://burnrate.longlight.games` | Yes | Yes | Link + bridge |
+| Bump Stop | `https://bumpstop.longlight.games` | Yes (from 27 Nov) | Yes | Link + bridge |
 | Frontier Lab | `https://frontierlab.longlight.games` | Hidden | Yes | Link + bridge |
 | Hull Down | `https://hulldown.longlight.games` | Hidden | Yes | Link + bridge |
 | Laminar | `https://laminar.longlight.games` | Hidden | Yes | Link + bridge |

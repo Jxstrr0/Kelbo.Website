@@ -1049,6 +1049,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `passport/kit/passport-stamp.html` (its stamp key in a meta tag, so its
   script fingerprint never changes). `check-site.mjs` lets `passport.html`
   add exactly the bridge origins to `frame-src`, and requires each one.
+  Bridges on (1 Dec 2026): all seven games on the site (PEW, Scrapline,
+  Funded, Burn Rate, Bump Stop, Season Ticket, Lombard), listed in the
+  registry in the site's order.
 - Passport badges (PR 4, 25 Nov 2026): the rules are data in
   `passport/badges.json` (types `gamesStamped` with `min` or `all`, `stat`
   with `game`/`stat`/`gte`, `flag` with `game` or `minGames`, `updates`
