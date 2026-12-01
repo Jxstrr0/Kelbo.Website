@@ -1,6 +1,24 @@
 {
   "posts": [
     {
+      "date": "2026-11-29",
+      "title": "Bump Stop is here: build it, break it, race it",
+      "game": "Bump Stop",
+      "body": "Bump Stop is our newest game, and it's now listed on longlight.games. You build an off-road truck, break it on the test track, read the report on what let go and why, then fix it and race it across the northern country of Birchland. Pick a light 4x4, a heavy truck or a side-by-side.\n\nThe career runs from 1985 to 2025. Prep trucks for privateers or enter your own in raids on gravel, lake ice and snow, with night stages, weather that turns mid-stage and rivals who hold grudges. One-day events add a hill climb, a speed trial, a jump-off and a gravel pit derby.\n\nRaid stages play in 3D with a radio co-driver calling the road ahead. On the test loops you can race your own best run or a friend's ghost truck. The game plays offline once you've visited."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Prairie Engine Works: a smoother drag strip and a Passport stamp",
+      "game": "Prairie Engine Works",
+      "body": "On a computer with Full or Ultra graphics, the drag strip could sit at 30 to 45 frames a second, and nothing stepped in to help. Now the game notices when the strip runs slow and eases off a little detail, one step at a time. It puts the detail back when the frame rate recovers, and leaving the strip restores everything. This shares the Frame saver switch in Settings with the garage.\n\nPrairie Engine Works is also the first game to send a stamp to the Longlight Passport. Tap Add to Longlight Passport under Settings › Save. The stamp holds your best engine, best quarter-mile, team seasons and titles, reputation and shops sold. It's numbers only, and there's nothing to stamp until your first dyno pull."
+    },
+    {
+      "date": "2026-11-29",
+      "title": "Season Ticket: a damaged save can't lock the title screen",
+      "game": "Season Ticket",
+      "body": "A save that had been damaged or edited by hand could stop the title screen from working. Reloading just hit the same wall, and the only way out was clearing the site's data.\n\nThat can't happen now. The game checks a saved career more closely before opening it, and treats one it can't show as unreadable. If the title still fails, the next reload opens it once without the saved career. Your save stays stored and is never deleted, and saves from older versions of the game still load."
+    },
+    {
       "date": "2026-11-22",
       "title": "Prairie Engine Works gets you to the garage sooner",
       "game": "Prairie Engine Works",
