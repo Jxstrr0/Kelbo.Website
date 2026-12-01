@@ -178,5 +178,10 @@
     "line": "You can now see your rivals on stage.",
     "title": "v1.39.0.0 - Rivals you can see on stage",
     "at": "2026-11-30T09:05:57.661Z"
+  },
+  "350Chev@v1.76.144.1": {
+    "line": "The career tour now suggests the V6, and Back up appears above Settings.",
+    "title": "v1.76.144.1 - Career tour suggests the V6; Back up shows above Settings (#332)",
+    "at": "2026-12-01T03:15:41.246Z"
   }
 }
