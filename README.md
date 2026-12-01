@@ -50,7 +50,7 @@ from their releases, then publishes the files as they are (see
 | `404.html` | The "page not found" screen GitHub shows for any address that doesn't exist |
 | `.nojekyll` | Tells GitHub Pages to serve the files as-is. Leave it alone |
 | `.github/workflows/` | The robots: `site-check.yml` (checks every pull request), `deploy.yml` (checks again, then puts the site live), `premarket-brief.yml` (the Morning Writer), `postmarket-recap.yml` (the Grader), `brief-lessons.yml` (the Coach), `devlog-draft.yml` (the Devlog Writer) and `release-lines.yml` (the Release Writer), all below |
-| `.github/scripts/` | What they run: `check-site.mjs` (the mistake finder), `sync-releases.mjs` (fills in game versions from their releases), `make-game-pages.mjs` (makes each game's own page, below), `make-feed.mjs` (makes the RSS feed, `feed.xml`, from the devlog and game releases), `premarket-brief.mjs` (asks Claude for the brief), `postmarket-recap.mjs` (asks Claude how the brief did), `brief-lessons.mjs` (Coach), `devlog-draft.mjs` (Devlog Writer), `release-lines.mjs` (Release Writer), `check-before-save.mjs` (runs the mistake finder on a robot's new work before it is saved; if it fails, nothing is saved) and `claude.mjs` (the one-call-to-Claude code those three share) |
+| `.github/scripts/` | What they run: `check-site.mjs` (the mistake finder), `sync-releases.mjs` (fills in game versions from their releases), `make-game-pages.mjs` (makes each game's own page, below), `make-now.mjs` (fills the "Now building" strip from the newest releases once `now.json` is a week old), `make-feed.mjs` (makes the RSS feed, `feed.xml`, from the devlog and game releases), `premarket-brief.mjs` (asks Claude for the brief), `postmarket-recap.mjs` (asks Claude how the brief did), `brief-lessons.mjs` (Coach), `devlog-draft.mjs` (Devlog Writer), `release-lines.mjs` (Release Writer), `check-before-save.mjs` (runs the mistake finder on a robot's new work before it is saved; if it fails, nothing is saved) and `claude.mjs` (the one-call-to-Claude code those three share) |
 
 ## Editing on your phone
 
@@ -306,6 +306,9 @@ you're working on this week (only the first two show). It comes from `now.json`:
 - Every Sunday the Devlog Writer suggests new lines for it from the
   week's game work, in the same pull request as its devlog drafts (see
   below). You can still edit it by hand any time.
+- If nobody touches it for a week, the site fills it by itself from the
+  two newest game releases (each linking to that game's page), so it never
+  sits stale. Edit `now.json` again and your lines come back for a week.
 
 ## The Longlight Passport
 
