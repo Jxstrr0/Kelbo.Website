@@ -1,11 +1,15 @@
 {
   "latest": {
-    "date": "2026-11-30",
-    "time": "2026-11-30T12:35:10.092Z",
-    "headline": "MU up about 3.7% pre-market; Seoul memory surges, Nvidia slips",
-    "tldr": "MU last printed $670.57 (+3.65%) at 7:07 ET after SK Hynix closed +11.44% in Seoul, so I expect a gap up of roughly 1% to 6%, with Nvidia's slide to −2.2% and easing futures as the main risk."
+    "date": "2026-12-01",
+    "time": "2026-12-01T12:35:17.287Z",
+    "headline": "MU near $711 pre-market, above Monday's high; UBS chat at 10:15",
+    "tldr": "MU last printed $710.92 (+2.96%) at 6:10 ET, above Monday's $703.50 high, so I expect a gap up of roughly 0.5% to 5.5% ($694–$728), with ISM at 10:00 ET (9:00 SK) and Micron's UBS chat at 10:15 ET (9:15 SK) as the first tests."
   },
   "months": [
+    {
+      "month": "2026-12",
+      "count": 1
+    },
     {
       "month": "2026-11",
       "count": 22
