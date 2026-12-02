@@ -1478,7 +1478,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   bindings (`EMAIL`, `TO`, `TURNSTILE_SECRET`, `SENDS`); the class needed
   a one-time "new class" migration, already done.
   Workers Logs are on for the Worker (free tier); each refusal logs a
-  short reason only, never what was sent. The logs keep request details,
+  short reason only, never what was sent, and a failed send logs only the
+  kind of error, since the mail service's own words can name the address
+  (2 Dec 2026). Inside another site's frame, `setUpContactForm` swaps the
+  form for a link that opens `contact.html` on its own (2 Dec 2026; GitHub
+  Pages can't send the header that forbids framing). The logs keep request details,
   visitor IPs included, inside Kelbo's Cloudflare account; Claude never
   queries them.
 - **Cloudflare zone rules** (set in the dashboard, free plan, not in the

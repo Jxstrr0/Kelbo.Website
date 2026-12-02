@@ -14,8 +14,14 @@
    How a stamp arrives (PR 2): a game's "Add to Longlight Passport" button
    opens passport.html#stamp=LLP1.... The code is taken out of the address
    bar straight away, before anything else on the page can see it, then
-   unpacked (js/codec.js) and checked (js/validate.js). A game's first stamp
-   is kept and a toast says so. A link for a game that already has a stamp
+   unpacked (js/codec.js) and checked (js/validate.js). A link is never
+   enough on its own to add a game's first stamp: the page asks "Add this
+   stamp?" first, unless the game's bridge (below) brought the same stamp
+   (red-team round, 2 Dec 2026: a stranger's page opened the Passport as a
+   pop-up and filled an empty one with 9 made-up first stamps). A link for
+   a hidden game, or one the site doesn't list, is turned away; such a
+   game's stamp only comes in through its own bridge. A link for a game
+   that already has a stamp
    never replaces it by itself: the page shows both and asks, "Keep mine" or
    "Replace", because a stamp link can come from anyone. A link for a game
    with a bridge waits for that game's bridge to answer first (3 seconds at
@@ -25,7 +31,9 @@
 
    Never inside a frame: if another page has put the Passport in a frame,
    it shows one line and does nothing else, so a page can't hide it and
-   steer a tap onto "Replace" or "Remove all stamps".
+   steer a tap onto "Replace" or "Remove all stamps". The "Add" and
+   "Replace" buttons also ignore taps in the first 0.6 seconds after the
+   question appears, so a tap meant for something else can't land on them.
 
    The bridge (PR 3): for each game whose registry entry has a bridgeUrl,
    js/bridge.js opens that game's bridge page in a hidden frame and collects
@@ -508,22 +516,19 @@
     return niceDate(stamp.updated) + " · version " + stamp.ver;
   }
 
-  // The question before a link replaces a stamp: both stamps side by side,
-  // "Keep mine" (where the focus starts, and what Esc does) or "Replace".
-  // Answers true for Replace. A stamp link can come from anyone, so nothing
-  // already in the Passport is replaced without that tap.
+  // A question about a stamp link: the stamps side by side, a safe button
+  // (where the focus starts, and what Esc does) and the button that acts.
+  // Answers true only for the button that acts. A stamp link can come from
+  // anyone, so nothing goes into the Passport from a link without that tap.
+  // The button that acts ignores taps for its first ASK_ARM_MS, so a tap
+  // aimed at the page underneath can't land on it as the question pops up.
+  var ASK_ARM_MS = 600;
   var asking = false; // a question is on screen
   var skipped = 0; // stamp links that arrived while it was
-  function askReplace(name, old, stamp) {
-    var title = "Replace your " + name + " stamp?";
-    var note = Check.isNewer(stamp, old)
-      ? "The stamp in this link is newer than yours."
-      : Check.isNewer(old, stamp)
-        ? "The stamp in this link is older than yours."
-        : "Both have the same date and version, but they aren't the same stamp.";
-    if (old.updated > todayText()) note += " Yours is dated after today.";
-    note += " Only replace it if the link came from your own game.";
-    var rows = [["Yours", old], ["This link", stamp]];
+  function ask(q) {
+    var title = q.title;
+    var note = q.note;
+    var rows = q.rows;
 
     return new Promise(function (resolve) {
       var box = el("dialog", "pp-ask");
@@ -531,7 +536,7 @@
         // A browser without <dialog>: the plain question box.
         resolve(window.confirm(title + "\n\n" + rows.map(function (r) {
           return r[0] + ": " + stampLine(r[1]) + (r[1].headline ? ", " + r[1].headline : "");
-        }).join("\n") + "\n\n" + note + "\n\nOK replaces it. Cancel keeps yours."));
+        }).join("\n") + "\n\n" + note + "\n\n" + q.confirmLine));
         return;
       }
       var heading = el("h2", "pp-ask__title", title);
@@ -551,8 +556,8 @@
       box.appendChild(list);
       box.appendChild(el("p", "pp-ask__note", note));
       var buttons = el("div", "pp-ask__buttons");
-      var keep = el("button", "pp-ask__button pp-ask__button--keep", "Keep mine");
-      var swap = el("button", "pp-ask__button", "Replace");
+      var keep = el("button", "pp-ask__button pp-ask__button--keep", q.safeLabel);
+      var swap = el("button", "pp-ask__button", q.goLabel);
       keep.type = "button";
       swap.type = "button";
       buttons.appendChild(keep);
@@ -569,17 +574,54 @@
         resolve(replace);
       }
       keep.addEventListener("click", function () { answer(false); });
-      swap.addEventListener("click", function () { answer(true); });
+      var shownAt = 0; // when the question appeared
+      swap.addEventListener("click", function () {
+        if (Date.now() - shownAt < ASK_ARM_MS) return; // too soon to be meant
+        answer(true);
+      });
       box.addEventListener("cancel", function (event) { event.preventDefault(); answer(false); }); // Esc, Back
       box.addEventListener("close", function () { answer(false); });
       document.body.appendChild(box);
       asking = true;
       try {
         box.showModal();
+        shownAt = Date.now();
         keep.focus();
       } catch (e) {
         answer(false);
       }
+    });
+  }
+
+  // Before a link replaces a stamp: "Keep mine" or "Replace".
+  function askReplace(name, old, stamp) {
+    var note = Check.isNewer(stamp, old)
+      ? "The stamp in this link is newer than yours."
+      : Check.isNewer(old, stamp)
+        ? "The stamp in this link is older than yours."
+        : "Both have the same date and version, but they aren't the same stamp.";
+    if (old.updated > todayText()) note += " Yours is dated after today.";
+    note += " Only replace it if the link came from your own game.";
+    return ask({
+      title: "Replace your " + name + " stamp?",
+      rows: [["Yours", old], ["This link", stamp]],
+      note: note,
+      safeLabel: "Keep mine",
+      goLabel: "Replace",
+      confirmLine: "OK replaces it. Cancel keeps yours.",
+    });
+  }
+
+  // Before a link adds a game's first stamp: "Not now" or "Add".
+  function askAdd(name, stamp) {
+    return ask({
+      title: "Add this " + name + " stamp?",
+      rows: [["This link", stamp]],
+      note: "You don't have a " + name + " stamp yet. Only add it if you just pressed " +
+        "\u201cAdd to Longlight Passport\u201d in " + name + ".",
+      safeLabel: "Not now",
+      goLabel: "Add",
+      confirmLine: "OK adds it. Cancel leaves your Passport as it is.",
     });
   }
 
@@ -625,8 +667,29 @@
           store = loadStore();
           var old = store.games[stamp.game];
           if (!old) {
-            keepStamp(stamp, null, name, onSite);
-            return;
+            // A hidden game (or one the site doesn't list) takes no stamp
+            // from a link: its own bridge is the only way in.
+            if (!onSite) {
+              toast("Stamp not added", name + " isn't on the site yet, so a link can't add its stamp.", true);
+              return;
+            }
+            // No stamp yet, and the game's bridge didn't bring this one: a
+            // stranger's page could have sent it, so ask first.
+            return askAdd(name, stamp).then(function (add) {
+              if (!add) {
+                toast("Stamp not added", "Your Passport is as it was.");
+                return;
+              }
+              store = loadStore();
+              if (store.games[stamp.game]) {
+                // Another tab added a stamp for this game meanwhile: leave it be.
+                if (!sameStamp(store.games[stamp.game], stamp)) {
+                  toast("Stamp not added", "A " + name + " stamp arrived in another tab meanwhile. Open the link again to compare them.", true);
+                }
+                return;
+              }
+              keepStamp(stamp, null, name, onSite);
+            });
           }
           if (onSite) showGame(stamp.game);
           if (sameStamp(stamp, old)) {
