@@ -1,4 +1,71 @@
 {
+  "2026-12-02": {
+    "date": "2026-12-02",
+    "time": "2026-12-02T22:46:39.338Z",
+    "summary": "The gap-down call was a hit (−2.46% against a −0.4% to −5.4% range), both resistance zones held on a closing basis after a spike to 759.72, and neither support zone was tested.",
+    "gap": {
+      "call": "Down about 0.4% to 5.4%, centred near −2.90%",
+      "result": "MU opened at 713.55, a gap of −2.46% from the 731.58 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 731.58,
+      "open": 713.55,
+      "high": 759.72,
+      "low": 712.93,
+      "close": 719.51,
+      "open_pct": -2.46,
+      "close_pct": -1.65
+    },
+    "levels": [
+      {
+        "level": "First support $703.50–$707.58 (Monday's high and Tuesday's open)",
+        "result": "The day's low of 712.93 stayed about 0.76% above the top of the zone, so it was never tested.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next support $686.64–$690.46 (Tuesday's low and Monday's close)",
+        "result": "The day's low of 712.93 was more than 3% above this zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $712.42–$720.69 (the Nov 17 close and the Nov 23 high)",
+        "result": "MU traded far through the zone to 759.72 but closed at 719.51, back inside it and below its 720.69 top.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $731.58–$738.30 (Tuesday's close, the gap-fill level, and Tuesday's high)",
+        "result": "MU filled the gap and ran about 2.9% past the top of the zone to 759.72, then closed well below it at 719.51.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology Inc (MU) Stock Price & News - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ?window=1M"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Check out Micron Technology, Inc.'s stock price (MU) in real time",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "Micron Stock Price Forecast. Should You Buy MU?",
+        "url": "https://stockinvest.us/stock/MU"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      }
+    ]
+  },
   "2026-12-01": {
     "date": "2026-12-01",
     "time": "2026-12-01T22:47:04.889Z",
