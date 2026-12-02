@@ -207,8 +207,7 @@ that part, and update it when how something works changes. The short map:
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
   is hidden (see below), and so are
-  Hull Down and Laminar (added 2026-11-26), Prairie Proof Works
-  (added 2026-11-28) and Wrecker (added 2026-11-30), the newest games,
+  Hull Down and Prairie Proof Works (added 2026-11-28), the newest games,
   until they're more built. Bump Stop (added hidden 2026-11-25) went on
   the site on 2026-11-27 (Kelbo), so the site lists seven games.
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
@@ -216,7 +215,8 @@ that part, and update it when how something works changes. The short map:
   still lists six games. Their repos and live games stay up. The Whip was
   deleted (Kelbo, 2026-11-25) and taken off the site entirely, like
   Escapement before it, and so were Outwash (Kelbo, 2026-11-26),
-  Mainline (Kelbo, 2026-11-27) and Crumple (Kelbo, 2026-11-28).
+  Mainline (Kelbo, 2026-11-27), Crumple (Kelbo, 2026-11-28), and
+  Wrecker and Laminar (Kelbo, 2026-12-02).
   Screenshots are `shots` in `assets/shots/` (with `@2x` twins). Status
   names live in `STATUSES` (`main.js`), kept in step with `KNOWN_STATUS` in
   `check-site.mjs`. Notes: "Projects, cards and game pages".
