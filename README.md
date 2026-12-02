@@ -419,23 +419,17 @@ licence, `OFL.txt`, sits beside it), and the `@font-face` lines at the top
 of `style.css` set it up. Each page's `<head>` asks for the file early
 (`rel="preload"`) so the text shows in it sooner.
 
-### The glass look
+### The shop manual look
 
-The header, cards, buttons and pop-ups are frosted glass, like the newer
-iPhone screens: see-through panes that blur what's behind them, with a
-bright edge where the light catches. Three soft blobs of lilac, clay and
-purple sit behind the page so the glass has something to show as you
-scroll. It's all in the **Glass** section of `style.css`, near the bottom:
-`--glass` is how see-through a card is (raise the last number, like
-`0.55`, to make it more solid), and `--glass-blob-1/2/3` are the blobs.
-Each pane also has a lens edge: a thin ring of light, a clay fringe on
-one side and a lilac one on the other, like light splitting at the rim of
-thick glass. The ring moves with the Tilt sky setting on a phone, or the
-mouse on a computer. On Chrome (computers and Android) the edge really
-bends what's behind it, like Apple's glass; Safari on iPhone can't do
-that part yet, so there you get the ring and fringes only.
-Phones with **Reduce transparency** turned on (Settings, Accessibility,
-Display & Text Size) get plain solid cards instead.
+The whole site looks like a repair manual for the games: grid paper behind
+the page, boxes drawn with a solid ink line, square corners, section
+numbers on the menu ("§1 Games") and over the headings ("Section 01"),
+"Fig." numbers on the game cards, and a hard shadow under buttons that
+presses in when you tap. The live sky is "Fig. 1", a framed picture on
+the page. It's all in the **Shop manual** section of `style.css`, near
+the bottom: `--line` is the ruled line (make `2px` thicker or thinner),
+`--plate` is the hard shadow, and `--grid` is the grid paper (the last
+number, like `0.08`, is how strong the lines are; `0` turns them off).
 
 ### Blueprint mode
 

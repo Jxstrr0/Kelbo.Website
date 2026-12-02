@@ -6412,298 +6412,362 @@ html.bp .horizon > .bp-hz {
   }
 }
 
-/* ---------- Glass ----------
-   A frosted-glass look, like the newer iPhone screens: the header, cards,
-   buttons and pop-ups are see-through panes that blur whatever is behind
-   them, with a bright edge where light catches the top-left rim.
-   Behind the page sit three soft blobs of the brand colours (body::before),
-   so the glass has something to show as you scroll.
-   Only browsers that can blur (backdrop-filter) get it; everyone else keeps
-   the solid cards above. Phones set to "Reduce transparency" get solid
-   cards too (the last block here). */
+/* ---------- Shop manual ----------
+   The site's look, since Dec 2026 (it replaced the frosted "Glass" look).
+   Every page reads like a repair manual for the games: grid paper behind
+   everything, boxes drawn with a solid 2px ink line, square corners,
+   section numbers on the menu and headings ("§1 Games", "Section 01"),
+   "Fig." numbers on the game cards and a hard offset shadow under
+   buttons instead of a soft glow. The live sky becomes Fig. 1, a framed
+   plate on the page.
+   It only uses the five brand colours. Change the look here:
+   --line   the ruled lines (2px of the text colour)
+   --plate  the hard shadow under buttons and cards
+   --grid   the faint grid-paper lines behind the page */
 :root,
 :root[data-theme="light"] {
-  --glass: rgba(255, 255, 255, 0.55);        /* the pane itself */
-  --glass-line: rgba(123, 63, 196, 0.16);    /* its outline, faintly purple */
-  --glass-rim: rgba(255, 255, 255, 0.95);    /* light catching the top-left edge */
-  --glass-rim-low: rgba(255, 255, 255, 0.45);/* and, fainter, the bottom-right */
-  --glass-drop: 0 10px 30px rgba(76, 40, 130, 0.12);
-  --glass-blob-1: rgba(180, 140, 232, 0.38); /* lilac */
-  --glass-blob-2: rgba(217, 119, 87, 0.22);  /* clay */
-  --glass-blob-3: rgba(123, 63, 196, 0.2);   /* purple */
-  --glass-warm: rgba(217, 119, 87, 0.3);     /* the lens edge: clay fringe one side... */
-  --glass-cool: rgba(180, 140, 232, 0.45);   /* ...lilac the other */
-  --glass-band: rgba(123, 63, 196, 0.14);    /* the darker band just inside the rim */
+  --radius: 0;
+  --line: 2px solid var(--ink);
+  --plate: 4px 4px 0 var(--ink);
+  --grid: rgba(123, 63, 196, 0.08);
+  --card: var(--ll-ivory);
+  --shadow: none;
+  --shadow-lift: var(--plate);
 }
 
 :root[data-theme="dark"] {
-  --glass: rgba(31, 30, 27, 0.52);
-  --glass-line: rgba(180, 140, 232, 0.2);
-  --glass-rim: rgba(250, 249, 245, 0.2);
-  --glass-rim-low: rgba(250, 249, 245, 0.06);
-  --glass-drop: 0 14px 36px rgba(0, 0, 0, 0.5);
-  --glass-blob-1: rgba(123, 63, 196, 0.32);
-  --glass-blob-2: rgba(217, 119, 87, 0.12);
-  --glass-blob-3: rgba(180, 140, 232, 0.14);
-  --glass-warm: rgba(217, 119, 87, 0.22);
-  --glass-cool: rgba(180, 140, 232, 0.3);
-  --glass-band: rgba(0, 0, 0, 0.35);
+  --grid: rgba(180, 140, 232, 0.07);
+  --card: var(--ll-slate);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --glass: rgba(31, 30, 27, 0.52);
-    --glass-line: rgba(180, 140, 232, 0.2);
-    --glass-rim: rgba(250, 249, 245, 0.2);
-    --glass-rim-low: rgba(250, 249, 245, 0.06);
-    --glass-drop: 0 14px 36px rgba(0, 0, 0, 0.5);
-    --glass-blob-1: rgba(123, 63, 196, 0.32);
-    --glass-blob-2: rgba(217, 119, 87, 0.12);
-    --glass-blob-3: rgba(180, 140, 232, 0.14);
-    --glass-warm: rgba(217, 119, 87, 0.22);
-    --glass-cool: rgba(180, 140, 232, 0.3);
-    --glass-band: rgba(0, 0, 0, 0.35);
+    --grid: rgba(180, 140, 232, 0.07);
+    --card: var(--ll-slate);
   }
 }
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  /* The colour blobs behind everything. They stay still while the page
-     scrolls past, so each card's tint shifts as it moves. */
-  body {
-    background: transparent; /* <html> paints the page colour underneath */
+/* The sky's own text colours, saved before the header and page heads swap
+   them for ink below, so the live sky (Fig. 1) can put them back. */
+:root {
+  --fig-ink: var(--sky-ink);
+  --fig-muted: var(--sky-muted);
+  --fig-line: var(--logo-line);
+}
+
+/* Grid paper. It's fixed, so the page scrolls over it like a sheet. */
+html {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+
+body {
+  background: transparent;
+}
+
+/* ----- Header: a paper strip ruled off underneath ----- */
+.site-header,
+.hero,
+.page-head,
+.site-footer {
+  --sky-ink: var(--ink);
+  --sky-muted: var(--muted);
+  --logo-line: var(--secondary);
+}
+
+.site-header {
+  background: var(--bg);
+  border-bottom: var(--line);
+}
+
+/* "§1 Games", "§2 Trading"... a section number in clay before each link */
+.nav {
+  counter-reset: nav;
+}
+
+.nav li {
+  counter-increment: nav;
+}
+
+.nav a {
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+.nav a::before {
+  content: "§" counter(nav);
+  margin-right: 0.2em;
+  color: var(--accent-ink);
+}
+
+.nav a:hover {
+  background: var(--surface);
+}
+
+.nav a[aria-current="page"] {
+  background: none;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* On a phone the header only just fits, so the menu goes back to the
+   plain links (no numbers, no capitals) or it would drop to a second row. */
+@container site-header (max-width: 40rem) {
+  .nav a {
+    text-transform: none;
+    letter-spacing: normal;
+    font-size: 0.85rem;
   }
-
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(42vmax 42vmax at 10% 22%, var(--glass-blob-1), transparent 70%),
-      radial-gradient(38vmax 38vmax at 92% 46%, var(--glass-blob-2), transparent 70%),
-      radial-gradient(46vmax 46vmax at 34% 96%, var(--glass-blob-3), transparent 70%);
-  }
-
-  /* The header: the sky colour, a little see-through, so the page blurs
-     behind it as it scrolls under. Over the hero it looks the same as before.
-     88% (not less) keeps the ivory menu text readable over the light page. */
-  .site-header {
-    background: color-mix(in srgb, var(--sky) 88%, transparent);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
-    box-shadow: inset 0 -1px 0 rgba(250, 249, 245, 0.16);
-  }
-
-  /* The lens edge (every browser). Real glass is thickest at the rim, so
-     each pane gets: a 1px bright rim top-left, a clay fringe just inside
-     it and a lilac fringe bottom-right (light splits into colours at a
-     curved edge), and a soft darker band all round for the thickness.
-     The fringes and the ring of light (the conic border below) slide with
-     --tilt-x/--tilt-y, so the edge moves like a reflection when the phone
-     tilts (Tilt sky) or the mouse moves. */
-  :root {
-    --pane-edge:
-      inset 1px 1px 0 var(--glass-rim),
-      inset -1px -1px 0 var(--glass-rim-low),
-      inset calc(2.5px + var(--tilt-x, 0) * 1.5px) calc(2.5px + var(--tilt-y, 0) * 1.5px) 0 -1px var(--glass-warm),
-      inset calc(-2.5px + var(--tilt-x, 0) * 1.5px) calc(-2.5px + var(--tilt-y, 0) * 1.5px) 0 -1px var(--glass-cool),
-      inset 0 0 14px -5px var(--glass-band);
-    --pane-ring: conic-gradient(
-      from calc(200deg + var(--tilt-x, 0) * 50deg + var(--tilt-y, 0) * -30deg),
-      var(--glass-line) 0deg,
-      var(--glass-cool) 40deg,
-      var(--glass-line) 95deg,
-      var(--glass-rim) 135deg,
-      var(--glass-warm) 165deg,
-      var(--glass-line) 220deg,
-      var(--glass-cool) 290deg,
-      var(--glass-line) 360deg
-    );
-  }
-
-  /* Cards and boxes */
-  .continue__card,
-  .project,
-  .news,
-  .studio-card--devlog,
-  .facts li,
-  .post,
-  .press-game,
-  .contact-form input[type="text"],
-  .contact-form input[type="email"],
-  .contact-form textarea {
-    background: var(--glass);
-    border-color: var(--glass-line);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
-    box-shadow: var(--pane-edge), var(--glass-drop);
-  }
-
-  /* The ring of light: a 1px overlay of the conic gradient, masked to the
-     border strip, painted over the pane's own border. (The studio row's
-     devlog card only gets the inset fringes above.) */
-  .continue__card,
-  .project,
-  .news,
-  .facts li,
-  .press-game {
-    position: relative;
-  }
-
-  .continue__card::after,
-  .project::after,
-  .news::after,
-  .facts li::after,
-  .press-game::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    padding: 1px;
-    border-radius: inherit;
-    background: var(--pane-ring);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .post {
-    border-left-color: var(--accent); /* keep the clay stripe */
-  }
-
-  .project:hover,
-  .project:focus-within,
-  .studio-card--devlog:hover {
-    box-shadow: var(--pane-edge), var(--shadow-lift);
-  }
-
-  /* The real lens bend. main.js adds data-lens on browsers that can run
-     an SVG filter behind a pane (Chrome, on computers and Android) and
-     puts the #glass-lens filter in the page: it finds the pane's edges,
-     bends what's behind them inward like thick glass, then frosts. Safari
-     can't do this yet, so iPhones keep the plain frost above. */
-  :root[data-lens] .continue__card,
-  :root[data-lens] .project,
-  :root[data-lens] .news,
-  :root[data-lens] .studio-card--devlog,
-  :root[data-lens] .post,
-  :root[data-lens] .press-game,
-  :root[data-lens] .horizon__tip,
-  :root[data-lens] .badge-toast {
-    -webkit-backdrop-filter: url(#glass-lens);
-    backdrop-filter: url(#glass-lens);
-  }
-
-  /* Round glass buttons: the filters, the ☀/☾ button, and the outline
-     buttons on the purple sky. */
-  .filters button:not([aria-pressed="true"]) {
-    background: var(--glass);
-    border-color: var(--glass-line);
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
-    box-shadow: var(--pane-edge);
-  }
-
-  .theme-toggle,
-  .hero .button--ghost,
-  .page-head .button--ghost {
-    background: rgba(250, 249, 245, 0.1);
-    border-color: rgba(250, 249, 245, 0.32);
-    box-shadow: inset 1px 1px 0 rgba(250, 249, 245, 0.4), inset -1px -1px 0 rgba(250, 249, 245, 0.1);
-  }
-
-  /* (No blur of their own: the ☀/☾ button sits in the glass header, and a
-     blur inside a blur stops the header's from working in Chrome.) */
-
-  .theme-toggle:hover,
-  .hero .button--ghost:hover,
-  .page-head .button--ghost:hover {
-    background: rgba(250, 249, 245, 0.2);
-  }
-
-  /* Pop-ups: the sky's tap tip and the "Badge earned" note are smoked glass */
-  .horizon__tip,
-  .badge-toast {
-    background: rgba(20, 20, 19, 0.58);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    backdrop-filter: blur(16px) saturate(180%);
-    box-shadow:
-      inset 1px 1px 0 rgba(250, 249, 245, 0.22),
-      inset -1px -1px 0 rgba(250, 249, 245, 0.06),
-      0 10px 30px rgba(0, 0, 0, 0.3);
+  .nav a::before {
+    content: none;
   }
 }
 
-/* Solid clay buttons get a glossy top and the same bright rim (every
-   browser; it's only a shine over the clay). */
+.theme-toggle {
+  border-radius: 0;
+  border: var(--line);
+  background: var(--bg);
+}
+
+/* ----- Hero and page heads: words on paper, the sky as Fig. 1 ----- */
+.hero,
+.page-head {
+  background: transparent;
+}
+
+.eyebrow {
+  color: var(--accent-ink);
+}
+
+/* The sky itself: a framed plate with its own colours back. */
+.horizon {
+  --sky-ink: var(--fig-ink);
+  --sky-muted: var(--fig-muted);
+  --logo-line: var(--fig-line);
+  background: var(--sky);
+  border: var(--line);
+  overflow: hidden; /* the ground and line stop at the frame */
+  transition: background-color 600ms var(--ease);
+}
+
+/* Keep the words under the line off the frame's edge */
+.horizon__readout {
+  padding-inline: 0.75rem;
+}
+
+/* Its caption, under the frame */
+.hero__stage::after,
+.page-head .horizon + *::before {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero__stage::after {
+  content: "Fig. 1 \2014  The live sky over Saskatoon, right now";
+}
+
+/* The ticker under the sky: a row of ruled boxes on paper */
+.ticker {
+  background: transparent;
+  border-top: 0;
+  margin-top: 0.75rem;
+}
+
+.ticker .now__item,
+.ticker__chip {
+  border: var(--line);
+  border-radius: 0;
+  background: var(--bg);
+}
+
+/* ----- Buttons: square, inked, with a hard shadow that presses in ----- */
+.button {
+  border-radius: 0;
+  border: var(--line);
+  box-shadow: var(--plate);
+  transition: transform 120ms var(--ease), box-shadow 120ms var(--ease), background-color 200ms;
+}
+
+.button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.button:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
 .button--play,
 .button--start,
 .button--send {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%);
-  box-shadow:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.5),
-    inset -1px -1px 0 rgba(20, 20, 19, 0.12),
-    0 4px 14px rgba(217, 119, 87, 0.28);
+  background-image: none;
+  box-shadow: var(--plate);
 }
 
-/* "Reduce transparency" (iPhone: Settings > Accessibility > Display &
-   Text Size) turns the glass back into solid cards. */
-@media (prefers-reduced-transparency: reduce) {
-  body {
-    background: var(--bg);
-  }
+.button--ghost,
+.hero .button--ghost,
+.page-head .button--ghost {
+  background: var(--bg);
+  color: var(--ink);
+}
 
-  body::before {
-    display: none;
-  }
+.button--ghost:hover {
+  background: var(--surface);
+}
 
-  .site-header {
-    background: var(--sky);
-  }
+/* ----- Section headings: "SECTION 01" above, a full ruled line under ----- */
+main {
+  counter-reset: sec;
+}
 
-  .continue__card,
-  .project,
-  .news,
-  .studio-card--devlog,
-  .facts li,
-  .post,
-  .press-game,
-  .contact-form input[type="text"],
-  .contact-form input[type="email"],
-  .contact-form textarea,
-  .filters button:not([aria-pressed="true"]) {
-    background: var(--card);
-    border-color: var(--rule);
-    box-shadow: var(--shadow);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+.section h2:not(.visually-hidden, .sheet__name) {
+  counter-increment: sec;
+}
 
-  .post {
-    border-left-color: var(--accent);
-  }
+.section h2:not(.visually-hidden, .sheet__name)::before {
+  content: "Section " counter(sec, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
 
-  .filters button:not([aria-pressed="true"]) {
-    box-shadow: none;
-  }
+.section h2:not(.visually-hidden, .sheet__name)::after {
+  width: 100%;
+  min-width: 12rem;
+  height: 2px;
+  background: var(--ink);
+  box-shadow: none;
+}
 
-  .continue__card::after,
-  .project::after,
-  .news::after,
-  .facts li::after,
-  .press-game::after {
-    display: none;
-  }
+/* ----- Boxes: cards, the spotlight, dialogs ----- */
+.project,
+.spotlight,
+.studio-card,
+.continue__card,
+.news,
+.facts li,
+.post,
+.press-game,
+.sheet-dialog {
+  border: var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
 
-  .horizon__tip,
-  .badge-toast {
-    background: var(--ll-slate);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+.project:focus-within,
+.studio-card:focus-visible {
+  border-color: var(--ink);
+}
+
+@media (hover: hover) {
+  .project:hover,
+  .studio-card:hover {
+    border-color: var(--ink);
+    box-shadow: var(--plate);
+    transform: translate(-2px, -2px);
   }
+}
+
+/* The cover sits behind a ruled line, like a photo plate */
+.project__cover,
+.spotlight__cover,
+.studio-card__cover {
+  border-bottom: var(--line);
+}
+
+.spotlight__cover {
+  border-bottom: 0;
+  border-right: var(--line);
+}
+
+/* "Fig. 1.1", "Fig. 1.2"... over each card's title */
+.project-list {
+  counter-reset: fig;
+}
+
+.project {
+  counter-increment: fig;
+}
+
+.project__body::before {
+  content: "Fig. " counter(fig);
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* Status: a square stamp instead of a pill */
+.project__status,
+.spotlight__chip {
+  border-radius: 0;
+  border: 1.5px solid currentColor;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Version line: reads like a row in a spec table */
+.project__version {
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--muted);
+}
+
+/* The spotlight: paper like the rest in daylight */
+.spotlight {
+  --spot-bg: var(--card);
+  --spot-ink: var(--ink);
+  --spot-body: var(--muted);
+}
+
+.spotlight__version {
+  color: var(--secondary);
+}
+
+/* Filters and chips: square */
+.filters button {
+  border: var(--line);
+  border-radius: 0;
+  background: var(--bg);
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+/* ----- Footer: the back page, ruled off with a double line ----- */
+.site-footer {
+  background: var(--bg);
+  border-top: 6px double var(--ink);
+}
+
+/* Blueprint mode draws everything in its own line colour, so the clay
+   section numbers and the grey caption follow it there. */
+html.bp .nav a::before,
+html.bp .hero__stage::after {
+  color: inherit;
+}
+
+/* Pop-ups over the sky stay solid slate */
+.horizon__tip,
+.badge-toast {
+  border-radius: 0;
+  background: var(--ll-slate);
 }
 
 /* ---------- Motion ---------- */
@@ -7371,7 +7435,7 @@ html.bp .horizon > .bp-hz {
     animation: logo-ray 900ms cubic-bezier(0.22, 1, 0.36, 1) 1390ms backwards;
   }
 
-  /* The header is frosted glass, which the browser redraws whole for every
+  /* The browser redraws the sticky header whole for every
      change inside it, so its logo rises and then holds still; the footer's
      big logo keeps breathing. */
   .site-header .logo__glow,

@@ -577,31 +577,23 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
     (`.party__dog.lost__dog`) beside "Wrecked." (it said "Lost?" until the
     crash test, Nov 2026). It is plain HTML so it shows
     with no script; a change to his markings goes in both files.
-- Glass (2026-10-30): the "Glass" section of `style.css` (just before
-  Motion) turns the header, cards (`.continue__card`, `.project`,
-  `.news`, `.studio-card--devlog`, `.facts li`, `.post`, `.press-game`, the
-  contact fields), the filter buttons and the sky tip/badge toast into
-  frosted panes (`--glass`, `--glass-line`, `--glass-rim` light/dark tokens;
-  `backdrop-filter` blur + saturate; inset top-left rim). `body::before` is
-  a fixed layer of three palette blobs (`--glass-blob-1/2/3`), so `body` is
-  transparent there and `<html>` paints `--bg`. All inside
-  `@supports (backdrop-filter)`; `prefers-reduced-transparency: reduce`
-  restores solid cards. Clay buttons get a gloss and rim everywhere. Don't
-  give an element inside the glass header its own `backdrop-filter`: a
-  blur inside a blur is unreliable in Chrome. Lens edge: `--pane-edge`
-  (inset shadows: rim, clay and lilac fringes offset by `--tilt-x/y`,
-  dark band) and `--pane-ring` (a conic gradient drawn by a masked 1px
-  `::after` on the panes that have a free pseudo-element).
-  `setPageTilt` copies the sky's `--tilt-x/y` onto
-  `<html>` so the edges follow tilt and mouse. `setUpLens` (main.js)
-  adds the `#glass-lens` SVG filter (SourceAlpha → blur → offset
-  differences → displacement map, then frost and saturate) and
-  `data-lens` on `<html>` only where `CSS.supports("backdrop-filter",
-  "url(#x)")` and not Firefox; `:root[data-lens]` panes use
-  `backdrop-filter: url(#glass-lens)`. Safari never gets it. The sticky
-  `.site-header` keeps the plain frost everywhere: the lens re-filters the
-  whole pane whenever anything inside it moves (the breathing logo), which
-  made taps slow (2026-11-14).
+- Shop manual (2026-12, replaced the frosted Glass look of 2026-10-30):
+  the "Shop manual" section of `style.css` (just before Motion). Tokens:
+  `--line` (2px solid `--ink`), `--plate` (4px hard offset shadow),
+  `--grid` (grid-paper lines on `<html>`, fixed; `body` is transparent),
+  `--radius: 0`, `--card` = the page colour, `--shadow` none. The header,
+  `.hero`, `.page-head` and footer swap `--sky-ink`/`--sky-muted`/
+  `--logo-line` for ink, muted and `--secondary` (paper, not purple);
+  `.horizon` puts them back from `--fig-ink`/`--fig-muted`/`--fig-line`
+  (saved on `:root`) and paints `--sky` itself inside a ruled frame
+  (`overflow: hidden`, so the full-bleed ground stops at the frame).
+  Captions and numbers are CSS counters: `§n` before each `.nav` link
+  (dropped under a 40rem header container, where the header only just
+  fits), "Section 01" over each `.section h2` (not `.sheet__name`),
+  "Fig. n" over each `.project__body`, and "Fig. 1" under the home
+  `.hero__stage`. Buttons are square with `--plate` that presses in on
+  `:active`. `setUpLens` and `#glass-lens` were removed; `setPageTilt`
+  still sets `--tilt-x/y`.
 - Tilt sky: `setUpMotion` (home hero `[data-motion-switch]`, shown only
   with `pointer: coarse` and DeviceOrientationEvent; iPhone
   `requestPermission` after the tap; choice in `localStorage["kelbo.motion"]`,
@@ -729,7 +721,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 
 - Blueprint mode (home page only, Nov 2026, Kelbo's idea #2):
   `setUpBlueprint` in `main.js` and the "Blueprint mode" section of
-  `style.css` (just before Glass). The `.bp-toggle` button in the bottom
+  `style.css` (just before Shop manual). The `.bp-toggle` button in the bottom
   corner, or the B key (not while typing or with a dialog open), puts
   `bp` on `<html>`; the choice is saved as `kelbo.blueprint` ("on").
   The look is all CSS: one rule strips fills, shadows and filters from
