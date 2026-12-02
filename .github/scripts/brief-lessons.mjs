@@ -24,7 +24,7 @@
 
 import { existsSync } from "node:fs";
 import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
-import { askClaude, logCost, readJson, skDate, oneLine, noTags, asJson, hasLink, badAnswerNote, DRY_RUN } from "./claude.mjs";
+import { askClaude, logCost, readJson, skDate, oneLine, noTags, asJson, hasLink, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
 const MODEL = "claude-fable-5-2"; // the top model, like the brief (Opus 5.5 until Nov 24, 2026); effort high is askClaude's default
 const WINDOW_DAYS = 28; // how far back to read report cards
@@ -162,20 +162,21 @@ const lessons = [];
 let active = 0;
 for (const [i, raw] of answer.lessons.entries()) {
   const label = `Lesson ${i + 1}`;
-  const textOk = typeof raw?.text === "string" ? raw.text.replace(/\s+/g, " ").trim() : "";
+  // plainText (claude.mjs): no markup in a lesson. Later briefs read them too.
+  const textOk = typeof raw?.text === "string" ? plainText(raw.text).replace(/\s+/g, " ").trim() : "";
   if (textOk.length < 10 || textOk.length > 300) { console.warn(`${label} dropped: its text is missing or too long.`); continue; }
   // A dollar figure means a price, and lessons never carry prices.
   if (/\$\s?\d/.test(textOk)) { console.warn(`${label} dropped: it names a price.`); continue; }
   // A lesson is about how the brief works, so it never needs a web address.
   if (hasLink(textOk)) { console.warn(`${label} dropped: it holds a web address.`); continue; }
   let status = STATUSES.includes(raw.status) ? raw.status : null;
-  if (!status) { console.warn(`${label} dropped: status "${oneLine(raw.status, 40)}" isn't new, kept or retired.`); continue; }
+  if (!status) { console.warn(`${label} dropped: its status isn't new, kept or retired.`); continue; }
   if (status === "kept" && !previousActive.length) status = "new"; // nothing to keep yet
-  const count = typeof raw.evidence?.count === "string" ? oneLine(raw.evidence.count, 160) : "";
+  const count = typeof raw.evidence?.count === "string" ? oneLine(plainText(raw.evidence.count), 160) : "";
   const all = Array.isArray(raw.evidence?.dates) ? raw.evidence.dates.map(String) : [];
   const good = [...new Set(all.filter((d) => realDates.has(d)))].sort();
   const bad = all.filter((d) => !realDates.has(d));
-  if (bad.length) console.warn(`${label}: dropped ${bad.length} evidence date(s) that aren't report cards: ${bad.slice(0, 5).map((d) => oneLine(d, 12)).join(", ")}`);
+  if (bad.length) console.warn(`${label}: dropped ${bad.length} evidence date(s) that aren't report cards.`);
   if (!count || !good.length) { console.warn(`${label} dropped: its evidence needs a count and at least one real card date.`); continue; }
   if (status !== "retired") {
     if (active >= MAX_ACTIVE) { console.warn(`${label} dropped: already ${MAX_ACTIVE} active lessons.`); continue; }

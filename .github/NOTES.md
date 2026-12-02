@@ -1409,6 +1409,37 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
     (`pickSources`). All four web robots use it (Morning Writer, Grader,
     Forecaster, Scorekeeper). `hasLink(text)` makes the Coach drop a lesson
     holding a web address, and the Morning Writer skip one.
+  - **A cited page can't waste a run** (round of 2 December 2026). A page's
+    own address and title are written by whoever runs the page, so
+    `pickSources` leaves out a source whose address would trip the privacy
+    scan (`tripsPrivacy`, the same shapes as the Site check:
+    `privacy-shapes.mjs`, which `check-site.mjs` imports too) and swaps a
+    title that would for the site's name. Before, one such page made the
+    check before saving throw the paid run away. Kept addresses are saved
+    in standard form (`new URL().href`, so quotes and angle brackets are
+    %-codes); the Morning Writer's inline citations go through
+    `pickSources` as well. The log gets counts only. The check itself is
+    unchanged and as strict on the robot's own words.
+  - **No markup in saved text.** `plainText` / `noMarkup` in `claude.mjs`
+    take out anything shaped like a tag or a hidden comment (a lone `<` or
+    `>` before a space or a number, "MU > 230", stays). Every robot runs its
+    saved text through it: each script's `clean`/text helper, the Grader's
+    whole card, the Morning Writer's brief (before its own `<small>`
+    footer is added), page titles in `pickSources`. The pages show robot
+    text as plain text anyway; this keeps the repo and the site free of it.
+  - **Page size.** Every `web_fetch` tool has `max_content_tokens:
+    PAGE_TOKENS` (10,000, `claude.mjs`), so one huge page can't run up the
+    bill. It can only lower a run's cost.
+  - **The key only goes to api.anthropic.com.** `batchApi` refuses any
+    other address. The batch's `results_url` comes from the API's reply,
+    so it is checked first; if it names anywhere else, the results are read
+    from the batch's own address (`/v1/messages/batches/<id>/results`)
+    instead, so the run isn't wasted either.
+  - **The run log gets no dropped model text.** A line, lesson, post or
+    date the script throws away is logged by reason only (Release Writer,
+    Coach, Devlog Writer); the Morning Writer logs its headline's length,
+    not the headline. The Devlog Writer's pull request shows each draft
+    inside a `~~~~text` box, so no link, picture or heading in it renders.
   - **Check before save.** The six robots that commit to `main` (all but
     the Devlog Writer, whose pull request gets the Site check anyway) run
     `check-before-save.mjs` between writing and committing. It runs
@@ -1555,7 +1586,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   errors on a dollar amount within 30 characters of a money word
   (`MONEY_WORDS`: made, lost, profit, account, risked...), a count of
   contracts or shares, and "account size/balance"; a bare price level
-  ("$230") is allowed. False alarm: reword, or widen the rule there. The
+  ("$230") is allowed. False alarm: reword, or widen the rule there (the
+  patterns are in `.github/scripts/privacy-shapes.mjs` since 2 December
+  2026, shared with the robots' source filter). The
   human rules it backs up are the "Privacy" section of `CLAUDE.md`.
 - **Wider since 20 November 2026** (a stress test planted 129 made-up
   mistakes in a scratch copy; the check caught 44, now 101, with no false

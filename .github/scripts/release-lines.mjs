@@ -20,7 +20,7 @@
 // =====================================================================
 
 import { readFile, writeFile } from "node:fs/promises";
-import { askClaude, logCost, readJson, setOutput, oneLine, asJson, badAnswerNote, DRY_RUN } from "./claude.mjs";
+import { askClaude, logCost, readJson, setOutput, oneLine, asJson, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
 const MODEL = "claude-sonnet-5-5";
 const FILE = "release-lines.json";
@@ -77,9 +77,10 @@ for (const p of projects) {
   const key = `${name}@${tag}`;
   if (saved[key]) { console.log(`${p.title}: ${key} already has a line.`); continue; }
   const notes = String(release.body || "").replace(/<!--[\s\S]*?-->/g, "").trim();
-  // The release title is kept on one line: it is printed in the run log
-  // and saved in release-lines.json (see oneLine in claude.mjs).
-  const title = oneLine(release.name || tag, 200);
+  // The release title is kept on one line, with no markup: it is printed
+  // in the run log and saved in release-lines.json (oneLine and plainText
+  // in claude.mjs).
+  const title = plainText(oneLine(release.name || tag, 200));
   fresh.push({ key, game: p.title, title, notes: notes.length > NOTES_CHARS ? notes.slice(0, NOTES_CHARS) + " …" : notes });
   console.log(`${p.title}: ${key} is new ("${title}").`);
 }
@@ -121,10 +122,13 @@ if (!answer || typeof answer.lines !== "object" || !answer.lines) {
 /* ---------- Check each line, then save the good ones ---------- */
 const added = {};
 for (const r of fresh) {
-  const line = typeof answer.lines[r.key] === "string" ? answer.lines[r.key].replace(/\s+/g, " ").trim() : "";
+  // plainText (claude.mjs): no markup in a line.
+  const line = typeof answer.lines[r.key] === "string" ? plainText(answer.lines[r.key]).replace(/\s+/g, " ").trim() : "";
   if (!line) { console.warn(`${r.key}: no line came back; the card keeps the release title for now.`); continue; }
-  if (line.length > MAX_LINE) { console.warn(`${r.key}: "${line}" is over ${MAX_LINE} characters, dropped.`); continue; }
-  if (/\bv?\d+\.\d+/i.test(line)) { console.warn(`${r.key}: "${line}" has a version number, dropped.`); continue; }
+  // A dropped line never reaches the site, so it isn't printed either:
+  // the run log is public. Only why it was dropped.
+  if (line.length > MAX_LINE) { console.warn(`${r.key}: the line is over ${MAX_LINE} characters (${line.length}), dropped.`); continue; }
+  if (/\bv?\d+\.\d+/i.test(line)) { console.warn(`${r.key}: the line has a version number, dropped.`); continue; }
   added[r.key] = { line, title: r.title, at: new Date().toISOString() };
   console.log(`${r.key}: "${r.title}"  →  "${line}"`);
 }

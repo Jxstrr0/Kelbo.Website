@@ -18,6 +18,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { privacyShapes, MINE, MONEY } from "./privacy-shapes.mjs";
 
 // List prices in US dollars per million tokens, for the cost line in the
 // run log (the Anthropic console has the real bill). Cache reads are the
@@ -179,6 +180,35 @@ export const asJson = (value, indent) => JSON.stringify(value, null, indent).rep
 // the text came from somewhere it shouldn't have.
 export const hasLink = (text) => /https?:\/\/|\bwww\.[a-z0-9-]+\./i.test(String(text ?? ""));
 
+// NO MARKUP IN SAVED TEXT
+// The pages show robot text as plain text, so a tag a web page talked a
+// robot into writing can't run. But it would still sit in the repo and
+// read oddly on the site. So before saving, every piece of robot text
+// loses anything shaped like a tag or a hidden comment. A lone "<" or ">"
+// with a space or a number after it ("MU > 230", "< 2%") is kept; a "<"
+// that could still open a tag is taken out.
+//   plainText("hi <b>there</b>")  -> "hi there"
+//   noMarkup(entry)               -> the same entry, every string cleaned
+//                                    (lists and objects all the way down)
+export const plainText = (value) =>
+  String(value ?? "")
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, "")
+    .replace(/<\/?[a-z!?][^<>]*>/gi, "")
+    .replace(/<(?=[a-z\/!?])/gi, "");
+export const noMarkup = (value) => {
+  if (typeof value === "string") return plainText(value);
+  if (Array.isArray(value)) return value.map(noMarkup);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, noMarkup(v)]));
+  return value;
+};
+
+// True when text would trip the Site check's privacy scan (the same shapes:
+// privacy-shapes.mjs). Used on a web page's own address and title, which
+// the robot didn't write: see pickSources.
+const SOURCE_SHAPES = [...privacyShapes(), ...MINE, ...MONEY];
+export const tripsPrivacy = (text) =>
+  SOURCE_SHAPES.some(({ re, ok }) => [...String(text ?? "").matchAll(re)].some((m) => !(ok && ok(m[0]))));
+
 /* =====================================================================
    WITH WEB SEARCH (the Forecaster and the Scorekeeper)
    ---------------------------------------------------------------------
@@ -189,6 +219,12 @@ export const hasLink = (text) => /https?:\/\/|\bwww\.[a-z0-9-]+\./i.test(String(
    Searches cost US$10 per 1,000 on top of the tokens.
    ===================================================================== */
 const SEARCH_PRICE = 0.01; // US$ per web search
+
+// The most of one opened page a robot reads, in tokens (web_fetch's
+// max_content_tokens). A normal news or quote page is well under it; a
+// huge page (or one padded on purpose) is cut here instead of filling the
+// run with tokens that are paid for. Every web robot uses it.
+export const PAGE_TOKENS = 10000;
 
 // One request, with the same 4 tries as askClaude.
 async function send(body) {
@@ -238,7 +274,7 @@ export async function askClaudeWeb({ model, system, user, maxTokens = 32000, eff
   };
   const tools = [
     { type: "web_search_20260209", name: "web_search", max_uses: maxSearches },
-    { type: "web_fetch_20260209", name: "web_fetch", max_uses: maxFetches },
+    { type: "web_fetch_20260209", name: "web_fetch", max_uses: maxFetches, max_content_tokens: PAGE_TOKENS },
   ];
   const textOf = (list) => list.filter((b) => b.type === "text").map((b) => b.text).join("");
 
@@ -350,8 +386,19 @@ function saveAndStop(b, state) {
   process.exit(0);
 }
 
+// True only for an https address on api.anthropic.com itself.
+const onAnthropic = (url) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === "api.anthropic.com" && !u.username && !u.password && (u.port === "" || u.port === "443");
+  } catch {
+    return false;
+  }
+};
+
 // One GET or POST to the Batches API, with the same 4 tries as send().
 async function batchApi(url, body) {
+  if (!onAnthropic(url)) throw new Error("Refused to send the key to an address that isn't api.anthropic.com.");
   for (let attempt = 1; ; attempt++) {
     let res;
     let why;
@@ -396,7 +443,16 @@ async function sendBatch(body, b, state) {
       if (n && n % 10 === 0) console.log(`Still waiting on the batch (${n} minutes).`);
       await sleep(BATCH_CHECK_MS);
     }
-    const lines = (await (await batchApi(info.results_url)).text()).split("\n").filter(Boolean);
+    // The key only ever goes to Anthropic's own address. The results
+    // address comes from the API's reply, so it is checked first; if it
+    // names anywhere else, the results are read from the batch's own
+    // fixed address instead (the run's money isn't wasted either way).
+    let resultsAt = info.results_url;
+    if (!onAnthropic(resultsAt)) {
+      console.warn("The batch's results address isn't on api.anthropic.com; reading the results from the usual address instead.");
+      resultsAt = `${API}/${encodeURIComponent(state.batchId)}/results`;
+    }
+    const lines = (await (await batchApi(resultsAt)).text()).split("\n").filter(Boolean);
     const result = lines.map((l) => JSON.parse(l))[0]?.result;
     state.batchId = null; // this one is used up
     if (result?.type === "succeeded") return result.message;
@@ -500,21 +556,44 @@ const siteOf = (url) => {
 // From the model's list [{ title, url }], keeps only https links that are
 // in `pages` (from resultPages), at most `max`, without repeats. Each
 // one's title is the page's own (or the site's name), never the model's.
+// A page's own address and title are written by whoever runs that page,
+// so two more checks, and the log only gets counts:
+//   - the address is saved in its standard form (quotes and angle
+//     brackets written as %-codes) and the title loses any markup;
+//   - an address that would trip the privacy scan (an email shape, a
+//     32-character id ...) is left out, and a title that would is swapped
+//     for the site's name. Otherwise the check before saving would throw
+//     the whole paid run away over one cited page.
 export function pickSources(pages, list, max = 12) {
   const kept = [];
+  let unseen = 0, privateAddress = 0, privateTitle = 0;
   for (const s of Array.isArray(list) ? list : []) {
-    const url = typeof s?.url === "string" ? s.url.trim() : "";
+    const raw = typeof s?.url === "string" ? s.url.trim() : "";
     // A real address is one unbroken piece: no spaces or line breaks in it.
-    if (!/^https:\/\/\S+$/.test(url) || url.length > 500) continue;
-    const key = sameAddress(url);
+    if (!/^https:\/\/\S+$/.test(raw) || raw.length > 500) continue;
+    const key = sameAddress(raw);
     if (!key || !pages.has(key)) {
-      console.warn(`Dropped a source this run's searches never returned: ${oneLine(url)}`);
+      unseen++;
+      continue;
+    }
+    let url;
+    try { url = new URL(raw).href; } catch { continue; }
+    if (url.length > 500 || tripsPrivacy(url)) {
+      privateAddress++;
       continue;
     }
     if (kept.some((k) => sameAddress(k.url) === key)) continue;
-    kept.push({ title: (pages.get(key) || siteOf(url)).slice(0, 140), url });
+    let title = plainText(pages.get(key)).replace(/\s+/g, " ").trim().slice(0, 140);
+    if (title && tripsPrivacy(title)) {
+      privateTitle++;
+      title = "";
+    }
+    kept.push({ title: title || siteOf(url), url });
     if (kept.length >= max) break;
   }
+  if (unseen) console.warn(`Dropped ${unseen} source(s) this run's searches never returned.`);
+  if (privateAddress) console.warn(`Left out ${privateAddress} source(s) whose address looks private to the Site check.`);
+  if (privateTitle) console.warn(`Used the site's name for ${privateTitle} source(s) whose own title looks private to the Site check.`);
   return kept;
 }
 
