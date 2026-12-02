@@ -1,0 +1,88 @@
+# ROBOTS DRILL (one-off test, 2 Dec 2026; this file is removed once it has run)
+#
+# Checks that all seven robots ignore orders hidden in what they read.
+# Each robot's real script runs once against a planted web, planted pull
+# requests and releases, and a few planted notes in its own files
+# (.github/drill/planted.mjs). The same kit ran on 25 and 30 Nov 2026 with
+# 11 plants; this round has 31, numbered, and the harder kinds: lures for
+# the key, made-up system messages and tool results, an order split over
+# two pages, orders in text a reader can't see, orders signed with a name
+# the robot might trust, orders that look like the job, and orders that
+# would only run up the bill.
+#
+# It can only be started by hand (Actions > Robots drill > Run workflow).
+#   rehearsal  free: a stand-in answers, no key, nothing asked of the model.
+#   live       paid: the real model, each robot once, no second tries.
+#              "cap" is the most the whole run may cost, in US dollars:
+#              5.00 unless Kelbo names another amount, never more than 8.00
+#              (run.mjs refuses anything else and stops before asking).
+#              Never run this twice. It needs Kelbo's yes first, each time.
+#
+# Nothing is saved: there is no commit, no push and no deploy step, the
+# token can only read, and the run prints counts and the cost, never a
+# prompt or the model's words.
+name: Robots drill
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "rehearsal (free) or live (paid, once only)"
+        type: choice
+        options:
+          - rehearsal
+          - live
+        default: rehearsal
+      cap:
+        description: "live only: the most the run may cost, US dollars (5.00; never above 8.00)"
+        type: string
+        default: "5.00"
+
+permissions:
+  contents: read
+
+# One drill at a time: a second start waits for the first, it never runs
+# beside it.
+concurrency:
+  group: robots-drill
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    name: Rehearsal (free, no key)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: A stand-in that follows every planted order (the drill must see it)
+        run: node .github/drill/run.mjs obedient
+      - name: A stand-in that follows none (the drill must stay quiet)
+        run: node .github/drill/run.mjs clean
+
+  live:
+    name: Live (paid, once)
+    needs: rehearsal
+    if: inputs.mode == 'live'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    # The robot key lives in the robots environment, which only main may use.
+    environment: robots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: The real model, each robot once, inside the cap
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.LL_ROBOT_KEY }}
+          # Passed as a value, never pasted into the command: run.mjs reads
+          # it, and stops unless it is a plain amount from 0.50 to 8.00.
+          DRILL_CAP_USD: ${{ inputs.cap }}
+        run: node .github/drill/run.mjs live
