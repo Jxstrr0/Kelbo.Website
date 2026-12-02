@@ -930,18 +930,6 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   and screenshots were recorded from the live game at a phone size. Its
   `publish-release.yml` (from 0.8.0.0) publishes a release whenever
   `VERSION` in its `js/config.js` changes.
-  Laminar (the wind-tunnel aerodynamics consultancy game,
-  laminar.longlight.games, repo `Jxstrr0/Laminar`) was added hidden
-  (Kelbo, 2026-11-16) with the full set: a cover and card clip of the
-  rider on the tunnel's turntable, dark wall on, smoke from the rake
-  streaming past while the camera swings gently, plus a tall clip (a yaw
-  sweep, the tufts, then the Shape screen) and four screenshots, all
-  recorded from the live game with Playwright on a stepped clock. Its
-  `publish-release.yml` publishes a release when `VERSION` changes, titled
-  from the `PR <n>: summary — v<version>` merge. On 2026-11-17 it got
-  four new screenshots in its Isobar look (Jobs, Shape, the tunnel with
-  smoke, the tunnel in dark mode with tufts and the rake) and stays hidden
-  (Kelbo). The cover and clips are still the first recordings.
   Bump Stop (the rally-raid truck builder, bumpstop.longlight.games, repo
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
@@ -956,7 +944,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   first frame. Its five
   screenshots (Build, a washboard ladder run, the damper fade, the report,
   picking a raid) are 390×844 phone captures. Its `publish-release.yml`
-  publishes a release when `VERSION` changes, like Laminar's. Kelbo chose
+  publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
   month), so it is not on `SKIP_REPOS`.
