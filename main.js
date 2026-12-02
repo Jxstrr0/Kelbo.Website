@@ -98,7 +98,7 @@ function el(tag, className, text) {
 // "(reuters.com)". It goes right after the link in a Sources list. A web
 // page picks its own title, so the title can't be trusted to say where a
 // link leads; the address can. Returns null if the address can't be read.
-// Used by briefs.js and journal.js.
+// Used by briefs.js, journal.js and scan.js.
 function siteLabel(url) {
   let site = "";
   try {
@@ -118,7 +118,9 @@ function safeAddress(value) {
   if (!text) return "";
   try {
     const url = new URL(text, location.href);
-    if (url.protocol === "https:" || url.origin === location.origin) return text;
+    // Only web addresses: https anywhere, or http(s) on this site. (A
+    // "blob:" address counts as this site's too, so it is named out here.)
+    if (url.protocol === "https:" || (url.origin === location.origin && url.protocol === "http:")) return text;
   } catch (e) {}
   return "";
 }
@@ -1281,6 +1283,25 @@ function setUpAll(listEl, projects) {
 function setUpContactForm() {
   const form = document.querySelector("[data-contact-form]");
   if (!form) return;
+
+  // Never inside another site's frame (red-team round, 2 Dec 2026). GitHub
+  // Pages can't send the header that forbids framing, so a page elsewhere
+  // could show this one in a frame and dress it up as its own form. When
+  // framed, the form is swapped for a link that opens the page on its own,
+  // as the Passport does (passport/passport.js, section 1b).
+  let framed = true;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) {
+    const note = el("p", null, "The contact form only works on its own page. ");
+    const own = el("a", null, "Open this page on its own");
+    own.href = "contact.html";
+    own.target = "_blank";
+    own.rel = "noopener";
+    note.append(own);
+    form.replaceWith(note);
+    return;
+  }
+
   const status = form.querySelector("[data-contact-status]");
   const button = form.querySelector('button[type="submit"]');
 
@@ -6586,6 +6607,14 @@ function readJSON(key) {
   }
 }
 
+// A saved list (the days visited, the pages opened, the games played).
+// Anything else found under that name, such as a number, counts as an
+// empty list, so one spoiled value can't stop the page being built.
+function readList(key) {
+  const value = readJSON(key);
+  return Array.isArray(value) ? value : [];
+}
+
 function writeJSON(key, value) {
   try {
     if (value === null) localStorage.removeItem(key);
@@ -6918,7 +6947,7 @@ const EXPLORER_PAGES = ["games.html", "trading.html", "projects.html", "about.ht
 // Note a game as played (from Play it or Play here).
 function notePlayed(title) {
   if (!title) return;
-  const played = readJSON(PLAYED_KEY) || [];
+  const played = readList(PLAYED_KEY);
   if (!played.includes(title)) writeJSON(PLAYED_KEY, played.concat(title));
   checkBadges();
   keepStorage();
@@ -6941,10 +6970,10 @@ async function keepStorage() {
 // Is each badge earned right now? Sun badges use the real time (never a
 // ?at= preview) and the sky the visitor is looking at (YXE).
 function badgeChecks() {
-  const played = (readJSON(PLAYED_KEY) || []).length;
+  const played = readList(PLAYED_KEY).length;
   const games = Number(readJSON(GAME_COUNT_KEY)) || 0;
-  const days = (readJSON(DAYS_KEY) || []).length;
-  const pages = readJSON(PAGES_KEY) || [];
+  const days = readList(DAYS_KEY).length;
+  const pages = readList(PAGES_KEY);
   const spotted = readJSON(SPOTTED_KEY) || {};
   const real = !new URLSearchParams(location.search).get("at");
   const now = new Date();
@@ -7108,12 +7137,12 @@ async function setUpPassportChip(projects) {
 
 // Once per page: note today and this page, then check.
 function setUpBadges() {
-  const days = readJSON(DAYS_KEY) || [];
+  const days = readList(DAYS_KEY);
   const p = localParts(new Date());
   const today = `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
   if (!days.includes(today)) writeJSON(DAYS_KEY, days.concat(today).slice(-10));
   const page = location.pathname.split("/").pop() || "index.html";
-  const pages = readJSON(PAGES_KEY) || [];
+  const pages = readList(PAGES_KEY);
   if (!pages.includes(page) && (EXPLORER_PAGES.includes(page) || page === "devlog.html")) {
     writeJSON(PAGES_KEY, pages.concat(page));
   }

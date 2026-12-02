@@ -149,7 +149,9 @@ export default {
         text: `From: ${name}\nEmail: ${email || "(none left)"}\nSent from the contact form on longlight.games\n\n----- Message -----\n${message}`,
       });
     } catch (err) {
-      console.error("Send failed:", err && err.message);
+      // Only the kind of error: the mail service's own words can hold the
+      // address the mail was going to, and logs are kept.
+      console.error("Send failed:", (err && err.name) || "error");
       // Nothing was emailed, so this message shouldn't use up one of the
       // day's places: a mail hiccup must not close the form until midnight.
       await giveSlotBack(env, day);

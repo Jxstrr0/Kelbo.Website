@@ -136,15 +136,31 @@ The game's "Add to Longlight Passport" button opens:
 - The part after `#` never reaches a server, GitHub's included.
 - The Passport removes the `#...` from the address bar
   (`history.replaceState`) the moment its script runs, before the visit
-  counter can see the address, then checks the code. A game's first stamp
-  is stored and a toast says "Stamp added: <Game>" (or why it was refused).
+  counter can see the address, then checks the code.
+- **A link never adds a first stamp by itself** (red-team round, 2 Dec
+  2026: a stranger's page opened the Passport as a pop-up, changed its
+  address 9 times and filled an empty Passport with 9 made-up first
+  stamps, lighting 7 of 8 badges). When the game has no stamp yet, even
+  after its bridge has answered, the page asks "Add this <Game> stamp?",
+  shows the stamp (date, version, headline) and waits for **Not now**
+  (where the focus starts; Esc does the same) or **Add**; then the toast
+  says "Stamp added: <Game>". The normal way in costs no extra tap: the
+  game's button saves its stamp before it opens the link, so the bridge
+  brings the same stamp first and the link just finds it there. Only a
+  game with no bridge, or a stamp the game didn't keep, asks.
+- **A link for a hidden game is turned away** ("<Game> isn't on the site
+  yet, so a link can't add its stamp"), and so is one for a game the site
+  doesn't list. A hidden game's stamp still comes in through its own
+  bridge, from its own address, and counts once the game is on the site.
 - **A link never replaces a stamp by itself** (security test, 25 Nov 2026:
   a stranger's link dated tomorrow replaced a real stamp, and the real one
   was then "older"). When the game already has a stamp and the link holds a
   different one, the page asks "Replace your <Game> stamp?", shows both
   (date, version, headline), says whether the link's is newer or older, and
   waits for **Keep mine** (where the focus starts; Esc does the same) or
-  **Replace**. Replace works for an older stamp too, which is how a real
+  **Replace**. **Add** and **Replace** ignore taps in the first 0.6
+  seconds after the question appears (`ASK_ARM_MS`), so a tap meant for the
+  page underneath can't land on them. Replace works for an older stamp too, which is how a real
   stamp takes back its place. The same stamp again says "Already stamped".
   A link that arrives while the question is open is skipped, and a toast
   says so after. `updates` only counts a Replace that was truly newer.
