@@ -208,5 +208,25 @@
     "line": "A small polish pass adds a bit more life to the game.",
     "title": "v1.43.4.0 - Polish pack 4, a bit of life",
     "at": "2026-12-02T03:41:08.399Z"
+  },
+  "350Chev@v1.76.156.0": {
+    "line": "The rally raid mode has been taken back out of the game.",
+    "title": "v1.76.156.0 - Take the rally raid back out (#351)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "Scrapline@v0.1.69.1": {
+    "line": "Saving with a backup code no longer locks up the game.",
+    "title": "v0.1.69.1 - a backup code can no longer lock the game when it saves (#130)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BurnRate@v1.7.1.1": {
+    "line": "Pasting a code can no longer fill your motor list or freeze a report.",
+    "title": "v1.7.1.1 - a pasted code can't fill your motor list or freeze a report (#46)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BumpStop@v1.43.5.0": {
+    "line": "Save codes can no longer stall the game.",
+    "title": "v1.43.5.0 - Save codes can't stall the game, and a page policy",
+    "at": "2026-12-03T08:21:34.445Z"
   }
 }
