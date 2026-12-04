@@ -156,7 +156,7 @@ Paste it after the last one and change the values:
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
 bottom, so it's your own ranking (since 4 Dec 2026: On the Record, Prairie
-Engine Works, Scrapline, Funded, Season Ticket, Bump Stop, Burn Rate,
+Engine Works, Scrapline, Bump Stop, Season Ticket, Funded, Burn Rate,
 Lombard).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.

@@ -32,7 +32,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   What's new, the home grid, "More games"): Kelbo's own ranking, games
   first. Games in Kelbo's order (2026-12-04): On the Record (the home
   spotlight, the first `featured` game), Prairie Engine Works, Scrapline,
-  Funded, Season Ticket, Bump Stop, Burn Rate, Lombard; the hidden games follow. The art gallery (`gallery.html`) and the
+  Bump Stop, Season Ticket, Funded, Burn Rate, Lombard; the hidden games follow. The art gallery (`gallery.html`) and the
   Passport's `passport/registry.json` list their games in the same order.
   `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
   hidden ones too, top to bottom) moves them in all three files at once
