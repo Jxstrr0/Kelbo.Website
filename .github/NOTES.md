@@ -33,8 +33,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   first. Shown games, in Kelbo's order (2026-11-30): Prairie Engine
   Works, Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard;
   the hidden games follow. The art gallery (`gallery.html`) and the
-  Passport's `passport/registry.json` list their games in the same order
-  by hand. Nothing sorts by progress except the
+  Passport's `passport/registry.json` list their games in the same order.
+  `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
+  hidden ones too, top to bottom) moves them in all three files at once
+  and stops without writing if a title is missing, unknown or doubled;
+  with no titles it prints the current order. Kelbo picks the order on
+  his private "Games order" artifact, whose Copy button gives that list;
+  refresh the artifact's built-in list when a game is added, hidden or
+  shown. Nothing sorts by progress except the
   Projects page's filter buttons (`sortByProgress`). Adding a project should never need an HTML edit. Each project
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be

@@ -157,9 +157,19 @@ Paste it after the last one and change the values:
 Projects page, What's new and the home cards all follow it from top to
 bottom, so it's your own ranking (the games shown are Prairie Engine Works,
 Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard).
-To move something up, cut its block and paste it higher. A new block pasted
-at the bottom shows up last. Only the Projects page's filter buttons run in
-progress order.
+A new block pasted at the bottom shows up last. Only the Projects page's
+filter buttons run in progress order.
+
+**Change the order of the games.** Open your private **Games order** page
+(a Claude artifact in the Longlight project, only you can see it), drag
+the games or use the arrows, tap **Copy for Claude** and paste it into
+the project chat. Claude runs `.github/scripts/reorder-games.mjs` with
+that list, which moves the games in `projects.json`, the Passport's
+`passport/registry.json` and the art gallery (`gallery.html`) together,
+then opens the pull request and merges it on green. The first game marked
+`"featured"` becomes the home page's spotlight, so the page shows which
+one that will be. You can still cut and paste blocks by hand, but then
+move the same game in the other two files too.
 
 ```json
   {
