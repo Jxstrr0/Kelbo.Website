@@ -155,8 +155,9 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (the games shown are Prairie Engine Works,
-Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard).
+bottom, so it's your own ranking (since 4 Dec 2026: On the Record, Prairie
+Engine Works, Scrapline, Funded, Season Ticket, Bump Stop, Burn Rate,
+Lombard).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -239,8 +240,9 @@ move the same game in the other two files too.
 - **featured**: the first game marked `true` (top to bottom in this file)
   is the spotlight game: its Featured card sits under the home page's sky
   and the big "Play" button opens it. To change the spotlight, move another
-  featured game higher, or set this game's `featured` to `false`. The four
-  marked `true` are also the covers in the link preview picture.
+  featured game higher, or set this game's `featured` to `false`. The link
+  preview picture still shows the four that were featured before On the
+  Record (Prairie Engine Works, Scrapline, Burn Rate, Season Ticket).
 - **shortTitle** (optional): a short name for the home page's Play button
   on phones ("Play PEW"). Without it, the phone button just says "Play".
 - **tagline** (optional, games): the one short line on the game's card in
