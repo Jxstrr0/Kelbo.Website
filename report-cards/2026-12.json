@@ -1,4 +1,77 @@
 {
+  "2026-12-04": {
+    "date": "2026-12-04",
+    "time": "2026-12-04T22:47:52.125Z",
+    "summary": "The gap call was right on direction and range, though the open was about 1.6 points below the −3.9% centre, and all four tested levels held on a 727.08 close.",
+    "gap": {
+      "call": "Down about 3.9%, range −7.4% to −0.4%",
+      "result": "MU opened at 719.50, down 5.47% from the 761.10 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 761.1,
+      "open": 719.5,
+      "high": 743.43,
+      "low": 705.61,
+      "close": 727.08,
+      "open_pct": -5.47,
+      "close_pct": -4.47
+    },
+    "levels": [
+      {
+        "level": "First resistance $736.01–$738.30 (Thursday's low, Thursday's open and Tuesday's high)",
+        "result": "The 743.43 high poked about 0.7% above the band, but the 727.08 close was back below it.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $759.72–$761.10 (Wednesday's high and Thursday's close)",
+        "result": "The 743.43 high stayed about 2% short of the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Resistance $774.80–$776.76 (Thursday's high and the after-hours print)",
+        "result": "The 743.43 high was about 4% below the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "First support $719.48–$719.51 (Wednesday's close and the lowest morning print)",
+        "result": "MU opened on it at 719.50, dipped about 1.9% under to 705.61, and closed back above at 727.08.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support $712.92 (Wednesday's low)",
+        "result": "The 705.61 low poked about 1% under it, but the 727.08 close was well above.",
+        "grade": "held"
+      },
+      {
+        "level": "Support $703.50–$707.58 (Monday's high and Tuesday's open)",
+        "result": "The 705.61 low landed inside the band and the 727.08 close was well above it.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Check out Micron Technology, Inc.'s stock price (MU) in real time",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "MU Stock Price (XNAS) & Analyst Rating",
+        "url": "https://www.morningstar.com/stocks/xnas/mu/quote"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://ca.finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Price Down 4.5% - Should You Sell?",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-stock-price-down-45-should-you-sell-2026-12-04/"
+      }
+    ]
+  },
   "2026-12-03": {
     "date": "2026-12-03",
     "time": "2026-12-03T22:48:36.734Z",
