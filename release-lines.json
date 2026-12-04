@@ -228,5 +228,10 @@
     "line": "Save codes can no longer stall the game.",
     "title": "v1.43.5.0 - Save codes can't stall the game, and a page policy",
     "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BumpStop@v1.43.5.1": {
+    "line": "Behind-the-scenes upkeep only, so the game plays exactly as it did before.",
+    "title": "v1.43.5.1 - Tools: a build tool updated, nothing changes in play",
+    "at": "2026-12-04T21:14:55.522Z"
   }
 }
