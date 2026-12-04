@@ -80,13 +80,16 @@ function realDay(text) {
   return day;
 }
 
-// Takes the version tag off the front of a release title.
+// Takes the version tag off the front of a release title, and a merge
+// commit's "(#140)" and a repeated "(0.90.8.0)" off its end
+// ("v0.90.8.0: Voice lines (0.90.8.0) (#140)" -> "Voice lines").
 function cleanTitle(title, tag) {
   return (typeof title === "string" ? title : "")
     .replace(/\s+/g, " ") // one line: it is shown on a card and printed in the run log
     .replace(new RegExp(`^\\s*${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "")
     .replace(/^\s*v?\d+(\.\d+)*\s*/i, "")
     .replace(/^[\s\-–—:·|]+/, "")
+    .replace(/(\s*\((#\d+|v?\d+(\.\d+)+)\))+\s*$/i, "")
     .trim();
 }
 

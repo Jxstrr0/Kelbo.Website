@@ -2,14 +2,51 @@
   {
     "title": "On the Record",
     "tagline": "Win the case, build the record, earn the corner office.",
-    "hidden": true,
     "status": "In development",
     "category": "Game",
     "summary": "A courtroom career game. Take a hand-written case from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Every verdict goes on your record, and your record is your career, from articling student or junior Crown to your own firm. Set in the fictional province of Northmark.",
+    "version": "0.90.8.0",
+    "latest": "Voice: the last 1,215 key moments, every case voiced",
     "link": "https://ontherecord.longlight.games/",
     "code": "https://github.com/Jxstrr0/On-The-Record",
     "image": "assets/covers/on-the-record.jpg",
-    "featured": true
+    "cardClip": "assets/clips/on-the-record-card.mp4",
+    "featured": true,
+    "shots": [
+      {
+        "src": "assets/shots/on-the-record-1.jpg",
+        "alt": "Your docket: R. v. Dupuis on the desk, a mischief case in the Flats, with the judge, the Crown and four prep days"
+      },
+      {
+        "src": "assets/shots/on-the-record-2.jpg",
+        "alt": "The case board: eight leads to follow, each costing prep days, from meeting the client to canvassing for doorbell cameras"
+      },
+      {
+        "src": "assets/shots/on-the-record-3.jpg",
+        "alt": "The Provincial Court in 3D, with the issues board on top and the opening's three themes to pick two from"
+      },
+      {
+        "src": "assets/shots/on-the-record-4.jpg",
+        "alt": "Crown counsel Fiona Crake gives her opening in the courtroom, her words under her as she speaks"
+      },
+      {
+        "src": "assets/shots/on-the-record-5.jpg",
+        "alt": "An objection before the answer: Hearsay, Relevance, Leading or Speculation, each costing one action, or let it go"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap Start your career and pick your chair: Defence (an articling student) or Crown (a junior Crown). You can switch until your first case starts.",
+        "On your docket, tap Open the file on Case 1, read the intake, then tap Open the case board. Every lead costs prep days, and there are more leads than days.",
+        "Tap Done investigating, pick a theory (and a motion if your notes back one), then Go to court. Choose two opening themes and play the trial one move at a time."
+      ],
+      "tips": [
+        "Every move costs actions, shown on its button: a question is 1, Press and Impeach are 2. Spend them on the witnesses who hurt your case most.",
+        "Impeach only opens with something you found in prep that contradicts the witness, so the leads you follow on the case board become your best moves in court.",
+        "Object only when you're sure of the ground. A sustained objection raises the judge's patience, a wrong one costs it, and patience decides how many actions you get."
+      ],
+      "mistake": "Closing on a point nobody said in court. A closing argument has to be on the record, something a witness said on the stand, or it backfires and costs the judge's patience. Get it said in testimony first."
+    }
   },
   {
     "title": "Prairie Engine Works",

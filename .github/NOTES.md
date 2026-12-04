@@ -955,11 +955,23 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
   month), so it is not on `SKIP_REPOS`.
   On the Record (the courtroom career game, ontherecord.longlight.games,
-  repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04),
-  status In development. Its cover is the Provincial Court from the game's
-  own home-screen backdrop (`public/home/court-wide.webp`, cropped to 4:3).
-  Its `release.yml` publishes a release when `VERSION` changes. Being
-  hidden, the robots don't read it.
+  repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
+  went on the site the same day at 0.90.8.0 (Kelbo), first in the order and
+  the home spotlight, status In development, with a How to play card, five
+  390×844 phone screenshots (the docket, the case board, the opening's
+  themes, Crake's opening, an objection) and the Passport bridge on. Its
+  card clip and cover are the Provincial Court during case 1 from the
+  public gallery: the camera pushes slowly in towards the bench while
+  Fiona Crake questions Mrs. Becker in the witness box, recorded from the
+  live game (`?debug3d`, which hands the court view to the script) with
+  Playwright at 1280×960, voices off, the page's clock faked and stepped
+  one thirtieth of a second per frame (`page.clock`), the interface hidden
+  and the visit counter blocked. The cover is the clip's first frame. Its
+  `release.yml` publishes a release when `VERSION` changes. It ships many
+  releases a day, so Kelbo chose (2026-12-04) to keep it on the Release
+  Writer's `SKIP_REPOS`: its card shows the plain release title, no robot
+  cost. `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  "(0.90.8.0)" off the end of a release title.
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's
@@ -1051,7 +1063,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   add exactly the bridge origins to `frame-src`, and requires each one.
   Bridges on (1 Dec 2026): all seven games on the site (PEW, Scrapline,
   Funded, Burn Rate, Bump Stop, Season Ticket, Lombard), listed in the
-  registry in the site's order.
+  registry in the site's order; On the Record's on 4 Dec 2026, when it
+  went on the site.
 - Passport badges (PR 4, 25 Nov 2026): the rules are data in
   `passport/badges.json` (types `gamesStamped` with `min` or `all`, `stat`
   with `game`/`stat`/`gte`, `flag` with `game` or `minGames`, `updates`
