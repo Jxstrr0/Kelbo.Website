@@ -383,6 +383,18 @@
     "featured": false
   },
   {
+    "title": "On the Record",
+    "tagline": "Win the case, build the record, earn the corner office.",
+    "hidden": true,
+    "status": "In development",
+    "category": "Game",
+    "summary": "A courtroom career game. Take a hand-written case from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Every verdict goes on your record, and your record is your career, from articling student or junior Crown to your own firm. Set in the fictional province of Northmark.",
+    "link": "https://ontherecord.longlight.games/",
+    "code": "https://github.com/Jxstrr0/On-The-Record",
+    "image": "assets/covers/on-the-record.jpg",
+    "featured": false
+  },
+  {
     "title": "Pre-market brief",
     "status": "Live",
     "category": "Trading",

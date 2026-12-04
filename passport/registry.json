@@ -9,6 +9,7 @@
     { "id": "seasonticket", "title": "Season Ticket",        "stampKey": "seasonticket.passport", "bridgeUrl": "https://seasonticket.longlight.games/passport-stamp.html", "accent": "#1F4E8C" },
     { "id": "lombard",      "title": "Lombard",              "stampKey": "lombard.passport",      "bridgeUrl": "https://lombard.longlight.games/passport-stamp.html", "accent": "#8E3B5E" },
     { "id": "frontierlab",  "title": "Frontier Lab",         "stampKey": "frontierlab.passport",  "bridgeUrl": null, "accent": "#A8842C" },
-    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": null, "accent": "#1F3558" }
+    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": null, "accent": "#1F3558" },
+    { "id": "ontherecord",  "title": "On the Record",        "stampKey": "otr.passport",          "bridgeUrl": null, "accent": "#4E3478" }
   ]
 }
