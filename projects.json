@@ -1,5 +1,17 @@
 [
   {
+    "title": "On the Record",
+    "tagline": "Win the case, build the record, earn the corner office.",
+    "hidden": true,
+    "status": "In development",
+    "category": "Game",
+    "summary": "A courtroom career game. Take a hand-written case from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Every verdict goes on your record, and your record is your career, from articling student or junior Crown to your own firm. Set in the fictional province of Northmark.",
+    "link": "https://ontherecord.longlight.games/",
+    "code": "https://github.com/Jxstrr0/On-The-Record",
+    "image": "assets/covers/on-the-record.jpg",
+    "featured": true
+  },
+  {
     "title": "Prairie Engine Works",
     "tagline": "Build an engine part by part, put it on the dyno, then go racing.",
     "status": "Released",
@@ -133,49 +145,53 @@
     }
   },
   {
-    "title": "Burn Rate",
-    "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
+    "title": "Season Ticket",
+    "tagline": "Own a football club and change tactics while the match plays.",
     "status": "Released",
     "category": "Game",
-    "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
-    "version": "1.6.1.0",
-    "latest": "A Job button on the bench",
-    "link": "https://burnrate.longlight.games/",
-    "code": "https://github.com/Jxstrr0/BurnRate",
-    "image": "assets/covers/burn-rate.jpg",
-    "clip": "assets/clips/burn-rate.mp4",
-    "cardClip": "assets/clips/burn-rate-card.mp4",
-    "featured": true,
+    "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
+    "version": "1.1.2.0",
+    "latest": "A Settings screen on the title, and a loading screen",
+    "link": "https://seasonticket.longlight.games/",
+    "code": "https://github.com/Jxstrr0/SeasonTicket",
+    "image": "assets/covers/season-ticket.jpg",
+    "clip": "assets/clips/season-ticket.mp4",
+    "cardClip": "assets/clips/season-ticket-card.mp4",
     "shots": [
       {
-        "src": "assets/shots/burn-rate-1.jpg",
-        "alt": "The work-order board: a rocketry club wants a G motor for field day, with the impulse and burn time it needs and the pay"
+        "src": "assets/shots/season-ticket-1.jpg",
+        "alt": "The manager's office with the laptop showing finances, the desk lamp and the trophy shelf"
       },
       {
-        "src": "assets/shots/burn-rate-2.jpg",
-        "alt": "The design bench: the predicted pressure and thrust curves for an M motor, its numbers, and the propellant grades to choose from"
+        "src": "assets/shots/season-ticket-2.jpg",
+        "alt": "The lineup screen with a formation on the pitch and the tactics settings beside it"
       },
       {
-        "src": "assets/shots/burn-rate-3.jpg",
-        "alt": "An M motor firing on Stand 1 at dusk, with live pressure and thrust drawn over the predicted curves"
+        "src": "assets/shots/season-ticket-3.jpg",
+        "alt": "A live 3D match with modelled players defending the edge of the box and the match stats beside it"
       },
       {
-        "src": "assets/shots/burn-rate-4.jpg",
-        "alt": "The range report: a B pass, the measured curves with a casting void marked, and why it differed from the bench"
+        "src": "assets/shots/season-ticket-4.jpg",
+        "alt": "The Stadium tab with the 3D ground and the stand upgrade options"
+      },
+      {
+        "src": "assets/shots/season-ticket-5.jpg",
+        "alt": "The same ground at night, with the town lit up round it"
       }
     ],
+    "featured": true,
     "guide": {
       "start": [
-        "On the title screen, tap New career, name your startup, then tap Sign the lease to start on Stand 3 with 2 500 cr.",
-        "On Work orders, tap Take the job on A G for field day, then To the bench, and tap Got it on each coach card.",
-        "Clear the red flag with a bigger Throat diameter on the Nozzle tab, tap To the stand, pick a slot, then Clear the range and fire."
+        "On the title screen tap Start a career, choose Easy, Normal, Hard or Very hard, then tap a club; easy clubs have money and a good squad.",
+        "On Make it yours, set the name, colours and crest, decide the homegrown rule now because it is fixed for the career, then tap Start the career.",
+        "Set your team on the Squad and Lineup tabs, then tap the big top-right button: Next week, or Match day to play, or Quick sim to skip watching."
       ],
       "tips": [
-        "Designing on the bench is free; only a firing costs a range day, the stand's fee and the motor's materials, so tune until the flags clear.",
-        "Dawn fires cold grain and Noon fires hot grain, which changes the burn, so tap the temperature chip on the bench to predict at your slot.",
-        "If you're stuck, tap Job on the bench, then Hint: it costs 5% of the pay (at least 50 cr) and is free after 2 misses on that job."
+        "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
+        "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
+        "To keep a backup, tap your club's name at the top left to open the menu, tap Save code, then Copy or Save backup file."
       ],
-      "mistake": "Firing a motor with a red flag still costs a range day, the fee and materials, and on the first job it bursts. Fix it with a bigger throat, because a thicker wall alone makes it burn out too fast for the spec."
+      "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
     }
   },
   {
@@ -228,53 +244,49 @@
     }
   },
   {
-    "title": "Season Ticket",
-    "tagline": "Own a football club and change tactics while the match plays.",
+    "title": "Burn Rate",
+    "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
     "status": "Released",
     "category": "Game",
-    "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
-    "version": "1.1.2.0",
-    "latest": "A Settings screen on the title, and a loading screen",
-    "link": "https://seasonticket.longlight.games/",
-    "code": "https://github.com/Jxstrr0/SeasonTicket",
-    "image": "assets/covers/season-ticket.jpg",
-    "clip": "assets/clips/season-ticket.mp4",
-    "cardClip": "assets/clips/season-ticket-card.mp4",
+    "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
+    "version": "1.6.1.0",
+    "latest": "A Job button on the bench",
+    "link": "https://burnrate.longlight.games/",
+    "code": "https://github.com/Jxstrr0/BurnRate",
+    "image": "assets/covers/burn-rate.jpg",
+    "clip": "assets/clips/burn-rate.mp4",
+    "cardClip": "assets/clips/burn-rate-card.mp4",
+    "featured": true,
     "shots": [
       {
-        "src": "assets/shots/season-ticket-1.jpg",
-        "alt": "The manager's office with the laptop showing finances, the desk lamp and the trophy shelf"
+        "src": "assets/shots/burn-rate-1.jpg",
+        "alt": "The work-order board: a rocketry club wants a G motor for field day, with the impulse and burn time it needs and the pay"
       },
       {
-        "src": "assets/shots/season-ticket-2.jpg",
-        "alt": "The lineup screen with a formation on the pitch and the tactics settings beside it"
+        "src": "assets/shots/burn-rate-2.jpg",
+        "alt": "The design bench: the predicted pressure and thrust curves for an M motor, its numbers, and the propellant grades to choose from"
       },
       {
-        "src": "assets/shots/season-ticket-3.jpg",
-        "alt": "A live 3D match with modelled players defending the edge of the box and the match stats beside it"
+        "src": "assets/shots/burn-rate-3.jpg",
+        "alt": "An M motor firing on Stand 1 at dusk, with live pressure and thrust drawn over the predicted curves"
       },
       {
-        "src": "assets/shots/season-ticket-4.jpg",
-        "alt": "The Stadium tab with the 3D ground and the stand upgrade options"
-      },
-      {
-        "src": "assets/shots/season-ticket-5.jpg",
-        "alt": "The same ground at night, with the town lit up round it"
+        "src": "assets/shots/burn-rate-4.jpg",
+        "alt": "The range report: a B pass, the measured curves with a casting void marked, and why it differed from the bench"
       }
     ],
-    "featured": true,
     "guide": {
       "start": [
-        "On the title screen tap Start a career, choose Easy, Normal, Hard or Very hard, then tap a club; easy clubs have money and a good squad.",
-        "On Make it yours, set the name, colours and crest, decide the homegrown rule now because it is fixed for the career, then tap Start the career.",
-        "Set your team on the Squad and Lineup tabs, then tap the big top-right button: Next week, or Match day to play, or Quick sim to skip watching."
+        "On the title screen, tap New career, name your startup, then tap Sign the lease to start on Stand 3 with 2 500 cr.",
+        "On Work orders, tap Take the job on A G for field day, then To the bench, and tap Got it on each coach card.",
+        "Clear the red flag with a bigger Throat diameter on the Nozzle tab, tap To the stand, pick a slot, then Clear the range and fire."
       ],
       "tips": [
-        "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
-        "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
-        "To keep a backup, tap your club's name at the top left to open the menu, tap Save code, then Copy or Save backup file."
+        "Designing on the bench is free; only a firing costs a range day, the stand's fee and the motor's materials, so tune until the flags clear.",
+        "Dawn fires cold grain and Noon fires hot grain, which changes the burn, so tap the temperature chip on the bench to predict at your slot.",
+        "If you're stuck, tap Job on the bench, then Hint: it costs 5% of the pay (at least 50 cr) and is free after 2 misses on that job."
       ],
-      "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
+      "mistake": "Firing a motor with a red flag still costs a range day, the fee and materials, and on the first job it bursts. Fix it with a bigger throat, because a thicker wall alone makes it burn out too fast for the spec."
     }
   },
   {
@@ -380,18 +392,6 @@
     "latest": "Prairie Proof Works 1.0",
     "link": "https://proofworks.longlight.games/",
     "code": "https://github.com/Jxstrr0/Prairie-Proof-Works",
-    "featured": false
-  },
-  {
-    "title": "On the Record",
-    "tagline": "Win the case, build the record, earn the corner office.",
-    "hidden": true,
-    "status": "In development",
-    "category": "Game",
-    "summary": "A courtroom career game. Take a hand-written case from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Every verdict goes on your record, and your record is your career, from articling student or junior Crown to your own firm. Set in the fictional province of Northmark.",
-    "link": "https://ontherecord.longlight.games/",
-    "code": "https://github.com/Jxstrr0/On-The-Record",
-    "image": "assets/covers/on-the-record.jpg",
     "featured": false
   },
   {

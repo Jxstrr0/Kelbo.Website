@@ -30,9 +30,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Shown games, in Kelbo's order (2026-11-30): Prairie Engine
-  Works, Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard;
-  the hidden games follow. The art gallery (`gallery.html`) and the
+  first. Games in Kelbo's order (2026-12-04): On the Record (the home
+  spotlight, the first `featured` game), Prairie Engine Works, Scrapline,
+  Funded, Season Ticket, Bump Stop, Burn Rate, Lombard; the hidden games follow. The art gallery (`gallery.html`) and the
   Passport's `passport/registry.json` list their games in the same order.
   `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
   hidden ones too, top to bottom) moves them in all three files at once
