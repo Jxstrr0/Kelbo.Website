@@ -948,6 +948,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
   month), so it is not on `SKIP_REPOS`.
+  On the Record (the courtroom career game, ontherecord.longlight.games,
+  repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04),
+  status In development. Its cover is the Provincial Court from the game's
+  own home-screen backdrop (`public/home/court-wide.webp`, cropped to 4:3).
+  Its `release.yml` publishes a release when `VERSION` changes. Being
+  hidden, the robots don't read it.
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's
