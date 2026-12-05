@@ -84,6 +84,13 @@ function statusPill(status) {
   return pill;
 }
 
+// An optional short label on a game's card and page ("pick" in
+// projects.json, for example "GF's pick"). Plain text, at most 24 letters.
+function pickTag(project) {
+  const text = typeof project.pick === "string" ? project.pick.trim().slice(0, 24) : "";
+  return text ? el("span", "project__pick", text) : null;
+}
+
 // Small helper: make an element with a class and optional text.
 // Using textContent (not innerHTML) means text from projects.json
 // is always shown as plain text, never run as code.
@@ -248,6 +255,8 @@ function renderProject(project) {
   // Status pill + category
   const meta = el("p", "project__meta");
   meta.append(statusPill(status));
+  const pick = pickTag(project);
+  if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
   if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser"));
   body.append(meta);
@@ -579,6 +588,8 @@ function setUpGame(box, projects) {
   const info = el("div", "game__info");
   const meta = el("p", "project__meta");
   meta.append(statusPill(status));
+  const pick = pickTag(project);
+  if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
   if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser, no download"));
   info.append(meta);
