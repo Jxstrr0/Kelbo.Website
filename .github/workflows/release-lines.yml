@@ -1,6 +1,6 @@
 # Player-friendly "What's new" lines for game releases.
 #
-# Once a day (6:53 AM Saskatoon), this:
+# Twice a day (6:53 AM and 6:53 PM Saskatoon), this:
 #   1. runs .github/scripts/release-lines.mjs, which checks each game's
 #      newest GitHub Release. Any release without a line in
 #      release-lines.json goes to Claude (one call for all of them) to be
@@ -17,13 +17,14 @@
 # release-lines.json; this never overwrites one that's there.
 name: Release Writer (game release lines)
 
-# Once a day at 12:53 UTC (6:53 AM Saskatoon), half an hour after the
-# deploy's 12:23 check. It was every 6 hours; Kelbo capped it at once a day
-# (5 December 2026), so it makes at most one paid call a day for every game
-# together. A new release shows its plain title on the card until then.
+# Twice a day at 00:53 and 12:53 UTC (6:53 PM and 6:53 AM Saskatoon), half
+# an hour after the deploy's 00:23 and 12:23 checks. It was every 6 hours;
+# Kelbo capped it at twice a day (5 December 2026), so it makes at most two
+# paid calls a day for every game together. A new release shows its plain
+# title on the card until then.
 on:
   schedule:
-    - cron: "53 12 * * *"
+    - cron: "53 0,12 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

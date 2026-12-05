@@ -1276,7 +1276,7 @@ you can see how good the calls really are over time.
 | **Grader** | Grades that brief after the close (`postmarket-recap.yml`) | Weekdays 4:45 pm |
 | **Coach** | Turns the report cards into lessons for the Morning Writer (`brief-lessons.yml`) | Sundays 11:45 am (batch) |
 | **Devlog Writer** | Drafts devlog posts and "Now building" lines, and opens a pull request for you (`devlog-draft.yml`) | Sundays 11:20 am |
-| **Release Writer** | Writes the player-friendly "What's new" line for game releases (`release-lines.yml`) | Once a day, 6:53 AM |
+| **Release Writer** | Writes the player-friendly "What's new" line for game releases (`release-lines.yml`) | Twice a day, 6:53 AM and PM |
 | **Forecaster** | Writes the journal's forecast for the coming week (`journal-forecast.yml`) | Sundays 7:45 pm (batch) |
 | **Scorekeeper** | Grades that week's journal calls (`journal-grade.yml`) | Sundays 11:35 am (batch) |
 | **Scanner** | The weekly market scan on Agent Fleet (a Claude routine on your own plan, not a workflow) | Saturdays 8:55 am |
@@ -1386,7 +1386,7 @@ back on).
 
 ### The Release Writer (the "What's new" line on each game card)
 
-- **When:** once a day at 6:53 AM Saskatoon (12:53 UTC, `release-lines.yml`). It was every 6 hours; Kelbo capped it at once a day (5 Dec 2026), so it makes at most one paid call a day for all the games together. Until it runs, a new release shows its plain title.
+- **When:** twice a day, at 6:53 AM and 6:53 PM Saskatoon (12:53 and 00:53 UTC, `release-lines.yml`). It was every 6 hours; Kelbo capped it at twice a day (5 Dec 2026), so it makes at most two paid calls a day for all the games together. Until it runs, a new release shows its plain title.
 - **What it does:** checks each game's newest GitHub Release. If
   `release-lines.json` has no line for it yet (keyed like
   `"350Chev@v1.2.0"`), it asks Sonnet 5.5 to rewrite the release title and
