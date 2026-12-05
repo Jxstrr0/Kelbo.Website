@@ -1500,8 +1500,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Kelbo's yes: code only, through the Worker's content upload, so its
   settings stayed as they were); any other method but a POST
   (or the CORS OPTIONS check) gets a plain 404.
-  It only takes posts whose `Origin` is https://longlight.games (403
-  otherwise), drops posts with the `botcheck` honeypot ticked (fake
+  It only takes posts whose `Origin` is https://longlight.games or, since
+  5 Dec 2026, https://ontherecord.longlight.games (On the Record's in-game
+  Feedback form, Kelbo's pick; its emails' subject says "On the Record
+  feedback"), 403 otherwise; the Turnstile pass must be for the same
+  address (`passedCheck`), and the two share the daily cap. It drops posts with the `botcheck` honeypot ticked (fake
   success), caps name/email/message at 100/200/5000 characters, and
   answers `{success, message}` JSON when asked (`Accept: application/json`,
   what `setUpContactForm` sends) or a small HTML page otherwise.
