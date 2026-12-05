@@ -4,7 +4,7 @@
     "tagline": "Win the case, build the record, earn the corner office.",
     "status": "In development",
     "category": "Game",
-    "summary": "A courtroom career game. Take a hand-written case from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Every verdict goes on your record, and your record is your career, from articling student or junior Crown to your own firm. Set in the fictional province of Northmark.",
+    "summary": "A courtroom career game with 118 hand-written cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
     "version": "0.90.8.0",
     "latest": "Voice: the last 1,215 key moments, every case voiced",
     "link": "https://ontherecord.longlight.games/",
@@ -22,16 +22,28 @@
         "alt": "The case board: eight leads to follow, each costing prep days, from meeting the client to canvassing for doorbell cameras"
       },
       {
-        "src": "assets/shots/on-the-record-3.jpg",
-        "alt": "The Provincial Court in 3D, with the issues board on top and the opening's three themes to pick two from"
-      },
-      {
-        "src": "assets/shots/on-the-record-4.jpg",
-        "alt": "Crown counsel Fiona Crake gives her opening in the courtroom, her words under her as she speaks"
-      },
-      {
         "src": "assets/shots/on-the-record-5.jpg",
         "alt": "An objection before the answer: Hearsay, Relevance, Leading or Speculation, each costing one action, or let it go"
+      },
+      {
+        "src": "assets/shots/on-the-record-6.jpg",
+        "alt": "A King's Bench jury trial: defence counsel Lorna Feist speaks under the issues board, with the opening's themes to pick from"
+      },
+      {
+        "src": "assets/shots/on-the-record-7.jpg",
+        "alt": "The Court of Appeal: Crown counsel for the respondent, and the questions the appeal turns on, each with its own meter"
+      },
+      {
+        "src": "assets/shots/on-the-record-8.jpg",
+        "alt": "Your own firm in stage 4: choose what the firm is known for, criminal defence, corporate litigation or personal injury"
+      },
+      {
+        "src": "assets/shots/on-the-record-9.jpg",
+        "alt": "Your career: every verdict framed on the office wall, with a list of wins and the keepsake each case left for the office"
+      },
+      {
+        "src": "assets/shots/on-the-record-10.jpg",
+        "alt": "Bench mode: your appointment as a judge, your old mentor talking in your new chambers"
       }
     ],
     "guide": {
