@@ -980,8 +980,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `release.yml` publishes a release when `VERSION` changes. It ships many
   releases a day, so Kelbo first chose (2026-12-04) to keep it on the
   Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
-  lines on for it (off the list; only the newest release is read every
-  6 hours, so at most 4 calls, about US$0.20, a day). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  lines on for it (off the list; the Release Writer runs once a day, so
+  at most one call a day for all the games). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
@@ -1421,7 +1421,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `askClaudeWeb`, `logWebCost` and the source filter (`resultPages`,
   `pickSources`, `seenSources`, `sameAddress`) live at the bottom of
   `claude.mjs`.
-- Release Writer: `release-lines.yml` (cron `53 */6 * * *`) runs
+- Release Writer: `release-lines.yml` (cron `53 12 * * *`, once a day; Kelbo's cap, 5 Dec 2026, was every 6 hours) runs
   `release-lines.mjs` (`claude-sonnet-5-5`, effort high): each game's
   latest release; keys `<repo>@<tag>` missing from `release-lines.json`
   go to Claude in one batched call (no new ones: no call). Lines are ≤ 90
