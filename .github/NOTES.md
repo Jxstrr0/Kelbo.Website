@@ -791,6 +791,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   projects.json loads the empty card holds its height (`min-height` 12rem,
   16.5rem from 64rem) so the games don't jump, and `[data-spotlight-band]`
   is hidden if there's no game or projects.json fails.
+- The pick card (Kelbo, 5 Dec 2026, for "GF's pick"): `setUpPick` fills
+  `[data-pick]`, an `<aside>` in `.spotlight-band` after the spotlight,
+  from the first listed game with a `pick` label that isn't the spotlight
+  game: a small cover, the label as a lilac chip, title, tagline (two
+  lines), a link to its game page and a ghost Play button. On a phone it's
+  one row under the spotlight (cover 5.5rem, Play at the right); from
+  64rem the band turns into a grid (`.has-pick`: the spotlight, then a
+  15rem column) and the spotlight's cover shrinks to 18rem. `--card`
+  colours in both themes. Hidden games are already filtered out, so a
+  hidden pick keeps the card away.
   `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
@@ -981,10 +991,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   draws any game's `pick` as a lilac pill beside the status, on the card
   and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
   stamp key is `late-checkout-passport` (the game's prefix has a hyphen in
-  it, so the stamp-key check allows hyphenated prefixes); the bridge stays
-  off until it's listed. Its `publish-release.yml` publishes a release when
-  `VERSION` in `js/config.js` changes. Being hidden, the robots don't read
-  it.
+  it, so the stamp-key check allows hyphenated prefixes). Its
+  `publish-release.yml` publishes a release when `VERSION` in
+  `js/version.js` changes. It went on the site the same day (Kelbo,
+  2026-12-05), last of the listed games: hidden off, its Passport bridge
+  on (registry `bridgeUrl` and `passport.html`'s frame-src), the game's
+  `noindex` taken off. Kelbo chose robot-written release lines for it
+  (not on the Release Writer's `SKIP_REPOS`, about US$0.05 a call).
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's

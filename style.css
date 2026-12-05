@@ -958,6 +958,153 @@ img {
   }
 }
 
+/* ----- The pick, beside the spotlight -----
+   A small card (main.js, setUpPick) for the first listed game with a
+   "pick" label in projects.json ("GF's pick"). On a phone it sits under
+   the spotlight as one row: a small cover, the label, title and tagline,
+   and a Play button. On a computer it stands in a narrow column to the
+   spotlight's right. Hidden (and the band stays one column) when there's
+   no listed pick. */
+.pick[hidden] {
+  display: none;
+}
+
+.pick {
+  position: relative;
+  margin-top: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pick__main {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  min-height: 5.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pick__main:focus-visible,
+.pick__play:focus-visible {
+  outline: 3px solid var(--ll-lilac);
+  outline-offset: -3px;
+}
+
+.pick__cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ll-purple);
+}
+
+.pick__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The right padding leaves room for the Play button over that edge */
+.pick__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.6rem 5.5rem 0.6rem 0.75rem;
+}
+
+.pick__chip {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--ll-lilac);
+  color: var(--secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.pick__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.pick__line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.pick__line:empty {
+  display: none;
+}
+
+.pick__play {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+}
+
+/* On a computer: a narrow column to the spotlight's right, the cover on
+   top, the words under it and the Play button at the bottom */
+@media (min-width: 64rem) {
+  .spotlight-band.has-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .spotlight-band.has-pick .spotlight {
+    --spot-cover: 18rem;
+  }
+
+  .pick {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pick__main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .pick__cover {
+    height: 7.5rem;
+    flex: none;
+  }
+
+  .pick__body {
+    justify-content: flex-start;
+    padding: 0.8rem 1rem 4.25rem;
+  }
+
+  .pick__play {
+    top: auto;
+    right: auto;
+    left: 1rem;
+    bottom: 0.9rem;
+    transform: none;
+  }
+}
+
 /* The hero's Play button names the spotlight game; a phone gets "Play" */
 .hero__play-short {
   display: none;
@@ -5947,6 +6094,7 @@ html.bp .site-header {
   border-bottom: 1px solid var(--bp-faint) !important;
 }
 html.bp .spotlight,
+html.bp .pick,
 html.bp .project,
 html.bp .studio-card,
 html.bp .ticker__chip,
@@ -5964,6 +6112,7 @@ html.bp .button--play {
 }
 html.bp .project__cover,
 html.bp .spotlight__cover,
+html.bp .pick__cover,
 html.bp .studio-card__cover {
   outline: 1px dashed var(--bp-faint);
   outline-offset: -1px;
@@ -5974,6 +6123,7 @@ html.bp .game-filters button[aria-pressed="true"] {
 }
 html.bp .project__status,
 html.bp .project__pick,
+html.bp .pick__chip,
 html.bp .spotlight__chip {
   border: 1px solid var(--bp-faint) !important;
 }

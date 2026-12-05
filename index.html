@@ -233,6 +233,23 @@
         </a>
         <a class="button button--play spotlight__play" data-spotlight-link href="games.html">Play</a>
       </article>
+
+      <!-- The pick: a small card beside the spotlight (under it on a phone)
+           for the first listed game with a "pick" label in projects.json
+           (Kelbo's "GF's pick"). main.js fills it in (setUpPick); it stays
+           hidden while that game is hidden, and shows by itself once it's
+           listed. -->
+      <aside class="pick" data-pick aria-label="A pick" hidden>
+        <a class="pick__main" data-pick-page href="games.html">
+          <span class="pick__cover" data-pick-cover></span>
+          <span class="pick__body">
+            <span class="pick__chip" data-pick-chip></span>
+            <span class="pick__title" data-pick-title></span>
+            <span class="pick__line" data-pick-line></span>
+          </span>
+        </a>
+        <a class="button button--ghost pick__play" data-pick-link href="games.html">Play</a>
+      </aside>
     </div>
 
     <!-- 2. Games: a grid of every game in projects.json, in its order

@@ -105,8 +105,9 @@ alt text, file names, screenshots, logs):
   on the site they may be mentioned, unnamed, using only details already
   written on the character sheet; never add a new detail about them.
   The one exception Kelbo made himself (2026-12-05): Late Checkout's card
-  carries the label "GF's pick" (`pick` in `projects.json`). Keep his
-  wording; add nothing more about her.
+  carries the label "GF's pick" (`pick` in `projects.json`), and the home
+  page has a small "GF's pick" card beside the spotlight (`setUpPick`).
+  Keep his wording; add nothing more about her.
 - Money: broker and bank names, account numbers, account sizes or
   balances, deposits, dollar profit or loss, number of contracts or shares,
   position sizes, income, debts, tax details. The trading pages show
@@ -210,9 +211,11 @@ that part, and update it when how something works changes. The short map:
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
   is hidden (see below), and so are
-  Hull Down and Prairie Proof Works (added 2026-11-28) and Late Checkout
-  (added 2026-12-05), until they're more built. On the Record (added hidden 2026-12-04) went on the site the
-  same day (Kelbo) as the home spotlight, so the site lists eight games.
+  Hull Down and Prairie Proof Works (added 2026-11-28), until they're more
+  built. On the Record (added hidden 2026-12-04) went on the site the
+  same day (Kelbo) as the home spotlight. Late Checkout (added hidden
+  2026-12-05) went on the site the same day (Kelbo), last of the listed
+  games, so the site lists nine games.
   Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
   Frontier Lab's place and Frontier Lab was hidden (Kelbo), so the site
@@ -239,7 +242,9 @@ that part, and update it when how something works changes. The short map:
 - **Home page:** the live sky, the ticker strip under it (Now building
   from `now.json`, Sky and Badges chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it
-  never covers the sun, Kelbo, 19 Nov 2026), Continue card, the "Pick a
+  never covers the sun, Kelbo, 19 Nov 2026), the small pick card beside it
+  (first other listed game with a `pick` label, "GF's pick"; `setUpPick`,
+  Kelbo, 5 Dec 2026), Continue card, the "Pick a
   game" grid (every game, `tagline`, filter chips),
   then the studio row (Trading desk card with the market light, the
   newest devlog post). The contact form is on `contact.html` ("Say hello"

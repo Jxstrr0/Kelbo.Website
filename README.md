@@ -235,11 +235,13 @@ move the same game in the other two files too.
 - **hidden**: `true` takes a project off the site (cards, lists, the All
   page, its game page, the robots) but keeps its entry here. Delete the
   line to bring it back. Frontier Lab is hidden for now,
-  and so are Hull Down, Prairie Proof Works and Late Checkout (new, still
-  being built).
+  and so are Hull Down and Prairie Proof Works (still being built).
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
-  `"pick": "GF's pick"` on Late Checkout. Delete the line to remove it.
+  `"pick": "GF's pick"` on Late Checkout. The first listed game with one
+  (other than the spotlight game) also gets a small card beside the
+  Featured card on the home page, headed with the label. Delete the line
+  to remove both.
 - **featured**: the first game marked `true` (top to bottom in this file)
   is the spotlight game: its Featured card sits under the home page's sky
   and the big "Play" button opens it. To change the spotlight, move another

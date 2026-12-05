@@ -385,6 +385,18 @@
     }
   },
   {
+    "title": "Late Checkout",
+    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
+    "pick": "GF's pick",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
+    "link": "https://latecheckout.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Late-Checkout",
+    "image": "assets/covers/late-checkout.jpg",
+    "featured": false
+  },
+  {
     "title": "Frontier Lab",
     "tagline": "Found an AI lab and grow it across the world's tech capitals.",
     "hidden": true,
@@ -441,19 +453,6 @@
     "latest": "Prairie Proof Works 1.0",
     "link": "https://proofworks.longlight.games/",
     "code": "https://github.com/Jxstrr0/Prairie-Proof-Works",
-    "featured": false
-  },
-  {
-    "title": "Late Checkout",
-    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
-    "hidden": true,
-    "pick": "GF's pick",
-    "status": "Polishing",
-    "category": "Game",
-    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
-    "link": "https://latecheckout.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Late-Checkout",
-    "image": "assets/covers/late-checkout.jpg",
     "featured": false
   },
   {
