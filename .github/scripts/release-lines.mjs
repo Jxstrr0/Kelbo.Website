@@ -5,7 +5,7 @@
 // in from the game's newest GitHub Release (sync-releases.mjs), and
 // release titles are often written for coders ("fix sim tick drift").
 //
-// Every 6 hours this checks each game's newest release. Any release that
+// Twice a day this checks each game's newest release. Any release that
 // release-lines.json doesn't have yet (keyed "<repo>@<tag>", for example
 // "350Chev@v1.2.0") goes to Claude in ONE call for all of them, to be
 // rewritten as a single line for players: 90 characters at most, no
@@ -54,8 +54,8 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // Bump Stop is not on it: Kelbo chose robot-written lines for it when it
 // went on the site (2026-11-27), about US$0.05 a call. On the Record went
 // on the site on 2026-12-04 on the skip list (it ships many releases a
-// day), then came off it on 2026-12-05 (Kelbo): only each game's newest
-// release is read, every 6 hours, so it's at most 4 calls a day.
+// day), then came off it on 2026-12-05 (Kelbo). The workflow runs twice a
+// day (Kelbo's cap, 2026-12-05), so it's at most two calls a day in all.
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
 // when it went on the site (2026-12-05).
 const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
