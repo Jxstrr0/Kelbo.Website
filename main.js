@@ -7624,6 +7624,54 @@ function setUpSpotlight(projects) {
   }
 }
 
+// The pick: a small card beside the spotlight for the first listed game
+// with a "pick" label in projects.json (Kelbo's "GF's pick", 5 Dec 2026).
+// Hidden games are already gone from the list, so a hidden pick keeps the
+// card away and it appears by itself once the game is listed. The spotlight
+// game itself is skipped (its own card is already there).
+function setUpPick(projects) {
+  const card = document.querySelector("[data-pick]");
+  const band = document.querySelector("[data-spotlight-band]");
+  if (!card) return;
+  const games = projects.filter((p) => isGame(p) && p.link);
+  const spot = games.find((p) => p.featured === true) || games[0];
+  const game = games.find((p) => p !== spot && pickTag(p));
+  if (!game) {
+    card.hidden = true;
+    if (band) band.classList.remove("has-pick");
+    return;
+  }
+  const title = game.title || "Untitled";
+  const label = pickTag(game).textContent;
+
+  const cover = card.querySelector("[data-pick-cover]");
+  const picture = game.image || game.art;
+  if (picture) {
+    const img = el("img");
+    setPicture(img, picture);
+    img.alt = ""; // decoration: the title is right beside it
+    img.width = 640;
+    img.height = 480;
+    img.decoding = "async";
+    cover.replaceChildren(img);
+  } else {
+    cover.replaceChildren(el("span", "project__initials", initials(title)));
+  }
+
+  card.querySelector("[data-pick-chip]").textContent = label;
+  card.querySelector("[data-pick-title]").textContent = title;
+  card.querySelector("[data-pick-line]").textContent = String(game.tagline || "").trim();
+  card.setAttribute("aria-label", label + ": " + title);
+  const page = card.querySelector("[data-pick-page]");
+  page.href = gamePage(title);
+  page.setAttribute("aria-label", label + ": " + title + ". About this game");
+  const play = card.querySelector("[data-pick-link]");
+  play.href = game.link;
+  play.setAttribute("aria-label", "Play it: " + title);
+  card.hidden = false;
+  if (band) band.classList.add("has-pick");
+}
+
 // The home hero says how many games there are ("Six browser games, made in
 // Saskatoon by Kelbo." and "Browse all 6 games"), counted from projects.json
 // (games that aren't hidden), so it never needs editing. Without JavaScript
@@ -8323,6 +8371,7 @@ async function init() {
 
   fillGameCount(projects);
   setUpSpotlight(projects);
+  setUpPick(projects);
   setUpStudioRow(projects);
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.
