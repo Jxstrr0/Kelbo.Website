@@ -170,6 +170,10 @@ if (projects !== undefined) {
         else if (v && typeof v === "object") for (const k of Object.keys(v)) angles(v[k], Array.isArray(v) ? where : `"${k}"`);
       };
       for (const k of Object.keys(p)) if (k !== "latest") angles(p[k], `"${k}"`);
+      // "pick" is an optional short label on the card and game page.
+      if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
+        error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
+      }
       // The card clip plays on the game's cover (640x480, the cover's shape).
       if (p.cardClip !== undefined) {
         if (typeof p.cardClip !== "string" || !/\.mp4$/i.test(p.cardClip)) error("projects.json", `${name}: "cardClip" should be the path of an .mp4 file.`);
@@ -566,8 +570,9 @@ if (exists("passport/registry.json")) {
     if (typeof g.accent !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(g.accent)) error("passport/registry.json", `${g.id}'s accent "${g.accent}" should be a colour written as # and six letters or numbers (like "#C2621F").`);
     // The stamp key is the one storage name the Passport reads for this game.
     // It always ends "-passport" or ".passport", so the Passport can never be
-    // pointed at a game's save, and no two games share one.
-    if (typeof g.stampKey !== "string" || !/^[a-z0-9]+[-.]passport$/.test(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" should be the game's storage prefix followed by "-passport" or ".passport" (like "scr-passport").`);
+    // pointed at a game's save, and no two games share one. The prefix may
+    // have hyphens in it (Late Checkout's is "late-checkout-").
+    if (typeof g.stampKey !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*[-.]passport$/.test(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" should be the game's storage prefix followed by "-passport" or ".passport" (like "scr-passport").`);
     else if (stampKeys.has(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" is already used by another game.`);
     else stampKeys.add(g.stampKey);
     if (g.bridgeUrl == null) continue;

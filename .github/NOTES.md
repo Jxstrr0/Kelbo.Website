@@ -972,6 +972,19 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Writer's `SKIP_REPOS`: its card shows the plain release title, no robot
   cost. `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
+  Late Checkout (the hotel time-management game,
+  latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
+  hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
+  Its cover is the Starlite Motel mid-shift, from the live game's `#demo`
+  (the bot plays) at 390×844, device scale 4, cropped to 4:3. Its card
+  carries `"pick": "GF's pick"` (Kelbo's words; `pickTag` in `main.js`
+  draws any game's `pick` as a lilac pill beside the status, on the card
+  and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
+  stamp key is `late-checkout-passport` (the game's prefix has a hyphen in
+  it, so the stamp-key check allows hyphenated prefixes); the bridge stays
+  off until it's listed. Its `publish-release.yml` publishes a release when
+  `VERSION` in `js/config.js` changes. Being hidden, the robots don't read
+  it.
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's

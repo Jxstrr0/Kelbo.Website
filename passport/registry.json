@@ -10,6 +10,7 @@
     { "id": "burnrate",     "title": "Burn Rate",            "stampKey": "brn-passport",          "bridgeUrl": "https://burnrate.longlight.games/passport-stamp.html", "accent": "#C8341E" },
     { "id": "lombard",      "title": "Lombard",              "stampKey": "lombard.passport",      "bridgeUrl": "https://lombard.longlight.games/passport-stamp.html", "accent": "#8E3B5E" },
     { "id": "frontierlab",  "title": "Frontier Lab",         "stampKey": "frontierlab.passport",  "bridgeUrl": null, "accent": "#A8842C" },
-    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": null, "accent": "#1F3558" }
+    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": null, "accent": "#1F3558" },
+    { "id": "latecheckout", "title": "Late Checkout",        "stampKey": "late-checkout-passport", "bridgeUrl": null, "accent": "#B0563F" }
   ]
 }

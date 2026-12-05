@@ -104,6 +104,9 @@ alt text, file names, screenshots, logs):
   girlfriend and his dog, unnamed). Keep that wording exactly. Elsewhere
   on the site they may be mentioned, unnamed, using only details already
   written on the character sheet; never add a new detail about them.
+  The one exception Kelbo made himself (2026-12-05): Late Checkout's card
+  carries the label "GF's pick" (`pick` in `projects.json`). Keep his
+  wording; add nothing more about her.
 - Money: broker and bank names, account numbers, account sizes or
   balances, deposits, dollar profit or loss, number of contracts or shares,
   position sizes, income, debts, tax details. The trading pages show
@@ -207,8 +210,8 @@ that part, and update it when how something works changes. The short map:
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
   is hidden (see below), and so are
-  Hull Down and Prairie Proof Works (added 2026-11-28), until they're
-  more built. On the Record (added hidden 2026-12-04) went on the site the
+  Hull Down and Prairie Proof Works (added 2026-11-28) and Late Checkout
+  (added 2026-12-05), until they're more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight, so the site lists eight games.
   Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
