@@ -53,11 +53,12 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // call for them (Kelbo, 2026-11-11, to keep the robot's bill where it was).
 // Bump Stop is not on it: Kelbo chose robot-written lines for it when it
 // went on the site (2026-11-27), about US$0.05 a call. On the Record went
-// on the site on 2026-12-04 on the skip list: it ships many releases a
-// day, and Kelbo chose its plain release titles over robot-written lines.
+// on the site on 2026-12-04 on the skip list (it ships many releases a
+// day), then came off it on 2026-12-05 (Kelbo): only each game's newest
+// release is read, every 6 hours, so it's at most 4 calls a day.
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
 // when it went on the site (2026-12-05).
-const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab", "On-The-Record"]);
+const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden);
 const fresh = []; // { key, game, title, notes }
 for (const p of projects) {

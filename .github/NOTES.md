@@ -978,9 +978,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   one thirtieth of a second per frame (`page.clock`), the interface hidden
   and the visit counter blocked. The cover is the clip's first frame. Its
   `release.yml` publishes a release when `VERSION` changes. It ships many
-  releases a day, so Kelbo chose (2026-12-04) to keep it on the Release
-  Writer's `SKIP_REPOS`: its card shows the plain release title, no robot
-  cost. `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  releases a day, so Kelbo first chose (2026-12-04) to keep it on the
+  Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
+  lines on for it (off the list; only the newest release is read every
+  6 hours, so at most 4 calls, about US$0.20, a day). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
