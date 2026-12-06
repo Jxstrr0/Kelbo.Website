@@ -69,32 +69,38 @@
       {
         "call": "The S&P holds 7,080 on every close",
         "wrongIf": "The S&P 500 closes under 7,080 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P's lowest close was 7,297.07 on Friday, well above 7,080, with the other closes at 7,344.73, 7,404.20, 7,401.26 and 7,405.98."
       },
       {
         "call": "The bounce stalls short of 7,500: the S&P stays under it on every close",
         "wrongIf": "The S&P 500 closes at or above 7,500 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P's highest close was 7,405.98 on Thursday, about 94 points under 7,500."
       },
       {
         "call": "MU closes the week over $585",
         "wrongIf": "MU closes at or below $585 on Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $727.08, far above $585 and up 12.4% from $646.95."
       },
       {
         "call": "MU stays under $720 on every close",
         "wrongIf": "MU closes at or above $720 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "MU closed at or above $720 three times: $731.58 Tuesday, $761.10 Thursday and $727.08 Friday."
       },
       {
         "call": "The average stock beats the megacaps: RSP beats SPY",
         "wrongIf": "SPY finishes the week (Dec 4 close vs Nov 27 close of 728.32) at or ahead of RSP (Dec 4 close vs Nov 27 close of 218.38), measured by percent change.",
-        "grade": null
+        "grade": "hit",
+        "result": "RSP rose 0.64% to 219.78 from 218.38, while SPY slipped 0.03% to 728.08 from 728.32."
       },
       {
         "call": "The 10-year ends the week under 5.05%, even after the jobs report",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.05% on Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year closed Friday near 5.016% (CNBC; 5.012% to 5.02% elsewhere), under 5.05%, after falling about 6 basis points on the jobs report."
       }
     ],
     "scenarios": [
@@ -252,7 +258,56 @@
         "url": "https://docmcgraw.substack.com/p/spx-and-market-report-preview-1130"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The S&P 500 drifted sideways in a tight band. It rose 0.65% Monday to 7,344.73, then closed at 7,404.20, 7,401.26 and 7,405.98 from Tuesday to Thursday. On Friday it fell 1.47% to 7,297.07, and the week ended flat at -0.01%. The Nasdaq Composite closed at 24,186.78, up 0.24% for the week, and the Dow at 50,760.79. The average stock did better than the index: RSP rose 0.64% while SPY fell 0.03%.\n\nChips led and then broke. MU jumped 6.73% Monday to $690.46 and 5.96% Tuesday to $731.58. It slipped to $719.51 Wednesday, then rose 5.78% Thursday to $761.10 on a Goldman Sachs upgrade. Friday the Philadelphia semiconductor index fell 6.40% on an OpenAI revenue report and a story about Nvidia's delayed filing. Nvidia fell 7.81% that day, and MU fell 4.47% to $727.08, still up 12.4% for the week.\n\nPayrolls fell by 6,000 in November against about 90,000 expected, and October was revised down to 144,000. Before the release the 10-year was near 5.07% to 5.09%. It then fell about 6 basis points to close near 5.016%. The VIX rose to 21.77 from 18.40 on Friday. Score: 5 hits, 0 partials, 1 miss.",
+    "ai": "The S&P range calls worked, but they were cheap wins. The index never came within 90 points of either edge. The 2.4% to 2.5% options-implied move plus a 20-point cushion made a wide box in a week when the S&P only moved about 1.5% from its low close to its high close. The RSP call worked, and the reasoning held up: Friday's AI selloff hit the megacaps while S&P 500 advancers outnumbered decliners. The 10-year call is a hit, but only because payrolls missed badly. The yield climbed to about 5.07% to 5.09% before the release, so 5.05% was crossed during the week with no hot jobs number at all. The base case that the 10-year would stay under 5% was wrong all week.\n\nThe MU cap was the weak call. It put $720 just past the top of a 10% priced range for a stock that had swung 19%, 13% and 7.6% in four sessions the week before. It also counted closes on any day, so MU only needed one strong session. MU closed over $720 by Tuesday. The check for calls that fail together assumed only a broad bounce could break the MU cap. In fact MU rallied on its own news, including Thursday's Goldman upgrade, while the S&P went flat. A priced move is a typical size, as the plan itself says, and it is not a ceiling.",
+    "lesson": "Keep using the options-implied range for index calls, but put caps on single stocks well beyond the priced move, or judge them on the Friday close only. A cap at the edge of a 10% range, tested on every close, is close to a coin flip.",
+    "gradeSources": [
+      {
+        "title": "The Close: Friday, December 4, 2026 - The Weekend Spread",
+        "url": "https://theweekendspread.substack.com/p/the-close-friday-december-4-2026"
+      },
+      {
+        "title": "S&P 500 (^GSPC) Historical Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/^GSPC/history/"
+      },
+      {
+        "title": "Closing Look — Monday, November 30, 2026 - CappNotes",
+        "url": "https://cappnotes.substack.com/p/closing-look-monday-november-30-2026"
+      },
+      {
+        "title": "Stock Market News for Dec 3, 2026",
+        "url": "https://www.nasdaq.com/articles/stock-market-news-dec-3-2026"
+      },
+      {
+        "title": "Closing Look — Thursday, December 3, 2026",
+        "url": "https://cappnotes.substack.com/p/closing-look-thursday-december-3"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      },
+      {
+        "title": "MU Stock $727.08: Fed and Broadcom Both on Wednesday",
+        "url": "https://financefeeds.com/micron-mu-stock-727-sunday-fed-and-broadcom-results-wednesday-bull-761-bear-690/"
+      },
+      {
+        "title": "MU Stock $727: Micron Falls as Solidigm Scraps NY Plant",
+        "url": "https://financefeeds.com/micron-mu-stock-727-saturday-week-ahead-after-solidigm-ny-plant-scrapped-bull-761-bear-690/"
+      },
+      {
+        "title": "SPY Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/spy/history/"
+      },
+      {
+        "title": "Invesco S&P 500 Equal Weight ETF (RSP) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/RSP/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-06T17:35:13.615Z"
+    }
   },
   {
     "date": "2026-11-23",
