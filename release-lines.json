@@ -233,5 +233,15 @@
     "line": "Behind-the-scenes upkeep only, so the game plays exactly as it did before.",
     "title": "v1.43.5.1 - Tools: a build tool updated, nothing changes in play",
     "at": "2026-12-04T21:14:55.522Z"
+  },
+  "On-The-Record@v0.99.12.1": {
+    "line": "Some characters with clashing names now have new names, and fixed lines were re-recorded.",
+    "title": "v0.99.12.1: Rename clashing names and re-record fixed lines (0.99.12.1) (#168)",
+    "at": "2026-12-06T08:19:21.902Z"
+  },
+  "Late-Checkout@v1.32.0.0": {
+    "line": "Take a road trip between hotels on The Coast Road, with a new full-screen world map.",
+    "title": "v1.32.0.0 - The Coast Road: a full-screen world map and a road trip between hotels (1.32.0.0)",
+    "at": "2026-12-06T08:19:21.902Z"
   }
 }
