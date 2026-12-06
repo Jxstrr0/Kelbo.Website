@@ -243,5 +243,15 @@
     "line": "Take a road trip between hotels on The Coast Road, with a new full-screen world map.",
     "title": "v1.32.0.0 - The Coast Road: a full-screen world map and a road trip between hotels (1.32.0.0)",
     "at": "2026-12-06T08:19:21.902Z"
+  },
+  "On-The-Record@v0.99.13.0": {
+    "line": "The difficulty 3 cases have been rebalanced.",
+    "title": "v0.99.13.0: Balance pass on the difficulty 3 cases (0.99.13.0) (#169)",
+    "at": "2026-12-06T20:58:42.086Z"
+  },
+  "Late-Checkout@v1.40.0.0": {
+    "line": "Cedar Hollow and the Snowglass are now open for you to explore.",
+    "title": "v1.40.0.0 - Open Cedar Hollow and the Snowglass to players (1.40.0.0)",
+    "at": "2026-12-06T20:58:42.087Z"
   }
 }
