@@ -1,17 +1,17 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-06",
   "items": [
     {
-      "text": "Bump Stop, one-day events, night stages and rival grudges",
-      "link": "https://bumpstop.longlight.games/"
+      "text": "On the Record, Bench mode and a voice for every key moment",
+      "link": "https://ontherecord.longlight.games/"
     },
     {
-      "text": "Prairie Engine Works, a smoother drag strip and Passport stamps",
+      "text": "Late Checkout, the Sandpiper and the Coast Road map",
+      "link": "https://latecheckout.longlight.games/"
+    },
+    {
+      "text": "Prairie Engine Works, playtest fixes and a lighter download",
       "link": "https://pew.longlight.games/"
-    },
-    {
-      "text": "Season Ticket, keeping damaged saves from locking the game",
-      "link": "https://seasonticket.longlight.games/"
     }
   ]
 }
