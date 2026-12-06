@@ -169,7 +169,11 @@ choice, not a rule.
   `navigator.storage.persist()`, and a reminder after 14 days without a backup.
 - **Players' save codes are their personal data**: decode them locally only,
   never send them anywhere, never commit them.
-- **No backend, accounts, analytics, ads or API keys** in any game.
+- **No backend, accounts, analytics, ads or API keys** in any game. The one
+  exception is Late Checkout's cloud backup (a small Cloudflare Worker that
+  keeps a copy of the save under a private 16-character cloud code). Since
+  1.30 it is opt-in: off for new players, switched on in Settings; saves that
+  already had a cloud code keep backing up.
 
 ---
 
@@ -202,7 +206,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
 | Prairie Proof Works | `ppw.*` + IndexedDB `ppw` (stores `slots`, `meta`) | `ppw-<version>` | `PPW1:` (rifle builds `PPWB1:`; backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`) |
 | On the Record | `otr.*` + IndexedDB `otr` (reserved) | `otr-` (reserved; no service worker yet) | `OTR1:` (backup file `on-the-record-backup-YYYY-MM-DD.txt`) |
-| Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | none yet |
+| Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | `LC2:` (old `LC1:` still loads; backup file `late-checkout-backup-YYYY-MM-DD.txt`) |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -584,7 +588,7 @@ are as of this snapshot.
 - **Look:** "Crisp Gouache": sage-grey sky, cream, terracotta, ink brown, mustard for Maggie; big-headed characters with dot eyes and rosy cheeks, a faint paper grain, a colour scheme per hotel; Fraunces (Google Fonts). Sound effects are synthesised with Web Audio; music and ambience are recorded loops, one per hotel.
 - **Stack:** plain HTML, canvas and SVG with ES modules; no engine, bundler or runtime dependencies. Pages from `main`'s root; installable, with a home-screen icon. Music and ambience loops are files in `audio/` (credited in its `CREDITS.md`). Tests `node test/sim.test.js` (the Tests workflow), balance `node test/balance.js`, seed picker `tools/pick-seeds.js`. A page-policy meta tag, `VERSION` in `js/config.js`, and `publish-release.yml` for the studio site.
 - **Rules worth knowing:** shift rules in `js/sim.js` stay free of DOM and run under Node; every tunable number in `js/config.js`; seeded RNG (`js/rng.js`). Goals and expert scores are 60% and 85% of a bot's best on the same seed.
-- **Saves:** localStorage `late-checkout-save-v1`, checked field by field on load (`tidySave`); Passport stamp `late-checkout-passport`; caches `lc-` (a service worker from `tools/make-sw.cjs`, with the "New version ready" bar). No save code or backup file yet.
+- **Saves:** localStorage `late-checkout-save-v1`, checked field by field on load (`tidySave`); Passport stamp `late-checkout-passport`; caches `lc-` (a service worker from `tools/make-sw.cjs`, with the "New version ready" bar). One save, written on every change and again when the app is hidden; a shift in progress isn't saved (it pauses, and a closed app just replays that shift). Save code `LC2:z<deflate-raw, base64url>.<7-character FNV-1a check>` since 1.30 (6 December 2026; old plain `LC1:` codes still load), a backup file `late-checkout-backup-YYYY-MM-DD.txt`, `persist()` and a 14-day backup reminder. Cloud backup, opt-in since 1.30: the only Longlight game with an online copy (`cloud/worker.js`, see its README).
 
 
 ---
