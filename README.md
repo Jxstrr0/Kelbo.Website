@@ -131,6 +131,11 @@ comments to find each part:
 The contact form has its own page, `contact.html`, linked as "Say hello" at
 the start of every page's footer.
 
+The tip page, `support.html` ("Support the studio", right after "Say hello"
+in every footer), has one button that opens a Stripe Payment Link. To change
+the amounts or the thank-you message, edit the link in the Stripe Dashboard;
+to swap the link, change the address in `support.html`.
+
 Everything about you is on its own page, `about.html`: your character
 sheet (the purple header with Class, Home base and Studio, then Backstory,
 Abilities, Party members, Side quests and Status). The rest of the site speaks as Longlight Interactive, except
