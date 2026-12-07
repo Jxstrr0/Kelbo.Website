@@ -1522,12 +1522,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   message are edited in the Stripe Dashboard, not here.
 - Worded as a tip, never a donation: Longlight isn't a registered charity,
   so there are no tax receipts.
-- **Test phase:** the button points at a Stripe test link
-  (`donate.stripe.com/test_...`), the page carries `noindex`, it isn't in
-  `sitemap.xml` (the Site check warns, on purpose) and no footer links to it
-  yet. Going live needs Kelbo's yes: swap in the live link, take out the
-  `noindex` line, add the page to `sitemap.xml`, and add "Support the
-  studio" to every footer.
+- **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
+  the live link (`donate.stripe.com/...`, no `test_`), the page is in
+  `sitemap.xml`, and every footer links "Support the studio" right after
+  "Say hello". A new page copies that footer line. Test tips go through the
+  sandbox link in Stripe instead (`donate.stripe.com/test_...`).
 
 ## Contact form, README
 
