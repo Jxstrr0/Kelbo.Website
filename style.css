@@ -5492,6 +5492,20 @@ a.quest__top:focus-visible .quest__name {
   margin-top: 0;
 }
 
+/* The support page: a short note and the tip button (Stripe Payment Link) */
+.support-page {
+  max-width: 40rem;
+}
+
+.support-page__actions {
+  margin: 1.5rem 0;
+}
+
+.support-page__note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 /* ---------- Filters (projects page, journal) ---------- */
 .filters {
   display: flex;

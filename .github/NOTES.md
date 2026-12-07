@@ -1512,6 +1512,23 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   never by pasting `${{ }}` into a command. `make-game-pages.mjs` `swap`
   takes a function, so a `$` in a game's title or summary stays a `$`;
   the Site check fails a page with two description tags.
+## Support page (tips through Stripe)
+
+- `support.html` (Kelbo, 7 Dec 2026): a short note and a **Leave a tip**
+  button that opens a Stripe Payment Link ("customers choose what to pay",
+  CAD, C$2 minimum). Stripe hosts the payment page, so the site holds no
+  Stripe keys, sees no cards, and its security tag is unchanged (a plain
+  link is a navigation, not a load). Amount rules and the thank-you
+  message are edited in the Stripe Dashboard, not here.
+- Worded as a tip, never a donation: Longlight isn't a registered charity,
+  so there are no tax receipts.
+- **Test phase:** the button points at a Stripe test link
+  (`donate.stripe.com/test_...`), the page carries `noindex`, it isn't in
+  `sitemap.xml` (the Site check warns, on purpose) and no footer links to it
+  yet. Going live needs Kelbo's yes: swap in the live link, take out the
+  `noindex` line, add the page to `sitemap.xml`, and add "Support the
+  studio" to every footer.
+
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the
