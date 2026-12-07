@@ -1,11 +1,11 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
 >
-> **Public edition.** It covers the twelve games in the studio site's
+> **Public edition.** It covers the eleven games in the studio site's
 > `projects.json` and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
@@ -13,10 +13,9 @@
 > (the home spotlight), Prairie Engine Works, Scrapline, Funded, Season
 > Ticket, Bump Stop, Burn Rate, Lombard and Late Checkout (added and listed
 > 5 December; its card and a small home-page card say "GF's pick").
-> Three more carry `"hidden": true` in `projects.json`: Frontier Lab (hidden on
+> Two more carry `"hidden": true` in `projects.json`: Frontier Lab (hidden on
 > 15 November, when Burn Rate took its place) and
-> the newer games Hull Down and Prairie Proof Works (added
-> 28 November), hidden until Kelbo says to show them. A hidden game has no card, no game page and no devlog or
+> the newer game Hull Down, hidden until Kelbo says to show it. A hidden game has no card, no game page and no devlog or
 > release lines; its repo and live game stay up, and everything in this file
 > still applies to it.
 >
@@ -41,6 +40,9 @@
 >
 > **Laminar is retired.** Kelbo deleted the game on 2 December 2026 and
 > it was taken off the site entirely. Its names and storage prefix are free.
+>
+> **Prairie Proof Works is retired.** Kelbo deleted the game on 7 December 2026
+> and it was taken off the site entirely. Its names and storage prefix are free.
 
 ---
 
@@ -95,7 +97,6 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
 | Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Hidden |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
-| Prairie Proof Works | [Jxstrr0/Prairie-Proof-Works](https://github.com/Jxstrr0/Prairie-Proof-Works) | https://proofworks.longlight.games/ | Hidden |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
@@ -204,7 +205,6 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Funded | `funded.*` (`funded.run.v1`, `funded.meta.v1`, `funded.audio.v1`) | none (no service worker) | none |
 | Burn Rate | `brn-settings`, `brn-save`, `brn-slot1..3` | `brn-` | `BRN1:` |
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
-| Prairie Proof Works | `ppw.*` + IndexedDB `ppw` (stores `slots`, `meta`) | `ppw-<version>` | `PPW1:` (rifle builds `PPWB1:`; backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`) |
 | On the Record | `otr.*` + IndexedDB `otr` (reserved) | `otr-` (reserved; no service worker yet) | `OTR1:` (backup file `on-the-record-backup-YYYY-MM-DD.txt`) |
 | Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | `LC2:` (old `LC1:` still loads; backup file `late-checkout-backup-YYYY-MM-DD.txt`) |
 
@@ -233,7 +233,6 @@ site (`"hidden": true`); they are still live at their own addresses.
 | Bump Stop | Released | 1.20.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Frontier Lab | Polishing, **hidden** | 0.1.64.2 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Hull Down | Prototype, **hidden** | 1.8.5.2 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
-| Prairie Proof Works | Released, **hidden** | 1.1.1.0 | Sport rifle builder: build, break it on the range, tune, then a season of matches and a points race | The prairie "out past the grid roads", no real places ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | On the Record | Released | 1.0.0.0 | Courtroom career: hand-written cases from intake to verdict, action-point trials on an issues board, a win/loss record that is the career | Northmark, a fictional Canadian-style province; capital Carrow on the Sallow River; the present day ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Late Checkout | Polishing | 0.7.6.0 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast, five fictional hotels from a roadside motel to a grand hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 
@@ -558,18 +557,6 @@ are as of this snapshot.
 - **Rules worth knowing:** the sim (`src/sim/`, `src/data/`) is pure and deterministic (its own `det.ts` maths, named RNG streams, SI units, a 500 Hz ride model of the body and four wheels); fade comes from damper heat, never a dice roll; long stages run sample sections in full and scale heat and wear between them. Names live in `docs/NAMES.md`.
 - **Saves:** keys `bumpstop.*`, IndexedDB `bumpstop`, caches `bumpstop-`, save code `BMP1:`, truck build codes `BMPT1:`, backup file `bump-stop-backup-YYYY-MM-DD.txt` (three slots, backup reminder, ghost codes `BMPG1:`).
 
-### Prairie Proof Works (repo `Prairie-Proof-Works`)
-
-- **Status:** "Released", **hidden** (added to `projects.json` on 28 November 2026). 1.0.0.0 shipped on 28 November with the whole of `docs/PLAN.md` built in 17 small PRs (`VERSION` file). Its address is `https://proofworks.longlight.games/` (Kelbo, 28 November; DNS line in longlight-assets), with the old `https://jxstrr0.github.io/Prairie-Proof-Works/` forwarding there (custom domain set 28 November). 1.1 added recorded sounds and 1.1.1 the new company names (both 28 November).
-- **Pitch:** a sport rifle builder. Pick an action layout and a bore class (Small bore, Mid bore, Long range), fill nine part slots under a weight limit and a budget, then break the rifle on the range: a grouping test on paper (with cold and windy lanes later), a heat string until the zero walks or it jams, and the proof bench (a "proof load ×1.3" slider, fired remotely from behind the wall) for the house proof stamp. Hire a shooter for the Grid Road Series (ten dated matches from April to October plus a winter biathlon; six match types), make the calls on match day, and race four rival shops for Builder of the Year. The workshop grows from a garage bay to a machine shop; sponsors pay per match.
-- **Ground rules (Kelbo):** sport and engineering only. Paper and steel targets only (plates are plain shapes), no hunting, animals, people or combat; made-up everything (no real makers, models, cartridge names or matches); no real gunsmithing or ammo detail; range-safety tone; nobody gets hurt.
-- **Setting and tone:** no real places at all: "the shop", "the range", "out past the grid roads"; money in $. Warm, small-town match-day humour. Names (Kelbo, 28 November 2026): range officer Marg Halvorsen, announcer Gord Lindqvist; shooters Jo Kowalchuk, Dev Sandhu, Annika Brekke, Ray Lafleur, Hank Petrenko, Priya Bains; rival shops Fieldstone Rifleworks, Baling Wire Rifle Co., Brass Rail Match Rifles, Breaker Bar Custom (builders Ingrid Gustafson, Lyle Trask, Corinne Lalonde, Bo Nakamura; shooters Colby Wiens, Danica Moreau, Max Okonkwo, Tilly Ferris); ranges Sightline Gun Club, Windrow Range, Old Brickyard Range, Rail Spur Rifle Club, Snowfence Nordic Centre; sponsors Tidy Rows Seed Co., Hopper Bottom Bins, Dawn Patrol Coffee, Mudroom Boot Co., Gravy Boat Diner, Bent Nail Hardware, Grid Road FM, Steady Hand Insurance (spares Half Ton Tire & Lube, Rockpicker Ag Parts); part makers Lapstone Barrels, Lockstep Actions, Glass Break Triggers, Grain Line Stocks, Pillar & Paste Co., Far Fence Optics, Settle Down Muzzle Co., Hard Frost Coatings, Sandbag Supply Co. (The first rival shop and sponsor names, swapped the same day, live on only as hidden save ids.) The full list is its `docs/NAMES.md`.
-- **Look:** "Scoreboard" (Kelbo, 28 November; it replaced the first look, "Match book", in 1.10): plum top and tab bars with a coral stripe, coral card headings, rounded cards, pill buttons and LED-block meters that change colour as a limit nears, always with a word; the target-yellow (`#FFC629`) stays for the player's own marks and buttons, and targets stay manila paper. Light first (card stock under the plum bars), with a dark plum-night mode. Bricolage Grotesque and Red Hat Mono. Eight sounds are ElevenLabs Sound Effects files (credited in its `CREDITS.md`); the stamp and PA chime, and a backup of every sound, are made in code (Web Audio). Big files may go in longlight-assets under `ppw/` (Kelbo, 28 November).
-- **Stack:** TypeScript (strict), Vite 8, three.js 0.187 from npm (lazy-loaded, with a Lite mode of flat drawings), plain DOM UI, Vitest. Pages from Actions, `base: './'`. A build-made service worker (`src/pwa/`). `release.yml` publishes a GitHub Release `v<VERSION>` on every `VERSION` change on `main`, titled from the merge.
-- **Rules worth knowing:** the sim (`src/sim/`) is pure: no DOM, three.js, `Math.random()` or clock, seeded named streams only, and a test enforces it; failures come from the model (heat, stiffness, proof margin), never a dice roll. Every tuning number is in `src/data/`. A text test bans real cartridge names, ammo words and animals from the game's text.
-- **Saves:** keys `ppw.*`, IndexedDB `ppw` (three slots), caches `ppw-<version>`, save code `PPW1:`, rifle build codes `PPWB1:`, backup file `prairie-proof-works-backup-YYYY-MM-DD.txt`, `persist()` and a 14-day backup reminder.
-- **Gaps and ideas:** a cover, screenshots and a guide before it goes on the site; a second shooter later in a career (in the plan, not built).
-
 ### On the Record (repo `On-The-Record`)
 
 - **Status:** "Released" since version 1.0 on 6 December 2026 (Kelbo: "roll it into 1.0"); before that "In development" (added to `projects.json` hidden on 4 December 2026 and listed on the site the same day, first in the order and the home spotlight, Kelbo). Repo made 3 December 2026. Listed before 1.0, so `noindex` is gone and its `robots.txt` lets search engines in; the Longlight Passport bridge is on. Address `https://ontherecord.longlight.games/` (DNS line in longlight-assets). The plan is its `docs/HANDOFF.md`, progress `docs/STATUS.md`.
@@ -612,7 +599,6 @@ noted, so a repeated name reads as a mistake.
 | A prop-trading firm's floor; fictional tickers | Funded |
 | Real world cities on procedural maps | Frontier Lab |
 | Birchland (cr.), capital Larchport; Sawbuck, Gritstone, Ptarmigan Point; an English-flavoured northern country, 1985–2025; raids Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid, the Whole Damn Country | Bump Stop |
-| The prairie "out past the grid roads", no real places ($); the Grid Road Series | Prairie Proof Works |
 | Northmark, a Canadian-style province ($), capital Carrow on the Sallow River; towns Pellam, Greyhorn, Duckwater, Merrin | On the Record |
 | The Tamarack Coast ($): Starlite Motel, Hotel Marlow, Stillwater Lodge, Larch Ridge Resort, The Grand Tamarack; Maggie Hale | Late Checkout |
 
@@ -627,7 +613,7 @@ noted, so a repeated name reads as a mistake.
 | **Tidewater** | Prairie Engine Works (Tidewater Diesel & Marine), Frontier Lab (Tidewater AI) |
 | **Northwind** | Prairie Engine Works (Northwind Tyre), Frontier Lab (Northwind & Pike) |
 | **V-countries** | Velmark and Valmere: two invented places that sound alike. Pick another starting letter for any new country. |
-| **"Prairie"** | Prairie Engine Works, Prairie Open Models and Prairie State (Frontier Lab), Prairie Junction (Season Ticket), Prairie Proof Works |
+| **"Prairie"** | Prairie Engine Works, Prairie Open Models and Prairie State (Frontier Lab), Prairie Junction (Season Ticket) |
 | **Nimbus** | Lombard (Nimbus game consoles), Frontier Lab (Nimbus Labs, Nimbus Health) |
 | **Lantern** | Frontier Lab (Lantern model family), On the Record (Lantern House, a men's shelter in the Flats) |
 | **Marlow** | Prairie Engine Works (Marlow & Daughters), Late Checkout (Hotel Marlow) |
@@ -653,9 +639,6 @@ date or institution.
   `src/app/state.js` and `docs/DESIGN.md`. Money is euros.
 - **Northmark** (On the Record owns it): its `docs/bible/WORLD.md` and
   `docs/continuity.md`.
-- **The prairie of Prairie Proof Works** (PPW owns it): PPW `docs/NAMES.md`.
-  Prairie Engine Works'
-  Saskatoon prairie is a separate world.
 
 ---
 
@@ -665,7 +648,7 @@ date or institution.
 
 | Family | Games |
 | --- | --- |
-| Craft career: build or make something part by part, test it, compete or sell, in a workshop that grows | Prairie Engine Works (engines), Scrapline (combat robots), Prairie Proof Works (sport rifles, a dated match calendar instead of a weekly clock) |
+| Craft career: build or make something part by part, test it, compete or sell, in a workshop that grows | Prairie Engine Works (engines), Scrapline (combat robots) |
 | Engineering to a brief: design against a spec, test, read the report | Burn Rate (rocket motors), Hull Down (tanks), Bump Stop (rally-raid suspension, tested to failure, then raced) |
 | Roguelike runs | Funded (prop-firm trading) |
 | Tycoon and management | Season Ticket (football club), Frontier Lab (AI lab), Lombard (pawn shop) |
@@ -675,7 +658,7 @@ date or institution.
 - Almost every game is a **career on a weekly clock** ("act, then Close week").
 - Almost every game is **dark-themed** (slate, navy, felt, console green). Only
   the light themes of PEW and Scrapline, and the light-first Hull Down,
-  Burn Rate, Bump Stop and Prairie Proof Works, break that.
+  Burn Rate and Bump Stop, break that.
 - Most are **single-player management**; only Scrapline's
   fights are real-time action.
 - Three games share a near-identical classic-JS stack (PEW, Scrapline and
@@ -696,7 +679,6 @@ date or institution.
 | Rendered trading desk with green, red, ivory and lilac monitors, Space Grotesk | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
 | "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
-| "Scoreboard": plum bars, coral and canola, rounded cards, LED-block meters, Bricolage Grotesque / Red Hat Mono | Prairie Proof Works |
 
 **Open space** (observations, not decisions; Kelbo picks):
 

@@ -210,9 +210,8 @@ that part, and update it when how something works changes. The short map:
   four-number versions; the deploy fills `version`/`latest` from each game's
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
-  is hidden (see below), and so are
-  Hull Down and Prairie Proof Works (added 2026-11-28), until they're more
-  built. On the Record (added hidden 2026-12-04) went on the site the
+  is hidden (see below), and so is
+  Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
   2026-12-05) went on the site the same day (Kelbo), last of the listed
   games, so the site lists nine games.
@@ -222,8 +221,9 @@ that part, and update it when how something works changes. The short map:
   still lists six games. Their repos and live games stay up. The Whip was
   deleted (Kelbo, 2026-11-25) and taken off the site entirely, like
   Escapement before it, and so were Outwash (Kelbo, 2026-11-26),
-  Mainline (Kelbo, 2026-11-27), Crumple (Kelbo, 2026-11-28), and
-  Wrecker and Laminar (Kelbo, 2026-12-02).
+  Mainline (Kelbo, 2026-11-27), Crumple (Kelbo, 2026-11-28),
+  Wrecker and Laminar (Kelbo, 2026-12-02), and Prairie Proof Works
+  (Kelbo, 2026-12-07).
   Screenshots are `shots` in `assets/shots/` (with `@2x` twins). Status
   names live in `STATUSES` (`main.js`), kept in step with `KNOWN_STATUS` in
   `check-site.mjs`. Notes: "Projects, cards and game pages".
