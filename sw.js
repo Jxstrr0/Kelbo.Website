@@ -32,6 +32,7 @@ const CORE = [
   "press.html",
   "gallery.html",
   "contact.html",
+  "support.html",
   "journal.html",
   "agent-fleet.html",
   "briefs.html",
