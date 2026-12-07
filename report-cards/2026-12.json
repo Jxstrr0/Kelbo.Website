@@ -1,4 +1,72 @@
 {
+  "2026-12-07": {
+    "date": "2026-12-07",
+    "time": "2026-12-07T22:46:35.192Z",
+    "summary": "The gap-down call hit with a −6.18% open inside the called range, first support was lost at the open, the lower support zone held after a dip to 653.88, and no resistance was tested.",
+    "gap": {
+      "call": "Gap down about 4.9%, range −7.4% to −2.4% ($673–$710)",
+      "result": "MU opened at 682.13, down 6.18% from 727.08, inside the range but about 1.3 points weaker than the centre.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 727.08,
+      "open": 682.13,
+      "high": 682.13,
+      "low": 653.88,
+      "close": 678.12,
+      "open_pct": -6.18,
+      "close_pct": -6.73
+    },
+    "levels": [
+      {
+        "level": "First support $686.64–$690.46 (Tuesday's low and last Monday's close)",
+        "result": "MU gapped below it at the open, peaked at 682.13 (0.66% under the band) and closed below it at 678.12.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next support $669.84–$674.75 (last Monday's low and open)",
+        "result": "Price fell through to 653.88, about 2.4% under the zone, then closed back above it at 678.12.",
+        "grade": "held"
+      },
+      {
+        "level": "First resistance $701.95–$705.61 (4:11–5:48 ET prints, last Monday's high, Friday's low)",
+        "result": "The day's high of 682.13 stayed about 2.8% below the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next resistance $710.10–$712.92 (Friday's after-hours print and Wednesday's low)",
+        "result": "The day's high of 682.13 stayed about 3.9% below the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far reference $727.08 (Friday's close)",
+        "result": "The day's high of 682.13 stayed about 6.2% below it, so the gap did not fill.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. - MU - Stock Historical Data & Price",
+        "url": "https://stoculator.com/stock/MU/historical"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Shares Gap Down - Should You Sell?",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-gap-down-should-you-sell-2026-12-07/"
+      },
+      {
+        "title": "Here's Why Micron Stock Fell Today",
+        "url": "https://www.fool.com/investing/2026/12/07/here-is-why-micron-stock-fell-today/"
+      },
+      {
+        "title": "Micron Shares Fall 6.7% as Bernstein Cuts Rating on Memory Peak Warnings : Finance : JKN",
+        "url": "https://news.jkn.co.kr/editions/english/post/1150389"
+      },
+      {
+        "title": "Chip Stocks Fall as Nvidia Slips on Delayed 10-Q — Chip Dispatch",
+        "url": "https://chipdispatch.com/articles/chip-stocks-fall-4-as-nvidia-slides-5-7-on-delayed-10-q"
+      }
+    ]
+  },
   "2026-12-04": {
     "date": "2026-12-04",
     "time": "2026-12-04T22:47:52.125Z",
