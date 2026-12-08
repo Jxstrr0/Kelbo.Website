@@ -1418,28 +1418,39 @@ picture {
   width: var(--sun-size);
   height: var(--sun-size);
   border-radius: 50%;
-  /* In wildfire smoke (--smoke from main.js, 0..1) the sun turns a deeper
-     red and loses its halo, rays and most of its glow */
-  --sun-base: color-mix(in srgb, var(--accent), var(--ll-slate) calc(var(--smoke, 0) * 22%));
+  /* The glowing disc (Kelbo, 8 Dec 2026): like the real sun, it is
+     brightest and palest in the middle and darker and redder at its rim
+     (limb darkening), with a soft glow and no spokes or ring. --sun-low
+     (main.js: 0 high, 1 near the horizon) shifts it from a white-gold
+     noon sun to a deep orange one at sunrise and sunset. In wildfire
+     smoke (--smoke, 0..1) it turns a duller red and loses most of its glow. */
+  --sun-k: calc(var(--sun-low, 0) * 100%);
+  --sun-smoke: calc(var(--smoke, 0) * 55%);
+  --sun-c0: color-mix(in srgb, color-mix(in srgb, #FFF6E4, #FFD9A8 var(--sun-k)), #B8513A var(--sun-smoke));
+  --sun-c1: color-mix(in srgb, color-mix(in srgb, #FCE3B8, #F6A066 var(--sun-k)), #B8513A var(--sun-smoke));
+  --sun-c2: color-mix(in srgb, color-mix(in srgb, #F2A877, #E06A45 var(--sun-k)), #A8452F var(--sun-smoke));
+  --sun-c3: color-mix(in srgb, color-mix(in srgb, var(--ll-clay), #C9553A var(--sun-k)), #96402D var(--sun-smoke));
+  --sun-c4: color-mix(in srgb, color-mix(in srgb, #B85E44, #A63E2B var(--sun-k)), #7E3527 var(--sun-smoke));
+  --sun-glow: calc(var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0)));
   background-color: var(--accent);
-  /* The disc: a warm, paler core easing out to clay, a touch darker at
-     the very edge (the real sun is dimmer at its rim). Kept separate from
-     the plain colour above, so browsers without color-mix() still get a
-     clay disc. */
-  background-image: radial-gradient(circle,
-    color-mix(in srgb, var(--sun-base), var(--ll-ivory) calc(28% * (1 - var(--smoke, 0)))) 0%,
-    var(--sun-base) 52%,
-    color-mix(in srgb, var(--sun-base) 86%, var(--ll-slate)) 100%);
-  /* A crisp, faint ivory rim just inside the edge, and a tight glow
-     hugging it, so the disc reads sharp against the sky */
+  /* Two layers: haze bands of sky colour across the bottom of a low sun
+     (--sun-flat, 0 until it's within a few degrees of the horizon), over
+     the disc itself. Browsers without color-mix() keep the plain clay disc. */
+  background-image:
+    repeating-linear-gradient(to top,
+      color-mix(in srgb, var(--sky) calc(var(--sun-flat, 0) * 45%), transparent) 0 calc(var(--sun-size) * 0.022),
+      transparent calc(var(--sun-size) * 0.022) calc(var(--sun-size) * 0.08)),
+    radial-gradient(circle,
+      var(--sun-c0) 0%, var(--sun-c1) 30%, var(--sun-c2) 62%, var(--sun-c3) 86%, var(--sun-c4) 100%);
+  background-size: 100% 46%, 100% 100%;
+  background-position: bottom, center;
+  background-repeat: no-repeat;
+  /* A tight, pale glow hugging the edge and a warmer one past it (the
+     wide glow is ::before). The sunset bloom (--bloom from main.js, the
+     last half hour before sunset) makes both bigger and brighter. */
   box-shadow:
-    inset 0 0 0 1.5px rgba(250, 249, 245, calc(0.2 * (1 - var(--smoke, 0)))),
-    0 0 calc(var(--sun-size) * (0.1 + 0.12 * var(--bloom, 0))) rgba(217, 119, 87, calc((0.7 + 0.25 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0))));
-  /* The halo: a thin clay ring around the sun, like the logo's. In the
-     sunset bloom (--bloom from main.js, the last half hour before sunset)
-     it brightens to full and stands a little further out. */
-  outline: 2px solid rgba(217, 119, 87, calc(min(1, 0.45 + 0.3 * var(--sun-low, 0) + 0.3 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - var(--smoke, 0))));
-  outline-offset: calc(var(--sun-size) * (0.13 + 0.05 * var(--bloom, 0)));
+    0 0 calc(var(--sun-size) * 0.06) calc(var(--sun-size) * 0.02) rgba(255, 214, 170, calc(0.7 * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * (0.28 + 0.14 * var(--bloom, 0))) calc(var(--sun-size) * 0.1) rgba(242, 168, 119, calc((0.45 + 0.2 * var(--bloom, 0)) * var(--sun-glow)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1476,20 +1487,20 @@ picture {
   opacity: 0;
 }
 
-/* Fine rays all round the sun, long and short in turn, fading out
-   before they reach the edge of the glow (turning very slowly in the
-   motion block at the bottom). A mask hides the middle, so they start
-   just outside the disc. */
+/* The corona: a soft, bright ring of light just outside the disc that
+   fades into the glow (it replaced the fine spoke rays, 8 Dec 2026). On
+   a breezy day it shimmers (motion block). */
 .horizon__sun::after {
   content: "";
   position: absolute;
   inset: calc(var(--sun-size) * -0.34);
   border-radius: 50%;
-  background: repeating-conic-gradient(
-    rgba(217, 119, 87, 0.42) 0deg 1.6deg, rgba(217, 119, 87, 0) 1.6deg 7.5deg,
-    rgba(217, 119, 87, 0.2) 7.5deg 8.6deg, rgba(217, 119, 87, 0) 8.6deg 15deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 64%, #000 69%, transparent 100%);
-  mask: radial-gradient(closest-side, transparent 64%, #000 69%, transparent 100%);
+  /* clear over the disc itself, so the disc's own colours show */
+  background: radial-gradient(circle,
+    rgba(255, 226, 190, 0) calc(var(--sun-size) * 0.47),
+    rgba(255, 226, 190, 0.36) calc(var(--sun-size) * 0.5),
+    rgba(242, 168, 119, 0.16) calc(var(--sun-size) * 0.62),
+    rgba(242, 168, 119, 0) calc(var(--sun-size) * 0.84));
   opacity: calc(var(--sun-show, 1) * (1 - var(--smoke, 0)));
   pointer-events: none;
 }
@@ -1506,6 +1517,11 @@ picture {
   inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0) - 0.4 * var(--bloom, 0)));
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(217, 119, 87, calc(min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
+  /* A hole over the middle of the disc, so the glow doesn't muddy its
+     pale centre. It is a little smaller than the disc, so the glow still
+     meets the rim when it breathes bigger (motion block). */
+  -webkit-mask: radial-gradient(circle, transparent calc(var(--sun-size) * 0.42), #000 calc(var(--sun-size) * 0.45));
+  mask: radial-gradient(circle, transparent calc(var(--sun-size) * 0.42), #000 calc(var(--sun-size) * 0.45));
   pointer-events: none;
 }
 
@@ -8270,7 +8286,7 @@ html.bp .horizon > .bp-hz {
   }
 
   /* In the sunset bloom (main.js horizon--bloom) the glow breathes deeper
-     and a little quicker, and the halo ring pulses with it */
+     and a little quicker */
   .horizon--bloom .horizon__sun::before {
     animation-name: sun-bloom;
     animation-duration: 4.5s;
@@ -8281,35 +8297,10 @@ html.bp .horizon > .bp-hz {
     50% { transform: scale(calc(1.08 + 0.1 * var(--bloom, 0))); opacity: 1; }
   }
 
-  .horizon--bloom .horizon__sun {
-    animation: sun-halo 4.5s ease-in-out infinite;
-  }
-
-  .horizon--bloom.horizon--low-sun .horizon__sun {
-    animation: sun-wobble 2.8s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
-  }
-
-  .horizon--bloom.horizon--rim .horizon__sun {
-    animation: sun-wobble 2.8s ease-in-out infinite, sun-rim 1.3s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
-  }
-
-  @keyframes sun-halo {
-    50% { outline-offset: calc(var(--sun-size) * (0.13 + 0.09 * var(--bloom, 0))); }
-  }
-
-  /* ...and its rays turn, once every two minutes */
-  .horizon__sun::after {
-    animation: sun-rays 120s linear infinite;
-  }
-
-  @keyframes sun-rays {
-    to { transform: rotate(360deg); }
-  }
-
-  /* On a breezy day (main.js horizon--breezy) the rays flicker and
-     stretch, more in a stronger wind (--wind, 0..1) */
+  /* On a breezy day (main.js horizon--breezy) the corona shimmers and
+     stretches, more in a stronger wind (--wind, 0..1) */
   .horizon--breezy .horizon__sun::after {
-    animation: sun-rays 120s linear infinite, ray-flicker 1.9s ease-in-out infinite;
+    animation: ray-flicker 1.9s ease-in-out infinite;
   }
 
   @keyframes ray-flicker {
