@@ -217,6 +217,7 @@
     "link": "https://latecheckout.longlight.games/",
     "code": "https://github.com/Jxstrr0/Late-Checkout",
     "image": "assets/covers/late-checkout.jpg",
+    "cardClip": "assets/clips/late-checkout-card.mp4",
     "shots": [
       {
         "src": "assets/shots/late-checkout-1.jpg",
