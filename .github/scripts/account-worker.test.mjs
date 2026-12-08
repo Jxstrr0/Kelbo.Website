@@ -319,6 +319,22 @@ test("the one-time Supporter checkout is tied to the signed-in account", async (
   assert.equal(monthly.get("subscription_data[metadata][kind]"), "supporter_monthly");
 });
 
+test("every checkout is in Canadian dollars only, and never leans on the Stripe account's defaults", async () => {
+  // Found in the first sandbox test (8 Dec 2026): the account had Managed
+  // Payments on by default, and Stripe refused the tip and the Supporter
+  // checkout until each one said no to it.
+  const { cookie } = await signIn();
+  await post("/api/tip", { amount: 500 });
+  await post("/api/checkout", { kind: "once" }, { cookie });
+  await post("/api/checkout", { kind: "monthly" }, { cookie });
+  const made = net.calls.filter((c) => c.path === "/v1/checkout/sessions");
+  assert.equal(made.length, 3);
+  for (const c of made) {
+    assert.equal(c.form.get("managed_payments[enabled]"), "false");
+    assert.equal(c.form.get("adaptive_pricing[enabled]"), "false", "the checkout shows CA$, as the site does");
+  }
+});
+
 test("the thank-you page alone never makes anyone a Supporter", async () => {
   const { cookie } = await signedInWithCustomer();
   assert.equal((await me(cookie)).supporter, false, "checkout started, nothing paid");

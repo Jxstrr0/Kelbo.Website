@@ -1616,6 +1616,11 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
     public Turnstile site key when a check is on.
   - `POST /api/tip {amount}`: a Stripe Checkout page for a tip in CAD,
     C$2 to C$500, no account. Suggested C$3, C$5, C$10 (`TIP`).
+    Every checkout (tip and Supporter) carries `PLAIN_CHECKOUT`: Managed
+    Payments off and Adaptive Pricing off. The first sandbox test (8 Dec
+    2026) found the Stripe account has Managed Payments on by default,
+    which made Stripe refuse both; and the site quotes Canadian dollars,
+    so the checkout shows CA$ to everyone, wherever they are.
   - `POST /api/login {email}`, `POST /api/login/verify {token}`,
     `POST /api/logout`: sign-in by emailed link, no passwords.
   - `GET /api/me`: `{ ok, signedIn, supporter }`; the site also gets the
