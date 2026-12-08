@@ -157,6 +157,18 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   cover and shot `<img>` goes through `setPicture` in `main.js`, which adds
   `srcset` "1x, @2x 2x" and drops it if the twin fails to load; check-site
   warns when a twin is missing; captured from each live game;
+  **WebP twins** (8 Dec 2026, site speed audit): every JPG in `assets/covers`,
+  `assets/shots` and `assets/gallery` has a `.webp` twin beside it
+  (`name.webp`, `name@2x.webp`, about half the download). `setPicture`
+  asks for the WebP pair first, then the JPG pair, then the small JPG;
+  `gallery.html` and `work.html` wrap their `<img>` in a `<picture>` with a
+  WebP `<source>` (`picture { display: contents }` in `style.css`). The
+  Site check warns when a JPG there has no `.webp` twin. Make one in a
+  session with Pillow: `python3 -c "from PIL import Image; import sys;
+  [Image.open(f).convert('RGB').save(f[:-4]+'.webp','WEBP',quality=72 if
+  '@2x' in f else 80,method=6) for f in sys.argv[1:]]" assets/covers/x.jpg
+  assets/covers/x@2x.jpg` (quality 80 for the small one, 72 for `@2x`;
+  saving this way also drops any photo location data);
   Prairie Engine Works is the Three-fifty small-block (`sbc350`) on its stand
   in the garage: photo mode with the turntable spin and the UI hidden; Season Ticket is
   the game's dusk title scene (ground and town) at 1280 wide, with every element except the 3D

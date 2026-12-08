@@ -277,6 +277,13 @@ img {
   height: auto;
 }
 
+/* A <picture> only offers the lighter WebP copy of the <img> inside it
+   (gallery.html, work.html). "contents" keeps it out of the layout, so the
+   picture sits exactly where a bare <img> would. */
+picture {
+  display: contents;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);

@@ -169,13 +169,40 @@ function isGame(project) {
 function twin(src) {
   return String(src || "").replace(/(\.[a-z]+)$/i, "@2x$1");
 }
+// Lighter copies: every JPG in assets/covers, assets/shots and
+// assets/gallery also has a WebP twin beside it ("lombard.webp",
+// "lombard@2x.webp"), the same picture at about half the download. The page
+// asks for the WebP pair first. If one is missing (or a very old browser
+// can't show WebP) it tries the JPG pair, then just the small JPG.
+const WEBP_TWINS = /^(\.\/)?assets\/(covers|shots|gallery)\/[^?#]+\.jpg$/i;
+function webp(src) {
+  return String(src).replace(/\.jpg$/i, ".webp");
+}
 function setPicture(img, src) {
-  img.src = src;
-  if (!src || /@2x\./.test(src)) return;
-  img.srcset = src + " 1x, " + twin(src) + " 2x";
+  if (!src) {
+    img.src = src;
+    return;
+  }
+  const pair = (s) => (/@2x\./.test(s) ? [s] : [s, twin(s)]);
+  const tries = [];
+  if (WEBP_TWINS.test(src)) tries.push(pair(webp(src)));
+  tries.push(pair(src));
+  if (tries[tries.length - 1].length > 1) tries.push([src]); // just the small one, at its real size
+  let step = 0;
+  const show = () => {
+    const [small, big] = tries[step];
+    if (big) img.srcset = small + " 1x, " + big + " 2x";
+    else img.removeAttribute("srcset");
+    img.src = small;
+  };
+  show();
   img.addEventListener("error", function fallBack() {
-    img.removeEventListener("error", fallBack);
-    img.srcset = src; // just the small one, at its real size
+    step += 1;
+    if (step >= tries.length) {
+      img.removeEventListener("error", fallBack);
+      return;
+    }
+    show();
   });
 }
 
