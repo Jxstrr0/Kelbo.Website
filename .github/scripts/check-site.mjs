@@ -121,8 +121,16 @@ if (projects !== undefined) {
       for (const key of ["version", "latest"]) {
         if (p[key] !== undefined && typeof p[key] !== "string") error("projects.json", `${name}: "${key}" should be text in quotes.`);
       }
-      // Games use four numbers, Major.Minor.Patch.Build ("1.6.0.0").
-      if (p.category === "Game" && typeof p.version === "string" && p.version.trim() && !/^v?\d+\.\d+\.\d+\.\d+$/i.test(p.version.trim())) warn("projects.json", `${name}: game versions use four numbers, Major.Minor.Patch.Build (like "1.6.0.0"), not "${p.version}".`);
+      // Games use four numbers, Major.Minor.Patch.Build ("1.6.0.0"), shown as
+      // v1.6.0.0. A listed game must have one (Kelbo, 8 Dec 2026): a missing or
+      // short version stops the check. A hidden game only gets a warning.
+      if (p.category === "Game") {
+        const v = typeof p.version === "string" ? p.version.trim() : "";
+        const fourPart = /^v?\d+\.\d+\.\d+\.\d+$/i.test(v);
+        const say = p.hidden === true ? warn : error;
+        if (!v) say("projects.json", `${name}: ${p.hidden === true ? "give it" : "every listed game needs"} a "version" with four numbers, Major.Minor.Patch.Build (like "1.0.0.0")${p.hidden === true ? " before it goes on the site" : ""}. Publishing a release in the game's repo fills it in at deploy.`);
+        else if (!fourPart) say("projects.json", `${name}: game versions use four numbers, Major.Minor.Patch.Build (like "1.6.0.0"), not "${p.version}".`);
+      }
       // A version is written into pages and the feed, so it may only be numbers and dots.
       if (typeof p.version === "string" && p.version.trim() && !/^v?\d+(\.\d+)*$/i.test(p.version.trim())) error("projects.json", `${name}: the version may only hold numbers and dots (like "1.6.0.0").`);
       if (typeof p.version === "string" && /^v/i.test(p.version)) warn("projects.json", `${name}: write the version without the "v" ("${p.version.slice(1)}"), the site adds it.`);

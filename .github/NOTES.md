@@ -49,7 +49,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be
   "". Every game uses four numbers, Major.Minor.Patch.Build (Kelbo's rule,
-  November 2026; check-site warns on fewer, `fourPart` in sync-releases
+  November 2026; since 8 Dec 2026 check-site fails a listed game with no version or fewer numbers and warns for a hidden one, `fourPart` in sync-releases
   pads older tags). A version may only hold numbers and dots: the Site
   check fails on anything else, and `sync-releases.mjs` skips a release
   whose tag isn't one to four short numbers. A release's title is tidied
