@@ -5139,6 +5139,29 @@ a.ticker__chip {
   margin-top: 0.35rem;
 }
 
+/* Abilities on the About sheet: one short line per skill, the skill name
+   in bold purple like a stat label */
+.abilities {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abilities li {
+  padding: 0.45rem 0;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.abilities li:first-child {
+  border-top: 0;
+}
+
+.abilities b {
+  color: var(--secondary);
+}
+
 .sheet__after {
   max-width: 44rem;
   margin: 1.25rem auto 0;
