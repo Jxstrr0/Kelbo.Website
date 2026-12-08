@@ -4378,13 +4378,31 @@ const ELEVATOR_BITS = [
 ];
 // The little station depot beside it, in a 40 × 22 box: a pitched roof with
 // a chimney, and a low platform canopy on the right.
+// This outline casts its shadow; DEPOT_DRAW is the finer drawing seen in
+// the sky (Kelbo, 8 Dec 2026): eaves, a capped chimney, a name board, a
+// door and two windows, and an open platform canopy on posts.
 const DEPOT = [[0, 22], [0, 12], [12, 4], [16, 7], [16, 2], [19, 2], [19, 9], [24, 12], [40, 12], [40, 22]];
+const DEPOT_DRAW = "M0 12.6L11.5 4.4L23.5 12.6L22.3 13.1L11.5 5.6L1.2 13.1Z" + // the roof and its eaves
+  "M1.6 12.4L11.5 5.3L21.9 12.4V22H1.6Z" + // the walls
+  "M15.6 2.1H18.6V8.6L15.6 6.4ZM15.1 1.2H19.1V2.1H15.1Z" + // the chimney and its cap
+  "M21.9 11.2L40 12.3V13.6L21.9 13.1Z" + // the canopy roof
+  "M27.6 13H28.6V22H27.6ZM33.4 13.2H34.4V22H33.4ZM38.8 13.4H39.8V22H38.8Z" + // its posts
+  "M21.9 20.7H40V22H21.9Z" + // the platform
+  "M23.5 17.6H27V18.3H23.5ZM24 18.3H24.5V20.7H24ZM26 18.3H26.5V20.7H26Z"; // a bench
+const DEPOT_DARK = "M7.2 12.9H15.8V14.4H7.2Z" + // the name board
+  "M10.2 15.6H13.4V22H10.2Z" + // the door
+  "M4.4 15.6H7.6V18.8H4.4ZM16 15.6H19.2V18.8H16Z"; // the windows
 // A prairie water-pump windmill to the left of the elevator, in a 30 × 50
 // box: a lattice tower, and on top a wheel of twelve blades (it spins at
 // the real wind speed, style.css) with the tail vane trailing downwind.
 const WINDMILL_TOWER = "M14 13H16L22 50H20.6L15 16.5L9.4 50H8Z" + // the two legs
   "M10.6 40H19.4V41H10.6ZM11.9 30H18.1V31H11.9ZM13.1 21.5H16.9V22.4H13.1Z" + // cross braces
-  "M10.6 40L18.1 31L18.7 31.7L11.2 40.7ZM19.4 40L11.9 31L11.3 31.7L18.8 40.7Z"; // and an X
+  "M10.6 40L18.1 31L18.7 31.7L11.2 40.7ZM19.4 40L11.9 31L11.3 31.7L18.8 40.7Z" + // an X
+  "M11.9 30L16.9 22.4L17.5 22.9L12.5 30.5ZM18.1 30L13.1 22.4L12.5 22.9L17.5 30.5Z" + // and another above it
+  "M11.2 16H18.8V17H11.2Z" + // the little platform under the wheel
+  "M14.7 17H15.3V47H14.7Z" + // the pump rod down the middle
+  "M12.6 47H17.4L18 50H12Z" + // the pump stand at its foot
+  "M6.5 50H23.5V50.6H6.5Z"; // the concrete footing
 const WINDMILL_TAIL = "M15 10.4H26V11.6H15ZM22 6.5L28.5 8.5V13.5L22 12.5Z";
 // Halloween: a jack-o'-lantern by the elevator's foot (16 × 13 box)
 const PUMPKIN = "M8 3.2C11.5 1.8 15.5 4 15.5 8C15.5 11.5 12 13 8 13C4 13 0.5 11.5 0.5 8C0.5 4 4.5 1.8 8 3.2Z";
@@ -4424,7 +4442,8 @@ function setUpLand(scene) {
     for (let s = 0; s < len; s += 3.6) {
       const x = x1 + ((x2 - x1) * s) / len, y = y1 + ((y2 - y1) * s) / len;
       if (y > 64) continue; // not down at ground level
-      lights.append(svgNode("circle", { class: `xmas xmas--${n++ % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1 }));
+      // --i, the bulb's place along the string, times the chase (style.css)
+      lights.append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1, style: `--i:${n++}` }));
     }
   }
   elevator.append(lights);
@@ -4440,18 +4459,22 @@ function setUpLand(scene) {
   // The wheel is its own little <svg> over the tower's hub, so the browser
   // can spin it on the graphics card without re-laying-out the page each frame
   const wheel = svgNode("svg", { class: "horizon__windmill windmill__wheel", viewBox: "-10 -10 20 20" });
-  for (let i = 0; i < 12; i++) {
-    // Each blade a thin wedge from near the hub to the rim
-    wheel.append(svgNode("path", { d: "M-0.5 -2.6L-1.3 -9.2L1.3 -9.2L0.5 -2.6Z", transform: `rotate(${i * 30})` }));
+  for (let i = 0; i < 16; i++) {
+    // Each blade a thin, slightly twisted wedge from near the hub to the rim
+    wheel.append(svgNode("path", { d: "M-0.35 -2.6L-1.25 -9.2L0.95 -9.2L0.45 -2.6Z", transform: `rotate(${i * 22.5})` }));
   }
-  wheel.append(svgNode("circle", { class: "windmill__rim", r: 9.2 }), svgNode("circle", { r: 1.6 }));
+  // An outer rim, an inner ring holding the blades halfway out, and the hub
+  wheel.append(svgNode("circle", { class: "windmill__rim", r: 9.2 }), svgNode("circle", { class: "windmill__rim", r: 5.6 }), svgNode("circle", { r: 1.6 }));
   windmill.append(svgNode("path", { d: WINDMILL_TOWER }), svgNode("path", { class: "windmill__tail", d: WINDMILL_TAIL }));
   scene.windmill = windmill;
   // The station depot to the right of it, and the rail line they stand beside
   const depot = svgNode("svg", { class: "horizon__depot", viewBox: `0 0 ${DEPOT_W} ${DEPOT_H}` });
   depot.append(
-    svgNode("path", { d: `M${DEPOT.map((p) => p.join(" ")).join("L")}Z` }),
-    svgNode("rect", { class: "elevator__light", x: 5, y: 15, width: 3, height: 3 }) // a lit window after dark
+    svgNode("path", { d: DEPOT_DRAW }),
+    svgNode("path", { class: "elevator__door", d: DEPOT_DARK }),
+    // the windows light up after dark
+    svgNode("rect", { class: "elevator__light", x: 4.4, y: 15.6, width: 3.2, height: 3.2 }),
+    svgNode("rect", { class: "elevator__light", x: 16, y: 15.6, width: 3.2, height: 3.2 })
   );
   const track = el("div", "horizon__track");
   const shadow = svgNode("svg", { class: "horizon__shadow" });

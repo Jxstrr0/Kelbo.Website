@@ -2637,17 +2637,18 @@ picture {
 
 /* A dark silhouette, a little purple so it sits in the sky */
 .horizon__elevator path,
-.horizon__depot path {
+.horizon__depot path:not(.elevator__door) {
   fill: var(--ll-slate);
   fill: color-mix(in srgb, var(--ll-slate) 72%, var(--ll-purple));
 }
 
 :root[data-theme="dark"] .horizon__elevator path,
-:root[data-theme="dark"] .horizon__depot path {
+:root[data-theme="dark"] .horizon__depot path:not(.elevator__door) {
   fill: color-mix(in srgb, var(--ll-slate) 55%, var(--ll-purple));
 }
 
-/* The annex's barn door: a darker panel in the silhouette */
+/* The annex's barn door: a darker panel in the silhouette (the depot's
+   door, windows and name board use it too) */
 .elevator__door {
   fill: var(--ll-slate);
   opacity: 0.55;
@@ -2878,16 +2879,19 @@ picture {
 }
 
 /* The windmill: a lattice tower and a wheel of blades, left of the
-   elevator (at 16% across, the elevator is at 38%). main.js sets
+   elevator (at 16% across, the elevator is at 38%). --mill-k is its
+   height as a share of the elevator's (0.72 until Kelbo asked for it a
+   touch taller, 8 Dec 2026). main.js sets
    --mill-s (seconds per turn, from the real wind) and --mill-flip
    (1 or -1, so the tail trails downwind). */
 .horizon__windmill {
+  --mill-k: 0.84;
   position: absolute;
   z-index: 1;
-  left: calc(0.16 * (100% - var(--sun-size)) + var(--sun-size) / 2 - var(--elevator-h) * 0.72 * 15 / 50);
-  top: calc(var(--sky-height) - var(--elevator-h) * 0.72 + 0.5px);
-  width: calc(var(--elevator-h) * 0.72 * 30 / 50);
-  height: calc(var(--elevator-h) * 0.72);
+  left: calc(0.16 * (100% - var(--sun-size)) + var(--sun-size) / 2 - var(--elevator-h) * var(--mill-k) * 15 / 50);
+  top: calc(var(--sky-height) - var(--elevator-h) * var(--mill-k) + 0.5px);
+  width: calc(var(--elevator-h) * var(--mill-k) * 30 / 50);
+  height: calc(var(--elevator-h) * var(--mill-k));
   overflow: visible;
   transform: scaleX(var(--mill-flip, 1));
   pointer-events: none;
@@ -2916,10 +2920,10 @@ picture {
    the hub at (15, 11). It is radially even, so the tail's flip only
    changes which way it turns (mill-spin uses --mill-flip). */
 .horizon__windmill.windmill__wheel {
-  left: calc(0.16 * (100% - var(--sun-size)) + var(--sun-size) / 2 - var(--elevator-h) * 0.72 * 10 / 50);
-  top: calc(var(--sky-height) - var(--elevator-h) * 0.72 * 49 / 50 + 0.5px);
-  width: calc(var(--elevator-h) * 0.72 * 20 / 50);
-  height: calc(var(--elevator-h) * 0.72 * 20 / 50);
+  left: calc(0.16 * (100% - var(--sun-size)) + var(--sun-size) / 2 - var(--elevator-h) * var(--mill-k) * 10 / 50);
+  top: calc(var(--sky-height) - var(--elevator-h) * var(--mill-k) * 49 / 50 + 0.5px);
+  width: calc(var(--elevator-h) * var(--mill-k) * 20 / 50);
+  height: calc(var(--elevator-h) * var(--mill-k) * 20 / 50);
   transform: none;
 }
 
@@ -3237,11 +3241,11 @@ picture {
   }
 
   .horizon__elevator path,
-  .horizon__depot path,
+  .horizon__depot path:not(.elevator__door),
   .train path,
   .train circle,
   :root[data-theme="dark"] .horizon__elevator path,
-  :root[data-theme="dark"] .horizon__depot path,
+  :root[data-theme="dark"] .horizon__depot path:not(.elevator__door),
   :root[data-theme="dark"] .train path,
   :root[data-theme="dark"] .train circle {
     fill: var(--ll-slate);
@@ -8544,13 +8548,30 @@ html.bp .horizon > .bp-hz {
     to { transform: scaleY(-0.5); }
   }
 
-  /* December lights twinkle after dark, a few at a time */
-  :root[data-theme="dark"] .horizon--christmas .xmas {
-    animation: twinkle-light 2.4s ease-in-out infinite;
+  /* December lights, day and night (Kelbo, 8 Dec 2026): a slow wave of
+     brightness chases along the string (--i, each bulb's place, from
+     main.js), and every third bulb twinkles out of step with it */
+  .horizon--christmas .xmas {
+    animation: xmas-chase 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.16s);
   }
 
-  :root[data-theme="dark"] .horizon--christmas .xmas:nth-child(3n + 1) { animation-delay: -0.8s; }
-  :root[data-theme="dark"] .horizon--christmas .xmas:nth-child(4n + 2) { animation-delay: -1.6s; }
+  .horizon--christmas .xmas--1 {
+    animation: xmas-chase 3.2s ease-in-out infinite, xmas-twinkle 1.9s steps(1) infinite;
+    animation-delay: calc(var(--i, 0) * -0.16s), calc(var(--i, 0) * -0.37s);
+  }
+
+  @keyframes xmas-chase {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @keyframes xmas-twinkle {
+    0%, 100% { fill-opacity: 1; }
+    40% { fill-opacity: 0.45; }
+    55% { fill-opacity: 1; }
+    80% { fill-opacity: 0.7; }
+  }
 
   /* The Long Night: the lanterns fade in at sunset, and after dark each
      candle flickers (opacity only), out of step with its neighbours */
@@ -8565,10 +8586,6 @@ html.bp .horizon > .bp-hz {
   :root[data-theme="dark"] .horizon--long-night .lantern:nth-child(2n)::after { animation-duration: 2.9s; animation-delay: -0.7s; }
   :root[data-theme="dark"] .horizon--long-night .lantern:nth-child(3n)::after { animation-duration: 3.4s; animation-delay: -1.9s; }
   :root[data-theme="dark"] .horizon--long-night .lantern:nth-child(5n + 1)::after { animation-delay: -1.2s; }
-
-  @keyframes twinkle-light {
-    50% { opacity: 0.35; }
-  }
 
   /* The wheat grows back after the harvest */
   .horizon--regrow .horizon__wheat {
