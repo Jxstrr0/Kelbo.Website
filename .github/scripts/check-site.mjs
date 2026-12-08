@@ -127,6 +127,9 @@ if (projects !== undefined) {
       if (typeof p.version === "string" && p.version.trim() && !/^v?\d+(\.\d+)*$/i.test(p.version.trim())) error("projects.json", `${name}: the version may only hold numbers and dots (like "1.6.0.0").`);
       if (typeof p.version === "string" && /^v/i.test(p.version)) warn("projects.json", `${name}: write the version without the "v" ("${p.version.slice(1)}"), the site adds it.`);
       if (p.hidden !== undefined && typeof p.hidden !== "boolean") error("projects.json", `${name}: "hidden" should be true or false (no quotes).`);
+      // "supporters": true = Level 2, on the Workbench for Supporters only.
+      if (p.supporters !== undefined && typeof p.supporters !== "boolean") error("projects.json", `${name}: "supporters" should be true or false (no quotes).`);
+      if (p.supporters === true && p.hidden === true) error("projects.json", `${name}: pick one of "hidden" (off the site) and "supporters" (the Workbench), not both.`);
       if (p.featured !== undefined && typeof p.featured !== "boolean") error("projects.json", `${name}: "featured" should be true or false (no quotes).`);
       // "shortTitle": the home page's phone Play button ("Play PEW"), so keep it short
       if (p.shortTitle !== undefined && (typeof p.shortTitle !== "string" || !p.shortTitle.trim() || p.shortTitle.length > 12)) error("projects.json", `${name}: "shortTitle" should be a short name in quotes (12 letters at most).`);
@@ -175,7 +178,7 @@ if (projects !== undefined) {
       if (p.kind !== undefined && (typeof p.kind !== "string" || !/^(a|an) \S/.test(p.kind.trim()) || p.kind.length > 40)) {
         error("projects.json", `${name}: "kind" should be a few words starting "a" or "an" (40 letters at most), like "an engine builder".`);
       }
-      if (p.category === "Game" && !p.hidden && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
+      if (p.category === "Game" && !p.hidden && !p.supporters && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
       // "pick" is an optional short label on the card and game page.
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);

@@ -37,7 +37,7 @@ const titles = games.map((g) => g.title);
 
 if (order.length === 0) {
   console.log("Current order (copy, rearrange, pass back as arguments):");
-  titles.forEach((t, i) => console.log(`  ${i + 1}. ${t}${games[i].hidden ? "  (hidden)" : ""}`));
+  titles.forEach((t, i) => console.log(`  ${i + 1}. ${t}${games[i].hidden ? "  (hidden)" : games[i].supporters ? "  (Level 2)" : ""}`));
   process.exit(0);
 }
 
@@ -105,5 +105,5 @@ writeFileSync(regPath, newReg);
 writeFileSync(galPath, newGal);
 
 console.log("New order:");
-order.forEach((t, i) => console.log(`  ${i + 1}. ${t}${byTitle.get(t).hidden ? "  (hidden)" : ""}`));
+order.forEach((t, i) => console.log(`  ${i + 1}. ${t}${byTitle.get(t).hidden ? "  (hidden)" : byTitle.get(t).supporters ? "  (Level 2)" : ""}`));
 console.log(`Moved in projects.json, ${slots.length} Passport lines and ${blocks.length} gallery groups.`);

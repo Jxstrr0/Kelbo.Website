@@ -255,13 +255,17 @@ move the same game in the other two files too.
   (`assets/covers/my-game@2x.jpg`, 1280 × 960). Big phones like an iPhone
   16 Pro Max show that one, so the cover isn't stretched and blurry. If it's
   missing the site uses the small one and the Site check gives a warning.
-- **hidden**: `true` takes a project off the site (cards, lists, the All
-  page, its game page, the robots) but keeps its entry here. Delete the
-  line to bring it back. Frontier Lab is hidden for now,
-  and so are Hull Down (still being built) and Burn Rate (since
-  8 Dec 2026). A hidden game's pictures drop out of the Gallery by
-  themselves. Your private **Games order** page has a Listed / Hidden
-  switch for each game.
+- **supporters**: `true` puts a game in Level 2: off the Games page, the
+  home page, the feed and the robots, and listed on the Workbench for
+  Longlight Supporters instead. Its game page and Passport stamp stay.
+  Since 8 Dec 2026: Lombard, Bump Stop, Funded, Burn Rate, Late Checkout
+  and Frontier Lab. Delete the line to put a game back on the Games page.
+- **hidden**: `true` takes a project off the site (cards, lists, the
+  Workbench, its game page, the robots) but keeps its entry here. Delete
+  the line to bring it back. Hull Down is hidden for now (still being
+  built). A game can't be both hidden and supporters. Hidden and Level 2
+  games' pictures drop out of the Gallery by themselves. Your private
+  **Lineup** page has three groups: everyone, Supporters and hidden.
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
   `"pick": "GF's pick"` on Late Checkout. The first listed game with one

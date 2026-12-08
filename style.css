@@ -8683,13 +8683,6 @@ html.bp .horizon > .bp-hz {
 }
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
 .shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
-.shelf-row__rough {
-  padding: 0.2rem 0.65rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px var(--muted);
-  color: var(--muted);
-  font-weight: 700;
-}
 
 /* The Workbench (workbench.html): a locked card for everyone, swapped for
    the list of early builds once supporter.js hears a Supporter yes. */

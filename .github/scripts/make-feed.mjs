@@ -23,9 +23,11 @@ const ROOT = process.argv[2] || ".";
 const SITE = "https://longlight.games/";
 const MAX_ITEMS = 40;
 
-const projects = JSON.parse(readFileSync(join(ROOT, "projects.json"), "utf8")).filter((p) => !p.hidden);
+// Hidden and Level 2 ("supporters": true) games are off the public feed.
+const offFeed = (p) => p.hidden || p.supporters === true;
+const projects = JSON.parse(readFileSync(join(ROOT, "projects.json"), "utf8")).filter((p) => !offFeed(p));
 const allProjects = JSON.parse(readFileSync(join(ROOT, "projects.json"), "utf8"));
-const hiddenTitles = new Set(allProjects.filter((p) => p.hidden).map((p) => p.title));
+const hiddenTitles = new Set(allProjects.filter(offFeed).map((p) => p.title));
 // A devlog post about a hidden game ("game" names it) is left out too.
 const posts = (JSON.parse(readFileSync(join(ROOT, "devlog.json"), "utf8")).posts || []).filter((post) => !hiddenTitles.has(post.game));
 

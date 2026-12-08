@@ -30,11 +30,15 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Games in Kelbo's order (2026-12-08): Prairie Engine Works (the home
-  spotlight, the first `featured` game), On the Record, Season Ticket,
-  Scrapline, Late Checkout, Bump Stop, Funded, Lombard; the hidden games
-  follow (Burn Rate, hidden since 2026-12-08, then Frontier Lab and Hull
-  Down). A hidden game's gallery group is hidden in the browser by
+  first. Kelbo's lineup (2026-12-08), in three levels: everyone, On the
+  Record (the home spotlight, the first `featured` game), Prairie Engine
+  Works, Season Ticket, Scrapline; Supporters (`"supporters": true`, the
+  Workbench), Lombard, Bump Stop, Funded, Burn Rate, Late Checkout,
+  Frontier Lab; hidden, Hull Down. A `supporters` game is treated like a
+  hidden one everywhere public (the Games page, the home page, What's new,
+  the feed, the Now strip, the Release Writer, the Devlog Writer, the
+  gallery and the press fact sheet) but keeps its game page and its
+  Passport stamp, and shows on the Workbench. A game can't be both. A hidden game's gallery group is hidden in the browser by
   `setUpGalleryHidden` (`main.js`), so the HTML keeps every group. The art gallery (`gallery.html`) and the
   Passport's `passport/registry.json` list their games in the same order.
   `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
@@ -1792,19 +1796,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 
 ### The Workbench (workbench.html, Kelbo, 8 Dec 2026)
 
-- Early, rough builds for Longlight Supporters: every game marked
-  `"hidden": true` in `projects.json`. Hide a game on the Games order page
-  and it moves here; list it again and it goes back to the Games page.
-- `main.js` (`setUpWorkbench`, `shelfRow(project, { rough: true })`) fills
-  the list and the locked card's blurred covers and count. Hidden games have
-  no game page, so the rows link only to Play. An optional `"workbench"` note
+- Level 2 for Longlight Supporters: every game marked
+  `"supporters": true` in `projects.json` (Kelbo's lineup, 8 Dec 2026).
+  Move a game to the Supporters group on the private Lineup page and it
+  moves here; `"hidden": true` games stay off the site, Workbench included.
+- `main.js` (`setUpWorkbench`, `shelfRow(project, { note: true })`) fills
+  the list and the locked card's blurred covers and count. Level 2 games
+  keep their game pages, so rows link to the page and to Play. An optional `"workbench"` note
   in `projects.json` (plain text, 160 letters at most, checked by the Site
   check) shows under a game's tagline.
 - `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
   (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
   locked card with Become a Supporter and Sign in.
-- Only the list is locked. Each hidden game's own address still opens for
-  anyone with the link (search engines stay out with `noindex`), its code is
+- Only the list is locked. Each Level 2 game's own address and game page
+  still open for anyone with the link, its code is
   public on GitHub, and `projects.json` is public. A real lock would need a
   gate in front of each game's address; Kelbo hasn't asked for one.
 - Linked from a quiet line at the foot of `games.html`, a card on

@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>The Workbench · Longlight Interactive</title>
-  <meta name="description" content="Early, rough builds of Longlight games, for Longlight Supporters.">
+  <meta name="description" content="More Longlight games for Longlight Supporters: some finished, some still rough.">
   <!-- Link preview: the card that shows up when this page is shared in a
        text, Discord, X, etc. These links have to be full web addresses
        (not relative), because the apps that read them aren't on this site.
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Longlight Interactive">
   <meta property="og:title" content="The Workbench · Longlight Interactive">
-  <meta property="og:description" content="Early, rough builds of Longlight games, for Longlight Supporters.">
+  <meta property="og:description" content="More Longlight games for Longlight Supporters: some finished, some still rough.">
   <meta property="og:url" content="https://longlight.games/workbench.html">
   <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=23">
   <meta property="og:image:width" content="1200">
@@ -108,11 +108,11 @@
     <section class="page-head">
       <div class="wrap">
         <!-- The studio name. It also shows in the games' own credits. -->
-        <p class="eyebrow">Longlight Supporters</p>
+        <p class="eyebrow">Longlight Supporters · Level 2</p>
         <h1>The Workbench</h1>
         <p class="page-head__line">
-          Games Kelbo is still working on: rough, unfinished and changing
-          often. Thanks for helping keep the lights on.
+          More Longlight games for Supporters: some finished, some still
+          rough and changing often. Thanks for helping keep the lights on.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -132,21 +132,21 @@
       </div>
     </section>
 
-    <!-- The Workbench (Kelbo, 8 Dec 2026): the games marked "hidden" in
-         projects.json, for Longlight Supporters. main.js (setUpWorkbench)
+    <!-- The Workbench (Kelbo, 8 Dec 2026): Level 2, the games marked
+         "supporters": true in projects.json, for Longlight Supporters. main.js (setUpWorkbench)
          fills the list and the locked card; supporter.js asks the account
          Worker whether this visitor is a Supporter and swaps the card for
          the list. Only the list is locked: each game's own address still
          opens for anyone with the link, and its code is public. -->
     <section class="section wrap workbench" aria-labelledby="workbench-heading">
-      <h2 id="workbench-heading" class="visually-hidden">Early builds</h2>
+      <h2 id="workbench-heading" class="visually-hidden">Supporter games</h2>
       <div class="workbench-lock" data-workbench-lock>
         <div class="workbench-lock__peek" data-workbench-peek aria-hidden="true"></div>
         <div class="workbench-lock__words">
-          <h3 data-workbench-count>Early builds live here</h3>
+          <h3 data-workbench-count>More games live here</h3>
           <p>
-            Longlight Supporters can play the games that aren't ready for
-            the Games page yet, and tell Kelbo what to fix first.
+            Longlight Supporters can play the games that aren't on the
+            Games page, and tell Kelbo what to fix first.
           </p>
           <p class="pay-actions">
             <a class="button button--send" href="support.html#supporter">Become a Supporter</a>
@@ -157,11 +157,11 @@
       </div>
       <div class="workbench-in" data-workbench-in hidden>
         <div class="shelf" data-projects="workbench">
-          <p class="project-list__note is-loading">Loading early builds&hellip;</p>
+          <p class="project-list__note is-loading">Loading the games&hellip;</p>
         </div>
         <p class="workbench__note">
-          Rough builds change often, things break, and saves may not last.
-          Found something? <a href="contact.html">Tell Kelbo</a>.
+          Some of these are still rough: they change often, and things can
+          break. Found something? <a href="contact.html">Tell Kelbo</a>.
         </p>
       </div>
     </section>

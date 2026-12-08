@@ -211,8 +211,15 @@ that part, and update it when how something works changes. The short map:
   games first). Adding a project never needs an HTML edit. Games use
   four-number versions; the deploy fills `version`/`latest` from each game's
   newest GitHub Release, so don't "fix" newer live values by hand.
-  `"hidden": true` takes a project off the site everywhere; Frontier Lab
-  is hidden (see below), and so is
+  Three levels (Kelbo, 2026-12-08): a plain game is on the Games page for
+  everyone; `"supporters": true` is Level 2, off every public list and
+  robot like a hidden game but shown on the Workbench for Supporters (its
+  game page and Passport stamp stay); `"hidden": true` takes a project off
+  the site everywhere. Lineup of 2026-12-08: everyone = On the Record,
+  Prairie Engine Works, Season Ticket, Scrapline; Supporters = Lombard,
+  Bump Stop, Funded, Burn Rate, Late Checkout, Frontier Lab; hidden = Hull
+  Down. Older history: Frontier Lab
+  was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
   2026-12-05) went on the site the same day (Kelbo), last of the listed
@@ -268,7 +275,7 @@ that part, and update it when how something works changes. The short map:
   change, and any perk moved behind Supporter each need Kelbo's yes; cloud
   saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
   after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
-  hidden games for Supporters only; only the list is locked, not the games'
+  `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
   own addresses. Notes: "Supporter and accounts".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
