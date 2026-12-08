@@ -158,7 +158,8 @@
       "notes": [
         "The same seed plays the same match on every phone and browser. The engine sticks to plus, minus, times, divide and square root, which every device works out identically.",
         "A saved match is a recipe, not a film: the seed, the line-ups and every change, about 3.7 KB compressed. That is how replays and mid-match saves work.",
-        "While you browse the menus, the rest of the league week plays in the background on two worker threads, so the next week is ready when you are."
+        "While you browse the menus, the rest of the league week plays in the background on two worker threads, so the next week is ready when you are.",
+        "On screen, every player follows a smooth curve through the engine's ten steps a second, redrawn as often as your screen refreshes; tap Show raw steps in the demo to see the bare steps. In 3D the players lean into their runs, turn to watch the ball and backpedal as they drop off, all worked out from those same steps."
       ]
     },
     "guide": {
