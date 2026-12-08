@@ -261,6 +261,12 @@ move the same game in the other two files too.
 - **tagline** (optional, games): the one short line on the game's card in
   the home page's "Pick a game" grid (80 characters at most). Without it,
   the card uses the first sentence of `summary`.
+- **kind** (optional, games): a few words saying what sort of game it is,
+  starting "a" or "an" ("an engine builder", 40 characters at most). The
+  press kit's fact sheet strings these together: "We make browser games
+  you can play on a phone: a courtroom career game, an engine builder ...".
+  Hidden games are left out by themselves. Without it, the game's title is
+  used.
 - **clip** (optional): a short silent video on the game's own page, under
   "See it move": `"clip": "assets/clips/my-game.mp4"`, with a still picture
   of the same name ending `.jpg` beside it. Ask Claude to record one.

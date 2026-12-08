@@ -882,7 +882,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   in the deploy the Site check then reads `feed.xml` the strict way
   (`feedProblem`) and fails if it isn't well-formed.
 - `press.html` is the press kit: a fact sheet (`.facts`, the game count
-  filled by `setUpPress` into `[data-press-count]`), the logo files in
+  filled by `setUpPress` into `[data-press-count]`, and the "We make
+  browser games ..." line, built into `[data-press-kinds]` from each listed
+  game's `kind` in `projects.json`, like "an engine builder"; give a new
+  game one), the logo files in
   `assets/press/` (`longlight-logo-dark/light`, SVG with the letters as
   paths and fixed colours, plus 2× PNG; remake both if the logo changes)
   and the sun icon, the five colours, and a `data-projects="press"` list
