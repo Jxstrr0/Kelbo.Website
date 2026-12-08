@@ -541,7 +541,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `kelbo.pages`, Wishmaker from `wishCount`; earned times in
   `kelbo.badges`; `checkBadges` runs on every page, every minute, after a
   play and after a wish, and `toastBadges` shows the "Badge earned" note,
-  above the Play here frame) and the NYSE market light on the Trading tile.
+  above the Play here frame; bottom middle on a phone, bottom right from
+  64rem so it stays off the page's words, and a tap puts it away) and the NYSE market light on the Trading tile.
   The Trading page head has `[data-fx]` (`setUpFx`): the Bank of Canada
   Valet `FXUSDCAD` daily average (`recent=2`, so it shows the day's move),
   via `cachedFetch` (`FX_KEY`, `FX_MS` 3 h), labelled as a daily average
@@ -945,6 +946,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Longlight games". A post whose `game` is a hidden project is left off
   the page (and the feed) until that game is un-hidden. Posts speak as Longlight and report only real changes.
   `check-site.mjs` checks the fields, the order and the `game` titles.
+  On a computer (64rem and wider) a side panel, `.devlog-side`
+  (`setUpDevlogSide`; Kelbo, 8 Dec 2026), sits right of the posts and
+  stays in view: game buttons (All, Studio news for posts with no game,
+  then each game with posts) that hide the other posts, a By month list
+  linking to each month's first shown post, and the feed, What's new and
+  Games links. Phones never show it, and narrowing the window shows every
+  post again.
   Linked from the Other page and the What's new intro; in
   `sitemap.xml` and `sw.js` `CORE`.
 - `feed.xml` is the RSS feed (devlog posts plus each listed game's newest
