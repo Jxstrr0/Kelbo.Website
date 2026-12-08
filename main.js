@@ -8,7 +8,7 @@
      2. on the home page, shows every game in a grid with filter chips, and puts
         the number of games in the hero's line and button, and fills the
         Featured game card under the hero's sky (setUpSpotlight)
-     3. on the projects page, shows every project with filter buttons
+     3. (the All page, which listed every project, went in December 2026)
      4. on the Games, Trading, and Tools pages, shows every project in that
         "category"
      5. fills the home page's studio row: the Trading desk card and the
@@ -508,23 +508,6 @@ async function refilter(listEl, projects, emptyMessage, isStillCurrent) {
       );
     }
   });
-}
-
-// Where a status sits in the STATUSES list (unknown ones go last).
-function statusRank(statusText) {
-  const rank = STATUSES.indexOf(findStatus(statusText));
-  return rank === -1 ? STATUSES.length : rank;
-}
-
-// Sort projects so the furthest-along come first (in STATUSES order).
-// Projects with the same status keep the order they have in projects.json.
-// Only the Projects page's filter buttons use this now; the lists
-// themselves show projects.json order (Kelbo's own ranking).
-function sortByProgress(projects) {
-  return projects
-    .map((p, i) => ({ p, i }))
-    .sort((a, b) => statusRank(a.p.status) - statusRank(b.p.status) || a.i - b.i)
-    .map((x) => x.p);
 }
 
 // A game's own page (game.html?g=burn-rate): the cover, the story, every
@@ -1260,68 +1243,6 @@ function renderNews(project) {
   if (links.children.length) body.append(links);
   row.append(body);
   return row;
-}
-
-// Projects page: all projects plus filter buttons.
-function setUpAll(listEl, projects) {
-  const filtersEl = document.querySelector("[data-filters]");
-  const countEl = document.querySelector("[data-count]");
-  // Cards stay in projects.json order; only the filter buttons run in
-  // STATUSES order.
-  const sorted = projects;
-
-  // One button for "All", then one per status that has projects
-  // (in the STATUSES order, then any unknown statuses).
-  const labels = [];
-  sortByProgress(projects).forEach((p) => {
-    const label = findStatus(p.status).label;
-    if (!labels.includes(label)) labels.push(label);
-  });
-  const options = ["All"].concat(labels);
-
-  // Counts taps, so a quick second tap can cancel the first one's animation.
-  let taps = 0;
-
-  // "smooth" is true when a button was tapped (not on first load).
-  function show(choice, smooth) {
-    const shown =
-      choice === "All" ? sorted : sorted.filter((p) => findStatus(p.status).label === choice);
-    const tap = ++taps;
-    if (smooth && !REDUCE_MOTION && "animate" in Element.prototype) {
-      refilter(listEl, shown, "Nothing here yet.", () => tap === taps);
-    } else {
-      fillList(listEl, shown, "Nothing here yet.");
-    }
-
-    if (filtersEl) {
-      filtersEl.querySelectorAll("button").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.status === choice));
-      });
-    }
-    if (countEl) {
-      const noun = shown.length === 1 ? "project" : "projects";
-      countEl.textContent =
-        choice === "All"
-          ? `Showing all ${shown.length} ${noun}.`
-          : `Showing ${shown.length} ${noun} marked "${choice}".`;
-    }
-  }
-
-  if (filtersEl) {
-    options.forEach((choice) => {
-      const count =
-        choice === "All"
-          ? sorted.length
-          : sorted.filter((p) => findStatus(p.status).label === choice).length;
-      const btn = el("button", null, `${choice} (${count})`);
-      btn.type = "button";
-      btn.dataset.status = choice;
-      btn.addEventListener("click", () => show(choice, true));
-      filtersEl.append(btn);
-    });
-  }
-
-  show("All");
 }
 
 // Contact form on the home page. Sends the message to the contact Worker in the
@@ -7255,7 +7176,7 @@ const BADGES = [
   { id: "solstice", name: "Solstice", hint: "Visit on the longest or shortest day of the year" },
   { id: "long-night", name: "Long Night", hint: "Visit after sunset on the shortest day of the year, when the lanterns are lit" },
   { id: "regular", name: "Regular", hint: "Visit on 3 different days" },
-  { id: "explorer", name: "Explorer", hint: "Open Games, Trading, All and About" },
+  { id: "explorer", name: "Explorer", hint: "Open Games, Trading, Other and About" },
   { id: "wishmaker", name: "Wishmaker", hint: "Tap a shooting star on a dark night" },
   { id: "insider", name: "Insider", hint: "Read the devlog" },
   { id: "trainspotter", name: "Trainspotter", hint: "Tap the freight train as it rolls through" },
@@ -7287,7 +7208,8 @@ const DAYS_KEY = "kelbo.days";         // the last few days visited, "2026-10-24
 const PAGES_KEY = "kelbo.pages";       // which section pages were opened
 const GAME_COUNT_KEY = "kelbo.gameCount"; // how many games there are, for Completionist
 // Tools is hidden for now (November 2026), so Explorer doesn't need it.
-const EXPLORER_PAGES = ["games.html", "trading.html", "projects.html", "about.html"];
+// The All page went in December 2026; Other took its place here.
+const EXPLORER_PAGES = ["games.html", "trading.html", "other.html", "about.html"];
 
 // Note a game as played (from Play it or Play here).
 function notePlayed(title) {
@@ -8720,7 +8642,6 @@ async function init() {
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);
     else if (listEl.dataset.projects === "game") setUpGame(listEl, projects);
     else if (listEl.dataset.projects === "quests") setUpQuests(listEl, projects);
-    else setUpAll(listEl, projects);
   });
 }
 

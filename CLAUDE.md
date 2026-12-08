@@ -42,8 +42,9 @@ Live at https://longlight.games/
   `about.html`, linked from "Kelbo" in the line under that headline ("...
   made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
   the Other page, and the nav
-  (Games, Trading, Other, About, All; Tools is hidden for now). Studio pages (home, Games, Tools,
-  All) speak as Longlight; Trading, the journal and Agent Fleet stay in
+  (Games, Trading, Other, About; Tools is hidden for now, and the All page
+  went on 8 Dec 2026). Studio pages (home, Games, Tools)
+  speak as Longlight; Trading, the journal and Agent Fleet stay in
   his own first-person voice.
 
 ## Money and safety
@@ -270,7 +271,7 @@ that part, and update it when how something works changes. The short map:
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),
-  `projects.html` ("All"), `devlog.html` (`devlog.json`), `press.html`,
+  `devlog.html` (`devlog.json`), `press.html`,
   `whats-new.html`, `about.html`, `contact.html`, `passport.html` (the
   Longlight Passport: stamps from the games, badges, a share card; spec
   `.github/PASSPORT.md`, linked from the Other page and the home ticker's
