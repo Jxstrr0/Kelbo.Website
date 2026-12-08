@@ -1086,6 +1086,88 @@ function setUpCategory(listEl, projects) {
   fillList(listEl, inThis, "Nothing here yet. Check back soon.");
 }
 
+// Games page (games.html): every game as one short row (small cover, name,
+// tagline, status, Play) in groups: Ready to play, Still being polished,
+// Early builds (gameGroup above; a game with an unknown status joins the
+// last group). Inside each group the order is projects.json's, Kelbo's
+// ranking from his Games order page. A group with no games is left out.
+// The name and the picture open the game's own page, where the long
+// description, screenshots, what's new and the code link live (Kelbo,
+// 8 Dec 2026: it replaced one big card per game, about eight phone
+// screens of scrolling).
+const SHELF_GROUPS = [
+  { group: "Released", title: "Ready to play", line: "Finished, and still getting updates." },
+  { group: "Polishing", title: "Still being polished", line: "Fully playable, and still getting work." },
+  { group: "Early builds", title: "Early builds", line: "Rough and changing often." },
+];
+function shelfRow(project) {
+  const title = project.title || "Untitled";
+  const row = el("li", "shelf-row");
+  const pic = el("a", "shelf-row__pic");
+  pic.href = gamePage(title);
+  pic.tabIndex = -1;
+  pic.setAttribute("aria-hidden", "true");
+  if (project.image) {
+    const img = el("img");
+    setPicture(img, project.image);
+    img.alt = "";
+    img.width = 96;
+    img.height = 72;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(title)));
+  }
+  row.append(pic);
+
+  const body = el("div", "shelf-row__body");
+  const heading = el("h3", "shelf-row__title");
+  const name = el("a", "", title);
+  name.href = gamePage(title);
+  heading.append(name);
+  body.append(heading);
+  const line = gameTagline(project);
+  if (line) body.append(el("p", "shelf-row__line", line));
+  const meta = el("p", "shelf-row__meta");
+  meta.append(statusPill(findStatus(project.status)));
+  const pick = pickTag(project);
+  if (pick) meta.append(pick);
+  body.append(meta);
+  row.append(body);
+
+  if (project.link) {
+    const play = el("a", "button button--play shelf-row__play", "Play");
+    play.href = project.link;
+    play.setAttribute("aria-label", "Play " + title);
+    row.append(play);
+  }
+  return row;
+}
+function setUpShelf(boxEl, projects) {
+  const games = projects.filter(isGame);
+  boxEl.replaceChildren();
+  if (games.length === 0) {
+    boxEl.append(el("p", "project-list__note", "No games yet."));
+    return;
+  }
+  const last = SHELF_GROUPS[SHELF_GROUPS.length - 1].group;
+  SHELF_GROUPS.forEach((g) => {
+    const inGroup = games.filter((p) => (gameGroup(p) || last) === g.group);
+    if (inGroup.length === 0) return;
+    const part = el("section", "shelf__group");
+    const id = "shelf-" + projectSlug(g.title);
+    const heading = el("h2", "shelf__title", g.title);
+    heading.id = id;
+    part.setAttribute("aria-labelledby", id);
+    part.append(heading, el("p", "shelf__line", g.line));
+    const list = el("ul", "shelf__list");
+    inGroup.forEach((p) => list.append(shelfRow(p)));
+    part.append(list);
+    boxEl.append(part);
+  });
+}
+
 // What's new page: every project that has a "version" or a "latest" line,
 // in the same order as projects.json. Nothing to edit here: change the
 // version and latest in projects.json and this page follows.
@@ -8679,6 +8761,7 @@ async function init() {
   lists.forEach((listEl) => {
     if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);
+    else if (listEl.dataset.projects === "shelf") setUpShelf(listEl, projects);
     else if (listEl.dataset.projects === "news") setUpNews(listEl, projects);
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);
     else if (listEl.dataset.projects === "game") setUpGame(listEl, projects);
