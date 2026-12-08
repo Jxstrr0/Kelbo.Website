@@ -1682,8 +1682,12 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
   never go in chat, this repo or a log. The Worker logs only a status and
   Stripe's error code, never an email or an amount.
 - **Email.** Sign-in links go out from `signin@longlight.games`
-  (`MAIL_FROM`) through the Worker's `EMAIL` send binding when it has one,
-  else through Resend (`RESEND_API_KEY`). That sender is the second real
+  (`MAIL_FROM`) through Resend when the Worker has its key
+  (`RESEND_API_KEY`, free plan, Kelbo, 8 Dec 2026). Cloudflare's `EMAIL`
+  send binding is only the fallback: it reaches nothing but addresses
+  verified in Cloudflare, so it is for testing. Resend's signing records
+  must be in place before players use it, or the emails bounce. That
+  sender is the second real
   address the privacy scan allows (`EMAIL_OK`).
 - **What's kept**: the email, when the account was made, Stripe's
   reference numbers for the customer, payment and subscription, and the

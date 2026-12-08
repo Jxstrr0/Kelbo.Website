@@ -27,7 +27,7 @@
 //                          testing, rk_live_... when live)
 //   STRIPE_WEBHOOK_SECRET  the signing secret of the webhook (whsec_...)
 //   TURNSTILE_SECRET       the "I'm human" check's secret (optional)
-//   RESEND_API_KEY         only if Resend sends the sign-in emails
+//   RESEND_API_KEY         Resend's key: sends the sign-in emails to anyone
 // Plain settings: TURNSTILE_SITEKEY (public), MAIL_FROM (the address the
 // sign-in email comes from), DAILY_EMAILS (most sign-in emails in a day).
 // Bindings: DB (the D1 database) and, if Cloudflare sends the emails, EMAIL.
@@ -255,8 +255,10 @@ async function signedByStripe(raw, header, secret) {
 }
 
 // ---------------------------------------------------------------------
-// Email: the sign-in link. Cloudflare sends it when the Worker has an
-// EMAIL binding, otherwise Resend does (RESEND_API_KEY).
+// Email: the sign-in link. Resend sends it when its key is set
+// (RESEND_API_KEY), because it can reach any address. Cloudflare's EMAIL
+// binding is only the fallback: it can only send to addresses verified in
+// Cloudflare, so it suits testing, not players.
 // ---------------------------------------------------------------------
 async function sendLink(env, to, link) {
   const from = String(env.MAIL_FROM || "signin@longlight.games");
@@ -270,17 +272,20 @@ async function sendLink(env, to, link) {
 <p style="margin:0 0 12px">It works once and runs out in 15 minutes.</p>
 <p style="margin:0;color:#5E5D59">If you didn't ask for it, you can ignore this email. Nobody can sign in without the link.</p>
 </body></html>`;
-  if (env.EMAIL) {
-    await env.EMAIL.send({ from: { email: from, name: "Longlight Interactive" }, to, subject, text, html });
-    return;
-  }
   if (env.RESEND_API_KEY) {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: `Longlight Interactive <${from}>`, to: [to], subject, text, html }),
+      // Give up after 10 seconds rather than leave the visitor waiting.
+      signal: AbortSignal.timeout(10000),
     });
+    // Only the status number is kept: Resend's reply can repeat the address.
     if (!res.ok) throw new Error(`Resend failed: ${res.status}`);
+    return;
+  }
+  if (env.EMAIL) {
+    await env.EMAIL.send({ from: { email: from, name: "Longlight Interactive" }, to, subject, text, html });
     return;
   }
   throw new Error("No way to send email is set up");

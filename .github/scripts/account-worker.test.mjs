@@ -242,6 +242,20 @@ test("if the email can't be sent, the person is told and the link is thrown away
   assert.equal(env.DB.rows("SELECT * FROM login_tokens").length, 0);
 });
 
+test("Resend sends the email when its key is set, even with Cloudflare's test-only binding there", async () => {
+  const sent = [];
+  env.EMAIL = { async send(m) { sent.push(m); } };
+  assert.equal((await post("/api/login", { email: "player@example.com" })).status, 200);
+  assert.equal(net.emails.length, 1);
+  assert.deepEqual(net.emails[0].to, ["player@example.com"]);
+  assert.equal(sent.length, 0);
+  // Without Resend's key, the binding is the fallback.
+  delete env.RESEND_API_KEY;
+  assert.equal((await post("/api/login", { email: "other@example.com" })).status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal(net.emails.length, 1);
+});
+
 test("with the I'm-human check switched on, sign-in needs a pass from the site's own page", async () => {
   env.TURNSTILE_SECRET = "made-up";
   assert.equal((await post("/api/login", { email: "player@example.com" })).status, 403, "no pass");
