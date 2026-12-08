@@ -407,6 +407,8 @@ if (exists("sitemap.xml")) {
   const pages = files.filter((f) => dirname(f) === ROOT && extname(f) === ".html").map(rel);
   for (const page of pages) {
     if (["404.html", "index.html", "game.html"].includes(page)) continue;
+    // A page that tells search engines to stay away (the thank-you and account pages) is left out on purpose.
+    if (/<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, page), "utf8"))) { if (sitemap.includes(page)) warn("sitemap.xml", `${page} says noindex but is in the sitemap. Pick one.`); continue; }
     if (!sitemap.includes(page)) warn("sitemap.xml", `${page} isn't in the sitemap.`);
   }
   // ...and every address the sitemap lists is a real page (game-<name>.html and the feed are made by the deploy).
@@ -657,44 +659,111 @@ for (const f of files.filter((f) => extname(f) === ".md" && rel(f).split(/[\\/]/
 }
 
 // ---------------------------------------------------------------------
-// The tip link. support.html's "Leave a tip" button opens a Stripe
-// Payment Link, and that one address decides where the money goes. Swap
-// it for somebody else's payment page and the tips go to them, with
-// nothing on the site looking any different. So the address is pinned:
-//  - support.html must hold the button, pointing at exactly TIP_LINK
+// Where the money goes. Two things on the site decide that, and both are
+// pinned here so neither can be swapped without this file changing too.
+//
+// 1. The tip link. support.html's "Leave a tip" link opens a Stripe
+//    Payment Link. Swap it for somebody else's payment page and the tips
+//    go to them, with nothing on the site looking any different. So:
+//  - support.html must hold the link, pointing at exactly TIP_LINK
 //    (nothing added on the end, and opening in the same tab);
 //  - no other file on the site (a page, a data file, text a robot wrote)
 //    may hold a link to a payment or tip page at all, Stripe's or anyone
 //    else's, or to an address dressed up to look like Stripe's;
 //  - every "Support the studio" link must go to support.html.
-// To change the tip link on purpose, change it in support.html AND here.
-// (Found by the Stripe security test of 7 Dec 2026: before this, a swapped
-// link passed the check.)
+//    To change the tip link on purpose, change it in support.html AND here.
+//    (Found by the Stripe security test of 7 Dec 2026: before this, a
+//    swapped link passed the check.)
+//
+// 2. The account Worker (Kelbo, 7 Dec 2026). supporter.js asks it for a
+//    Stripe Checkout page (tips of any amount, the Supporter purchase) and
+//    sends the visitor on to the address it answers with. So:
+//  - supporter.js may talk to exactly one place, PAY_API, and may send a
+//    visitor on to exactly two, both Stripe's own (PAY_LEAVE): the two
+//    are written in it as the start an address must have, nothing more;
+//  - no other web address may appear in supporter.js at all;
+//  - its on switch (LIVE) must match PAY_LIVE here, so real payments can't
+//    be switched on by a one-word change in one file;
+//  - a page that loads supporter.js must list PAY_API in its security tag,
+//    or the browser would block it;
+//  - the Worker's reference copy (.github/worker/account.js) may only
+//    name the site, the games, Stripe, the email sender and the "I'm
+//    human" check, and must send people back to the site and nowhere else.
 // ---------------------------------------------------------------------
 const TIP_LINK = "https://donate.stripe.com/aFaaEWgzV8gf99RcvZ9bO00";
+const PAY_API = "https://account.longlight.games";
+const PAY_LEAVE = ["https://checkout.stripe.com/", "https://billing.stripe.com/"];
+const PAY_LIVE = false; // go-live: flip this AND LIVE in supporter.js, with Kelbo's yes
 // Pages that take money: Stripe's payment pages and the common tip jars.
-const PAY_HOST = /^(?:(?:donate|buy|book|pay|checkout|invoice)\.stripe\.com|(?:www\.)?(?:paypal\.me|ko-fi\.com|buymeacoffee\.com|cash\.app|venmo\.com))$/;
+const PAY_HOST = /^(?:(?:donate|buy|book|pay|checkout|billing|invoice)\.stripe\.com|(?:www\.)?(?:paypal\.me|ko-fi\.com|buymeacoffee\.com|cash\.app|venmo\.com))$/;
 // "stripe" in an address that isn't Stripe's own, like
 // donate.stripe.com.example.net or donate-stripe.com.
 const fakeStripe = (host) => /(^|[.-])stripe[.-]/.test(host + ".") && !/(^|\.)stripe\.com$/.test(host);
+// Every web address in a piece of text, with or without "https:" in front.
+const ADDRESS = /(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})\.?(?::\d+)?([^\s"'<>)\]\\`]*)/gi;
 for (const f of files.filter(isText)) {
-  // Every web address in the file, with or without "https:" in front.
-  for (const m of readFileSync(f, "utf8").matchAll(/(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})\.?(?::\d+)?([^\s"'<>)\]\\]*)/gi)) {
+  for (const m of readFileSync(f, "utf8").matchAll(ADDRESS)) {
     const host = m[1].toLowerCase();
     if (!PAY_HOST.test(host) && !fakeStripe(host)) continue;
     if (rel(f) === "support.html" && m[0] === TIP_LINK) continue; // the one real tip link
-    error(rel(f), `Holds a link to a payment page ("${m[0].slice(0, 80)}"). The only payment link the site may carry is the tip button in support.html, and it must be exactly the address pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.`);
+    if (rel(f) === "supporter.js" && PAY_LEAVE.includes(m[0])) continue; // the two starts a Stripe address must have
+    error(rel(f), `Holds a link to a payment page ("${m[0].slice(0, 80)}"). The only payment link the site may carry is the tip link in support.html, and it must be exactly the address pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.`);
   }
 }
 if (exists("support.html")) {
   const buttons = [...readFileSync(join(ROOT, "support.html"), "utf8").matchAll(/<a\b[^>]*\bbutton--send\b[^>]*>/g)].map((m) => m[0]);
-  if (buttons.length !== 1 || !buttons[0].includes(`href="${TIP_LINK}"`)) error("support.html", "The \"Leave a tip\" button should be there once and point at exactly the tip link pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.");
-  else if (/\starget\s*=/.test(buttons[0])) error("support.html", "The \"Leave a tip\" button shouldn't open a new tab (no target=). The same tab is safer and is what the notes describe.");
+  if (buttons.length !== 1 || !buttons[0].includes(`href="${TIP_LINK}"`)) error("support.html", "The \"Leave a tip\" link should be there once and point at exactly the tip link pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.");
+  else if (/\starget\s*=/.test(buttons[0])) error("support.html", "The \"Leave a tip\" link shouldn't open a new tab (no target=). The same tab is safer and is what the notes describe.");
 }
 for (const f of files.filter((f) => extname(f) === ".html")) {
   for (const m of readFileSync(f, "utf8").matchAll(/<a\b([^>]*)>\s*Support the studio\s*<\/a>/gi)) {
     if (!/\shref="support\.html"/.test(m[1])) error(rel(f), "A \"Support the studio\" link goes somewhere other than support.html. It must point at the site's own tip page.");
   }
+}
+if (exists("supporter.js")) {
+  const js = readFileSync(join(ROOT, "supporter.js"), "utf8");
+  const set = (name) => [...js.matchAll(new RegExp(`^\\s*(?:const|let|var)\\s+${name}\\s*=\\s*([^;\\n]+);`, "gm"))].map((m) => m[1].trim());
+  const same = (got, want) => got.length === 1 && got[0] === want;
+  if (!same(set("API"), `"${PAY_API}"`)) error("supporter.js", `API should be set once, to exactly "${PAY_API}" (the account Worker, pinned as PAY_API in check-site.mjs). Anything else could send sign-ins and payments to someone else's server.`);
+  if (!same(set("CHECKOUT"), `"${PAY_LEAVE[0]}"`) || !same(set("BILLING"), `"${PAY_LEAVE[1]}"`)) error("supporter.js", `CHECKOUT and BILLING should each be set once, to exactly "${PAY_LEAVE[0]}" and "${PAY_LEAVE[1]}": the only two places a visitor may be sent to pay or manage a payment.`);
+  if (!same(set("LIVE"), String(PAY_LIVE))) error("supporter.js", `LIVE should be set once, to ${PAY_LIVE}, the same as PAY_LIVE in check-site.mjs. Switching real payments on (or off) means changing both, with Kelbo's yes.`);
+  for (const m of js.matchAll(ADDRESS)) {
+    if (m[0] === PAY_API || PAY_LEAVE.includes(m[0])) continue;
+    error("supporter.js", `Holds a web address ("${m[0].slice(0, 80)}") other than the account Worker and Stripe's two pages. This file may not name any other place.`);
+  }
+  // It may only fetch from the Worker, and only leave the site through leaveFor (which checks the address).
+  for (const m of js.matchAll(/\bfetch\s*\(\s*([^,)]*)/g)) if (m[1].trim() !== "API + path") error("supporter.js", "A fetch() goes somewhere other than API + path. This file may only talk to the account Worker.");
+  for (const m of js.matchAll(/location\.(?:assign|replace)\s*\(\s*([^)]*)\)|location(?:\.href)?\s*=[^=]\s*([^;]*)/g)) {
+    const to = (m[1] || m[2] || "").trim();
+    if (to !== "url" && to !== 'here("account.html"') error("supporter.js", `The page is sent to "${to.slice(0, 60)}". This file may only send a visitor to a checked Stripe address (leaveFor) or back to account.html.`);
+  }
+  if (/\binnerHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\beval\s*\(/.test(js)) error("supporter.js", "Uses innerHTML, insertAdjacentHTML, document.write or eval. This file shows an email address and words from a server, so it must only ever set plain text (textContent).");
+  for (const f of files.filter((f) => extname(f) === ".html")) {
+    const html = readFileSync(f, "utf8");
+    if (!/<script\b[^>]*\ssrc="supporter\.js"/.test(html)) continue;
+    const tag = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/) || ["", ""])[1];
+    const connect = (tag.split(";").map((x) => x.trim()).find((x) => x.startsWith("connect-src ")) || "").split(/\s+/);
+    if (!connect.includes(PAY_API)) error(rel(f), `This page loads supporter.js, but its security tag's connect-src doesn't list ${PAY_API}, so the browser would block it.`);
+  }
+}
+// Anything on the site that names an address like the account Worker's must name exactly it.
+for (const f of files.filter(isText)) {
+  for (const m of readFileSync(f, "utf8").matchAll(ADDRESS)) {
+    const host = m[1].toLowerCase();
+    if (/account/.test(host) && /longlight/.test(host) && `https://${host}` !== PAY_API) error(rel(f), `Names "${m[0].slice(0, 80)}", which looks like the account Worker's address but isn't ${PAY_API}.`);
+  }
+}
+// The Worker's reference copy (only in the repo, not in the deploy's copy of the site).
+if (exists(".github/worker/account.js")) {
+  const js = readFileSync(join(ROOT, ".github/worker/account.js"), "utf8");
+  if ((js.match(/^const SITE = "https:\/\/longlight\.games";$/gm) || []).length !== 1) error(".github/worker/account.js", "SITE should be set once, to exactly \"https://longlight.games\": it is where people are sent back to after paying, and the only site allowed to start a payment.");
+  const OK_HOST = /^(?:longlight\.games|[a-z0-9-]+\.longlight\.games|api\.stripe\.com|api\.resend\.com|challenges\.cloudflare\.com)$/;
+  for (const m of js.matchAll(ADDRESS)) {
+    const host = m[1].toLowerCase();
+    if (OK_HOST.test(host) || PAY_LEAVE.includes(m[0])) continue;
+    error(".github/worker/account.js", `Names "${m[0].slice(0, 80)}". The account Worker may only name the site, the games, Stripe, the email sender and the "I'm human" check.`);
+  }
+  if (/\b[sr]k_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}/.test(js)) error(".github/worker/account.js", "Holds what looks like a Stripe key or webhook secret. Those live only in the Worker's settings in Cloudflare, never in the repo. If it is real, it must be replaced in Stripe now.");
 }
 
 // ---------------------------------------------------------------------

@@ -251,6 +251,16 @@ that part, and update it when how something works changes. The short map:
   in every footer; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
+- **Tips, Supporter and accounts:** `support.html`, `thanks.html`,
+  `account.html` and `supporter.js` talk to the account Worker
+  (`.github/worker/account.js`, live at `account.longlight.games`, with a
+  D1 database). **Switched off for visitors** (`LIVE = false` in
+  `supporter.js`, pinned by `PAY_LIVE` in `check-site.mjs`); `?pay=test`
+  shows it against Stripe's test mode. Stripe keys live only in the
+  Worker's Cloudflare secrets, pasted by Kelbo. Going live, any Cloudflare
+  change, and any perk moved behind Supporter each need Kelbo's yes; cloud
+  saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
+  after changing the Worker. Notes: "Supporter and accounts".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),
