@@ -148,10 +148,22 @@
     "engine": {
       "intro": "Every Season Ticket match is played by the game's own engine, written from scratch for it. Twenty-two players and a ball move on a full-size pitch, each player chooses from what they can see and how good they are, and the referee judges where everyone really stands. There is no outside physics or AI library: it is all the game's own code.",
       "stats": [
-        { "value": "22", "label": "players and a ball on a 105 by 68 m pitch, all moving ten times every match-second" },
-        { "value": "57,000", "label": "engine steps in a typical 95-minute match at full detail" },
-        { "value": "40", "label": "or so options a player weighs every time he has the ball: passes, dribbles, crosses and shots" },
-        { "value": "7,600", "label": "lines of the game's own TypeScript in the match engine alone" }
+        {
+          "value": "22",
+          "label": "players and a ball on a 105 by 68 m pitch, all moving ten times every match-second"
+        },
+        {
+          "value": "57,000",
+          "label": "engine steps in a typical 95-minute match at full detail"
+        },
+        {
+          "value": "40",
+          "label": "or so options a player weighs every time he has the ball: passes, dribbles, crosses and shots"
+        },
+        {
+          "value": "7,600",
+          "label": "lines of the game's own TypeScript in the match engine alone"
+        }
       ],
       "demo": "assets/demos/season-ticket-engine.js",
       "demoNote": "Tap to load the real engine (about 75 KB) and watch two Kestrel League clubs play right here, on your device. Nothing downloads until you tap.",
@@ -224,60 +236,11 @@
     }
   },
   {
-    "title": "Lombard",
-    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
-    "kind": "a pawn-shop sim",
-    "status": "Polishing",
-    "category": "Game",
-    "supporters": true,
-    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
-    "version": "0.1.1.0",
-    "latest": "A pawn-ticket loading screen and a home screen icon",
-    "link": "https://lombard.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Lombard",
-    "image": "assets/covers/lombard.jpg",
-    "clip": "assets/clips/lombard.mp4",
-    "cardClip": "assets/clips/lombard-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
-      },
-      {
-        "src": "assets/shots/lombard-2.jpg",
-        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
-      },
-      {
-        "src": "assets/shots/lombard-3.jpg",
-        "alt": "Setting a price estimate on the keypad while the customer waits"
-      },
-      {
-        "src": "assets/shots/lombard-4.jpg",
-        "alt": "The Evening Mostograd front page announcing the shop's new owner"
-      }
-    ],
-    "guide": {
-      "start": [
-        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
-        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
-      ],
-      "tips": [
-        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
-        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
-        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
-      ],
-      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
-    }
-  },
-  {
     "title": "Bump Stop",
     "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
     "kind": "a rally-truck builder",
     "status": "Released",
     "category": "Game",
-    "supporters": true,
     "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
     "version": "1.20.0.0",
     "latest": "Damage you can see: mud, dust, snow and dents on the trucks",
@@ -320,6 +283,53 @@
         "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
       ],
       "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+    }
+  },
+  {
+    "title": "Lombard",
+    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "kind": "a pawn-shop sim",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
+    "version": "0.1.1.0",
+    "latest": "A pawn-ticket loading screen and a home screen icon",
+    "link": "https://lombard.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Lombard",
+    "image": "assets/covers/lombard.jpg",
+    "clip": "assets/clips/lombard.mp4",
+    "cardClip": "assets/clips/lombard-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/lombard-1.jpg",
+        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
+      },
+      {
+        "src": "assets/shots/lombard-2.jpg",
+        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
+      },
+      {
+        "src": "assets/shots/lombard-3.jpg",
+        "alt": "Setting a price estimate on the keypad while the customer waits"
+      },
+      {
+        "src": "assets/shots/lombard-4.jpg",
+        "alt": "The Evening Mostograd front page announcing the shop's new owner"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
+        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
+      ],
+      "tips": [
+        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
+        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
+        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+      ],
+      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
     }
   },
   {
