@@ -62,6 +62,10 @@
     document.documentElement.classList.add("js");
   </script>
   <script src="main.js" defer></script>
+  <!-- Facts for search engines (schema.org): the studio and its site. Data,
+       not a script: the browser never runs it, so the security tag needs no
+       fingerprint for it. -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://longlight.games/#studio","name":"Longlight Interactive","url":"https://longlight.games/","logo":"https://longlight.games/assets/icon-512.png","description":"Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.","location":{"@type":"Place","name":"Saskatoon, Saskatchewan, Canada"}},{"@type":"WebSite","@id":"https://longlight.games/#site","name":"Longlight Interactive","url":"https://longlight.games/","publisher":{"@id":"https://longlight.games/#studio"},"inLanguage":"en-CA"}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
