@@ -1293,8 +1293,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `journal.js`. Each ticket stores its own result in R (`r`, from Kelbo's
   scoring); `ticketR`, `tally`, `renderTicket`, `renderBars` and
   `renderTrend` (a running total in R, which does add up) read it, and the
-  record's group is "MU tickets (V2.9)". Copy tickets as Kelbo sends them:
-  prices, R, VIX and SMH yes/no only. Leave out the broker's name, his
+  record's group is "MU tickets (V2.9)". No prices since 8 Dec 2026 (Kelbo: trades on
+  the site in % or R only): a ticket is side, trigger time, `exitHow`, R,
+  VIX and SMH yes/no, and the Site check (4e) refuses price, fill or size
+  fields in `options.json`. Trades that broke the rules go in `outside`
+  (percent, `renderOutside`, never in the R record). Only trades Kelbo
+  approves go on the site. Leave out the broker's name, his
   private file names, dollar P&L and share or contract counts, and use the
   dates he gives (his weekday labels can be off; the page shows dates only).
   The old 29 options trades are in the git history.
