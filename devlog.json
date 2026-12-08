@@ -1,6 +1,17 @@
 {
   "posts": [
     {
+      "date": "2026-12-08",
+      "title": "Cloud saves for every game, and a way to back the studio",
+      "body": "Every Longlight game can now back up your save to the cloud. It's off until you switch it on in the game's Saves screen. Then your save is copied to Longlight's own save server, and you can bring it back on another phone or computer. No account needed, and it stays free.\n\nThe menus are tidier too. Every game now opens on the same kind of start screen: one big button to carry on, then Saves, Settings and Help in the same spot. Settings opens on your saves, with a badge that says how many places your game is kept. Each game keeps its own look.\n\nAnd if a game has given you a good break, there's now a way to say thanks. You can leave a tip from C$2, or become a Longlight Supporter, once or monthly. Supporters get a few extras in the games, like a new paint colour in Prairie Engine Works, a desk nameplate in On the Record or a crest for your club in Season Ticket."
+    },
+    {
+      "date": "2026-12-06",
+      "title": "On the Record is out: 118 cases, from intake to verdict",
+      "game": "On the Record",
+      "body": "On the Record, our courtroom career game, reached version 1.0 on December 6, and it's now the spotlight game on longlight.games. Pick a chair, defence as an articling student or Crown as a junior Crown, and take each case from intake to verdict.\n\nThere are 118 hand-written cases, set in the fictional province of Northmark. Before trial you follow leads on the case board, but there are more leads than prep days, so you have to choose. In court you play the trial one move at a time in a 3D courtroom: question, press, impeach a witness with what you found, and object only when you're sure of the ground.\n\nWin, and you climb from the Provincial Court through King's Bench juries and the Court of Appeal to your own firm, and finally the judge's chair. Every verdict goes on your record."
+    },
+    {
       "date": "2026-11-29",
       "title": "Bump Stop is here: build it, break it, race it",
       "game": "Bump Stop",
