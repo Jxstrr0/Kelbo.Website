@@ -33,6 +33,11 @@ jobs:
       # node:sqlite, no packages, no keys, no network).
       - name: Test the account Worker
         run: node --test .github/scripts/account-worker.test.mjs
+      # The cloud saves Worker's tests: every game's address and code start,
+      # the size and rate guards, the database limits (plain node:test and
+      # node:sqlite, no packages, no network; .github/NOTES.md "Cloud saves").
+      - name: Test the cloud saves Worker
+        run: node --test .github/scripts/saves-worker.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make
