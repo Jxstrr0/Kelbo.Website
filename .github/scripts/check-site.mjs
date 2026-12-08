@@ -230,6 +230,25 @@ if (projects !== undefined) {
           if (statSync(join(ROOT, p.clip)).size > 400 * 1024) warn("projects.json", `${name}: the clip "${p.clip}" is over 400 KB, heavy for a phone on mobile data.`);
         }
       }
+      // "engine": the Under the hood card on a game page (intro, stats, notes,
+      // and a demo module under assets/demos/ that loads only on a tap).
+      if (p.engine !== undefined) {
+        const e = p.engine;
+        const isText = (v) => typeof v === "string" && v.trim();
+        if (!e || typeof e !== "object" || Array.isArray(e)) error("projects.json", `${name}: "engine" should be an object with intro, stats, notes and demo.`);
+        else {
+          if (e.intro !== undefined && !isText(e.intro)) error("projects.json", `${name}: engine "intro" should be text.`);
+          if (e.demoNote !== undefined && !isText(e.demoNote)) error("projects.json", `${name}: engine "demoNote" should be text.`);
+          if (e.stats !== undefined && !(Array.isArray(e.stats) && e.stats.every((s) => s && isText(s.value) && isText(s.label) && s.value.length <= 12)))
+            error("projects.json", `${name}: engine "stats" should be a list of { "value": "22", "label": "..." } (values 12 characters at most).`);
+          if (e.notes !== undefined && !(Array.isArray(e.notes) && e.notes.every(isText))) error("projects.json", `${name}: engine "notes" should be a list of text.`);
+          if (e.demo !== undefined) {
+            if (typeof e.demo !== "string" || !/^assets\/demos\/[a-z0-9-]+\.js$/.test(e.demo)) error("projects.json", `${name}: engine "demo" should be a file like "assets/demos/<name>.js".`);
+            else if (!exists(e.demo)) error("projects.json", `${name}: the engine demo "${e.demo}" doesn't exist.`);
+            else if (statSync(join(ROOT, e.demo)).size > 400 * 1024) warn("projects.json", `${name}: the engine demo "${e.demo}" is over 400 KB.`);
+          }
+        }
+      }
       // "guide": the How to play card on a game page (start, tips, mistake).
       if (p.guide !== undefined) {
         const g = p.guide;

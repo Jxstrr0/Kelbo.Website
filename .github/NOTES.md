@@ -132,7 +132,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   step so Back closes it, and removing the frame stops the game), an optional `story` (paragraphs split
   on blank lines), an optional `guide` (a "How to play" card,
   `#how-to-play`: `start` and `tips` lists and a `mistake` line, all text; check-site
-  checks the shape), all `shots` open in a strip, and the other games. It sets
+  checks the shape), an optional `engine` ("Under the hood", `#under-the-hood`,
+  `addEngineSection`: an `intro`, `stats` tiles of `value` and `label`, `notes`,
+  and a `demo` module under `assets/demos/` that is imported only when the
+  visitor taps "Watch a live match" and then `mount(element)`s itself; real
+  numbers only. Season Ticket's demo is built from the game's own engine with
+  `npm run engine-demo` in Jxstrr0/SeasonTicket and copied in as it is;
+  `shrink.mjs` leaves `assets/demos/` alone and check-site checks the shape),
+  all `shots` open in a strip, and the other games. It sets
   the tab title and description in JS; link-preview crawlers don't run JS, so
   only the `game-<slug>.html` copies show the game's own link preview.
   `game.html` itself is not in `sitemap.xml`; it is in `sw.js` `CORE`.

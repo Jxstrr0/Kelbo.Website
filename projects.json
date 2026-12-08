@@ -145,6 +145,22 @@
       }
     ],
     "featured": true,
+    "engine": {
+      "intro": "Every Season Ticket match is played by the game's own engine, written from scratch for it. Twenty-two players and a ball move on a full-size pitch, each player chooses from what they can see and how good they are, and the referee judges where everyone really stands. There is no outside physics or AI library: it is all the game's own code.",
+      "stats": [
+        { "value": "22", "label": "players and a ball on a 105 by 68 m pitch, all moving ten times every match-second" },
+        { "value": "57,000", "label": "engine steps in a typical 95-minute match at full detail" },
+        { "value": "40", "label": "or so options a player weighs every time he has the ball: passes, dribbles, crosses and shots" },
+        { "value": "7,600", "label": "lines of the game's own TypeScript in the match engine alone" }
+      ],
+      "demo": "assets/demos/season-ticket-engine.js",
+      "demoNote": "Tap to load the real engine (about 75 KB) and watch two Kestrel League clubs play right here, on your device. Nothing downloads until you tap.",
+      "notes": [
+        "The same seed plays the same match on every phone and browser. The engine sticks to plus, minus, times, divide and square root, which every device works out identically.",
+        "A saved match is a recipe, not a film: the seed, the line-ups and every change, about 3.7 KB compressed. That is how replays and mid-match saves work.",
+        "While you browse the menus, the rest of the league week plays in the background on two worker threads, so the next week is ready when you are."
+      ]
+    },
     "guide": {
       "start": [
         "On the title screen tap Start a career, choose Easy, Normal, Hard or Very hard, then tap a club; easy clubs have money and a good squad.",
