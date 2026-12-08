@@ -263,5 +263,35 @@
     "line": "Chapter 2, the River Road, is now open to play.",
     "title": "v1.42.0.0 - Open Chapter 2, the River Road (1.42.0.0)",
     "at": "2026-12-07T09:06:30.326Z"
+  },
+  "350Chev@v1.76.161.0": {
+    "line": "Supporters get new paints, a garage banner, a sheet and a photo stamp.",
+    "title": "v1.76.161.0 - Supporter: paints, garage banner, sheet and photo stamp (#361)",
+    "at": "2026-12-08T12:57:12.093Z"
+  },
+  "On-The-Record@v1.2.0.0": {
+    "line": "Supporters get a certificate, a nameplate, lilac menus and a badge.",
+    "title": "v1.2.0.0: Supporter: certificate, nameplate, lilac menus and a badge (1.2.0.0) (#177)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Scrapline@v0.1.71.0": {
+    "line": "Supporters get a Sun emblem, Gold and Chrome looks, and an arena thank-you board.",
+    "title": "v0.1.71.0 - Supporter perks: Sun emblem, Gold and Chrome, arena thank-you board (#138)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Late-Checkout@v1.43.0.0": {
+    "line": "Supporters get Bo's bandana, a Longlight cardigan and a lobby plaque.",
+    "title": "v1.43.0.0 - Supporter perks: Bo's bandana, Longlight cardigan, lobby plaque (1.43.0.0)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "BumpStop@v1.45.0.0": {
+    "line": "Supporters get a Longlight livery, a sticker, highlighters and a badge.",
+    "title": "v1.45.0.0 - Supporter: Longlight livery, sticker, highlighters and badge",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Funded@v0.12.0.0": {
+    "line": "Supporters get a Longlight mug, a desk plaque and a title badge.",
+    "title": "v0.12.0.0 - Supporter perks: Longlight mug, desk plaque and title badge (0.12.0.0)",
+    "at": "2026-12-08T12:57:12.094Z"
   }
 }
