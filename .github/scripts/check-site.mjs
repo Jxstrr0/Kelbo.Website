@@ -697,7 +697,7 @@ for (const f of files.filter((f) => extname(f) === ".md" && rel(f).split(/[\\/]/
 const TIP_LINK = "https://donate.stripe.com/aFaaEWgzV8gf99RcvZ9bO00";
 const PAY_API = "https://account.longlight.games";
 const PAY_LEAVE = ["https://checkout.stripe.com/", "https://billing.stripe.com/"];
-const PAY_LIVE = false; // go-live: flip this AND LIVE in supporter.js, with Kelbo's yes
+const PAY_LIVE = true; // live since 8 Dec 2026 (Kelbo). Flip this AND LIVE in supporter.js together, with Kelbo's yes
 // Pages that take money: Stripe's payment pages and the common tip jars.
 const PAY_HOST = /^(?:(?:donate|buy|book|pay|checkout|billing|invoice)\.stripe\.com|(?:www\.)?(?:paypal\.me|ko-fi\.com|buymeacoffee\.com|cash\.app|venmo\.com))$/;
 // "stripe" in an address that isn't Stripe's own, like

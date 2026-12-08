@@ -1618,12 +1618,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 
 ## Supporter and accounts (the account Worker)
 
-Built 8 Dec 2026 (Kelbo's spec), **switched off for visitors** until Kelbo
-says go. Three pieces: the Worker, the site's pages, and the Site check.
+Built 8 Dec 2026 (Kelbo's spec), **live for visitors** since the same
+night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site check.
 
-- **The switch.** `supporter.js` has `LIVE = false`, pinned by `PAY_LIVE`
-  in `check-site.mjs` (change both together, like the tip link). While it
-  is false a visitor gets exactly the page from 7 Dec: the one pinned
+- **The switch.** `supporter.js` has `LIVE = true`, pinned by `PAY_LIVE`
+  in `check-site.mjs` (change both together, like the tip link). Set to
+  false, a visitor gets exactly the page from 7 Dec: the one pinned
   Payment Link, and the Worker is never called. Opening
   `support.html?pay=test` (kept for the tab in `sessionStorage`
   `kelbo.pay`; `?pay=off` undoes it) shows the new screens, but only when
@@ -1732,11 +1732,13 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
 - **To change the Worker**: edit `.github/worker/account.js`, PR, then
   upload the same file to Cloudflare (each upload needs Kelbo's yes). Keep
   the two the same.
-- **Going live** (needs Kelbo's yes): live restricted key and a live
-  webhook endpoint pasted in Cloudflare, live prices with the same lookup
-  keys, then `LIVE` and `PAY_LIVE` to `true`, a link to `account.html` and
-  a card on `other.html`. Settle sales tax first: a Supporter purchase is
-  a sale, not a tip.
+- **Live** (8 Dec 2026, Kelbo's go): the live restricted key and live
+  webhook secret pasted in Cloudflare by Kelbo, live prices with the same
+  lookup keys, Stripe's customer portal switched on, `LIVE` and `PAY_LIVE`
+  `true`, and `account.html` linked from `other.html`. Every checkout,
+  Supporter included, keeps Managed Payments off and shows CAD (Kelbo's
+  call). Going back to test means a test key on the Worker, which turns
+  the live screens off by itself.
 - **Safari.** Because the Worker and the site sit on different servers,
   Safari may keep the sign-in cookie for only 7 days at a time (renewed on
   each visit). Games should keep the last answer from `/api/me` on the
