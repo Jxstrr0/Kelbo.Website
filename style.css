@@ -8598,7 +8598,7 @@ html.bp .horizon > .bp-hz {
   display: grid;
   gap: 0.6rem;
 }
-@media (min-width: 52rem) {
+@media (min-width: 52rem) and (max-width: 63.99rem) {
   .shelf__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 }
 .shelf-row {
@@ -8644,6 +8644,20 @@ html.bp .horizon > .bp-hz {
 }
 .shelf-row__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.1rem 0 0; font-size: 0.75rem; }
 .shelf-row__play { flex: none; padding-inline: 0.95rem; }
+/* Big screens (Kelbo, 8 Dec 2026: rows left too much empty space on a
+   computer): the Games page gets a wider column (.page-wide on its <main>)
+   and each row turns into a tile, a big cover on top and the words and
+   Play under it, four across. Phones and tablets keep the rows above. */
+@media (min-width: 64rem) {
+  .page-wide { --wrap: 86rem; }
+  .shelf__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .shelf-row { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; gap: 0; }
+  .shelf-row__pic { width: 100%; border-radius: 0; }
+  .shelf-row__body { padding: 0.85rem 1rem 0.4rem; gap: 0.35rem; }
+  .shelf-row__title { font-size: 1.15rem; }
+  .shelf-row__line { font-size: 0.9rem; }
+  .shelf-row__play { align-self: flex-start; margin: 0.5rem 1rem 1rem; }
+}
 @media (max-width: 22.5rem) {
   .shelf-row__pic { width: 4.75rem; }
   .shelf-row__play { padding-inline: 0.75rem; }
