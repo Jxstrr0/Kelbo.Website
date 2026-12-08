@@ -203,6 +203,15 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   out; in the motion block the glow breathes deeper (`sun-bloom`) and the
   halo pulses (`sun-halo`). Every horizon, home included. Preview
   `?at=sunset`.
+- The glowing disc sun (Kelbo, 8 Dec 2026, option A of three mocked up):
+  `.horizon__sun` is a limb-darkened disc (pale hot middle to a darker,
+  redder rim, stops `--sun-c0`..`--sun-c4`), mixed from a white-gold noon
+  set to a deep orange low set by `--sun-low`, and toward dull red by
+  `--smoke`. A low sun gets haze bands of sky colour across its lower half
+  (`--sun-flat`). No spokes and no halo ring any more: `::after` is a soft
+  corona (clear over the disc, shimmering on breezy days), `::before` the
+  wide glow with a hole over the disc's middle so the glow can't muddy it.
+  The logo's ray (`.horizon__ray`) stays.
 - Elevator lights and farm detail (Kelbo, 8 Dec 2026): the December
   bulbs (`.xmas`, each with `--i`, its place on the string) are animated
   day and night in the motion block: a slow wave of brightness chases
