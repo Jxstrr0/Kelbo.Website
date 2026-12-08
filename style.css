@@ -9118,6 +9118,10 @@ html.bp .horizon > .bp-hz {
   background: var(--secondary);
 }
 .shelf-row__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The card clip (see "Moving covers"; computer-size tiles only) fades in
+   over the cover picture once it plays. */
+.shelf-row__pic { position: relative; }
+.shelf-row__pic.is-playing .project__clip { opacity: 1; }
 .shelf-row__initials {
   display: grid;
   place-items: center;
