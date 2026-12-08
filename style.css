@@ -1367,12 +1367,17 @@ img {
 }
 
 .page-head .horizon {
-  --sky-height: 90px;
-  --sun-size: 64px;
+  /* How big the page-head horizon is drawn: the sky, the sun, the ground
+     and everything standing on the horizon grow together, so they keep
+     their sizes to each other. 1 is the old size; Kelbo asked for twice
+     that (8 Dec 2026). Change this one number to try another size. */
+  --hz: 2;
+  --sky-height: calc(90px * var(--hz));
+  --sun-size: calc(64px * var(--hz));
   --sun-alt: 0.55;
   --sun-x: 0.12;
-  --ground-height: 1.5rem;
-  --cloud-reach: 7rem;
+  --ground-height: calc(1.5rem * var(--hz));
+  --cloud-reach: calc(7rem * var(--hz));
 }
 
 /* On a phone the page head is shorter, so the page's own content starts
@@ -1388,10 +1393,10 @@ img {
   }
 
   .page-head .horizon {
-    --sky-height: 66px;
-    --sun-size: 50px;
-    --ground-height: 1rem;
-    --cloud-reach: 5rem;
+    --sky-height: calc(66px * var(--hz));
+    --sun-size: calc(50px * var(--hz));
+    --ground-height: calc(1rem * var(--hz));
+    --cloud-reach: calc(5rem * var(--hz));
   }
 
   .page-head + .section {
@@ -2528,7 +2533,7 @@ img {
 .page-head .train-path,
 .page-head .tumble-path,
 .page-head .harvest-path {
-  --elevator-h: 37.5px;
+  --elevator-h: calc(37.5px * var(--hz, 1));
 }
 
 .horizon__elevator {
@@ -2737,11 +2742,11 @@ img {
 }
 
 .page-head .horizon__wheat {
-  --wheat-h: 4px;
+  --wheat-h: calc(4px * var(--hz, 1));
 }
 
 .page-head .horizon--gold .horizon__wheat {
-  --wheat-h: 7px;
+  --wheat-h: calc(7px * var(--hz, 1));
 }
 
 :root[data-theme="dark"] .horizon__wheat {
@@ -2762,8 +2767,8 @@ img {
 }
 
 .page-head .horizon__crocuses {
-  top: calc(var(--sky-height) - 8px + 0.5px);
-  height: 8px;
+  top: calc(var(--sky-height) - 8px * var(--hz, 1) + 0.5px);
+  height: calc(8px * var(--hz, 1));
 }
 
 .horizon--crocus .horizon__crocuses {
@@ -3006,9 +3011,9 @@ img {
 }
 
 .page-head .horizon__lanterns {
-  --lantern-w: 4.5px;
-  --lantern-h: 6px;
-  --lantern-gap: 24px;
+  --lantern-w: calc(4.5px * var(--hz, 1));
+  --lantern-h: calc(6px * var(--hz, 1));
+  --lantern-gap: calc(24px * var(--hz, 1));
 }
 
 .horizon--long-night .horizon__lanterns {
@@ -3090,7 +3095,7 @@ img {
 }
 
 .page-head .tumbleweed {
-  top: calc(20px + 12px - var(--elevator-h) * 0.22);
+  top: calc(20px + 12px * var(--hz, 1) - var(--elevator-h) * 0.22);
 }
 
 .tumbleweed path {
@@ -3116,7 +3121,7 @@ img {
 }
 
 .page-head .stockcar {
-  top: calc(20px + 14px - var(--elevator-h) * 0.15);
+  top: calc(20px + 14px * var(--hz, 1) - var(--elevator-h) * 0.15);
 }
 
 .stockcar path,

@@ -167,6 +167,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (a V of small bots over the sun). Brief sits above the journal.
 ## The live sky (the horizon)
 
+- Page-head size: `--hz` on `.page-head .horizon` (style.css) scales the
+  whole page-head horizon at once: sky, sun (and moon), ground, the
+  elevator and everything sized from `--elevator-h` (windmill, depot,
+  pumpkin, train, tumbleweed, combine, stock car), wheat, crocuses and the
+  Long Night lanterns. 1 is the old size; 2 since 8 Dec 2026 (Kelbo). The
+  line and the rails keep their thickness, and the birds and sparks their
+  size. Clouds read it too (`paintWeather`, capped at the home size).
+  The home hero is not affected.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and

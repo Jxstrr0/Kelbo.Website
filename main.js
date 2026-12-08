@@ -3012,7 +3012,7 @@ function setUpMeteors(scene, timeNow) {
   function launch(t, shower) {
     const w = sky.clientWidth, h = sky.clientHeight;
     if (!w || !h) return;
-    const small = h < 140; // the short page-head skies
+    const small = !!scene.closest(".page-head"); // the short page-head skies
     // Start somewhere in the upper part of the sky
     const x = w * (0.08 + 0.84 * Math.random());
     const y = h * (0.06 + 0.5 * Math.random());
@@ -4509,7 +4509,10 @@ function paintWeather(scene, t) {
   // The cloud layer spans the whole screen, so wide screens get more.
   const wide = Math.max(1, Math.min(2.5, innerWidth / 600));
   const count = cloud < 15 ? 0 : Math.round(Math.min(6, Math.round(cloud / 17)) * wide);
-  const size = scene.closest(".page-head") ? 0.6 : 1; // smaller on the short page-head skies
+  // Smaller on the page-head skies, grown with the page-head art (--hz in
+  // style.css), never past the home sky's size
+  const hz = parseFloat(getComputedStyle(scene).getPropertyValue("--hz")) || 1;
+  const size = scene.closest(".page-head") ? Math.min(1, 0.6 * hz) : 1;
   const clouds = [];
   for (let i = 0; i < count; i++) {
     const c = el("i", "cloud");
