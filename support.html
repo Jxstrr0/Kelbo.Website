@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Support the studio · Longlight Interactive</title>
   <meta name="description" content="Leave a tip for Longlight Interactive. Every game is free, with no ads and no accounts; tips help keep it that way.">
@@ -58,6 +58,8 @@
     } catch (e) {}
   </script>
   <script src="main.js" defer></script>
+  <!-- Tips, sign-in and Supporter: talks to the account Worker. -->
+  <script src="supporter.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -109,9 +111,9 @@
         <p class="eyebrow">Longlight Interactive</p>
         <h1>Support the studio</h1>
         <p class="page-head__line">
-          Every Longlight game is free, with no ads and no accounts. If one
-          has given you a good break, you can leave a tip to help keep the
-          lights on.
+          Every Longlight game is free, with no ads, and no account needed
+          to play. If one has given you a good break, you can leave a tip to
+          help keep the lights on.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -131,25 +133,86 @@
       </div>
     </section>
 
-    <!-- Tips go through a Stripe Payment Link (Kelbo, 7 Dec 2026): a page
-         Stripe hosts, where the visitor picks the amount. This site never
-         sees a card and holds no Stripe keys, so a plain link is all it
-         needs and the security tag above stays as it is. To change the
-         amount rules or the thank-you message, edit the link in the Stripe
-         Dashboard; the address below is the live link (test link until 7 Dec 2026). -->
+    <!-- Tips. Today (LIVE is false in supporter.js) the button below opens a
+         Stripe Payment Link (Kelbo, 7 Dec 2026): a page Stripe hosts, where
+         the visitor picks the amount. That link is pinned in the Site check
+         (TIP_LINK), and stays as the fallback for a browser without
+         JavaScript or a day the account Worker is down.
+         Once switched on, supporter.js hides that link and shows the form
+         under it instead: C$3, C$5, C$10 or any amount, sent to the account
+         Worker, which answers with a Stripe Checkout page. Either way this
+         site never sees a card and holds no Stripe key. -->
+    <!-- Shown by supporter.js while testing (support.html?pay=test). -->
+    <div class="wrap">
+      <p class="pay-test" data-pay-test hidden>
+        Test mode: no real money moves here. Pay with Stripe's test card
+        (4242 repeated to fill the box, any future date, any three digits).
+      </p>
+    </div>
     <section class="section wrap support-page" aria-labelledby="support-heading">
       <h2 id="support-heading">Leave a tip</h2>
       <p>
         Pick any amount from C$2. Stripe takes the payment on its own secure
-        page, so your card details never touch this site.
+        page, so your card details never touch this site. No account needed.
       </p>
-      <p class="support-page__actions">
+      <p class="support-page__actions" data-tip-fallback>
         <a class="button button--send" href="https://donate.stripe.com/aFaaEWgzV8gf99RcvZ9bO00">Leave a tip</a>
       </p>
+      <form class="tip-form" data-tip-form novalidate hidden>
+        <fieldset class="tip-form__amounts">
+          <legend>Amount, in Canadian dollars</legend>
+          <label class="tip-chip"><input type="radio" name="tip" value="300"> <span>C$3</span></label>
+          <label class="tip-chip"><input type="radio" name="tip" value="500" checked> <span>C$5</span></label>
+          <label class="tip-chip"><input type="radio" name="tip" value="1000"> <span>C$10</span></label>
+          <label class="tip-chip"><input type="radio" name="tip" value="other"> <span>Other</span></label>
+        </fieldset>
+        <div class="form-row tip-form__other" data-tip-other hidden>
+          <label for="tip-amount">Your amount <span class="form-row__hint">(C$2 to C$500)</span></label>
+          <input id="tip-amount" data-tip-amount type="number" inputmode="decimal" min="2" max="500" step="0.01" placeholder="7">
+        </div>
+        <div class="pay-actions">
+          <button class="button button--send" type="submit">Leave a tip</button>
+          <p class="pay-status" role="status" aria-live="polite" data-tip-status></p>
+        </div>
+      </form>
       <p class="support-page__note">
         Good to know: Longlight Interactive isn't a registered charity, so a
         tip isn't a tax-deductible donation and there's no tax receipt.
         Amounts are in Canadian dollars. The games stay free either way.
+      </p>
+    </section>
+
+    <!-- Supporter: one purchase tied to an account, switched on in every
+         game. Hidden until supporter.js shows it (so not yet: see LIVE in
+         supporter.js). The prices on the buttons come from Stripe through
+         the account Worker, never from this page. -->
+    <section class="section wrap support-page" id="supporter" aria-labelledby="supporter-heading" data-supporter hidden>
+      <h2 id="supporter-heading">Become a Supporter</h2>
+      <p>
+        Supporter is a thank-you for backing the studio: a few extras in the
+        games, and an early look at new ones. Buy it once and it stays, or
+        chip in a little each month. It's tied to your email, so it follows
+        you to every Longlight game on any device.
+      </p>
+      <p>
+        Every game stays free to play, and cloud saves stay free for
+        everyone.
+      </p>
+      <p class="pay-have" data-supporter-have hidden>You're a Supporter. Thank you!</p>
+      <div class="pay-actions" data-supporter-buttons>
+        <button class="button button--send" type="button" data-supporter-buy="once" hidden>Buy once</button>
+        <button class="button button--ghost" type="button" data-supporter-buy="monthly" hidden>Monthly</button>
+      </div>
+      <p class="pay-status" role="status" aria-live="polite" data-supporter-status></p>
+      <p data-supporter-signin hidden>
+        <a href="account.html" data-pay-link>Sign in with your email</a> first,
+        so Supporter is tied to you. There's no password: you get a sign-in
+        link by email.
+      </p>
+      <p class="support-page__note">
+        The monthly option can be cancelled any time from
+        <a href="account.html" data-pay-link>your account page</a>. A
+        Supporter purchase isn't a tax-deductible donation either.
       </p>
     </section>
   </main>

@@ -139,6 +139,20 @@ to swap the link, change the address in `support.html` **and** the `TIP_LINK`
 line in `.github/scripts/check-site.mjs` (the Site check turns red if the two
 don't match, so nobody can quietly point the button somewhere else).
 
+**Supporter and accounts (built, not switched on yet).** `support.html` also
+holds a tip form (C$3, C$5, C$10 or your own amount) and a Supporter
+section, and there are two new pages, `thanks.html` and `account.html`
+(sign in with an emailed link, see your Supporter status, open Stripe's
+billing page, delete your account). Visitors don't see any of it until
+`LIVE` in `supporter.js` is set to `true` (and `PAY_LIVE` in
+`check-site.mjs` with it). To look at it yourself, open
+`support.html?pay=test`: it only works while the account Worker is on
+Stripe's test keys, and shows a "Test mode" strip. The Worker's code is
+`.github/worker/account.js` (live copy: `longlight-account` in Cloudflare,
+at `account.longlight.games`); its keys live only in Cloudflare. The home
+page's "Support Longlight" card is section 4 in `index.html`. The full
+write-up is "Supporter and accounts" in `.github/NOTES.md`.
+
 Everything about you is on its own page, `about.html`: your character
 sheet (the purple header with Class, Home base and Studio, then Backstory,
 Abilities, Party members, Side quests and Status). The rest of the site speaks as Longlight Interactive, except
