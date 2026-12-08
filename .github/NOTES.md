@@ -753,9 +753,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `sw.js` `CORE`. It's the site's only sound.
 - Offline: `sw.js` (root, registered in `init`) precaches `CORE` and is
   network-first for same-origin GETs (saved copy on failure, `index.html`
-  for unknown pages offline), except `assets/sounds/`: saved copy first,
-  refreshed in the background (so a sound replaced under the same name
-  arrives on the visit after; give it a new name to switch at once). Each
+  for unknown pages offline), except everything in `assets/` (pictures,
+  fonts, sounds; since 8 Dec 2026, speed audit): saved copy first,
+  refreshed in the background (so a picture or sound replaced under the
+  same name arrives on the visit after; give it a new name to switch at
+  once). `CORE` leaves out the trading desk's and the Passport's own
+  code and data (journal, scan, briefs, passport/ files, about 110 KB
+  gzipped) so a first visit on a slow phone doesn't download them; they
+  are saved when those pages are first opened. Their pages stay in `CORE`. Each
   page is saved once, under its address without the `?...` part (`keep`),
   so the cache can't grow with every different `?x=`. Bump `CACHE`
   if it ever serves stale files; add new top-level pages to `CORE`. Its

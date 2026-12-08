@@ -5,9 +5,12 @@
    internet and keeps a copy of every page and file you open, so the site
    still loads with no signal (on a plane, out at the lake).
 
-   Online, it always asks the internet first, so new changes show up
-   straight away like before. Only when that fails does it hand back the
-   saved copy. The weather, air quality and aurora checks go straight to
+   Online, pages, code and data always come from the internet first, so
+   new changes show up straight away like before. Only when that fails
+   does it hand back the saved copy. Pictures, fonts and sounds (anything
+   in assets/) are the other way round: the saved copy shows at once and a
+   fresh one is fetched quietly for next time, so a second visit on a slow
+   phone doesn't wait for every cover again. The weather, air quality and aurora checks go straight to
    the internet as usual (they have their own short memory in main.js).
 
    It must stay in the site's top folder: it can only look after pages in
@@ -18,6 +21,11 @@ const CACHE = "longlight-5";
 
 // Saved as soon as the helper is installed, so these work offline even
 // if they haven't been opened yet.
+// Saved on the first visit, so the site opens offline. The trading desk's
+// and the Passport's own code and data (about 110 KB) are left out on
+// purpose: most visitors never open them, and a slow phone shouldn't
+// download them up front. They are still saved the first time those pages
+// are opened (see "keep" below), and their pages are in the list.
 const CORE = [
   "./",
   "index.html",
@@ -45,28 +53,10 @@ const CORE = [
   "style.css",
   "main.js",
   "supporter.js",
-  "journal.css",
-  "journal.js",
-  "scan.js",
-  "briefs.css",
-  "briefs.js",
-  "briefs/index.json",
-  "passport/passport.css",
-  "passport/passport.js",
-  "passport/js/codec.js",
-  "passport/js/validate.js",
-  "passport/js/bridge.js",
-  "passport/js/badges.js",
-  "passport/js/sharecard.js",
-  "passport/badges.json",
-  "passport/registry.json",
   "assets/press/longlight-logo-dark.svg",
   "projects.json",
   "now.json",
   "devlog.json",
-  "journal.json",
-  "options.json",
-  "scan.json",
   "site.webmanifest",
   "assets/icon.svg",
   "assets/favicon.svg",
@@ -104,10 +94,12 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return; // weather and other sites: not ours to save
   if (url.pathname.endsWith(".mp4")) return; // game clips: let the browser stream them itself
 
-  // The studio sting (only ever fetched once Sound is on): the saved copy
-  // straight away, so it plays on the tap and with no signal, and a fresh
-  // copy saved for next time. A changed sound should get a new file name.
-  if (url.pathname.includes("/assets/sounds/")) {
+  // Pictures, fonts and sounds (everything in assets/): the saved copy
+  // straight away, and a fresh copy fetched quietly and saved for next
+  // time. So the studio sting plays on the tap and with no signal, and a
+  // second visit shows every cover at once. A picture replaced under the
+  // same name shows the old one once more, then the new one.
+  if (url.pathname.includes("/assets/")) {
     event.respondWith(caches.match(request, { ignoreSearch: true }).then((saved) => {
       const fresh = fetch(request).then((response) => keep(request, response, event));
       if (saved) { event.waitUntil(fresh.catch(() => {})); return saved; }
