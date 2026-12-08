@@ -280,7 +280,8 @@ that part, and update it when how something works changes. The short map:
   7 Dec 2026. The footer now holds only Work with me, Support
   the studio, Other pages and the Sound switch, so a new side page gets a
   card on `other.html`, not a footer link), `work.html` ("Work with
-  Longlight", the freelance page with its own project form and share
+  Longlight", the freelance page for games, websites and web apps, with
+  its own project form and share
   picture `assets/social-work.jpg`; Kelbo, 8 Dec 2026; card on Other plus
   the footer's "Work with me"); tools in `tools/<name>/`. Notes: "Pages,
   sections, logo and header". The header only just fits at 360px: test

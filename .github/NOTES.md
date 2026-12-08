@@ -926,13 +926,20 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   stays on Other. At 320px "Other pages" wraps to a second line.)
 - **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
   page. The page head is the hero (`.page-head--work`, a smaller headline
-  and a Start a project button down to `#start`), then What I build
+  and a Start a project button down to `#start`; headline "Browser games,
+  websites and web apps, built fast."), then Games I make
   (`.work-cards`, two cards: museums/schools/events and sound and physics;
   mini-games and prototypes are packages), Work you can play (`.work-shows`, four game covers with
-  a "What this shows" line and Play), Packages (`.work-packages`: Starter
+  a "What this shows" line and Play), Game packages (`.work-packages`: Starter
   prototype, Mini-game, Campaign game, Custom build; no prices on the
   page, each says "Contact me", Kelbo's call; each button's
-  `data-project-type` picks that package in the form), How it works
+  `data-project-type` picks that package in the form), Websites and
+  software (`.work-packages--three`, three across on wide screens: Websites,
+  Web apps and tools, 3D product viewers, Data pages, Website tune-ups,
+  Small AI automations, each "Contact me" with a "See it:" line naming
+  Longlight work that proves it; Kelbo picked all six, 8 Dec 2026; each
+  `data-project-type` must match one of the form's Project type options),
+  How it works
   (`.work-steps`), Questions (plain `<details>`, `.work-faq`) and the
   project form. The form posts to the contact Worker like Say hello:
   `formBody` (`main.js`) folds the boxes marked `data-detail`
