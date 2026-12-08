@@ -149,7 +149,7 @@
       const kind = button.getAttribute("data-supporter-buy");
       const price = prices[kind];
       // Nothing to offer: no such price, or this account already has it.
-      const has = me.signedIn && (kind === "once" ? me.once : me.monthly);
+      const has = me.signedIn && (me.gifted || (kind === "once" ? me.once : me.monthly));
       if (!price || !words[kind] || has) { button.hidden = true; continue; }
       button.textContent = words[kind](price);
       button.hidden = false;
@@ -280,9 +280,10 @@
         if (!who || !who.supporter) { localStorage.removeItem("kelbo.supporter"); return; }
         // One-time support lasts; monthly lasts until its next date, plus
         // three days for Stripe's card retries. Visiting this page updates it.
-        const end = who.once ? null : (who.monthlyRenews || who.monthlyEnds || 0) * 1000;
-        const until = who.once ? null : (end ? end + 3 * 86400000 : Date.now() + 35 * 86400000);
-        localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.once ? "once" : "monthly", until }));
+        const lasts = who.once || who.gifted;
+        const end = lasts ? null : (who.monthlyRenews || who.monthlyEnds || 0) * 1000;
+        const until = lasts ? null : (end ? end + 3 * 86400000 : Date.now() + 35 * 86400000);
+        localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.gifted ? "gifted" : who.once ? "once" : "monthly", until }));
       } catch (e) {}
     }
     const forgetSupporter = () => { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} };
@@ -291,7 +292,7 @@
       show("in");
       rememberSupporter(who);
       one("[data-account-email]", root).textContent = who.email;
-      const kinds = [who.once ? "one-time" : "", who.monthly ? "monthly" : ""].filter(Boolean).join(" and ");
+      const kinds = [who.gifted ? "for good" : "", who.once ? "one-time" : "", who.monthly ? "monthly" : ""].filter(Boolean).join(" and ");
       one("[data-account-supporter]", root).textContent = who.supporter
         ? "You're a Supporter (" + kinds + "). Thank you! It's switched on in every Longlight game where you're signed in."
         : "You're not a Supporter yet. The games stay free either way.";

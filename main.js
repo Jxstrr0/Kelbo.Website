@@ -7382,7 +7382,7 @@ async function setUpLongNightChip() {
 function setUpSupporterMark() {
   let note = null;
   try { note = JSON.parse(localStorage.getItem("kelbo.supporter")); } catch (e) { note = null; }
-  if (!note || (note.kind !== "once" && note.kind !== "monthly")) return;
+  if (!note || !["once", "monthly", "gifted"].includes(note.kind)) return;
   if (note.until !== null && !(Number(note.until) > Date.now())) {
     try { localStorage.removeItem("kelbo.supporter"); } catch (e) {}
     return;
@@ -7391,16 +7391,22 @@ function setUpSupporterMark() {
   if (!spot || spot.querySelector(".supporter-mark")) return;
   const line = document.createElement("p");
   line.className = "supporter-mark";
-  // A small heart that slowly fades through the Longlight colours (Kelbo,
-  // 8 Dec 2026); it holds still for anyone who asks for less motion.
-  const heart = document.createElement("span");
-  heart.className = "supporter-mark__heart";
-  heart.setAttribute("aria-hidden", "true");
-  heart.textContent = "\u2665";
+  // A small crown that slowly fades through the Longlight colours (Kelbo,
+  // 8 Dec 2026), drawn as SVG so the colour can change; it holds still for
+  // anyone who asks for less motion.
+  const NS = "http://www.w3.org/2000/svg";
+  const crown = document.createElementNS(NS, "svg");
+  crown.setAttribute("class", "supporter-mark__crown");
+  crown.setAttribute("viewBox", "0 0 24 24");
+  crown.setAttribute("aria-hidden", "true");
+  crown.setAttribute("focusable", "false");
+  const shape = document.createElementNS(NS, "path");
+  shape.setAttribute("d", "M3 7.5l4.6 4.1L12 4l4.4 7.6L21 7.5 19.4 17H4.6zM4.6 18.6h14.8V20H4.6z");
+  crown.append(shape);
   const link = document.createElement("a");
   link.href = "account.html";
   link.textContent = "Thanks for being a Longlight Supporter";
-  line.append(heart, " ", link);
+  line.append(crown, " ", link);
   // Above the copyright line, so floating buttons at the foot of the
   // screen never cover it.
   spot.insertBefore(line, spot.querySelector(":scope > p"));

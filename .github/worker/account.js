@@ -326,7 +326,7 @@ async function whoIs(request, env) {
   const now = Date.now();
   const hash = await sha256(code);
   const row = await env.DB.prepare(
-    "SELECT u.id, u.email, u.stripe_customer, u.lifetime, u.sub_active, u.sub_id, s.refreshed_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.stripe_customer, u.lifetime, u.sub_active, u.sub_id, u.gifted, s.refreshed_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(hash, now).first();
   if (!row) return { user: null, cookie: null };
   let cookie = null;
@@ -336,7 +336,9 @@ async function whoIs(request, env) {
   }
   return { user: row, cookie, hash };
 }
-const isSupporter = (user) => Boolean(user && (user.lifetime === 1 || user.sub_active === 1));
+// A gifted Supporter (the users table's gifted column, set by hand in the
+// database) stays one for good: no Stripe message ever reads or writes it.
+const isSupporter = (user) => Boolean(user && (user.lifetime === 1 || user.sub_active === 1 || user.gifted === 1));
 // When a subscription next renews, or ends if it has been cancelled, in
 // seconds since 1970 (Stripe's own unit). Newer Stripe versions keep the
 // period's end on the subscription's item, older ones on the subscription.
@@ -390,7 +392,7 @@ export default {
           // email, to show "signed in as" on the account page.
           if (!fromSite) return reply({ ok: true, signedIn: Boolean(user), supporter: isSupporter(user) }, 200, extra);
           if (!user) return reply({ ok: true, mode, signedIn: false, supporter: false });
-          const answer = { ok: true, mode, signedIn: true, supporter: isSupporter(user), email: user.email, once: user.lifetime === 1, monthly: user.sub_active === 1, billing: Boolean(user.stripe_customer) };
+          const answer = { ok: true, mode, signedIn: true, supporter: isSupporter(user), email: user.email, once: user.lifetime === 1, monthly: user.sub_active === 1, gifted: user.gifted === 1, billing: Boolean(user.stripe_customer) };
           // A monthly Supporter's next date, for "Renews on" or "Ends on"
           // on the account page. Asked of Stripe each time (only the site's
           // account page asks), so it is never out of date. If Stripe can't
@@ -474,7 +476,7 @@ export default {
         const used = await env.DB.prepare("UPDATE login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING email").bind(now, await sha256(code), now).first();
         if (!used) return refuse("code used or expired", "That sign-in link has been used or has run out. Ask for a new one.", 400);
         await env.DB.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING").bind(crypto.randomUUID(), used.email, now).run();
-        const user = await env.DB.prepare("SELECT id, email, lifetime, sub_active FROM users WHERE email = ?").bind(used.email).first();
+        const user = await env.DB.prepare("SELECT id, email, lifetime, sub_active, gifted FROM users WHERE email = ?").bind(used.email).first();
         const session = newCode();
         await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, created_at, refreshed_at, expires_at) VALUES (?, ?, ?, ?, ?)").bind(await sha256(session), user.id, now, now, now + SESSION_LASTS).run();
         return reply({ ok: true, signedIn: true, email: user.email, supporter: isSupporter(user) }, 200, { "Set-Cookie": setCookie(session, SESSION_LASTS) });
@@ -493,6 +495,7 @@ export default {
         if (mode === "off") return refuse("checkout while off", SAY.off, 503);
         const kind = body.kind === "monthly" ? "monthly" : body.kind === "once" ? "once" : "";
         if (!kind) return refuse("unknown kind", SAY.sorry, 400);
+        if (user.gifted === 1) return refuse("already gifted", "You're already a Supporter for good. Thank you!", 409);
         if (kind === "once" && user.lifetime === 1) return refuse("already once", "You're already a Supporter. Thank you!", 409);
         if (kind === "monthly" && user.sub_active === 1) return refuse("already monthly", "Your monthly support is already running. Thank you!", 409);
         if (!(await allow(env, "checkout-user", user.id, HOUR, 10))) return refuse("checkout rate", SAY.slow, 429);
