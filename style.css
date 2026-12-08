@@ -6049,7 +6049,6 @@ a.quest__top:focus-visible .quest__name {
 }
 
 @media (min-width: 60rem) {
-  .work-cards,
   .work-steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
