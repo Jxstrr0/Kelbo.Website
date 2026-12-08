@@ -701,6 +701,18 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `?alert=warning|watch|advisory`; plain `?at=` skips all three.
 ## Saves, sound, offline, studio catalogue
 
+- Shrinking the live copy (8 Dec 2026, Kelbo's pick from the speed audit):
+  `deploy.yml` runs `.github/scripts/shrink.mjs _site` before the check.
+  It takes the comments out of every `.js` and `.css` file in the live copy
+  (main.js about 129 -> 81 KB gzipped, style.css 54 -> 31 KB), keeping every
+  newline so a line number in an error points at the same line in the repo.
+  It skips `sw.js`, `passport/kit/` and `passport/dev/`, and leaves HTML
+  alone (inline scripts are allowed by fingerprint in the CSP). Each shrunk
+  `.js` must pass `node --check` or the original goes back, with a warning.
+  Adapted from PEW's `tools/shrink.js`. The repo's files keep every comment,
+  so edit them as before. To try it: copy the site to a folder
+  (`git archive HEAD | tar -x -C /tmp/site`) and run it on that.
+
 - Saves: since November 2026 each game has its own address
   (`<game>.longlight.games`) and its own storage, so the studio site can't
   protect their saves; each game asks `navigator.storage.persist()` itself

@@ -153,9 +153,12 @@ keep the Co-Authored-By trailer for Claude in each message.
 - **Static only:** plain HTML, CSS, and vanilla JS. No frameworks, npm,
   bundlers, or build step. The deploy workflow publishes the files as-is;
   the only things it changes are each game's `version` and `latest`, filled
-  in from that game's newest GitHub Release (see below), and the
+  in from that game's newest GitHub Release (see below), the
   `game-<slug>.html` copies of `game.html` it adds (`make-game-pages.mjs`,
-  see below). The scripts in
+  see below), and the comments in the live copy of the `.js` and `.css`
+  files, which `shrink.mjs` takes out (Kelbo, 8 Dec 2026: about 40% less
+  to download; newlines kept, so line numbers match; the repo's files keep
+  every comment). The scripts in
   `.github/scripts/` are plain Node with no packages; keep them that way.
 - **No secrets.** The repo is public. Never commit API keys, tokens, or
   passwords. If a tool needs a key, talk through options with Kelbo first.
