@@ -287,7 +287,9 @@
         localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.gifted ? "gifted" : who.once ? "once" : "monthly", until }));
       } catch (e) {}
     }
-    const forgetSupporter = () => { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} };
+    // A function declaration (not a const) so it can be used above, where a
+    // signed-out visitor is first seen: a const there threw and hid the form.
+    function forgetSupporter() { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} }
 
     function showSignedIn(who) {
       show("in");
