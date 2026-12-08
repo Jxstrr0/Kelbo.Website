@@ -20,8 +20,9 @@ from their releases, then publishes the files as they are (see
 | `whats-new.html` | The newest version and latest change for each project, built from `projects.json` (no dates, since the file has none) |
 | `devlog.html` + `devlog.json` | **Devlog**: dated studio posts, newest first. To add one, put it at the top of `"posts"` in `devlog.json` with a `date` (like `2026-10-24`), a `title`, a `body` (a blank line, written `\n\n`, starts a new paragraph) and, if it's about one game, `game` with that game's exact title. Posts about a game also show on that game's page |
 | Badges | The "Your badges" list on the home page (tap the Badges chip in the strip under the sky; it shows the "2 of 19" count): small goals like playing 3 games, visiting at sunset or catching a shooting star. Each visitor's badges are saved in their own browser only. The list is `BADGES` in `main.js` |
-| `press.html` | **Press kit**: the fact sheet, logo downloads (`assets/press/`), brand colours, and every game's cover, summary and screenshots, built from `projects.json`. Linked from every footer |
-| `gallery.html` | **Art gallery**: pictures from the games in `assets/gallery/`, each captioned with how it was made. To add one, drop a 640-wide JPG and its `@2x` copy in that folder and copy a `<figure>` in the page. Linked from every footer and the Games page |
+| `press.html` | **Press kit**: the fact sheet, logo downloads (`assets/press/`), brand colours, and every game's cover, summary and screenshots, built from `projects.json`. Linked from the Other page |
+| `gallery.html` | **Art gallery**: pictures from the games in `assets/gallery/`, each captioned with how it was made. To add one, drop a 640-wide JPG and its `@2x` copy in that folder and copy a `<figure>` in the page. Linked from the Other page and the Games page |
+| `other.html` | **Other** (menu: Other): the side directory. A tip card on top (it opens `support.html`), then three groups of link cards: Follow along (What's new, Devlog, RSS feed), The studio (About Kelbo, Say hello, Press kit) and Extras (Gallery, Passport). To add a page to it, copy one `<li>` in the group it belongs to and change the address, the name and the line. The footer stays short on purpose: Say hello, Support the studio, Other pages and the Sound switch |
 | `games.html` | The Games section: every project with `"category": "Game"` |
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu or on the home page, but the page still works. It used to be `ai.html`; old links to that address land here |
@@ -429,7 +430,9 @@ Say you want a "Music" section next to Games, Trading, and Tools:
 2. Add `"Music"` to `KNOWN_CATEGORY` in `.github/scripts/check-site.mjs`,
    and add `music.html` to `sitemap.xml` and to `CORE` in `sw.js`.
 3. Optionally add it to the menu (`<ul class="nav">`) in every page. Keep the
-   menu short so it fits on one line on a phone (it holds four items now).
+   menu short so it fits on one line on a phone (it holds five items now,
+   which is the most a 360px phone has room for; a sixth would need the
+   menu to move to its own row).
 
 ## Change colours or fonts
 

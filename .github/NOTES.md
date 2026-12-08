@@ -866,7 +866,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Longlight games". A post whose `game` is a hidden project is left off
   the page (and the feed) until that game is un-hidden. Posts speak as Longlight and report only real changes.
   `check-site.mjs` checks the fields, the order and the `game` titles.
-  Linked from every footer ("Devlog") and the What's new intro; in
+  Linked from the Other page and the What's new intro; in
   `sitemap.xml` and `sw.js` `CORE`.
 - `feed.xml` is the RSS feed (devlog posts plus each listed game's newest
   release), written into `_site` by `.github/scripts/make-feed.mjs` in the
@@ -888,7 +888,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   and the sun icon, the five colours, and a `data-projects="press"` list
   where `setUpPress` shows every game (cover, status, version, summary,
   game page and Play links, each screenshot as a link to the file).
-  Linked from every footer ("Press kit"), in `sitemap.xml` and `sw.js` `CORE`.
+  Linked from the Other page, in `sitemap.xml` and `sw.js` `CORE`.
 - `gallery.html` is the art gallery: plain HTML, no script. Pictures sit
   in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`; three
   reuse their game's cover from `assets/covers/`), grouped
@@ -896,12 +896,25 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   uncropped); each links to its big copy. Every caption says how the
   picture was made (captured from the live game, or a render from the
   game's own Blender scripts). No AI art (taken off on 2026-11-27).
-  Linked from every footer ("Gallery") and the bottom of `games.html`
+  Linked from the Other page and the bottom of `games.html`
   (`.games-more`), in `sitemap.xml` and `sw.js` `CORE`. Hidden games stay out.
 - `whats-new.html` is a `data-projects="news"` list: `setUpNews` in
   `main.js` shows every project with a `version` or `latest`, in
   `projects.json` order, with no dates (the file has none). Linked from
-  every footer ("What's new") and listed in `sitemap.xml`.
+  the Other page and listed in `sitemap.xml`.
+- `other.html` is "Other" in the nav (Kelbo, 7 Dec 2026): a side directory
+  for the pages that used to crowd the footer. Plain HTML, no script of its
+  own. On top a tip card (`.other-support`) whose button reads "Support the
+  studio" and goes to `support.html`, never straight to the payment page
+  (the Site check allows the payment link only there). Then three groups of
+  link cards (`.other-list`, `.other-link`): Follow along (What's new,
+  Devlog, the RSS feed), The studio (About Kelbo, Say hello, Press kit) and
+  Extras (Gallery, Passport), and a line pointing at the footer's Sound
+  switch. One column on a phone, two from 40rem, three from 60rem. In
+  `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
+  copyright line, then Say hello, Support the studio, Other pages and the
+  Sound switch. A new side page gets a card on `other.html`, not a footer
+  link.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
   Lombard, Scrapline). Lombard keeps its drawn cover until its real art
@@ -1024,9 +1037,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   ray. Below 40rem the header shows `.logo--compact` (sun +
   short line), from 40rem `.logo--full`; the footer always shows the full
   lockup.
-- The header (the logo as home, the nav Games, Trading, All, About, and the ☀/☾ button) is copied in every page and only
+- The header (the logo as home, the nav Games, Trading, Other, About, All, and the ☀/☾ button) is copied in every page and only
   just fits at 360px, where only the compact mark shows. Test before adding
-  to it. The parked tracker doesn't load
+  to it. Five links since 7 Dec 2026 (Kelbo: All and About swapped, Other
+  added in the middle). At full size the five need about 401px, so from
+  22.21rem to 25.7rem of header width (356 to 411px at normal text size) a
+  second container rule sets the links closer and a touch smaller (0.8rem,
+  no gap, side padding that grows with the width in `cqi`, All kept 24px
+  wide): one row at 360px with the web font and, with 2px to spare, with
+  the stand-in font. From 412px the header is as it was. There is no room
+  for a sixth link on one row at 360px. The parked tracker doesn't load
   `main.js` (its names clash), so it has no ☀/☾ button or live sun.
 - When the header is cramped (20 November 2026): logo, menu and button need
   about 356px side by side. Narrower than that, or with bigger text or the
@@ -1114,8 +1134,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   gives the words, game names and counts only; `draw` paints 1200 x 630 on
   a canvas with `assets/press/longlight-logo-dark.png`; `make` gives a PNG
   `File`; `share` uses the share sheet or downloads). passport.js makes the
-  picture ahead in `prepareCard()` so iPhones allow the share sheet. Every
-  footer links "Passport". The home ticker has a Passport chip
+  picture ahead in `prepareCard()` so iPhones allow the share sheet. The
+  Other page links "Passport". The home ticker has a Passport chip
   (`[data-passport-chip]`, `setUpPassportChip(projects)` in `main.js`),
   hidden until `kelbo.passport.stamps` holds a stamp from a game on the
   site; it fetches `passport/registry.json` only then.
@@ -1525,7 +1545,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
   the live link (`donate.stripe.com/...`, no `test_`), the page is in
   `sitemap.xml`, and every footer links "Support the studio" right after
-  "Say hello". A new page copies that footer line. Test tips go through the
+  "Say hello" (the Other page's tip card links it too). A new page copies
+  that footer line. Test tips go through the
   sandbox link in Stripe instead (`donate.stripe.com/test_...`).
 - **The tip link is pinned** (Stripe security test, 7 Dec 2026). The address
   on the button decides where the money goes, so `check-site.mjs` holds it as
