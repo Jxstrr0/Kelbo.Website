@@ -5818,7 +5818,7 @@ a.quest__top:focus-visible .quest__name {
    steps, tap-to-open questions and the project form. One column on a
    phone; two or three across once there's room. */
 .page-head--work h1 {
-  max-width: 14ch;
+  max-width: 18ch;
   font-size: clamp(2.4rem, 10vw, 4.25rem);
 }
 
@@ -6258,6 +6258,10 @@ a.quest__top:focus-visible .quest__name {
 }
 
 @media (min-width: 60rem) {
+  .work-packages.work-packages--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .work-steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
