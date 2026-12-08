@@ -180,6 +180,10 @@ if (projects !== undefined) {
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
       }
+      // "workbench" is Kelbo's optional note on a hidden game's Workbench row.
+      if (p.workbench !== undefined && (typeof p.workbench !== "string" || !p.workbench.trim() || p.workbench.length > 160)) {
+        error("projects.json", `${name}: "workbench" should be a short note (160 letters at most), like "New nozzle maths; the career is still thin."`);
+      }
       // The card clip plays on the game's cover (640x480, the cover's shape).
       if (p.cardClip !== undefined) {
         if (typeof p.cardClip !== "string" || !/\.mp4$/i.test(p.cardClip)) error("projects.json", `${name}: "cardClip" should be the path of an .mp4 file.`);
