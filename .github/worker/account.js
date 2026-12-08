@@ -69,6 +69,15 @@ const TIP = { currency: "cad", min: 200, max: 50000, suggested: [300, 500, 1000]
 const PRICE_KEYS = { once: "supporter_once", monthly: "supporter_monthly" };
 // Labels Stripe's dashboard groups these checkouts under.
 const FLOW = { tip: "longlight-tip-qhzvmktd", supporter: "longlight-supporter-bnxwrjpe" };
+// Two Stripe account defaults are switched off on every checkout we make,
+// so a checkout doesn't depend on how the account happens to be set:
+// - Managed Payments (Stripe sells in our place and handles sales tax, for
+//   an extra fee). It only covers digital goods with a tax code, so with it
+//   on Stripe refuses a tip outright, and a Supporter checkout too until the
+//   product has a tax code. Moving Supporter onto it is Kelbo's call.
+// - Adaptive Pricing (Stripe offers a visitor abroad their own currency).
+//   The site quotes Canadian dollars, so the checkout shows the same CA$.
+const PLAIN_CHECKOUT = { managed_payments: { enabled: false }, adaptive_pricing: { enabled: false } };
 const COOKIE = "__Host-ll_session";
 const MINUTE = 60 * 1000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 const LINK_LASTS = 15 * MINUTE; // a sign-in link
@@ -398,6 +407,7 @@ export default {
           cancel_url: page(env, "/support.html"),
           metadata: { kind: "tip" },
           integration_identifier: FLOW.tip,
+          ...PLAIN_CHECKOUT,
         });
         if (!String(session.url || "").startsWith("https://checkout.stripe.com/")) throw new Error("Stripe gave an unexpected checkout address");
         return reply({ ok: true, url: session.url });
@@ -479,6 +489,7 @@ export default {
           cancel_url: page(env, "/support.html"),
           metadata: tag,
           integration_identifier: FLOW.supporter,
+          ...PLAIN_CHECKOUT,
         };
         if (kind === "monthly") params.subscription_data = { metadata: tag };
         else params.payment_intent_data = { metadata: tag };
