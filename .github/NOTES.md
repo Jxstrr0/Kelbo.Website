@@ -844,7 +844,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   no server), so their data stays on the visitor's device.
 - Sections: `games.html`, `trading.html`, and `tools.html` each list the
   projects whose `category` matches the list's `data-category` (Game,
-  Trading, Tool); `projects.html` is "All" in the nav and on its `<h1>`.
+  Trading, Tool). `projects.html` ("All") was taken off the site on 8 Dec 2026
+  (Kelbo): it only repeated Games and Trading. `404.html` sends the old
+  address to `games.html`, and the Explorer badge counts Other instead.
   Trading = anything for the trading day (Agent Fleet is there, since its
   bot is the weekly market scan); Tool = every other tool (the winter
   roads checker goes here). `tools.html` was `ai.html` until November 2026:
@@ -1081,10 +1083,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   ray. Below 40rem the header shows `.logo--compact` (sun +
   short line), from 40rem `.logo--full`; the footer always shows the full
   lockup.
-- The header (the logo as home, the nav Games, Trading, Other, About, All, and the ☀/☾ button) is copied in every page and only
+- The header (the logo as home, the nav Games, Trading, Other, About, and the ☀/☾ button) is copied in every page and only
   just fits at 360px, where only the compact mark shows. Test before adding
-  to it. Five links since 7 Dec 2026 (Kelbo: All and About swapped, Other
-  added in the middle). At full size the five need about 401px, so from
+  to it. Five links from 7 Dec 2026 (Kelbo: All and About swapped, Other
+  added in the middle); four since 8 Dec 2026, when the All page went. At full size the five need about 401px, so from
   22.21rem to 25.7rem of header width (356 to 411px at normal text size) a
   second container rule sets the links closer and a touch smaller (0.8rem,
   no gap, side padding that grows with the width in `cqi`, All kept 24px

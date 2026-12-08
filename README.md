@@ -16,7 +16,6 @@ from their releases, then publishes the files as they are (see
 |---|---|
 | `index.html` | Home page: the promise on the live sky, the ticker strip, the Featured game card, the "Pick a game" grid, and the studio row (Trading desk and the newest devlog post) |
 | `about.html` | The About page: your character sheet. The quest log under Status fills itself in from `projects.json` |
-| `projects.html` | The full projects page with status filters |
 | `whats-new.html` | The newest version and latest change for each project, built from `projects.json` (no dates, since the file has none) |
 | `devlog.html` + `devlog.json` | **Devlog**: dated studio posts, newest first. To add one, put it at the top of `"posts"` in `devlog.json` with a `date` (like `2026-10-24`), a `title`, a `body` (a blank line, written `\n\n`, starts a new paragraph) and, if it's about one game, `game` with that game's exact title. Posts about a game also show on that game's page |
 | Badges | The "Your badges" list on the home page (tap the Badges chip in the strip under the sky; it shows the "2 of 19" count): small goals like playing 3 games, visiting at sunset or catching a shooting star. Each visitor's badges are saved in their own browser only. The list is `BADGES` in `main.js` |
@@ -166,7 +165,7 @@ Only change the words between the tags, like this:
 <p>Change only this sentence.</p>
 ```
 
-The intro text on the All (`projects.html`), Games, Trading, and Tools pages is near the top
+The intro text on the Games, Trading, and Tools pages is near the top
 of each page's `.html` file.
 
 The about text and project summaries are first drafts. Rewrite them in your
