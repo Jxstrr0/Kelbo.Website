@@ -206,11 +206,12 @@
     // Arriving from the emailed link: the one-time code is after the #.
     // Take it out of the address bar straight away, then swap it for a sign-in.
     const code = (location.hash.match(/^#t=([A-Za-z0-9_-]{43})$/) || [])[1];
+    let linkFailed = null;
     if (code) {
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
       show("working");
       try { await ask("/api/login/verify", { token: code }); }
-      catch (err) { console.error("Sign-in link didn't work:", err); say(status, sorry(err), "error"); }
+      catch (err) { console.error("Sign-in link didn't work:", err); linkFailed = err; }
     }
 
     // A sign-in link opened in a tab that already shows this page only
@@ -220,6 +221,12 @@
 
     let me = { signedIn: false };
     try { me = await ask("/api/me"); } catch (err) { console.error("Couldn't read the account:", err); }
+    // A link often gets opened twice (tapped twice, or the mail app opens
+    // it once and Safari again). The second open finds it already used,
+    // but the first one already signed the person in on this phone, so
+    // there is nothing to complain about. Only show the problem when it
+    // actually left them signed out.
+    if (linkFailed && !me.signedIn) say(status, sorry(linkFailed), "error");
     if (me.signedIn) showSignedIn(me); else showSignIn();
 
     function showSignIn() {
