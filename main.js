@@ -5483,7 +5483,7 @@ function setUpCritters(scene, timeNow) {
     const t = timeNow();
     fireflies(firefliesTime(t) || CRITTER === "fireflies");
     if (!spinning) kiteUp(kiteTime(t) || CRITTER === "kite"); // not mid-spin, so it can see where the sun is
-    if (spinning) return;
+    if (spinning || scene.classList.contains("horizon--asleep")) return; // nobody to see them
     const geese = CRITTER === "geese" ? 1 / 8 : geeseTime(t) ? 1 / GEESE_EVERY_S : 0;
     if (Math.random() < geese) flock();
     if (leavesTime(t) || CRITTER === "leaves") {
@@ -6626,10 +6626,26 @@ function setUpMooseAttack() {
 
 // Pauses the sky's CSS animations (stars, aurora, sun, moon, windmill...)
 // while the hero is scrolled out of view; they pick up where they were.
+// The critters (geese, buntings, the jet...) are moved by JavaScript's
+// element.animate(), which the CSS pause can't reach, so those are paused
+// and played here, and no new ones set off while it's asleep (the critter
+// timer in setUpCritters checks horizon--asleep).
 function setUpSkySleep(scene) {
   if (!("IntersectionObserver" in window)) return;
+  let held = [];
   new IntersectionObserver(([entry]) => {
-    scene.classList.toggle("horizon--asleep", !entry.isIntersecting);
+    const asleep = !entry.isIntersecting;
+    scene.classList.toggle("horizon--asleep", asleep);
+    if (!scene.getAnimations) return;
+    if (asleep) {
+      held = scene.getAnimations({ subtree: true }).filter(
+        (a) => a.playState === "running" && !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)
+      );
+      held.forEach((a) => a.pause());
+    } else {
+      held.forEach((a) => { if (a.playState === "paused") a.play(); });
+      held = [];
+    }
   }).observe(scene);
 }
 
