@@ -1873,6 +1873,32 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   gate in front of each game's address; Kelbo hasn't asked for one.
 - Linked from a quiet line at the foot of `games.html`, a card on
   `other.html` (The studio), and the Supporter section of `support.html`.
+## Sky feed (the sky Worker)
+
+- Kelbo's pick from the speed audit (8 Dec 2026). `.github/worker/sky.js`,
+  a Cloudflare Worker `longlight-sky` at `https://sky.longlight.games/`,
+  answers `GET /v1/saskatoon` with Saskatoon's weather, smoke, Kp now, the
+  Kp forecast, the cloud forecast, Environment Canada alerts and the ISS
+  orbit in one JSON object, each part the source's own JSON (the Kp list
+  cut to its last 30 rows). Each part is kept in Cloudflare's cache for its
+  own time (`PARTS`: 5 min to 6 h; CelesTrak asks for no more than one
+  fetch every two hours), so the sources are asked a few times an hour in
+  all instead of once per visitor. A part that can't be fetched is `null`.
+  No keys, no database, free plan.
+- In `main.js`, `cachedFetch` asks `skyFeedPart(url)` which part holds a
+  source's answer; for Saskatoon (`YXE.home`) it reads that part from one
+  shared request (`fromSkyFeed`) and runs the same `pick` on it. If the
+  feed is down, a part is null, or `pick` throws on it, that source is
+  asked directly as before. "See your sky" spots never use the feed.
+  Every page's CSP lists `https://sky.longlight.games` in `connect-src`.
+- The URLs in `PARTS` must be the ones `main.js` asks for, with YXE's
+  numbers; `sky-worker.test.mjs` (in the Site check) rebuilds main.js's
+  addresses and fails if they drift. Change a sky source in both places.
+- Deployed with the Cloudflare API, Kelbo's yes each time: upload the
+  script (module `sky.js`, no bindings), add the custom domain
+  `sky.longlight.games` (Cloudflare makes its DNS record; don't list it in
+  `dns/records.json`), workers.dev off.
+
 ## Cloud saves (the saves Worker)
 
 Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
