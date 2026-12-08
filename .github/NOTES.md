@@ -98,6 +98,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   clock stepped one thirtieth of a second per frame and the canvas read
   each step (so it is smooth however slow the machine is), then cut with
   ffmpeg. Re-record the cover and the card clip together.
+  Late Checkout's (8 Dec 2026) came from its built-in bot demo
+  (`latecheckout.longlight.games/#demo`) with Playwright's fake clock
+  paused and moved 1/30 s per frame (`clock.pause_at`, then `run_for`;
+  without the pause the clock also runs in real time and the footage
+  plays about 8x fast). The card clip and cover were taken in a 480×640
+  window at 4x pixels (roof sign down to the first floor, a stretch with
+  the round Undo button off the roof); the tall clip and its still in a
+  360×720 window, with the game's own bar like Lombard's.
 - Game cards with a `link` say "Plays in your browser" beside the category
   pill (`playsInBrowser`, `.project__instant`); the game page adds ", no
   download".
