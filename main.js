@@ -8065,7 +8065,10 @@ function setUpSpotlight(projects) {
 
   const page = card.querySelector("[data-spotlight-page]");
   page.href = gamePage(title);
-  page.setAttribute("aria-label", "Featured game: " + title + ". About this game");
+  // No aria-label: a screen reader reads what the card shows ("Featured,
+  // <title>, <version>, Lately: ...") plus a hidden ". About this game" in
+  // index.html, so the spoken name always matches the visible words.
+  page.removeAttribute("aria-label");
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;
   play.setAttribute("aria-label", "Play it: " + title);
@@ -8123,7 +8126,7 @@ function setUpPick(projects) {
   card.setAttribute("aria-label", label + ": " + title);
   const page = card.querySelector("[data-pick-page]");
   page.href = gamePage(title);
-  page.setAttribute("aria-label", label + ": " + title + ". About this game");
+  page.removeAttribute("aria-label"); // reads the card's own words, like the spotlight
   const play = card.querySelector("[data-pick-link]");
   play.href = game.link;
   play.setAttribute("aria-label", "Play it: " + title);
