@@ -1563,6 +1563,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   message are edited in the Stripe Dashboard, not here.
 - Worded as a tip, never a donation: Longlight isn't a registered charity,
   so there are no tax receipts.
+- From 8 Dec 2026 the page also holds a tip form and a Supporter section,
+  both hidden until the switch in `supporter.js` is turned on (next
+  section). Until then the pinned link below is the whole live page.
 - **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
   the live link (`donate.stripe.com/...`, no `test_`), the page is in
   `sitemap.xml`, and every footer links "Support the studio" right after
@@ -1587,6 +1590,123 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (GitHub Pages can't send the header that forbids it); a tap there only
   opens Stripe's page inside that frame, so it gains nothing over copying
   the page.
+
+## Supporter and accounts (the account Worker)
+
+Built 8 Dec 2026 (Kelbo's spec), **switched off for visitors** until Kelbo
+says go. Three pieces: the Worker, the site's pages, and the Site check.
+
+- **The switch.** `supporter.js` has `LIVE = false`, pinned by `PAY_LIVE`
+  in `check-site.mjs` (change both together, like the tip link). While it
+  is false a visitor gets exactly the page from 7 Dec: the one pinned
+  Payment Link, and the Worker is never called. Opening
+  `support.html?pay=test` (kept for the tab in `sessionStorage`
+  `kelbo.pay`; `?pay=off` undoes it) shows the new screens, but only when
+  the Worker itself reports `mode: "test"`, so the test screens can never
+  sit on top of real money. Test mode shows a dashed "Test mode" strip.
+- **The Worker**: `.github/worker/account.js` is the reference copy; the
+  live one is `longlight-account` at `https://account.longlight.games`,
+  with the D1 database `longlight-account` (`account-schema.sql`, binding
+  `DB`). Plain `fetch` to Stripe, no packages. What it answers:
+  - `GET /api/config`: the mode (`off`, `test` or `live`, read from the
+    key's first letters), the tip limits, the two Supporter prices, and the
+    public Turnstile site key when a check is on.
+  - `POST /api/tip {amount}`: a Stripe Checkout page for a tip in CAD,
+    C$2 to C$500, no account. Suggested C$3, C$5, C$10 (`TIP`).
+  - `POST /api/login {email}`, `POST /api/login/verify {token}`,
+    `POST /api/logout`: sign-in by emailed link, no passwords.
+  - `GET /api/me`: `{ ok, signedIn, supporter }`; the site also gets the
+    email and which kind of support. **This is the one call games make.**
+  - `POST /api/checkout {kind}` (`once` or `monthly`), `POST /api/portal`
+    (Stripe's own billing page), `POST /api/account/delete`.
+  - `POST /stripe/webhook`: Stripe telling us a payment happened.
+- **Who may call it.** Only `https://longlight.games` may send anything or
+  read the full account. The games' addresses (`GAMES`) may only `GET
+  /api/me` and get the three plain fields. Everything else is refused
+  before any work is done. A new game gets a line in `GAMES`.
+- **Sign-in links.** A link is a 32-byte random code, good for 15 minutes
+  and one use; the database keeps only its SHA-256, so a copy of the
+  database can't sign anyone in. The link opens
+  `account.html#t=<code>` (after the `#`, so it never reaches GitHub's
+  logs or Cloudflare's analytics); the page wipes it from the address bar
+  and posts it to the Worker. The session is a cookie named
+  `__Host-ll_session` (Secure, HttpOnly, SameSite=Lax, 90 days, renewed as
+  it's used), again stored only as a hash. Asking for a link always
+  answers the same way, whether or not the address has an account.
+- **Brakes** (table `throttle`, keys hashed): tips 20 an hour per
+  connection; sign-in emails 10 an hour per connection, 3 per 15 minutes
+  per address, and `DAILY_EMAILS` in all per day (80, under the free email
+  plan's 100); code checks 30 an hour; checkouts 10 an hour per account.
+  An optional Turnstile check on the sign-in form (`TURNSTILE_SECRET` plus
+  the public `TURNSTILE_SITEKEY`).
+- **The Supporter flag.** Only the webhook sets it, never the thank-you
+  page (anyone can open a thank-you address). The Worker checks Stripe's
+  signature (HMAC-SHA256, five minutes' tolerance), that the event's mode
+  matches the key's, and remembers each event id so a repeat does nothing.
+  One-time: `checkout.session.completed` or
+  `checkout.session.async_payment_succeeded` with `payment_status` paid
+  sets `lifetime`; a full `charge.refunded` or a `charge.dispute.created`
+  on that payment clears it. Monthly: `customer.subscription.updated` /
+  `.deleted` make the Worker **ask Stripe for the subscription as it is
+  now** (events can arrive out of order), and `sub_active` follows its
+  status (`active`, `trialing` and `past_due` count as on). Supporter =
+  `lifetime` or `sub_active`.
+- **Stripe side.** The two Supporter prices are found by their lookup keys,
+  `supporter_once` and `supporter_monthly`, so a price can be changed in
+  Stripe with no code change (move the lookup key to the new price). The
+  key is a **restricted** key (`rk_...`: Checkout Sessions write, Customers
+  write, Prices read, Subscriptions read, Customer portal write), kept as
+  the Worker secret `STRIPE_KEY`; the webhook's signing secret is
+  `STRIPE_WEBHOOK_SECRET`. Kelbo pastes both in Cloudflare himself; they
+  never go in chat, this repo or a log. The Worker logs only a status and
+  Stripe's error code, never an email or an amount.
+- **Email.** Sign-in links go out from `signin@longlight.games`
+  (`MAIL_FROM`) through the Worker's `EMAIL` send binding when it has one,
+  else through Resend (`RESEND_API_KEY`). That sender is the second real
+  address the privacy scan allows (`EMAIL_OK`).
+- **What's kept**: the email, when the account was made, Stripe's
+  reference numbers for the customer, payment and subscription, and the
+  two on/off flags. No names, no cards, no addresses, no IP addresses (the
+  brakes hash them). "Delete my account" on `account.html` removes the row
+  and its sessions (refused while monthly support is running: cancel
+  first). The page says all this under "What's kept".
+- **Cloud saves are not part of this** and stay free for everyone.
+  Late Checkout's saves Worker and database are separate and untouched.
+- **Perks** (sandbox extras, cosmetics, early access) are decided game by
+  game (Kelbo, 8 Dec 2026): a short list per game for him to approve before
+  anything is built. Don't promise on the site that a free mode stays
+  free, and don't move one behind Supporter without his yes.
+- **The pages.** `support.html` holds the pinned link in
+  `[data-tip-fallback]`, the tip form (`[data-tip-form]`, hidden) and the
+  Supporter section (`[data-supporter]`, hidden). `thanks.html` and
+  `account.html` are `noindex`, out of the sitemap and not linked from the
+  menu yet. `[data-pay-on]` / `[data-pay-off]` / `[data-pay-test]` are
+  shown or hidden by `start()` in `supporter.js`. The home page's
+  "Support Longlight" card (section 4) is a plain link to `support.html`.
+- **The Site check** (payment section) lets `supporter.js` hold exactly
+  three addresses: the Worker (`PAY_API`) and Stripe's two page hosts
+  (`PAY_LEAVE`: checkout and billing). It may only `fetch(API + path` and
+  only leave for an address that starts with one of those hosts or for
+  `account.html`; no `innerHTML`, no `eval`. Any other address with
+  "account" and "longlight" in its host fails, the Worker's reference copy
+  must name the site as its one trusted page, and neither file may hold a
+  key shape.
+- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (39
+  tests, run by the Site check workflow) drives the Worker against a
+  pretend Stripe and a real SQLite database (`node:sqlite`, Node 22.13 or
+  newer). Change the Worker, run them.
+- **To change the Worker**: edit `.github/worker/account.js`, PR, then
+  upload the same file to Cloudflare (each upload needs Kelbo's yes). Keep
+  the two the same.
+- **Going live** (needs Kelbo's yes): live restricted key and a live
+  webhook endpoint pasted in Cloudflare, live prices with the same lookup
+  keys, then `LIVE` and `PAY_LIVE` to `true`, a link to `account.html` and
+  a card on `other.html`. Settle sales tax first: a Supporter purchase is
+  a sale, not a tip.
+- **Safari.** Because the Worker and the site sit on different servers,
+  Safari may keep the sign-in cookie for only 7 days at a time (renewed on
+  each visit). Games should keep the last answer from `/api/me` on the
+  phone so a perk doesn't flicker off.
 
 ## Contact form, README
 
@@ -1736,7 +1856,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (`BEACON`), Kelbo's own money or contract count in the first person in
   any page or data file (`MINE`), a `.env` file, and a JPEG that carries
   where it was taken. `form@longlight.games`, the contact Worker's sender,
-  is the one real address allowed (`EMAIL_OK`).
+  and `signin@longlight.games`, the account Worker's, are the two real
+  addresses allowed (`EMAIL_OK`).
   Links: single-quoted and unquoted `src`/`href`, `poster`, every `srcset`
   picture, `url()` in stylesheets, the manifest's icons and every sitemap
   entry must exist; a link that starts with "/" or `javascript:` is an

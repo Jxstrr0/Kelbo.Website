@@ -28,6 +28,11 @@ jobs:
       # replace rule (plain node:test, no packages; .github/PASSPORT.md).
       - name: Test the Passport
         run: node --test .github/scripts/passport.test.mjs
+      # The account Worker's tests: tips, sign-in links, the Supporter flag
+      # and Stripe's webhook, against a pretend Stripe (plain node:test and
+      # node:sqlite, no packages, no keys, no network).
+      - name: Test the account Worker
+        run: node --test .github/scripts/account-worker.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make

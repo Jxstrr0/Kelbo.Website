@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Longlight Interactive</title>
   <meta name="description" content="Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.">
@@ -311,6 +311,26 @@
             <span class="studio-card__line" data-devlog-latest-line>What changed in the games, and why.</span>
           </span>
         </a>
+      </div>
+    </section>
+
+    <!-- 4. Support Longlight (Kelbo, 7 Dec 2026): one quiet card at the foot
+         of the page, the same card as on the Other page. It links to
+         support.html, never straight to a payment page (the Site check
+         only allows the payment link there). No pop-ups, no nagging. -->
+    <section class="section wrap" aria-labelledby="home-support-heading">
+      <div class="other-support">
+        <div class="other-support__words">
+          <h2 id="home-support-heading">Enjoying the games?</h2>
+          <p>
+            Every Longlight game is free, with no ads. If one has given you
+            a good break, you can leave a tip to help keep the lights on.
+          </p>
+        </div>
+        <p class="other-support__action">
+          <a class="button button--send" href="support.html">Support Longlight</a>
+          <span class="other-support__note">Any amount from C$2, paid through Stripe.</span>
+        </p>
       </div>
     </section>
   </main>

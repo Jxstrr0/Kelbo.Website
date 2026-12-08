@@ -9,7 +9,7 @@
 
 // Fake addresses used as examples in the editing guide, and GitHub's no-reply ones.
 // The contact form's own sender address (in the Worker's code) is the one real address allowed.
-const EMAIL_OK = /@(example\.com|users\.noreply\.github\.com)$|^form@longlight\.games$/;
+const EMAIL_OK = /@(example\.com|users\.noreply\.github\.com)$|^(?:form|signin)@longlight\.games$/;
 // File names like "cover@2x.jpg" and "350Chev@v1.2.0.json" have an @ too. A
 // match that ends in one of these file endings is a file, not an address.
 const FILE_END = /\.(?:jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|mp3|ogg|wav|woff2?|json|m?js|css|html?|md|txt|xml|webmanifest)$/i;
