@@ -9,11 +9,11 @@
 > `projects.json` and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
-> **Nine games are listed on the site** (5 December 2026): On the Record
-> (the home spotlight), Prairie Engine Works, Scrapline, Funded, Season
-> Ticket, Bump Stop, Burn Rate, Lombard and Late Checkout (added and listed
-> 5 December; its card and a small home-page card say "GF's pick").
-> Two more carry `"hidden": true` in `projects.json`: Frontier Lab (hidden on
+> **Eight games are listed on the site** (8 December 2026): Prairie Engine
+> Works (the home spotlight), On the Record, Season Ticket, Scrapline, Late
+> Checkout (added and listed 5 December), Bump Stop, Funded and Lombard.
+> Three more carry `"hidden": true` in `projects.json`: Burn Rate (hidden on
+> 8 December by Kelbo, `noindex` back in its page), Frontier Lab (hidden on
 > 15 November, when Burn Rate took its place) and
 > the newer game Hull Down, hidden until Kelbo says to show it. A hidden game has no card, no game page and no devlog or
 > release lines; its repo and live game stay up, and everything in this file
@@ -93,7 +93,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Scrapline | [Jxstrr0/Scrapline](https://github.com/Jxstrr0/Scrapline) | https://scrapline.longlight.games/ | Listed |
 | Season Ticket | [Jxstrr0/SeasonTicket](https://github.com/Jxstrr0/SeasonTicket) | https://seasonticket.longlight.games/ | Listed |
 | Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
-| Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Listed |
+| Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Hidden |
 | Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
 | Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Hidden |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |

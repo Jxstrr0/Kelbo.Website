@@ -179,9 +179,9 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (since 4 Dec 2026: On the Record, Prairie
-Engine Works, Scrapline, Bump Stop, Season Ticket, Funded, Burn Rate,
-Lombard).
+bottom, so it's your own ranking (since 8 Dec 2026: Prairie Engine
+Works, On the Record, Season Ticket, Scrapline, Late Checkout, Bump Stop,
+Funded, Lombard; then the hidden Burn Rate, Frontier Lab and Hull Down).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -259,7 +259,10 @@ move the same game in the other two files too.
 - **hidden**: `true` takes a project off the site (cards, lists, the All
   page, its game page, the robots) but keeps its entry here. Delete the
   line to bring it back. Frontier Lab is hidden for now,
-  and so is Hull Down (still being built).
+  and so are Hull Down (still being built) and Burn Rate (since
+  8 Dec 2026). A hidden game's pictures drop out of the Gallery by
+  themselves. Your private **Games order** page has a Listed / Hidden
+  switch for each game.
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
   `"pick": "GF's pick"` on Late Checkout. The first listed game with one

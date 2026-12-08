@@ -214,7 +214,12 @@ that part, and update it when how something works changes. The short map:
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
   2026-12-05) went on the site the same day (Kelbo), last of the listed
-  games, so the site lists nine games.
+  games, so the site listed nine games. On 2026-12-08 Kelbo hid Burn Rate
+  (its repo and live game stay up, with `noindex` back in its page) and
+  put Prairie Engine Works first, so PEW is the home spotlight and the site
+  lists eight games. A hidden game's gallery group drops out by itself
+  (`setUpGalleryHidden`). Kelbo lists and hides games on his private
+  "Games order" page too, whose Copy button says which to flip.
   Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
   Frontier Lab's place and Frontier Lab was hidden (Kelbo), so the site

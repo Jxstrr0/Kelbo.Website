@@ -816,6 +816,32 @@ function renderPost(post, games) {
   return item;
 }
 
+// The art gallery (gallery.html) is plain HTML, one <h3> and its pictures
+// per game. A game marked "hidden": true in projects.json drops out of it
+// too, so hiding a game never needs a gallery edit; un-hide it and its
+// pictures come back by themselves. If projects.json can't load, every
+// group stays.
+async function setUpGalleryHidden() {
+  const heads = document.querySelectorAll(".gallery__game");
+  if (heads.length === 0) return;
+  let all;
+  try {
+    const response = await fetch("projects.json", { cache: "no-cache" });
+    if (!response.ok) return;
+    all = await response.json();
+  } catch (err) {
+    return;
+  }
+  if (!Array.isArray(all)) return;
+  const hiddenTitles = new Set(all.filter((p) => p && p.hidden === true).map((p) => p.title));
+  heads.forEach((head) => {
+    if (!hiddenTitles.has(head.textContent.trim())) return;
+    head.hidden = true;
+    const pics = head.nextElementSibling;
+    if (pics && pics.classList.contains("gallery")) pics.hidden = true;
+  });
+}
+
 async function setUpDevlog() {
   const list = document.querySelector("[data-devlog]");
   if (!list) return;
@@ -8361,6 +8387,7 @@ async function init() {
   setUpLongNightChip();
   setUpDialogs();
   setUpDevlog();
+  setUpGalleryHidden();
   setUpBadges();
   setUpCoverTilt();
   setUpCoverHop();
