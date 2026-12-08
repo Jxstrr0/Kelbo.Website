@@ -1750,8 +1750,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   and `until`: none for one-time, the next date plus 3 days for monthly)
   and clears it on sign-out, delete or a signed-out visit;
   `setUpSupporterMark` in `main.js` reads it and adds "♥ Thanks for being
-  a Longlight Supporter" above the footer's copyright line. Only that
-  visitor's own phone ever shows it.
+  a Longlight Supporter" above the footer's copyright line. The heart
+  slowly fades through clay, purple and lilac (`supporter-heart` in
+  `style.css`) and stays clay for reduced motion. Only that visitor's own
+  phone ever shows it.
 - **Safari.** Because the Worker and the site sit on different servers,
   Safari may keep the sign-in cookie for only 7 days at a time (renewed on
   each visit). Games should keep the last answer from `/api/me` on the
