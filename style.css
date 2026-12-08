@@ -4436,6 +4436,25 @@ a.ticker__chip {
   display: none;
 }
 
+/* Written-in games (make-game-pages.mjs, at deploy): the home grid, the
+   Games page and each game page also hold the games as plain HTML, for
+   search engines and AI tools that don't run JavaScript. With JavaScript
+   on, main.js draws them as always, so the written-in copies stay hidden
+   (the "js" class is set by each page's first little script, before
+   anything draws). Without JavaScript they show, and the "Loading..."
+   notes beside them hide and stop holding a screen's worth of space. */
+.js .is-prerendered {
+  display: none;
+}
+
+:root:not(.js) :has(> .is-prerendered) > .is-loading {
+  display: none;
+}
+
+:root:not(.js) :has(> .is-prerendered) {
+  min-height: 0;
+}
+
 .project-list--grid .project__body {
   flex: 1;
   gap: 0.5rem;

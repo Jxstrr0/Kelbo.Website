@@ -155,7 +155,10 @@ keep the Co-Authored-By trailer for Claude in each message.
   the only things it changes are each game's `version` and `latest`, filled
   in from that game's newest GitHub Release (see below), and the
   `game-<slug>.html` copies of `game.html` it adds (`make-game-pages.mjs`,
-  see below). The scripts in
+  see below), which also writes the listed games into `index.html`,
+  `games.html` and those copies as plain HTML (`is-prerendered`, hidden
+  when JavaScript runs) plus schema.org structured data, for search
+  engines that don't run JavaScript (Kelbo, 8 Dec 2026). The scripts in
   `.github/scripts/` are plain Node with no packages; keep them that way.
 - **No secrets.** The repo is public. Never commit API keys, tokens, or
   passwords. If a tool needs a key, talk through options with Kelbo first.

@@ -127,6 +127,27 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   the tab title and description in JS; link-preview crawlers don't run JS, so
   only the `game-<slug>.html` copies show the game's own link preview.
   `game.html` itself is not in `sitemap.xml`; it is in `sw.js` `CORE`.
+- **Written-in games for search (8 Dec 2026, Kelbo).** Bing, DuckDuckGo and
+  most AI search crawlers read pages without running JavaScript, so they
+  used to see only "Loading games...". At deploy, `make-game-pages.mjs`
+  now also writes, into the `_site` copies only: one card per listed game
+  after the "Loading games..." note in `index.html` (grid, with tagline)
+  and `games.html`; the whole game (cover, status, summary, version, Play
+  button, story, How to play, screenshots, More Longlight games) after the
+  "Loading..." note in each `game-<slug>.html`; and a
+  `<script type="application/ld+json">` block in each `<head>`
+  (Organization and WebSite on home, an ItemList on Games, a VideoGame per
+  game: free, web browser, version, screenshots, made by Longlight). It
+  drops those three pages' "Turn on JavaScript" `<noscript>` lines. The
+  written-in parts carry `is-prerendered`: `style.css` hides them under
+  `.js` (set by each page's head script before anything draws) and, without
+  JavaScript, hides the "Loading" notes beside them instead. `main.js` is
+  unchanged: it replaces the list and the game box as before, so visitors
+  with JavaScript see exactly what they did. The cards copy the classes of
+  `renderProject`/`setUpGame`; the status colour comes from `STAGES` in the
+  script, kept in step with `STATUSES`. JSON-LD blocks never run, so
+  `csp-hashes.mjs` skips them. No ratings or reviews go in the structured
+  data: there are none to report.
 - `now.json` feeds the "Now building" strip under the home hero (`updated`
   date plus `items`, each `text` with an optional `link`). Empty items hide
   the strip. The Devlog Writer proposes new lines weekly in its draft PR;
