@@ -137,21 +137,16 @@
       </div>
     </section>
 
-    <!-- What I build: four kinds of project, one card each. -->
+    <!-- What I build: the kinds of project the packages below don't name
+         (mini-games and prototypes are packages; Kelbo trimmed the rest,
+         8 Dec 2026). -->
     <section class="section wrap work-page" aria-labelledby="work-build-heading">
       <h2 id="work-build-heading">What I build</h2>
+      <p class="work-intro">Branded mini-games and prototypes are in the packages below. I also make:</p>
       <ul class="work-cards">
-        <li class="work-card">
-          <h3>Branded mini-games</h3>
-          <p>Quick, replayable games for a marketing campaign, in your colours and your voice, made to be played on a phone and passed around.</p>
-        </li>
         <li class="work-card">
           <h3>Museums, schools and events</h3>
           <p>Interactive exhibits, kiosk games and classroom pieces that teach by letting people try things for themselves.</p>
-        </li>
-        <li class="work-card">
-          <h3>Prototypes</h3>
-          <p>A playable version of your game idea, so you can test it, pitch it, or find out if it's fun before you spend big.</p>
         </li>
         <li class="work-card">
           <h3>Sound and physics games</h3>
@@ -332,8 +327,8 @@
           </select>
         </div>
         <div class="form-row">
-          <label for="work-budget">Budget range <span class="form-row__hint">(Canadian dollars; a rough idea helps me scope it)</span></label>
-          <select id="work-budget" name="budget" required data-detail="Budget">
+          <label for="work-budget">Budget range <span class="form-row__hint">(optional, Canadian dollars)</span></label>
+          <select id="work-budget" name="budget" data-detail="Budget">
             <option value="">Choose one</option>
             <option>Under $1,000</option>
             <option>$1,000 to $2,500</option>
@@ -343,8 +338,8 @@
           </select>
         </div>
         <div class="form-row">
-          <label for="work-when">Timeline</label>
-          <select id="work-when" name="timeline" required data-detail="Timeline">
+          <label for="work-when">Timeline <span class="form-row__hint">(optional)</span></label>
+          <select id="work-when" name="timeline" data-detail="Timeline">
             <option value="">Choose one</option>
             <option>As soon as possible</option>
             <option>In the next month or two</option>

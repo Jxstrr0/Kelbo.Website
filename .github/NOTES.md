@@ -923,7 +923,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
   page. The page head is the hero (`.page-head--work`, a smaller headline
   and a Start a project button down to `#start`), then What I build
-  (`.work-cards`), Work you can play (`.work-shows`, four game covers with
+  (`.work-cards`, two cards: museums/schools/events and sound and physics;
+  mini-games and prototypes are packages), Work you can play (`.work-shows`, four game covers with
   a "What this shows" line and Play), Packages (`.work-packages`: Starter
   prototype, Mini-game, Campaign game, Custom build; no prices on the
   page, each says "Contact me", Kelbo's call; each button's
