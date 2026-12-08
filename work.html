@@ -202,31 +202,38 @@
       </ul>
     </section>
 
-    <!-- Packages. PRICES: change the "From $X" lines below to real
-         numbers (Canadian dollars). Each "Start a project" button picks
-         its package in the form's Project type list (data-project-type
-         must match one of the form's options). -->
+    <!-- Packages. No prices on the page (Kelbo, 8 Dec 2026): each one says
+         "Contact me" and every project gets its own quote. Each "Start a
+         project" button picks its package in the form's Project type list
+         (data-project-type must match one of the form's options). -->
     <section class="section wrap work-page" aria-labelledby="work-packages-heading">
       <h2 id="work-packages-heading">Packages</h2>
-      <p class="work-intro">Fixed prices in Canadian dollars, so you know the cost before anything starts.</p>
+      <p class="work-intro">I scope every project before I put a price on it, so the quote fits the work. Tell me what you have in mind and I'll send you both.</p>
       <ul class="work-packages">
         <li class="work-package">
+          <h3>Starter prototype</h3>
+          <p class="work-package__price">Contact me</p>
+          <p>A quick playable test of your idea. What you pay is credited toward a full build.</p>
+          <p class="work-package__time">A few days</p>
+          <a class="button button--ghost" href="#start" data-project-type="Starter prototype">Start a project</a>
+        </li>
+        <li class="work-package">
           <h3>Mini-game</h3>
-          <p class="work-package__price">From $X</p>
+          <p class="work-package__price">Contact me</p>
           <p>One simple game with your branding.</p>
-          <p class="work-package__time">2 to 3 weeks</p>
+          <p class="work-package__time">1 to 2 weeks</p>
           <a class="button button--ghost" href="#start" data-project-type="Mini-game">Start a project</a>
         </li>
         <li class="work-package">
           <h3>Campaign game</h3>
-          <p class="work-package__price">From $X</p>
-          <p>A game built for a campaign, with a leaderboard, share links and analytics.</p>
-          <p class="work-package__time">4 to 6 weeks</p>
+          <p class="work-package__price">Contact me</p>
+          <p>A game built for a campaign, with a leaderboard, share links and stats.</p>
+          <p class="work-package__time">3 to 4 weeks</p>
           <a class="button button--ghost" href="#start" data-project-type="Campaign game">Start a project</a>
         </li>
         <li class="work-package">
           <h3>Custom build</h3>
-          <p class="work-package__price">Let's talk</p>
+          <p class="work-package__price">Contact me</p>
           <p>Something bigger, or something different? We'll scope it together.</p>
           <p class="work-package__time">Timeline to suit</p>
           <a class="button button--ghost" href="#start" data-project-type="Custom build">Start a project</a>
@@ -240,11 +247,11 @@
       <ol class="work-steps">
         <li>
           <h3>Chat</h3>
-          <p>Tell me what you have in mind: the idea, who it's for and when you need it.</p>
+          <p>Tell me about your project: the idea, who it's for and when you need it.</p>
         </li>
         <li>
-          <h3>Proposal and quote</h3>
-          <p>I send a short written plan with a fixed price and dates.</p>
+          <h3>Scope and quote</h3>
+          <p>I work out what's involved and send a short written scope with a price and dates. Nothing is committed until you say yes.</p>
         </li>
         <li>
           <h3>Build</h3>
@@ -261,6 +268,10 @@
     <section class="section wrap work-page" aria-labelledby="work-faq-heading">
       <h2 id="work-faq-heading">Questions</h2>
       <div class="work-faq">
+        <details>
+          <summary>How much does it cost?</summary>
+          <p>It depends on the game. I scope the work first, then send a quote, so you only pay for what your project needs.</p>
+        </details>
         <details>
           <summary>Do the games work on phones?</summary>
           <p>Yes. Everything I make runs in any modern browser, on phones, tablets and computers, with nothing to install. I design for phones first.</p>
@@ -287,7 +298,7 @@
          organization, project type, budget and timeline into the top of the
          message and marks it as a project enquiry (kind=work). Since the
          Turnstile check needs JavaScript, a visitor with it off can't send.
-         The budget ranges are placeholders too: edit the <option>s. -->
+         To change the budget ranges, edit the <option>s. -->
     <section class="section wrap work-page work-start" id="start" aria-labelledby="work-start-heading">
       <h2 id="work-start-heading">Start a project</h2>
       <p class="work-intro">Tell me a little about your project and I'll get back to you by email.</p>
@@ -312,22 +323,22 @@
           <label for="work-type">Project type</label>
           <select id="work-type" name="project_type" required data-detail="Project type">
             <option value="">Choose one</option>
+            <option>Starter prototype</option>
             <option>Mini-game</option>
             <option>Campaign game</option>
             <option>Museum, school or event piece</option>
-            <option>Prototype</option>
             <option>Custom build</option>
             <option>Not sure yet</option>
           </select>
         </div>
         <div class="form-row">
-          <label for="work-budget">Budget range <span class="form-row__hint">(Canadian dollars)</span></label>
+          <label for="work-budget">Budget range <span class="form-row__hint">(Canadian dollars; a rough idea helps me scope it)</span></label>
           <select id="work-budget" name="budget" required data-detail="Budget">
             <option value="">Choose one</option>
-            <option>Under $2,500</option>
+            <option>Under $1,000</option>
+            <option>$1,000 to $2,500</option>
             <option>$2,500 to $5,000</option>
-            <option>$5,000 to $10,000</option>
-            <option>Over $10,000</option>
+            <option>Over $5,000</option>
             <option>Not sure yet</option>
           </select>
         </div>

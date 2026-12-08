@@ -5886,6 +5886,7 @@ a.quest__top:focus-visible .quest__name {
 @media (min-width: 40rem) {
   .work-cards,
   .work-shows,
+  .work-packages,
   .work-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5898,7 +5899,7 @@ a.quest__top:focus-visible .quest__name {
   }
 
   .work-packages {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .work-shows {
