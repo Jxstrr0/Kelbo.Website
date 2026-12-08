@@ -1088,11 +1088,12 @@ the week. You can still edit anything they wrote in `journal.json`.
 The tickets your MU rules (V2.9) placed live in `options.json` (the file
 kept its old name from when it held options trades; the 29 options trades
 from Sep 15 to Oct 30, 2026 are still in the git history). The page shows
-them newest first under **MU tickets**: each ticket's box, trigger, entry,
-stop, exit, VIX and whether SMH agreed, a bar for each ticket's result in R,
+them newest first under **MU tickets**: each ticket's side, trigger time,
+how it closed, VIX and whether SMH agreed, a bar for each ticket's result in R,
 a running total in R under the bars, and the ticket numbers in the record
 (closed tickets, win rate, total R with R per ticket under it, and
-wins–losses).
+wins–losses). **No prices** (8 Dec 2026): a ticket shows R only, and the
+Site check goes red if one carries an entry, stop, exit, box or size.
 
 To log a ticket, paste a block like this inside the `"tickets": [ ... ]`
 list (oldest first, so new ones go at the bottom), and change `"updated"`
@@ -1102,14 +1103,7 @@ at the top to today's date:
     {
       "date": "2026-11-24",
       "side": "short",
-      "boxLow": 640.50,
-      "boxHigh": 672.07,
       "trigger": "10:15",
-      "triggerClose": 634.09,
-      "entry": 634.31,
-      "stop": 672.07,
-      "risk": 37.77,
-      "exit": 623.58,
       "exitHow": "at the 3:30 PM time stop",
       "r": 0.28,
       "vix": 26.62,
@@ -1117,11 +1111,15 @@ at the top to today's date:
     },
 ```
 
-- **side** is `"long"` or `"short"`. Prices are MU's share price; times are
-  New York time.
+- **side** is `"long"` or `"short"`. Times are New York time.
 - **r** is the result in R (the move from entry to exit divided by the
-  risk): `0.28` shows as +0.28R, `-1` as −1.00R. **exitHow** is the words
-  after the exit price, like `"stopped out at 10:25"`.
+  risk): `0.28` shows as +0.28R, `-1` as −1.00R. **exitHow** is how it
+  closed, like `"stopped out at 10:25"` or `"at the 3:30 PM time stop"` (shown
+  as "closed at the 3:30 PM time stop").
+- A trade that broke the rules goes in `"outside"` instead, with its result
+  in percent (`"result": 5.2` shows as +5.2%), a `"note"` on what broke the
+  rules, and `"until"` if it was held overnight. It shows under the tickets
+  as **Outside the rules** and never counts in the R record.
 - **smh** is `true` (SMH agrees: yes) or `false` (no).
 - **Still open?** Leave out `"exit"`, `"exitHow"` and `"r"`. It shows as
   Open and isn't counted until you add them.

@@ -353,6 +353,26 @@ if (releaseLines === undefined) {
 }
 
 // ---------------------------------------------------------------------
+// 4e. options.json (the MU tickets): no prices on the page, only R or %
+//     (Kelbo, 8 Dec 2026). A ticket or an outside-the-rules trade that
+//     carries a price field (entry, stop, exit, the box...) is refused.
+// ---------------------------------------------------------------------
+const PRICE_FIELDS = ["entry", "stop", "exit", "risk", "boxLow", "boxHigh", "triggerClose", "price", "fill", "amount", "shares", "qty", "size"];
+const muFile = json["options.json"];
+if (muFile && typeof muFile === "object") {
+  for (const key of ["tickets", "outside"]) {
+    const list = muFile[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) { error("options.json", `"${key}" should be a list ([ ... ]).`); continue; }
+    list.forEach((t, i) => {
+      if (!t || typeof t !== "object") return;
+      const found = PRICE_FIELDS.filter((f) => f in t);
+      if (found.length) error("options.json", `${key} #${i + 1} (${t.date || "no date"}) has ${found.join(", ")}. Trades show only R or %, never prices, fills or sizes.`);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------
 // 5. Every local link and picture in the HTML pages must exist.
 //    (Web addresses like https://... are skipped; this only checks
 //    files inside the site.)
