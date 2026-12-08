@@ -875,11 +875,13 @@ async function setUpDevlog() {
     list.append(el("li", "project-list__note", "No posts yet. Check back soon."));
     return;
   }
-  posts.forEach((post) => {
+  const items = posts.map((post) => {
     const item = renderPost(post, games);
     list.append(item);
     reveal(item);
+    return item;
   });
+  setUpDevlogSide(posts, items, games);
   // Opened from a link to one post: bring it into view now that it exists.
   if (location.hash) {
     let id = location.hash.slice(1);
@@ -889,6 +891,125 @@ async function setUpDevlog() {
     const target = document.getElementById(id);
     if (target) target.scrollIntoView();
   }
+}
+
+// The side panel on devlog.html (computers only, Kelbo, 8 Dec 2026: the
+// posts sat in a narrow column with an empty right half). It stays in
+// view while you scroll and holds three things:
+//   1. "Show posts about": one button per game that has posts, plus
+//      "Studio news" for posts with no game. A tap hides the other posts.
+//   2. "By month": a link to the first shown post of each month, with how
+//      many posts that month has (it follows the game buttons).
+//   3. "Follow along": the RSS feed, What's new and the Games page.
+// style.css hides the panel below 64rem wide, and the posts all come back
+// if the window gets that narrow, so phones never see a filtered list.
+const DEVLOG_STUDIO = "Studio news";
+
+function setUpDevlogSide(posts, items, games) {
+  const side = document.querySelector("[data-devlog-side]");
+  if (!side || posts.length === 0) return;
+  const keyOf = (post) => post.game || DEVLOG_STUDIO;
+
+  // The buttons: All, Studio news (if any), then each game in Kelbo's order.
+  const count = (key) => posts.filter((post) => keyOf(post) === key).length;
+  const keys = ["All"];
+  if (count(DEVLOG_STUDIO)) keys.push(DEVLOG_STUDIO);
+  games.forEach((g) => {
+    if (count(g.title)) keys.push(g.title);
+  });
+
+  const filterHead = el("h2", "devlog-side__head", "Show posts about");
+  filterHead.id = "devlog-side-filter";
+  const filters = el("div", "filters devlog-side__filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-labelledby", filterHead.id);
+  const status = el("p", "visually-hidden");
+  status.setAttribute("role", "status");
+  const monthHead = el("h2", "devlog-side__head", "By month");
+  const months = el("ul", "devlog-side__months");
+  const followHead = el("h2", "devlog-side__head", "Follow along");
+  const follow = el("ul", "devlog-side__links");
+  [
+    ["feed.xml", "RSS feed"],
+    ["whats-new.html", "What's new in every game"],
+    ["games.html", "All the games"],
+  ].forEach(([href, words]) => {
+    const link = el("a", null, words);
+    link.href = href;
+    const li = el("li");
+    li.append(link);
+    follow.append(li);
+  });
+
+  let current = "All";
+
+  // One line per month with posts shown, newest first, linking to that
+  // month's newest shown post.
+  function fillMonths() {
+    months.replaceChildren();
+    const seen = new Map();
+    posts.forEach((post, i) => {
+      if (items[i].hidden) return;
+      const month = String(post.date).slice(0, 7);
+      if (!seen.has(month)) seen.set(month, { first: items[i], date: post.date, n: 0 });
+      seen.get(month).n++;
+    });
+    seen.forEach(({ first, date, n }) => {
+      const [y, m] = String(date).split("-").map(Number);
+      const name = y && m ? new Date(y, m - 1, 1).toLocaleDateString("en-CA", { year: "numeric", month: "long" }) : date;
+      const link = el("a", null, name);
+      link.href = "#" + first.id;
+      const li = el("li");
+      li.append(link, el("span", "devlog-side__count", String(n)));
+      li.lastChild.setAttribute("aria-label", n === 1 ? "1 post" : `${n} posts`);
+      months.append(li);
+    });
+  }
+
+  function show(key) {
+    current = key;
+    let shown = 0;
+    posts.forEach((post, i) => {
+      items[i].hidden = !(key === "All" || keyOf(post) === key);
+      if (!items[i].hidden) {
+        shown++;
+        showNow(items[i]); // skip the fade-in for posts that come back
+      }
+    });
+    filters.querySelectorAll("button").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.key === key));
+    });
+    const noun = shown === 1 ? "post" : "posts";
+    status.textContent = key === "All" ? `Showing all ${shown} ${noun}.` : `Showing ${shown} ${noun} about ${key}.`;
+    fillMonths();
+  }
+
+  keys.forEach((key) => {
+    const btn = el("button");
+    btn.type = "button";
+    btn.dataset.key = key;
+    btn.setAttribute("aria-pressed", String(key === "All"));
+    btn.append(key + " ", el("span", "game-filters__count", "· " + (key === "All" ? posts.length : count(key))));
+    btn.addEventListener("click", () => {
+      if (key === current) return;
+      show(key);
+      // Back to the top of the posts, so the first one shown is in view.
+      const top = document.querySelector("[data-devlog]");
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+    });
+    filters.append(btn);
+  });
+
+  fillMonths();
+  side.append(filterHead, filters, status, monthHead, months, followHead, follow);
+  side.hidden = false;
+
+  // Narrowed to phone size (the panel goes away): show every post again.
+  const wide = window.matchMedia("(min-width: 64rem)");
+  const onChange = () => {
+    if (!wide.matches && current !== "All") show("All");
+  };
+  if (wide.addEventListener) wide.addEventListener("change", onChange);
 }
 
 // On a game's page: the devlog posts about that game, as dated links.
@@ -7542,6 +7663,8 @@ function toastBadges(fresh) {
   if (!toast) {
     toast = el("div", "badge-toast");
     toast.setAttribute("role", "status");
+    // A tap puts it away early, in case it sits over words you're reading.
+    toast.addEventListener("click", () => toast.classList.remove("is-shown"));
     document.body.append(toast);
   }
   const label = fresh.length === 1 ? "Badge earned" : `${fresh.length} badges earned`;
