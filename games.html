@@ -110,8 +110,8 @@
         <h1>Games</h1>
         <p class="page-head__line">
           Every Longlight game runs in your browser, on your phone or a
-          computer. Tap Play it to try one, or See the code to look at how
-          it's built.
+          computer. Tap Play to start one, or tap a game's name to read
+          about it and see how it's built.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -133,11 +133,12 @@
 
     <section class="section wrap" aria-labelledby="games-heading">
       <h2 id="games-heading" class="visually-hidden">All games</h2>
-      <!-- main.js fills this with every project in projects.json whose
-           "category" matches data-category below. To add one, add it there. -->
-      <ul class="project-list" data-projects="category" data-category="Game">
-        <li class="project-list__note is-loading">Loading games&hellip;</li>
-      </ul>
+      <!-- main.js (setUpShelf) fills this with every game in projects.json,
+           one short row each, in groups by status: Ready to play, Still
+           being polished, Early builds. To add a game, add it there. -->
+      <div class="shelf" data-projects="shelf">
+        <p class="project-list__note is-loading">Loading games&hellip;</p>
+      </div>
       <noscript>
         <p>Turn on JavaScript to see the games, or <a href="projects.json">view the raw project list</a>.</p>
       </noscript>

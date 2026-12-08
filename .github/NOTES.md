@@ -844,7 +844,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   no server), so their data stays on the visitor's device.
 - Sections: `games.html`, `trading.html`, and `tools.html` each list the
   projects whose `category` matches the list's `data-category` (Game,
-  Trading, Tool). `projects.html` ("All") was taken off the site on 8 Dec 2026
+  Trading, Tool). `games.html` is the exception since 8 Dec 2026 (Kelbo):
+  `data-projects="shelf"` (`setUpShelf`, `shelfRow` in `main.js`, `.shelf`
+  in `style.css`) shows each game as one short row (small cover, name,
+  tagline, status, Play) in groups by status (`SHELF_GROUPS`: Ready to
+  play, Still being polished, Early builds), projects.json order inside
+  each group; the name and cover open the game's own page. `projects.html` ("All") was taken off the site on 8 Dec 2026
   (Kelbo): it only repeated Games and Trading. `404.html` sends the old
   address to `games.html`, and the Explorer badge counts Other instead.
   Trading = anything for the trading day (Agent Fleet is there, since its
