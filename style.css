@@ -9085,10 +9085,8 @@ html.bp .horizon > .bp-hz {
 .games-more { margin-top: 1.5rem; }
 
 /* Games page shelf (main.js, setUpShelf): one short row per game, in
-   groups by status. Picture | name, tagline, status | Play. */
+   Kelbo's lineup order. Picture | name, tagline, status | Play. */
 .shelf { display: grid; gap: 1.75rem; }
-.shelf__title { margin: 0; font-size: 1.35rem; }
-.shelf__line { margin: 0.2rem 0 0.8rem; color: var(--muted); font-size: 0.9rem; }
 .shelf__list {
   list-style: none;
   margin: 0;

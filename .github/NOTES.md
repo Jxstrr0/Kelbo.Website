@@ -949,9 +949,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Trading, Tool). `games.html` is the exception since 8 Dec 2026 (Kelbo):
   `data-projects="shelf"` (`setUpShelf`, `shelfRow` in `main.js`, `.shelf`
   in `style.css`) shows each game as one short row (small cover, name,
-  tagline, status, Play) in groups by status (`SHELF_GROUPS`: Ready to
-  play, Still being polished, Early builds), projects.json order inside
-  each group; the name and cover open the game's own page. From 64rem wide
+  tagline, status, Play) in one list in projects.json order (Kelbo, 8 Dec
+  2026: the status groups went so the page shows his lineup exactly; the
+  status chip on each row stays); the name and cover open the game's own
+  page. From 64rem wide
   (Kelbo, 8 Dec 2026: too much empty space on a computer) `.page-wide` on
   the page's `<main>` widens it to 86rem and each row becomes a tile (big
   cover on top), four across; `workbench.html` does the same. `projects.html` ("All") was taken off the site on 8 Dec 2026

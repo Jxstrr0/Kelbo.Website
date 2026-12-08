@@ -1323,19 +1323,14 @@ function setUpCategory(listEl, projects) {
 }
 
 // Games page (games.html): every game as one short row (small cover, name,
-// tagline, status, Play) in groups: Ready to play, Still being polished,
-// Early builds (gameGroup above; a game with an unknown status joins the
-// last group). Inside each group the order is projects.json's, Kelbo's
-// ranking from his Games order page. A group with no games is left out.
+// tagline, status, Play) in one list, in projects.json's order: Kelbo's
+// ranking from his Games Lineup page (Kelbo, 8 Dec 2026: the Released /
+// Still being polished headings went, so the page shows his lineup top to
+// bottom; each row's status chip still says how finished the game is).
 // The name and the picture open the game's own page, where the long
 // description, screenshots, what's new and the code link live (Kelbo,
 // 8 Dec 2026: it replaced one big card per game, about eight phone
 // screens of scrolling).
-const SHELF_GROUPS = [
-  { group: "Released", title: "Ready to play", line: "Finished, and still getting updates." },
-  { group: "Polishing", title: "Still being polished", line: "Fully playable, and still getting work." },
-  { group: "Early builds", title: "Early builds", line: "Rough and changing often." },
-];
 // options.note (the Workbench): also show Kelbo's optional "workbench"
 // note from projects.json (plain text) under the tagline.
 function shelfRow(project, options) {
@@ -1404,21 +1399,9 @@ function setUpShelf(boxEl, projects) {
     boxEl.append(el("p", "project-list__note", "No games yet."));
     return;
   }
-  const last = SHELF_GROUPS[SHELF_GROUPS.length - 1].group;
-  SHELF_GROUPS.forEach((g) => {
-    const inGroup = games.filter((p) => (gameGroup(p) || last) === g.group);
-    if (inGroup.length === 0) return;
-    const part = el("section", "shelf__group");
-    const id = "shelf-" + projectSlug(g.title);
-    const heading = el("h2", "shelf__title", g.title);
-    heading.id = id;
-    part.setAttribute("aria-labelledby", id);
-    part.append(heading, el("p", "shelf__line", g.line));
-    const list = el("ul", "shelf__list");
-    inGroup.forEach((p) => list.append(shelfRow(p)));
-    part.append(list);
-    boxEl.append(part);
-  });
+  const list = el("ul", "shelf__list");
+  games.forEach((p) => list.append(shelfRow(p)));
+  boxEl.append(list);
 }
 
 // The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
