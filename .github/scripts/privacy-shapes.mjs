@@ -27,7 +27,7 @@ export const privacyShapes = (BEACON = new Set()) => [
   { re: /(?<![\d.,-])\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}(?![\d.,-])/g, what: "a long number that could be an account or card number" },
   // Not numbers inside a web address (/2026110212345), an id (user+123) or a version.
   { re: /(?<![\w.\-/+=:])\d{9,}(?![\w.\-/+=:])/g, what: "a long number that could be an account or card number" },
-  { re: /\b(?:sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|AIza[A-Za-z0-9_-]{30,}|glpat-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})\b/g, what: "something shaped like an API key or token" },
+  { re: /\b(?:sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{24,}|AIza[A-Za-z0-9_-]{30,}|glpat-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})\b/g, what: "something shaped like an API key or token" },
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, what: "a private key" },
   { re: /(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/g, what: "a 32-character id (Cloudflare account and zone ids look like this)", ok: (s) => BEACON.has(s) },
 ];

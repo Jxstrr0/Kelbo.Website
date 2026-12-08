@@ -134,7 +134,9 @@ the start of every page's footer.
 The tip page, `support.html` ("Support the studio", right after "Say hello"
 in every footer), has one button that opens a Stripe Payment Link. To change
 the amounts or the thank-you message, edit the link in the Stripe Dashboard;
-to swap the link, change the address in `support.html`.
+to swap the link, change the address in `support.html` **and** the `TIP_LINK`
+line in `.github/scripts/check-site.mjs` (the Site check turns red if the two
+don't match, so nobody can quietly point the button somewhere else).
 
 Everything about you is on its own page, `about.html`: your character
 sheet (the purple header with Class, Home base and Studio, then Backstory,
