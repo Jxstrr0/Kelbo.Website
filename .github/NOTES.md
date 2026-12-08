@@ -32,10 +32,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   What's new, the home grid, "More games"): Kelbo's own ranking, games
   first. Kelbo's lineup (2026-12-08), in three levels: everyone, On the
   Record (the home spotlight, the first `featured` game), Prairie Engine
-  Works, Season Ticket, Scrapline, Bump Stop, Lombard (those two moved
-  back from the Workbench the same day for their real traffic);
-  Supporters (`"supporters": true`, the Workbench), Funded, Burn Rate,
-  Late Checkout, Frontier Lab; hidden, Hull Down. A `supporters` game is treated like a
+  Works, Season Ticket, Scrapline, Bump Stop, Lombard, Late Checkout
+  (those three moved back from the Workbench the same day for their real
+  traffic); Supporters (`"supporters": true`, the Workbench), Funded, Burn
+  Rate, Frontier Lab; hidden, Hull Down. `genre` (32 letters at most) is
+  the small line at the foot of each Games page card (`shelfRow`,
+  `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
   the feed, the Now strip, the Release Writer, the Devlog Writer, the
   gallery and the press fact sheet) but keeps its game page and its

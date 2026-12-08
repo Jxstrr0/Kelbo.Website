@@ -9142,6 +9142,17 @@ html.bp .horizon > .bp-hz {
 }
 .shelf-row__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.1rem 0 0; font-size: 0.75rem; }
 .shelf-row__play { flex: none; padding-inline: 0.95rem; }
+/* The genre sub-footer: a quiet small-caps line under the status chip. */
+.shelf-row__genre {
+  margin: 0.15rem 0 0;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 /* Big screens (Kelbo, 8 Dec 2026: rows left too much empty space on a
    computer): the Games page gets a wider column (.page-wide on its <main>)
    and each row turns into a tile, a big cover on top and the words and

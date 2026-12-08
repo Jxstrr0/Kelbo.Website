@@ -191,6 +191,10 @@ if (projects !== undefined) {
         error("projects.json", `${name}: "kind" should be a few words starting "a" or "an" (40 letters at most), like "an engine builder".`);
       }
       if (p.category === "Game" && !p.hidden && !p.supporters && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
+      // "genre" is an optional short line at the foot of the Games page card.
+      if (p.genre !== undefined && (typeof p.genre !== "string" || !p.genre.trim() || p.genre.length > 32)) {
+        error("projects.json", `${name}: "genre" should be a short label (32 letters at most), like "Robot combat".`);
+      }
       // "pick" is an optional short label on the card and game page.
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
