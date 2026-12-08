@@ -456,7 +456,24 @@ function watchClip(cover, src) {
   clipObserver.observe(cover);
 }
 
+// The Games page's tiles only play their clip when they are big tiles
+// (computer width, the same 64rem as style.css); on a phone they're small
+// thumbnails and stay still. If the window shrinks, any playing clip stops.
+const TILE_WIDTH = window.matchMedia("(min-width: 64rem)");
+const onTileWidth = () => {
+  document.querySelectorAll("[data-clip-wide]").forEach((cover) => {
+    if (!TILE_WIDTH.matches) pauseClip(cover);
+    else if (clipObserver) {
+      // Look again, so a tile already on screen starts playing
+      clipObserver.unobserve(cover);
+      clipObserver.observe(cover);
+    }
+  });
+};
+if (TILE_WIDTH.addEventListener) TILE_WIDTH.addEventListener("change", onTileWidth);
+
 function playClip(cover) {
+  if ("clipWide" in cover.dataset && !TILE_WIDTH.matches) return;
   let video = cover.querySelector("video");
   if (!video) {
     video = el("video", "project__clip");
@@ -1338,6 +1355,14 @@ function shelfRow(project, options) {
     img.loading = "lazy";
     img.decoding = "async";
     pic.append(img);
+    // On a computer, where each row is a big tile, the game's card clip
+    // plays over the cover while the tile is on screen, like the old cards
+    // (see "Moving covers"). Phones keep the small still picture, so the
+    // page stays light on mobile data.
+    if (project.cardClip) {
+      pic.dataset.clipWide = "";
+      watchClip(pic, project.cardClip);
+    }
   } else {
     pic.append(el("span", "shelf-row__initials", initials(title)));
   }

@@ -353,6 +353,7 @@
     "image": "assets/covers/funded.jpg",
     "featured": false,
     "clip": "assets/clips/funded.mp4",
+    "cardClip": "assets/clips/funded-card.mp4",
     "shots": [
       {
         "src": "assets/shots/funded-1.jpg",
