@@ -1527,6 +1527,24 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `sitemap.xml`, and every footer links "Support the studio" right after
   "Say hello". A new page copies that footer line. Test tips go through the
   sandbox link in Stripe instead (`donate.stripe.com/test_...`).
+- **The tip link is pinned** (Stripe security test, 7 Dec 2026). The address
+  on the button decides where the money goes, so `check-site.mjs` holds it as
+  `TIP_LINK` and fails when: the button in `support.html` is missing, points
+  anywhere else, has anything added on the end or opens a new tab; any other
+  file on the site (a page, a data file, a brief or other robot-written
+  text) holds a link to a payment or tip page (Stripe's payment hosts,
+  look-alike "stripe" addresses, the common tip jars); or a "Support the
+  studio" link doesn't go to `support.html`. The robots run the same check
+  before saving, so a brief that picked up a payment link is not saved. To
+  change the link on purpose, change `support.html` and `TIP_LINK` together.
+  The privacy scan also knows Stripe's webhook secret shape (`whsec_`); the
+  site has no webhook, and one would live in a Worker's settings, never here.
+- What the test found sound: the page loads nothing from Stripe, hostile
+  saved data and addresses can't move or add a tip link, and the button
+  opens in the same tab. Another site can show the page inside a frame
+  (GitHub Pages can't send the header that forbids it); a tap there only
+  opens Stripe's page inside that frame, so it gains nothing over copying
+  the page.
 
 ## Contact form, README
 

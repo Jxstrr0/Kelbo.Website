@@ -651,6 +651,47 @@ for (const f of files.filter((f) => extname(f) === ".md" && rel(f).split(/[\\/]/
 }
 
 // ---------------------------------------------------------------------
+// The tip link. support.html's "Leave a tip" button opens a Stripe
+// Payment Link, and that one address decides where the money goes. Swap
+// it for somebody else's payment page and the tips go to them, with
+// nothing on the site looking any different. So the address is pinned:
+//  - support.html must hold the button, pointing at exactly TIP_LINK
+//    (nothing added on the end, and opening in the same tab);
+//  - no other file on the site (a page, a data file, text a robot wrote)
+//    may hold a link to a payment or tip page at all, Stripe's or anyone
+//    else's, or to an address dressed up to look like Stripe's;
+//  - every "Support the studio" link must go to support.html.
+// To change the tip link on purpose, change it in support.html AND here.
+// (Found by the Stripe security test of 7 Dec 2026: before this, a swapped
+// link passed the check.)
+// ---------------------------------------------------------------------
+const TIP_LINK = "https://donate.stripe.com/aFaaEWgzV8gf99RcvZ9bO00";
+// Pages that take money: Stripe's payment pages and the common tip jars.
+const PAY_HOST = /^(?:(?:donate|buy|book|pay|checkout|invoice)\.stripe\.com|(?:www\.)?(?:paypal\.me|ko-fi\.com|buymeacoffee\.com|cash\.app|venmo\.com))$/;
+// "stripe" in an address that isn't Stripe's own, like
+// donate.stripe.com.example.net or donate-stripe.com.
+const fakeStripe = (host) => /(^|[.-])stripe[.-]/.test(host + ".") && !/(^|\.)stripe\.com$/.test(host);
+for (const f of files.filter(isText)) {
+  // Every web address in the file, with or without "https:" in front.
+  for (const m of readFileSync(f, "utf8").matchAll(/(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})\.?(?::\d+)?([^\s"'<>)\]\\]*)/gi)) {
+    const host = m[1].toLowerCase();
+    if (!PAY_HOST.test(host) && !fakeStripe(host)) continue;
+    if (rel(f) === "support.html" && m[0] === TIP_LINK) continue; // the one real tip link
+    error(rel(f), `Holds a link to a payment page ("${m[0].slice(0, 80)}"). The only payment link the site may carry is the tip button in support.html, and it must be exactly the address pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.`);
+  }
+}
+if (exists("support.html")) {
+  const buttons = [...readFileSync(join(ROOT, "support.html"), "utf8").matchAll(/<a\b[^>]*\bbutton--send\b[^>]*>/g)].map((m) => m[0]);
+  if (buttons.length !== 1 || !buttons[0].includes(`href="${TIP_LINK}"`)) error("support.html", "The \"Leave a tip\" button should be there once and point at exactly the tip link pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.");
+  else if (/\starget\s*=/.test(buttons[0])) error("support.html", "The \"Leave a tip\" button shouldn't open a new tab (no target=). The same tab is safer and is what the notes describe.");
+}
+for (const f of files.filter((f) => extname(f) === ".html")) {
+  for (const m of readFileSync(f, "utf8").matchAll(/<a\b([^>]*)>\s*Support the studio\s*<\/a>/gi)) {
+    if (!/\shref="support\.html"/.test(m[1])) error(rel(f), "A \"Support the studio\" link goes somewhere other than support.html. It must point at the site's own tip page.");
+  }
+}
+
+// ---------------------------------------------------------------------
 // The feed. feed.xml is made by the deploy (make-feed.mjs), so this part
 // only runs on the deploy copy. A feed reader throws the whole feed away
 // if the file isn't well-formed XML, so it is read here the strict way:
