@@ -1108,6 +1108,41 @@ details[open] > .archive__fold::after {
   color: var(--ink);
 }
 
+/* Two lines under the title: the scored calls, then the levels, which
+   are only where the price went (see showTally in briefs.js). */
+.report-tally__title {
+  flex-basis: 100%;
+}
+
+.report-tally__row {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+}
+
+.report-tally__kind {
+  min-width: 3.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.report-tally__note {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.report-tally__row--levels {
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--rule);
+}
+
 /* "What the brief is working on": a closed fold under the score, drawn
    like the archive folds (summary line, count, chevron). Its lessons are
    short lines with the evidence under each in muted type. */
@@ -1183,8 +1218,7 @@ details[open] > .archive__fold::after {
   vertical-align: 0.08em;
 }
 
-.grade--hit,
-.grade--held {
+.grade--hit {
   background: var(--secondary);
   color: var(--card);
 }
@@ -1195,11 +1229,27 @@ details[open] > .archive__fold::after {
   color: var(--ink);
 }
 
-.grade--miss,
-.grade--broke {
+.grade--miss {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, var(--card));
   color: var(--accent-ink);
+}
+
+/* Key levels aren't right or wrong, so they get a plain grey tag with
+   square corners: no purple, no clay, nothing that reads as a score. */
+.grade--level {
+  border-color: color-mix(in srgb, var(--muted) 45%, transparent);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.grade--level.grade--untested,
+.grade--level.grade--unknown {
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
 }
 
 .grade--untested,
@@ -1235,6 +1285,12 @@ details[open] > .archive__fold::after {
 .brief-card .report-card--waiting .report-card__summary {
   margin: 0;
   font-weight: 500;
+  color: var(--muted);
+}
+
+.report-card__note {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
