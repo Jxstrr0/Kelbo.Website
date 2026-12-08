@@ -228,7 +228,7 @@
     // there is nothing to complain about. Only show the problem when it
     // actually left them signed out.
     if (linkFailed && !me.signedIn) say(status, sorry(linkFailed), "error");
-    if (me.signedIn) showSignedIn(me); else showSignIn();
+    if (me.signedIn) showSignedIn(me); else { if (me.ok) forgetSupporter(); showSignIn(); }
 
     function showSignIn() {
       show("signin");
@@ -271,14 +271,42 @@
       });
     }
 
+    // The small "thanks" mark in every page's footer (setUpSupporterMark
+    // in main.js) reads this note on the visitor's own phone, so the site
+    // never has to ask the Worker on every page. It only says a kind and
+    // how long it lasts: no email, nothing that identifies anyone.
+    function rememberSupporter(who) {
+      try {
+        if (!who || !who.supporter) { localStorage.removeItem("kelbo.supporter"); return; }
+        // One-time support lasts; monthly lasts until its next date, plus
+        // three days for Stripe's card retries. Visiting this page updates it.
+        const end = who.once ? null : (who.monthlyRenews || who.monthlyEnds || 0) * 1000;
+        const until = who.once ? null : (end ? end + 3 * 86400000 : Date.now() + 35 * 86400000);
+        localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.once ? "once" : "monthly", until }));
+      } catch (e) {}
+    }
+    const forgetSupporter = () => { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} };
+
     function showSignedIn(who) {
       show("in");
+      rememberSupporter(who);
       one("[data-account-email]", root).textContent = who.email;
       const kinds = [who.once ? "one-time" : "", who.monthly ? "monthly" : ""].filter(Boolean).join(" and ");
       one("[data-account-supporter]", root).textContent = who.supporter
         ? "You're a Supporter (" + kinds + "). Thank you! It's switched on in every Longlight game where you're signed in."
         : "You're not a Supporter yet. The games stay free either way.";
       one("[data-account-become]", root).hidden = who.supporter;
+      // "Renews on 8 January 2027" or "Ends on ...", for monthly support
+      // only (one-time support never ends). The date comes from Stripe.
+      const renew = one("[data-account-renew]", root);
+      const when = who.once ? 0 : (who.monthlyEnds || who.monthlyRenews || 0);
+      if (renew && when) {
+        const day = new Date(when * 1000).toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric" });
+        renew.textContent = who.monthlyEnds
+          ? "Monthly support is cancelled. It stays on until " + day + ", then stops."
+          : "Monthly support renews on " + day + ".";
+        renew.hidden = false;
+      }
       const inStatus = one("[data-account-in-status]", root);
 
       const billing = one("[data-account-billing]", root);
@@ -291,6 +319,7 @@
       });
 
       one("[data-account-signout]", root).addEventListener("click", async () => {
+        forgetSupporter();
         try { await ask("/api/logout", {}); } catch (err) { console.error("Sign-out failed:", err); }
         location.assign(here("account.html"));
       });
@@ -301,7 +330,7 @@
       one("[data-account-delete-no]", root).addEventListener("click", () => { sure.hidden = true; });
       one("[data-account-delete-yes]", root).addEventListener("click", async (event) => {
         busy(event.currentTarget, true);
-        try { await ask("/api/account/delete", {}); location.assign(here("account.html")); }
+        try { await ask("/api/account/delete", {}); forgetSupporter(); location.assign(here("account.html")); }
         catch (err) { console.error("Delete failed:", err); say(inStatus, sorry(err), "error"); busy(event.currentTarget, false); sure.hidden = true; }
       });
     }
