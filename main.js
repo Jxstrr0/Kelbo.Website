@@ -2124,6 +2124,11 @@ function placeSun(scene, t) {
 const LOGO_DIP = 3; // logo units; the line in front of the sun is 3.5 to 4 thick
 const LOW_SUN_DEG = 4;
 const RIM_DEG = 1.5;
+// The sunset bloom (Kelbo, 8 Dec 2026): over the last half hour before
+// sunset, --bloom (0..1) swells the sun's glow and brightens its halo,
+// strongest as it touches the line (style.css; the slow pulse that goes
+// with it is motion only).
+const BLOOM_MS = 30 * 60000;
 
 /* ---------- The sky's numbers ----------
    placeSun and friends hand style.css a couple of dozen numbers (--sun-x,
@@ -2140,6 +2145,7 @@ const SKY_VAR_USERS = {
   "--sun-low": ".horizon__sun",
   "--sun-show": ".horizon__sun",
   "--sun-flat": ".horizon__sun",
+  "--bloom": ".horizon__sun",
   "--glint-sun": ".horizon__glint--sun",
   "--eclipse": ".horizon__moon",
   "--moon-x": ".horizon__moon, .horizon__glint--moon",
@@ -2194,6 +2200,13 @@ function placeLowSun(scene, t, alt, day) {
   scene.classList.toggle("horizon--low-sun", flat > 0);
   const setting = day.set && t <= day.set && t > (day.rise || 0) + (day.set - (day.rise || 0)) / 2;
   scene.classList.toggle("horizon--rim", Boolean(setting) && alt < RIM_DEG && alt > -1.2);
+  // The bloom eases in (smoothstep) and holds while the sun sinks out of
+  // sight; --sun-show fades it away with the glow after that.
+  const toSet = day.set ? day.set - t : Infinity;
+  const k = toSet > BLOOM_MS ? 0 : toSet > 0 ? 1 - toSet / BLOOM_MS : toSet > -BLOOM_MS / 3 ? 1 : 0;
+  const bloom = k * k * (3 - 2 * k);
+  skyVar(scene, "--bloom", bloom.toFixed(3));
+  scene.classList.toggle("horizon--bloom", bloom > 0);
 }
 
 /* ---------- The stars ----------

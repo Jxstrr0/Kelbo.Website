@@ -175,6 +175,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   line and the rails keep their thickness, and the birds and sparks their
   size. Clouds read it too (`paintWeather`, capped at the home size).
   The home hero is not affected.
+- Sunset bloom (Kelbo, 8 Dec 2026): `placeLowSun` sets `--bloom` (0..1,
+  eased over the last `BLOOM_MS`, 30 minutes, before sunset, held while
+  the sun sinks) on `.horizon__sun` and toggles `horizon--bloom`. style.css
+  swells the glow (`::before`), brightens the halo outline and pushes it
+  out; in the motion block the glow breathes deeper (`sun-bloom`) and the
+  halo pulses (`sun-halo`). Every horizon, home included. Preview
+  `?at=sunset`.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
