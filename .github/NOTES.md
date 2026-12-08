@@ -1058,8 +1058,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
   hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
-  Its cover is the Starlite Motel mid-shift, from the live game's `#demo`
-  (the bot plays) at 390×844, device scale 4, cropped to 4:3. Its card
+  Its card clip and cover (2026-12-08, Kelbo) are the Starlite Motel's
+  first floor during shift 1, from the live game's `#demo` (a fresh demo
+  save, never written to storage; the bot plays) at 390×844, device scale
+  4, cropped to 4:3 (320×240 at x 12, y 298), the page's
+  `performance.now` and `requestAnimationFrame` replaced so the clock is
+  stepped one thirtieth of a second per frame, 18.5 s to 26 s into the
+  shift; the clip is 19 s to 26 s, its last half second blended into the
+  lead-in, and the cover is its first frame. Its card
   carries `"pick": "GF's pick"` (Kelbo's words; `pickTag` in `main.js`
   draws any game's `pick` as a lilac pill beside the status, on the card
   and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
