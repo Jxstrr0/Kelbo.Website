@@ -1,52 +1,5 @@
 [
   {
-    "title": "Prairie Engine Works",
-    "tagline": "Build an engine part by part, put it on the dyno, then go racing.",
-    "kind": "an engine builder",
-    "status": "Released",
-    "category": "Game",
-    "summary": "Longlight's biggest game so far. Put an engine together on the test stand, fire it up and hear it run, then take it to the drag strip or a truck and tractor pull to earn cash and reputation.",
-    "version": "1.76.87.2",
-    "latest": "A drag-strip announcer who calls your runs, and team seasons in the career",
-    "link": "https://pew.longlight.games/",
-    "code": "https://github.com/Jxstrr0/350Chev",
-    "image": "assets/covers/prairie-engine-works.jpg",
-    "clip": "assets/clips/prairie-engine-works.mp4",
-    "cardClip": "assets/clips/prairie-engine-works-card.mp4",
-    "featured": true,
-    "shots": [
-      {
-        "src": "assets/shots/prairie-engine-works-1.jpg",
-        "alt": "The build screen: a custom inline-4 with its power, torque, weight and cost"
-      },
-      {
-        "src": "assets/shots/prairie-engine-works-2.jpg",
-        "alt": "A finished dyno pull: 109 hp, with the power and torque curves"
-      },
-      {
-        "src": "assets/shots/prairie-engine-works-3.jpg",
-        "alt": "A finished engine certified as Marginal, with its stress report"
-      },
-      {
-        "src": "assets/shots/prairie-engine-works-4.jpg",
-        "alt": "The analysis screen listing how the parts you picked interact"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap Career on the first screen; on your first visit a short First Fire run has you tap Start, then Run, to break and fix an engine.",
-        "When the tour opens on the Team tab, tap Sign with… on an offer, then on Build pick a green-tagged Starter engine within its class rules and budget.",
-        "Tap Run for a dyno pull to certify it, then on the Team tab tap Close week or To race week until Race round 1 appears."
-      ],
-      "tips": [
-        "If the dyno breaks something, open the Analysis tab: the teardown names one change that fixes the failed part, and Use it fits it for you.",
-        "For more help, tap the Settings button, then Lessons, for 17 short guided tours that run on a scratch engine and put your own build back.",
-        "Autosave only keeps your game on this device, so open Settings, then Save, and tap Back up to get a code you can Restore on any phone."
-      ],
-      "mistake": "If you tap Close week on race week with no engine built for the team, the team sits the round out. The game asks first, so cancel and certify an engine with a clean dyno pull."
-    }
-  },
-  {
     "title": "On the Record",
     "tagline": "Win the case, build the record, earn the corner office.",
     "kind": "a courtroom career game",
@@ -106,6 +59,53 @@
         "Object only when you're sure of the ground. A sustained objection raises the judge's patience, a wrong one costs it, and patience decides how many actions you get."
       ],
       "mistake": "Closing on a point nobody said in court. A closing argument has to be on the record, something a witness said on the stand, or it backfires and costs the judge's patience. Get it said in testimony first."
+    }
+  },
+  {
+    "title": "Prairie Engine Works",
+    "tagline": "Build an engine part by part, put it on the dyno, then go racing.",
+    "kind": "an engine builder",
+    "status": "Released",
+    "category": "Game",
+    "summary": "Longlight's biggest game so far. Put an engine together on the test stand, fire it up and hear it run, then take it to the drag strip or a truck and tractor pull to earn cash and reputation.",
+    "version": "1.76.87.2",
+    "latest": "A drag-strip announcer who calls your runs, and team seasons in the career",
+    "link": "https://pew.longlight.games/",
+    "code": "https://github.com/Jxstrr0/350Chev",
+    "image": "assets/covers/prairie-engine-works.jpg",
+    "clip": "assets/clips/prairie-engine-works.mp4",
+    "cardClip": "assets/clips/prairie-engine-works-card.mp4",
+    "featured": true,
+    "shots": [
+      {
+        "src": "assets/shots/prairie-engine-works-1.jpg",
+        "alt": "The build screen: a custom inline-4 with its power, torque, weight and cost"
+      },
+      {
+        "src": "assets/shots/prairie-engine-works-2.jpg",
+        "alt": "A finished dyno pull: 109 hp, with the power and torque curves"
+      },
+      {
+        "src": "assets/shots/prairie-engine-works-3.jpg",
+        "alt": "A finished engine certified as Marginal, with its stress report"
+      },
+      {
+        "src": "assets/shots/prairie-engine-works-4.jpg",
+        "alt": "The analysis screen listing how the parts you picked interact"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap Career on the first screen; on your first visit a short First Fire run has you tap Start, then Run, to break and fix an engine.",
+        "When the tour opens on the Team tab, tap Sign with… on an offer, then on Build pick a green-tagged Starter engine within its class rules and budget.",
+        "Tap Run for a dyno pull to certify it, then on the Team tab tap Close week or To race week until Race round 1 appears."
+      ],
+      "tips": [
+        "If the dyno breaks something, open the Analysis tab: the teardown names one change that fixes the failed part, and Use it fits it for you.",
+        "For more help, tap the Settings button, then Lessons, for 17 short guided tours that run on a scratch engine and put your own build back.",
+        "Autosave only keeps your game on this device, so open Settings, then Save, and tap Back up to get a code you can Restore on any phone."
+      ],
+      "mistake": "If you tap Close week on race week with no engine built for the team, the team sits the round out. The game asks first, so cancel and certify an engine with a clean dyno pull."
     }
   },
   {
@@ -207,40 +207,52 @@
     }
   },
   {
-    "title": "Late Checkout",
-    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
-    "kind": "a hotel-running game",
-    "pick": "GF's pick",
+    "title": "Lombard",
+    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "kind": "a pawn-shop sim",
     "status": "Polishing",
     "category": "Game",
-    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
-    "link": "https://latecheckout.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Late-Checkout",
-    "image": "assets/covers/late-checkout.jpg",
-    "cardClip": "assets/clips/late-checkout-card.mp4",
+    "supporters": true,
+    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
+    "version": "0.1.1.0",
+    "latest": "A pawn-ticket loading screen and a home screen icon",
+    "link": "https://lombard.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Lombard",
+    "image": "assets/covers/lombard.jpg",
+    "clip": "assets/clips/lombard.mp4",
+    "cardClip": "assets/clips/lombard-card.mp4",
+    "featured": false,
     "shots": [
       {
-        "src": "assets/shots/late-checkout-1.jpg",
-        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+        "src": "assets/shots/lombard-1.jpg",
+        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
       },
       {
-        "src": "assets/shots/late-checkout-2.jpg",
-        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+        "src": "assets/shots/lombard-2.jpg",
+        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
       },
       {
-        "src": "assets/shots/late-checkout-3.jpg",
-        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+        "src": "assets/shots/lombard-3.jpg",
+        "alt": "Setting a price estimate on the keypad while the customer waits"
       },
       {
-        "src": "assets/shots/late-checkout-4.jpg",
-        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
-      },
-      {
-        "src": "assets/shots/late-checkout-5.jpg",
-        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+        "src": "assets/shots/lombard-4.jpg",
+        "alt": "The Evening Mostograd front page announcing the shop's new owner"
       }
     ],
-    "featured": false
+    "guide": {
+      "start": [
+        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
+        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
+      ],
+      "tips": [
+        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
+        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
+        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+      ],
+      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
+    }
   },
   {
     "title": "Bump Stop",
@@ -248,6 +260,7 @@
     "kind": "a rally-truck builder",
     "status": "Released",
     "category": "Game",
+    "supporters": true,
     "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
     "version": "1.20.0.0",
     "latest": "Damage you can see: mud, dust, snow and dents on the trucks",
@@ -298,6 +311,7 @@
     "kind": "a prop-firm trading challenge",
     "status": "Polishing",
     "category": "Game",
+    "supporters": true,
     "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
     "version": "0.8.0.0",
     "latest": "Three trading desks, edge cards and mandates",
@@ -335,59 +349,12 @@
     }
   },
   {
-    "title": "Lombard",
-    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
-    "kind": "a pawn-shop sim",
-    "status": "Polishing",
-    "category": "Game",
-    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
-    "version": "0.1.1.0",
-    "latest": "A pawn-ticket loading screen and a home screen icon",
-    "link": "https://lombard.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Lombard",
-    "image": "assets/covers/lombard.jpg",
-    "clip": "assets/clips/lombard.mp4",
-    "cardClip": "assets/clips/lombard-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
-      },
-      {
-        "src": "assets/shots/lombard-2.jpg",
-        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
-      },
-      {
-        "src": "assets/shots/lombard-3.jpg",
-        "alt": "Setting a price estimate on the keypad while the customer waits"
-      },
-      {
-        "src": "assets/shots/lombard-4.jpg",
-        "alt": "The Evening Mostograd front page announcing the shop's new owner"
-      }
-    ],
-    "guide": {
-      "start": [
-        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
-        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
-      ],
-      "tips": [
-        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
-        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
-        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
-      ],
-      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
-    }
-  },
-  {
     "title": "Burn Rate",
     "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
     "kind": "a rocket-motor design game",
-    "hidden": true,
     "status": "Released",
     "category": "Game",
+    "supporters": true,
     "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
     "version": "1.6.1.0",
     "latest": "A Job button on the bench",
@@ -430,12 +397,49 @@
     }
   },
   {
+    "title": "Late Checkout",
+    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
+    "kind": "a hotel-running game",
+    "pick": "GF's pick",
+    "status": "Polishing",
+    "category": "Game",
+    "supporters": true,
+    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
+    "link": "https://latecheckout.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Late-Checkout",
+    "image": "assets/covers/late-checkout.jpg",
+    "cardClip": "assets/clips/late-checkout-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/late-checkout-1.jpg",
+        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+      },
+      {
+        "src": "assets/shots/late-checkout-2.jpg",
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+      },
+      {
+        "src": "assets/shots/late-checkout-3.jpg",
+        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+      },
+      {
+        "src": "assets/shots/late-checkout-4.jpg",
+        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
+      },
+      {
+        "src": "assets/shots/late-checkout-5.jpg",
+        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+      }
+    ],
+    "featured": false
+  },
+  {
     "title": "Frontier Lab",
     "tagline": "Found an AI lab and grow it across the world's tech capitals.",
     "kind": "an AI-lab tycoon",
-    "hidden": true,
     "status": "Polishing",
     "category": "Game",
+    "supporters": true,
     "summary": "An AI-lab tycoon. Raise a seed round, open sales offices, buy compute or build data centers, train your own models and ship products, keep the safety regulator happy, then take the lab public and grow it across the world's tech capitals, all on an engraved isometric city map.",
     "version": "0.1.63.0",
     "latest": "A loading screen from the very first moment",

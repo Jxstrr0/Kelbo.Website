@@ -56,7 +56,7 @@ if (written && ageDays(written) < KEEP_DAYS) {
 
 // Games on the site with a release date and a "what's new" line, newest first.
 const releases = projects
-  .filter((p) => !p.hidden && String(p.category || "").trim().toLowerCase() === "game")
+  .filter((p) => !p.hidden && p.supporters !== true && String(p.category || "").trim().toLowerCase() === "game")
   .filter((p) => day(p.released) && typeof p.latest === "string" && p.latest.trim())
   .sort((a, b) => (a.released < b.released ? 1 : a.released > b.released ? -1 : 0));
 
