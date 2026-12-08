@@ -2,7 +2,8 @@
 // (contact.html, "Say hello" in every footer) and emails it to Kelbo with
 // Cloudflare Email Routing. No outside form service. It also takes player
 // feedback from the Feedback form inside On the Record (Kelbo, 5 Dec 2026),
-// with the same checks; those emails say they came from the game.
+// with the same checks; those emails say they came from the game. And the
+// project form on work.html (8 Dec 2026), whose emails say "Project enquiry".
 //
 // This copy is the reference. The live one is the contact-form Worker in
 // Cloudflare (Workers & Pages > contact-form), served at
@@ -38,6 +39,12 @@ const FROM_PAGE = {
   "https://longlight.games": { subject: "longlight.games", line: "Sent from the contact form on longlight.games" },
   "https://ontherecord.longlight.games": { subject: "On the Record feedback", line: "Sent from the Feedback form in On the Record" },
 };
+// The project form on longlight.games/work.html (Work with Longlight, Kelbo,
+// 8 Dec 2026) sends kind=work. Its emails get their own subject so paid work
+// stands out in the inbox. The page folds the organization, project type,
+// budget and timeline into the top of the message, so they arrive below the
+// marker with everything else the visitor typed.
+const WORK_FORM = { subject: "Project enquiry", line: "Sent from the Work with Longlight form on longlight.games" };
 const LIMITS = { name: 100, email: 200, message: 5000 };
 // The biggest upload the Worker will read. A full-length message in any
 // language fits: 5,000 Chinese or Japanese characters come to about 45 KB in
@@ -146,15 +153,19 @@ export default {
       return refuse("daily cap", "The form has had a lot of messages today. Please try again tomorrow.", 429);
     }
 
+    // Which form it came from: the project form (only on longlight.games),
+    // or the page's usual label. The words come from this file, never the visitor.
+    const label = origin === "https://longlight.games" && field("kind") === "work" ? WORK_FORM : FROM_PAGE[origin];
+
     try {
       await env.EMAIL.send({
         from: { email: "form@longlight.games", name: "Longlight contact form" },
         to: env.TO,
         ...(emailOk ? { replyTo: { email, name } } : {}),
-        subject: `New message from ${name} (${FROM_PAGE[origin].subject})`,
+        subject: label === WORK_FORM ? `${WORK_FORM.subject} from ${name}` : `New message from ${name} (${label.subject})`,
         // The sender's details go first, above the marker, so nothing typed
         // into the message can pass itself off as them.
-        text: `From: ${name}\nEmail: ${email || "(none left)"}\n${FROM_PAGE[origin].line}\n\n----- Message -----\n${message}`,
+        text: `From: ${name}\nEmail: ${email || "(none left)"}\n${label.line}\n\n----- Message -----\n${message}`,
       });
     } catch (err) {
       // Only the kind of error: the mail service's own words can hold the

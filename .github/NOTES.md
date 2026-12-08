@@ -915,9 +915,29 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Extras (Gallery, Passport), and a line pointing at the footer's Sound
   switch. One column on a phone, two from 40rem, three from 60rem. In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
-  copyright line, then Say hello, Support the studio, Other pages and the
-  Sound switch. A new side page gets a card on `other.html`, not a footer
-  link.
+  copyright line, then Work with me, Support the studio, Other pages and
+  the Sound switch. A new side page gets a card on `other.html`, not a
+  footer link. (8 Dec 2026: Kelbo picked "Work with me" for the footer, and
+  "Say hello" left it so the links still fit one row at 360px; Say hello
+  stays on Other. At 320px "Other pages" wraps to a second line.)
+- **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
+  page. The page head is the hero (`.page-head--work`, a smaller headline
+  and a Start a project button down to `#start`), then What I build
+  (`.work-cards`), Work you can play (`.work-shows`, four game covers with
+  a "What this shows" line and Play), Packages (`.work-packages`: Starter
+  prototype, Mini-game, Campaign game, Custom build; no prices on the
+  page, each says "Contact me", Kelbo's call; each button's
+  `data-project-type` picks that package in the form), How it works
+  (`.work-steps`), Questions (plain `<details>`, `.work-faq`) and the
+  project form. The form posts to the contact Worker like Say hello:
+  `formBody` (`main.js`) folds the boxes marked `data-detail`
+  (organization, project type, budget, timeline) into the top of the
+  message as "Label: answer" lines and adds `kind=work`, which the Worker
+  turns into a "Project enquiry from ..." subject. It is the one page with
+  its own link preview picture, `assets/social-work.jpg` (1200x630, the
+  four covers on the Longlight sky; `OWN_PREVIEW` in `check-site.mjs`).
+  Linked from Other ("Work together") and every footer. In `sitemap.xml`
+  and `sw.js` `CORE`.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
   Lombard, Scrapline). Lombard keeps its drawn cover until its real art
@@ -1550,8 +1570,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   section). Until then the pinned link below is the whole live page.
 - **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
   the live link (`donate.stripe.com/...`, no `test_`), the page is in
-  `sitemap.xml`, and every footer links "Support the studio" right after
-  "Say hello" (the Other page's tip card links it too). A new page copies
+  `sitemap.xml`, and every footer links "Support the studio" (after
+  "Work with me" since 8 Dec 2026; the Other page's tip card links it too). A new page copies
   that footer line. Test tips go through the
   sandbox link in Stripe instead (`donate.stripe.com/test_...`).
 - **The tip link is pinned** (Stripe security test, 7 Dec 2026). The address
@@ -1693,8 +1713,8 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the
-  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" opens every
-  footer's links). It posts to `https://contact.longlight.games/`,
+  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" on the Other page,
+  and in every footer until 8 Dec 2026). It posts to `https://contact.longlight.games/`,
   the `contact-form` Cloudflare Worker (reference copy:
   `.github/worker/contact-form.js`, kept the same as the live one). It
   emails Kelbo through Cloudflare Email Routing (`send_email` binding
@@ -1705,6 +1725,9 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
   Kelbo's yes: code only, through the Worker's content upload, so its
   settings stayed as they were); any other method but a POST
   (or the CORS OPTIONS check) gets a plain 404.
+  A post with `kind=work` from longlight.games (the project form on
+  `work.html`, 8 Dec 2026) is titled "Project enquiry from <name>" and
+  labelled as coming from that form (`WORK_FORM`); nothing else changes.
   It only takes posts whose `Origin` is https://longlight.games or, since
   5 Dec 2026, https://ontherecord.longlight.games (On the Record's in-game
   Feedback form, Kelbo's pick; its emails' subject says "On the Record

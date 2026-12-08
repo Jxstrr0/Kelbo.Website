@@ -36,6 +36,7 @@ const CORE = [
   "thanks.html",
   "account.html",
   "other.html",
+  "work.html",
   "journal.html",
   "agent-fleet.html",
   "briefs.html",
