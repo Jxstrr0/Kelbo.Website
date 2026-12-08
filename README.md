@@ -273,8 +273,8 @@ move the same game in the other two files too.
   is the spotlight game: its Featured card sits under the home page's sky
   and the big "Play" button opens it. To change the spotlight, move another
   featured game higher, or set this game's `featured` to `false`. The link
-  preview picture still shows the four that were featured before On the
-  Record (Prairie Engine Works, Scrapline, Burn Rate, Season Ticket).
+  preview picture shows On the Record, Prairie Engine Works, Scrapline
+  and Season Ticket.
 - **shortTitle** (optional): a short name for the home page's Play button
   on phones ("Play PEW"). Without it, the phone button just says "Play".
 - **tagline** (optional, games): the one short line on the game's card in
@@ -435,9 +435,11 @@ each page has just one copy of them.
 When someone shares a link to the site in a text, Discord, or X, the app
 shows a preview card. That card is `assets/social-preview.jpg` (1200×630).
 It shows the sun with the same glow and halo as the logo. To change it,
-upload a new picture with the same name and size, then bump the `?v=21` on
-the end of every page's `og:image` line (to `?v=21`) so apps fetch the new
-one. Apps remember old previews for a while, so a change can still take a
+upload a new picture with the same name and size, then bump the `?v=23` on
+the end of every page's `og:image` line (to `?v=24`) so apps fetch the new
+one. Its four game covers are On the Record, Prairie Engine Works,
+Scrapline and Season Ticket (On the Record replaced Burn Rate on
+8 Dec 2026). Apps remember old previews for a while, so a change can still take a
 day or so to show up when you share the link.
 
 The preview's title and description come from the `og:` lines near the top
