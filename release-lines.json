@@ -293,5 +293,45 @@
     "line": "Supporters get a Longlight mug, a desk plaque and a title badge.",
     "title": "v0.12.0.0 - Supporter perks: Longlight mug, desk plaque and title badge (0.12.0.0)",
     "at": "2026-12-08T12:57:12.094Z"
+  },
+  "350Chev@v1.76.163.0": {
+    "line": "A new start screen: Continue where you left off, with Saves, Settings and Help close by.",
+    "title": "v1.76.163.0 - Home: the shared start screen, on every launch (#363)",
+    "at": "2026-12-08T15:08:42Z"
+  },
+  "On-The-Record@v1.4.0.0": {
+    "line": "A cleaner start screen, laid out like every other Longlight game.",
+    "title": "v1.4.0.0: 1.4.0.0: the shared start screen layout (#179)",
+    "at": "2026-12-08T15:16:12Z"
+  },
+  "SeasonTicket@v1.7.0.0": {
+    "line": "A cleaner title screen: one big Continue, then Saves, Settings and Help.",
+    "title": "v1.7.0.0 - Title in the shared Longlight start screen layout (#55)",
+    "at": "2026-12-08T15:08:36Z"
+  },
+  "Scrapline@v0.1.73.0": {
+    "line": "A new start screen: carry on your career, or jump into the Daily challenge.",
+    "title": "v0.1.73.0 - Home: the shared start screen, on every launch (#140)",
+    "at": "2026-12-08T15:08:36Z"
+  },
+  "Late-Checkout@v1.45.0.0": {
+    "line": "A cleaner start screen: one big Start button, with the map and the Daily right below.",
+    "title": "v1.45.0.0 - 1.45.0.0: Start screen in the shared Longlight layout",
+    "at": "2026-12-08T15:08:14Z"
+  },
+  "BumpStop@v1.47.0.0": {
+    "line": "A cleaner start screen, laid out like every other Longlight game.",
+    "title": "v1.47.0.0 - The shared start screen layout",
+    "at": "2026-12-08T15:20:01Z"
+  },
+  "Funded@v0.13.0.0": {
+    "line": "A cleaner title card: Continue shows your tier and day, with the Daily one tap away.",
+    "title": "v0.13.0.0 - 0.13.0.0: Title card in the shared Longlight start screen layout",
+    "at": "2026-12-08T15:08:23Z"
+  },
+  "Lombard@v1.9.0.0": {
+    "line": "A cleaner title screen: one big button opens the shop, with your three careers below.",
+    "title": "v1.9.0.0 - the shared start screen layout (#119)",
+    "at": "2026-12-08T15:08:33Z"
   }
 }

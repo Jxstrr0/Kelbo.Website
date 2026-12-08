@@ -84,13 +84,17 @@ function realDay(text) {
 // commit's "(#140)" and a repeated "(0.90.8.0)" off its end
 // ("v0.90.8.0: Voice lines (0.90.8.0) (#140)" -> "Voice lines").
 function cleanTitle(title, tag) {
-  return (typeof title === "string" ? title : "")
+  let text = (typeof title === "string" ? title : "")
     .replace(/\s+/g, " ") // one line: it is shown on a card and printed in the run log
-    .replace(new RegExp(`^\\s*${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "")
-    .replace(/^\s*v?\d+(\.\d+)*\s*/i, "")
-    .replace(/^[\s\-–—:·|]+/, "")
-    .replace(/(\s*\((#\d+|v?\d+(\.\d+)+)\))+\s*$/i, "")
-    .trim();
+    .replace(new RegExp(`^\\s*${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "");
+  // Some titles carry the version twice ("v1.45.0.0 - 1.45.0.0: Start
+  // screen"), so keep taking a version and its dash or colon off the front
+  // until none is left.
+  for (let before = ""; before !== text; ) {
+    before = text;
+    text = text.replace(/^\s*v?\d+(\.\d+)*\s*/i, "").replace(/^[\s\-–—:·|]+/, "");
+  }
+  return text.replace(/(\s*\((#\d+|v?\d+(\.\d+)+)\))+\s*$/i, "").trim();
 }
 
 // Player-friendly lines written by release-lines.mjs, keyed "<repo>@<tag>"
