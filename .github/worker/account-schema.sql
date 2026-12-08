@@ -16,8 +16,12 @@ CREATE TABLE IF NOT EXISTS users (
   lifetime        INTEGER NOT NULL DEFAULT 0,  -- 1 = bought Supporter once
   lifetime_pi     TEXT,                        -- the Stripe payment behind it (so a refund can undo it)
   sub_id          TEXT,                        -- the Stripe subscription, for monthly Supporters
-  sub_active      INTEGER NOT NULL DEFAULT 0   -- 1 = the monthly subscription is running
+  sub_active      INTEGER NOT NULL DEFAULT 0,  -- 1 = the monthly subscription is running
+  gifted          INTEGER NOT NULL DEFAULT 0   -- 1 = Supporter for good, given by Kelbo; nothing from Stripe changes it
 );
+-- A database made before the gifted column (8 Dec 2026) gets it with
+--   ALTER TABLE users ADD COLUMN gifted INTEGER NOT NULL DEFAULT 0;
+-- (run once; it isn't safe to run again, so it isn't run from here).
 CREATE INDEX IF NOT EXISTS users_sub ON users (sub_id);
 CREATE INDEX IF NOT EXISTS users_pi ON users (lifetime_pi);
 

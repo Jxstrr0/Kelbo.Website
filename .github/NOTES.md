@@ -1749,11 +1749,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   The account page also leaves `kelbo.supporter` in localStorage (kind,
   and `until`: none for one-time, the next date plus 3 days for monthly)
   and clears it on sign-out, delete or a signed-out visit;
-  `setUpSupporterMark` in `main.js` reads it and adds "♥ Thanks for being
-  a Longlight Supporter" above the footer's copyright line. The heart
-  slowly fades through clay, purple and lilac (`supporter-heart` in
+  `setUpSupporterMark` in `main.js` reads it and adds a crown and "Thanks for being
+  a Longlight Supporter" above the footer's copyright line. The crown
+  slowly fades through clay, purple and lilac (`supporter-crown` in
   `style.css`) and stays clay for reduced motion. Only that visitor's own
   phone ever shows it.
+- **Gifted Supporters** (Kelbo, 8 Dec 2026). The users table's `gifted`
+  column (1 = Supporter for good) is set by hand in the D1 console, never
+  by the site or Stripe: no webhook reads or writes it, so a refund, a
+  dispute or an ended subscription leaves it on. `/api/me` says
+  `gifted: true`, checkout refuses both kinds, the account page says
+  "Supporter (for good)", and the footer note is kind `gifted` with no end.
+  Deleting the account removes it with everything else. Who has it stays
+  out of this repo.
 - **Safari.** Because the Worker and the site sit on different servers,
   Safari may keep the sign-in cookie for only 7 days at a time (renewed on
   each visit). Games should keep the last answer from `/api/me` on the

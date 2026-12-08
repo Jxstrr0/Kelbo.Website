@@ -270,7 +270,7 @@ test("with the I'm-human check switched on, sign-in needs a pass from the site's
 // ---- /api/me ----------------------------------------------------------
 test("the site sees who is signed in; a game only gets yes or no", async () => {
   const { cookie } = await signIn();
-  assert.deepEqual(await me(cookie), { ok: true, mode: "test", signedIn: true, supporter: false, email: "player@example.com", once: false, monthly: false, billing: false });
+  assert.deepEqual(await me(cookie), { ok: true, mode: "test", signedIn: true, supporter: false, email: "player@example.com", once: false, monthly: false, gifted: false, billing: false });
   const game = await call("/api/me", { cookie, origin: GAME });
   assert.deepEqual(await game.json(), { ok: true, signedIn: true, supporter: false });
   assert.equal(game.headers.get("Access-Control-Allow-Origin"), GAME);
@@ -456,6 +456,30 @@ test("the account page learns when monthly support renews, or ends once cancelle
   mine = await me(cookie);
   assert.equal(mine.supporter, true);
   assert.equal(mine.monthlyRenews, undefined);
+});
+
+test("a gifted Supporter stays one: no refund, dispute or ended subscription changes it", async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  env.DB.db.prepare("UPDATE users SET gifted = 1 WHERE email = ?").run("player@example.com");
+  let mine = await me(cookie);
+  assert.equal(mine.supporter, true);
+  assert.equal(mine.gifted, true);
+  assert.deepEqual(await me(cookie, GAME), { ok: true, signedIn: true, supporter: true });
+  // Nothing more to buy.
+  assert.equal((await post("/api/checkout", { kind: "once" }, { cookie })).status, 409);
+  assert.equal((await post("/api/checkout", { kind: "monthly" }, { cookie })).status, 409);
+  // Paying and then taking it all back leaves the gift alone.
+  await hook(paidOnce());
+  await hook(paidMonthly());
+  await hook({ id: "evt_g1", type: "charge.refunded", data: { object: { id: "ch_1", payment_intent: "pi_1", refunded: true } } });
+  await hook({ id: "evt_g2", type: "charge.dispute.created", data: { object: { id: "dp_1", payment_intent: "pi_1" } } });
+  net.subStatus = "canceled";
+  await hook({ id: "evt_g3", type: "customer.subscription.deleted", data: { object: { id: "sub_1" } } });
+  mine = await me(cookie);
+  assert.equal(mine.supporter, true);
+  assert.equal(mine.once, false);
+  assert.equal(mine.monthly, false);
+  assert.equal(user().gifted, 1);
 });
 
 test("an old 'ended' message can't switch off a newer subscription, or a one-time purchase", async () => {

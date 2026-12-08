@@ -6669,27 +6669,28 @@ a.quest__top:focus-visible .quest__name {
 }
 
 /* The Supporter thanks line (setUpSupporterMark in main.js): only on a
-   Supporter's own phone. Small, no box, and a heart that slowly fades
+   Supporter's own phone. Small, no box, and a crown that slowly fades
    through the Longlight colours: clay, purple, lilac. Still (clay) for
    reduced motion. */
 .site-footer .supporter-mark {
   margin: 0 0 0.9rem;
   font-size: 0.85rem;
 }
-.supporter-mark__heart {
-  display: inline-block;
-  color: var(--ll-clay);
-  animation: supporter-heart 9s ease-in-out infinite;
+.supporter-mark__crown {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: var(--ll-clay);
+  animation: supporter-crown 9s ease-in-out infinite;
 }
-@keyframes supporter-heart {
-  0%, 100% { color: var(--ll-clay); }
-  33%      { color: var(--ll-purple); }
-  66%      { color: var(--ll-lilac); }
+@keyframes supporter-crown {
+  0%, 100% { fill: var(--ll-clay); }
+  33%      { fill: var(--ll-purple); }
+  66%      { fill: var(--ll-lilac); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .supporter-mark__heart { animation: none; }
+  .supporter-mark__crown { animation: none; }
 }
-.site-footer .supporter-mark a { text-decoration-color: var(--secondary); }
 
 /* The footer's Sound switch (setUpSound in main.js): looks like the links
    beside it, with a tall enough tap area. */
