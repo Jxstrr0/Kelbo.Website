@@ -63,6 +63,18 @@ const inGithub = (f) => relative(ROOT, f).split(/[\\/]/)[0] === ".github";
 const rel = (f) => relative(ROOT, f);
 const exists = (p) => existsSync(join(ROOT, p));
 
+// Lighter WebP twins: every JPG in assets/covers, assets/shots and
+// assets/gallery should have a ".webp" twin beside it (same name, same size,
+// about half the download). The pages fall back to the JPG when one is
+// missing, so this is only a warning. How to make them: NOTES.md, "The look
+// and covers".
+for (const f of files) {
+  const r = relative(ROOT, f).split(/[\\/]/).join("/");
+  if (!/^assets\/(covers|shots|gallery)\/[^/]+\.jpg$/i.test(r)) continue;
+  const webpTwin = r.replace(/\.jpg$/i, ".webp");
+  if (!exists(webpTwin)) warn(r, `no lighter "${webpTwin.split("/").pop()}" twin, so phones download the bigger JPG.`);
+}
+
 // ---------------------------------------------------------------------
 // 1. Every JSON file must load. One missing comma here can blank a page.
 // ---------------------------------------------------------------------

@@ -169,13 +169,40 @@ function isGame(project) {
 function twin(src) {
   return String(src || "").replace(/(\.[a-z]+)$/i, "@2x$1");
 }
+// Lighter copies: every JPG in assets/covers, assets/shots and
+// assets/gallery also has a WebP twin beside it ("lombard.webp",
+// "lombard@2x.webp"), the same picture at about half the download. The page
+// asks for the WebP pair first. If one is missing (or a very old browser
+// can't show WebP) it tries the JPG pair, then just the small JPG.
+const WEBP_TWINS = /^(\.\/)?assets\/(covers|shots|gallery)\/[^?#]+\.jpg$/i;
+function webp(src) {
+  return String(src).replace(/\.jpg$/i, ".webp");
+}
 function setPicture(img, src) {
-  img.src = src;
-  if (!src || /@2x\./.test(src)) return;
-  img.srcset = src + " 1x, " + twin(src) + " 2x";
+  if (!src) {
+    img.src = src;
+    return;
+  }
+  const pair = (s) => (/@2x\./.test(s) ? [s] : [s, twin(s)]);
+  const tries = [];
+  if (WEBP_TWINS.test(src)) tries.push(pair(webp(src)));
+  tries.push(pair(src));
+  if (tries[tries.length - 1].length > 1) tries.push([src]); // just the small one, at its real size
+  let step = 0;
+  const show = () => {
+    const [small, big] = tries[step];
+    if (big) img.srcset = small + " 1x, " + big + " 2x";
+    else img.removeAttribute("srcset");
+    img.src = small;
+  };
+  show();
   img.addEventListener("error", function fallBack() {
-    img.removeEventListener("error", fallBack);
-    img.srcset = src; // just the small one, at its real size
+    step += 1;
+    if (step >= tries.length) {
+      img.removeEventListener("error", fallBack);
+      return;
+    }
+    show();
   });
 }
 
@@ -2115,6 +2142,11 @@ function placeSun(scene, t) {
 const LOGO_DIP = 3; // logo units; the line in front of the sun is 3.5 to 4 thick
 const LOW_SUN_DEG = 4;
 const RIM_DEG = 1.5;
+// The sunset bloom (Kelbo, 8 Dec 2026): over the last half hour before
+// sunset, --bloom (0..1) swells the sun's glow and brightens its halo,
+// strongest as it touches the line (style.css; the slow pulse that goes
+// with it is motion only).
+const BLOOM_MS = 30 * 60000;
 
 /* ---------- The sky's numbers ----------
    placeSun and friends hand style.css a couple of dozen numbers (--sun-x,
@@ -2131,6 +2163,7 @@ const SKY_VAR_USERS = {
   "--sun-low": ".horizon__sun",
   "--sun-show": ".horizon__sun",
   "--sun-flat": ".horizon__sun",
+  "--bloom": ".horizon__sun",
   "--glint-sun": ".horizon__glint--sun",
   "--eclipse": ".horizon__moon",
   "--moon-x": ".horizon__moon, .horizon__glint--moon",
@@ -2185,6 +2218,13 @@ function placeLowSun(scene, t, alt, day) {
   scene.classList.toggle("horizon--low-sun", flat > 0);
   const setting = day.set && t <= day.set && t > (day.rise || 0) + (day.set - (day.rise || 0)) / 2;
   scene.classList.toggle("horizon--rim", Boolean(setting) && alt < RIM_DEG && alt > -1.2);
+  // The bloom eases in (smoothstep) and holds while the sun sinks out of
+  // sight; --sun-show fades it away with the glow after that.
+  const toSet = day.set ? day.set - t : Infinity;
+  const k = toSet > BLOOM_MS ? 0 : toSet > 0 ? 1 - toSet / BLOOM_MS : toSet > -BLOOM_MS / 3 ? 1 : 0;
+  const bloom = k * k * (3 - 2 * k);
+  skyVar(scene, "--bloom", bloom.toFixed(3));
+  scene.classList.toggle("horizon--bloom", bloom > 0);
 }
 
 /* ---------- The stars ----------
@@ -8029,7 +8069,10 @@ function setUpSpotlight(projects) {
 
   const page = card.querySelector("[data-spotlight-page]");
   page.href = gamePage(title);
-  page.setAttribute("aria-label", "Featured game: " + title + ". About this game");
+  // No aria-label: a screen reader reads what the card shows ("Featured,
+  // <title>, <version>, Lately: ...") plus a hidden ". About this game" in
+  // index.html, so the spoken name always matches the visible words.
+  page.removeAttribute("aria-label");
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;
   play.setAttribute("aria-label", "Play it: " + title);
@@ -8087,7 +8130,7 @@ function setUpPick(projects) {
   card.setAttribute("aria-label", label + ": " + title);
   const page = card.querySelector("[data-pick-page]");
   page.href = gamePage(title);
-  page.setAttribute("aria-label", label + ": " + title + ". About this game");
+  page.removeAttribute("aria-label"); // reads the card's own words, like the spotlight
   const play = card.querySelector("[data-pick-link]");
   play.href = game.link;
   play.setAttribute("aria-label", "Play it: " + title);

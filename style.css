@@ -277,6 +277,13 @@ img {
   height: auto;
 }
 
+/* A <picture> only offers the lighter WebP copy of the <img> inside it
+   (gallery.html, work.html). "contents" keeps it out of the layout, so the
+   picture sits exactly where a bare <img> would. */
+picture {
+  display: contents;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);
@@ -1427,10 +1434,12 @@ img {
      hugging it, so the disc reads sharp against the sky */
   box-shadow:
     inset 0 0 0 1.5px rgba(250, 249, 245, calc(0.2 * (1 - var(--smoke, 0)))),
-    0 0 calc(var(--sun-size) * 0.1) rgba(217, 119, 87, calc(0.7 * var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0))));
-  /* The halo: a thin clay ring around the sun, like the logo's */
-  outline: 2px solid rgba(217, 119, 87, calc((0.45 + 0.3 * var(--sun-low, 0)) * var(--sun-show, 1) * (1 - var(--smoke, 0))));
-  outline-offset: calc(var(--sun-size) * 0.13);
+    0 0 calc(var(--sun-size) * (0.1 + 0.12 * var(--bloom, 0))) rgba(217, 119, 87, calc((0.7 + 0.25 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0))));
+  /* The halo: a thin clay ring around the sun, like the logo's. In the
+     sunset bloom (--bloom from main.js, the last half hour before sunset)
+     it brightens to full and stands a little further out. */
+  outline: 2px solid rgba(217, 119, 87, calc(min(1, 0.45 + 0.3 * var(--sun-low, 0) + 0.3 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - var(--smoke, 0))));
+  outline-offset: calc(var(--sun-size) * (0.13 + 0.05 * var(--bloom, 0)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1493,9 +1502,10 @@ img {
 .horizon__sun::before {
   content: "";
   position: absolute;
-  inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0)));
+  /* The sunset bloom (--bloom) swells it further and warms its middle */
+  inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0) - 0.4 * var(--bloom, 0)));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(217, 119, 87, calc((0.5 + 0.3 * var(--sun-low, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
   pointer-events: none;
 }
 
@@ -4420,7 +4430,7 @@ a.ticker__chip {
 .game-filters__count {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  opacity: 0.8;
+  opacity: 0.9; /* 0.8 left the count just under 4.5:1 on the purple chosen chip */
 }
 
 .project-list.project-list--grid {
@@ -4953,7 +4963,7 @@ a.ticker__chip {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #E6D8F7;
+  color: var(--ll-ivory, #FAF9F5); /* the lilac tint was 3.7:1 on the sheet's purple; ivory is 4.7:1 */
 }
 
 .sheet__stats dd {
@@ -8230,6 +8240,34 @@ html.bp .horizon > .bp-hz {
   @keyframes sun-breathe {
     0%, 100% { transform: scale(1); opacity: 0.85; }
     50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  /* In the sunset bloom (main.js horizon--bloom) the glow breathes deeper
+     and a little quicker, and the halo ring pulses with it */
+  .horizon--bloom .horizon__sun::before {
+    animation-name: sun-bloom;
+    animation-duration: 4.5s;
+  }
+
+  @keyframes sun-bloom {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(calc(1.08 + 0.1 * var(--bloom, 0))); opacity: 1; }
+  }
+
+  .horizon--bloom .horizon__sun {
+    animation: sun-halo 4.5s ease-in-out infinite;
+  }
+
+  .horizon--bloom.horizon--low-sun .horizon__sun {
+    animation: sun-wobble 2.8s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
+  }
+
+  .horizon--bloom.horizon--rim .horizon__sun {
+    animation: sun-wobble 2.8s ease-in-out infinite, sun-rim 1.3s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
+  }
+
+  @keyframes sun-halo {
+    50% { outline-offset: calc(var(--sun-size) * (0.13 + 0.09 * var(--bloom, 0))); }
   }
 
   /* ...and its rays turn, once every two minutes */
