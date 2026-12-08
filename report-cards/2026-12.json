@@ -1,4 +1,86 @@
 {
+  "2026-12-08": {
+    "date": "2026-12-08",
+    "time": "2026-12-08T22:47:23.971Z",
+    "summary": "Right direction, but the gap was only +0.64% against a call of about +2.4%, and MU then faded to close at 665.15, below three of the four support zones.",
+    "gap": {
+      "call": "Up about 2.4%",
+      "result": "Opened at 682.49, up 0.64% from the 678.12 previous close.",
+      "grade": "partial"
+    },
+    "mu": {
+      "prev_close": 678.12,
+      "open": 682.49,
+      "high": 688.56,
+      "low": 658.35,
+      "close": 665.15,
+      "open_pct": 0.64,
+      "close_pct": -1.91
+    },
+    "levels": [
+      {
+        "level": "First support $686.64–$690.46 (last Tuesday's low and the Nov 30 close)",
+        "result": "The 688.56 high reached into the zone, but MU closed at 665.15, well below it.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next support $678.12–$682.13 (Monday's close and Monday's open)",
+        "result": "MU opened just above the zone and closed at 665.15, below it.",
+        "grade": "broke"
+      },
+      {
+        "level": "Lower support $669.84–$674.75 (the Nov 30 low and open)",
+        "result": "MU traded through the zone and closed at 665.15, below its 669.84 floor.",
+        "grade": "broke"
+      },
+      {
+        "level": "Last support $653.88 (Monday's low)",
+        "result": "The 658.35 low stopped about 0.7% above it.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $701.95–$705.61 (Monday's pre-market prints, the Nov 30 high and Friday's low)",
+        "result": "The 688.56 high was about 1.9% short of the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next resistance $710.10–$712.92 (Friday's after-hours print and last Wednesday's low)",
+        "result": "The 688.56 high never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far reference $727.08 (Friday's close)",
+        "result": "The 688.56 high never came near it.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Prediction: This Artificial Intelligence (AI) Memory Stock Will Go Parabolic After Dec. 17",
+        "url": "https://www.fool.com/investing/2026/12/08/prediction-this-artificial-intelligence-ai-memory-stock-will-go-parabolic-after-dec-17/"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Micron Technology Inc (MU: NASDAQ) Stock Price & News - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "MICRON TECHNOLOGY, INC. (MU) Stock, Price, News, Quotes, Forecast and Insights",
+        "url": "https://www.msn.com/en-us/money/stockdetails/nas-mu/fi-a1y4oc"
+      },
+      {
+        "title": "Micron Technology, Inc.: Target Price Consensus and Analysts Recommendations",
+        "url": "https://www.marketscreener.com/quote/stock/MICRON-TECHNOLOGY-INC-13639/consensus/"
+      }
+    ]
+  },
   "2026-12-07": {
     "date": "2026-12-07",
     "time": "2026-12-07T22:46:35.192Z",
