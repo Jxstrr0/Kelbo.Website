@@ -69,6 +69,12 @@ jobs:
       - name: Make the RSS feed (devlog posts and game releases)
         run: node .github/scripts/make-feed.mjs _site
 
+      # The live copy of main.js, style.css and the other .js/.css files
+      # loses its comments (about 40% less to download); the repo's files
+      # keep theirs. Each shrunk .js must still pass "node --check".
+      - name: Take the comments out of the live copy
+        run: node .github/scripts/shrink.mjs _site
+
       - name: Check the site
         run: node .github/scripts/check-site.mjs _site
 
