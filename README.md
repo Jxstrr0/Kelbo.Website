@@ -16,12 +16,13 @@ from their releases, then publishes the files as they are (see
 |---|---|
 | `index.html` | Home page: the promise on the live sky, the ticker strip, the Featured game card, the "Pick a game" grid, and the studio row (Trading desk and the newest devlog post) |
 | `about.html` | The About page: your character sheet. The quest log under Status fills itself in from `projects.json` |
-| `projects.html` | The full projects page with status filters |
 | `whats-new.html` | The newest version and latest change for each project, built from `projects.json` (no dates, since the file has none) |
 | `devlog.html` + `devlog.json` | **Devlog**: dated studio posts, newest first. To add one, put it at the top of `"posts"` in `devlog.json` with a `date` (like `2026-10-24`), a `title`, a `body` (a blank line, written `\n\n`, starts a new paragraph) and, if it's about one game, `game` with that game's exact title. Posts about a game also show on that game's page |
 | Badges | The "Your badges" list on the home page (tap the Badges chip in the strip under the sky; it shows the "2 of 19" count): small goals like playing 3 games, visiting at sunset or catching a shooting star. Each visitor's badges are saved in their own browser only. The list is `BADGES` in `main.js` |
-| `press.html` | **Press kit**: the fact sheet, logo downloads (`assets/press/`), brand colours, and every game's cover, summary and screenshots, built from `projects.json`. Linked from every footer |
-| `gallery.html` | **Art gallery**: pictures from the games in `assets/gallery/`, each captioned with how it was made. To add one, drop a 640-wide JPG and its `@2x` copy in that folder and copy a `<figure>` in the page. Linked from every footer and the Games page |
+| `press.html` | **Press kit**: the fact sheet, logo downloads (`assets/press/`), brand colours, and every game's cover, summary and screenshots, built from `projects.json`. Linked from the Other page |
+| `gallery.html` | **Art gallery**: pictures from the games in `assets/gallery/`, each captioned with how it was made. To add one, drop a 640-wide JPG and its `@2x` copy in that folder and copy a `<figure>` in the page. Linked from the Other page and the Games page |
+| `other.html` | **Other** (menu: Other): the side directory. A tip card on top (it opens `support.html`), then three groups of link cards: Follow along (What's new, Devlog, RSS feed), The studio (About Kelbo, Say hello, Press kit) and Extras (Gallery, Passport). To add a page to it, copy one `<li>` in the group it belongs to and change the address, the name and the line. The footer stays short on purpose: Work with me, Support the studio, Other pages and the Sound switch |
+| `work.html` | **Work with Longlight**: the freelance page for games, websites and web apps (games I make, games to play, game packages, websites and software, how it works, questions, and a project form). No prices on the page (Kelbo, 8 Dec 2026): each package says "Contact me". Budget ranges are the `<option>`s in the form. Its share picture is `assets/social-work.jpg`. Linked from the Other page and "Work with me" in every footer |
 | `games.html` | The Games section: every project with `"category": "Game"` |
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu or on the home page, but the page still works. It used to be `ai.html`; old links to that address land here |
@@ -128,8 +129,30 @@ comments to find each part:
   (the names of the Trading projects and the market light fill in by
   themselves) and the newest devlog post (picked from `devlog.json`)
 
-The contact form has its own page, `contact.html`, linked as "Say hello" at
-the start of every page's footer.
+The contact form has its own page, `contact.html`, linked as "Say hello" on the Other
+page. (It was in every footer until 8 Dec 2026, when "Work with me" took its
+place so the footer still fits one row on a phone.)
+
+The tip page, `support.html` ("Support the studio", right after "Work with me"
+in every footer), has one button that opens a Stripe Payment Link. To change
+the amounts or the thank-you message, edit the link in the Stripe Dashboard;
+to swap the link, change the address in `support.html` **and** the `TIP_LINK`
+line in `.github/scripts/check-site.mjs` (the Site check turns red if the two
+don't match, so nobody can quietly point the button somewhere else).
+
+**Supporter and accounts (live since 8 Dec 2026).** `support.html` also
+holds a tip form (C$3, C$5, C$10 or your own amount) and a Supporter
+section, and there are two new pages, `thanks.html` and `account.html`
+(sign in with an emailed link, see your Supporter status, open Stripe's
+billing page, delete your account), linked from the Other page. It is
+switched on by `LIVE` in `supporter.js` being `true` (and `PAY_LIVE` in
+`check-site.mjs` with it); set both to `false` to go back to the plain tip
+link. `support.html?pay=test` only shows the test screens while the
+account Worker is on Stripe's test keys. The Worker's code is
+`.github/worker/account.js` (live copy: `longlight-account` in Cloudflare,
+at `account.longlight.games`); its keys live only in Cloudflare. The home
+page's "Support Longlight" card is section 4 in `index.html`. The full
+write-up is "Supporter and accounts" in `.github/NOTES.md`.
 
 Everything about you is on its own page, `about.html`: your character
 sheet (the purple header with Class, Home base and Studio, then Backstory,
@@ -142,7 +165,7 @@ Only change the words between the tags, like this:
 <p>Change only this sentence.</p>
 ```
 
-The intro text on the All (`projects.html`), Games, Trading, and Tools pages is near the top
+The intro text on the Games, Trading, and Tools pages is near the top
 of each page's `.html` file.
 
 The about text and project summaries are first drafts. Rewrite them in your
@@ -155,11 +178,22 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (the games shown are Prairie Engine Works,
-Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard).
-To move something up, cut its block and paste it higher. A new block pasted
-at the bottom shows up last. Only the Projects page's filter buttons run in
-progress order.
+bottom, so it's your own ranking (since 8 Dec 2026: Prairie Engine
+Works, On the Record, Season Ticket, Scrapline, Late Checkout, Bump Stop,
+Funded, Lombard; then the hidden Burn Rate, Frontier Lab and Hull Down).
+A new block pasted at the bottom shows up last. Only the Projects page's
+filter buttons run in progress order.
+
+**Change the order of the games.** Open your private **Games order** page
+(a Claude artifact in the Longlight project, only you can see it), drag
+the games or use the arrows, tap **Copy for Claude** and paste it into
+the project chat. Claude runs `.github/scripts/reorder-games.mjs` with
+that list, which moves the games in `projects.json`, the Passport's
+`passport/registry.json` and the art gallery (`gallery.html`) together,
+then opens the pull request and merges it on green. The first game marked
+`"featured"` becomes the home page's spotlight, so the page shows which
+one that will be. You can still cut and paste blocks by hand, but then
+move the same game in the other two files too.
 
 ```json
   {
@@ -224,17 +258,33 @@ progress order.
 - **hidden**: `true` takes a project off the site (cards, lists, the All
   page, its game page, the robots) but keeps its entry here. Delete the
   line to bring it back. Frontier Lab is hidden for now,
-  and so are Hull Down and Laminar (new, still being built).
+  and so are Hull Down (still being built) and Burn Rate (since
+  8 Dec 2026). A hidden game's pictures drop out of the Gallery by
+  themselves. Your private **Games order** page has a Listed / Hidden
+  switch for each game.
+- **pick**: an optional short label (24 letters at most) shown as a pill
+  beside the status on the game's card and page, for example
+  `"pick": "GF's pick"` on Late Checkout. The first listed game with one
+  (other than the spotlight game) also gets a small card beside the
+  Featured card on the home page, headed with the label. Delete the line
+  to remove both.
 - **featured**: the first game marked `true` (top to bottom in this file)
   is the spotlight game: its Featured card sits under the home page's sky
   and the big "Play" button opens it. To change the spotlight, move another
-  featured game higher, or set this game's `featured` to `false`. The four
-  marked `true` are also the covers in the link preview picture.
+  featured game higher, or set this game's `featured` to `false`. The link
+  preview picture shows On the Record, Prairie Engine Works, Scrapline
+  and Season Ticket.
 - **shortTitle** (optional): a short name for the home page's Play button
   on phones ("Play PEW"). Without it, the phone button just says "Play".
 - **tagline** (optional, games): the one short line on the game's card in
   the home page's "Pick a game" grid (80 characters at most). Without it,
   the card uses the first sentence of `summary`.
+- **kind** (optional, games): a few words saying what sort of game it is,
+  starting "a" or "an" ("an engine builder", 40 characters at most). The
+  press kit's fact sheet strings these together: "We make browser games
+  you can play on a phone: a courtroom career game, an engine builder ...".
+  Hidden games are left out by themselves. Without it, the game's title is
+  used.
 - **clip** (optional): a short silent video on the game's own page, under
   "See it move": `"clip": "assets/clips/my-game.mp4"`, with a still picture
   of the same name ending `.jpg` beside it. Ask Claude to record one.
@@ -384,9 +434,11 @@ each page has just one copy of them.
 When someone shares a link to the site in a text, Discord, or X, the app
 shows a preview card. That card is `assets/social-preview.jpg` (1200×630).
 It shows the sun with the same glow and halo as the logo. To change it,
-upload a new picture with the same name and size, then bump the `?v=21` on
-the end of every page's `og:image` line (to `?v=21`) so apps fetch the new
-one. Apps remember old previews for a while, so a change can still take a
+upload a new picture with the same name and size, then bump the `?v=23` on
+the end of every page's `og:image` line (to `?v=24`) so apps fetch the new
+one. Its four game covers are On the Record, Prairie Engine Works,
+Scrapline and Season Ticket (On the Record replaced Burn Rate on
+8 Dec 2026). Apps remember old previews for a while, so a change can still take a
 day or so to show up when you share the link.
 
 The preview's title and description come from the `og:` lines near the top
@@ -404,7 +456,9 @@ Say you want a "Music" section next to Games, Trading, and Tools:
 2. Add `"Music"` to `KNOWN_CATEGORY` in `.github/scripts/check-site.mjs`,
    and add `music.html` to `sitemap.xml` and to `CORE` in `sw.js`.
 3. Optionally add it to the menu (`<ul class="nav">`) in every page. Keep the
-   menu short so it fits on one line on a phone (it holds four items now).
+   menu short so it fits on one line on a phone (it holds five items now,
+   which is the most a 360px phone has room for; a sixth would need the
+   menu to move to its own row).
 
 ## Change colours or fonts
 
@@ -917,7 +971,7 @@ and open http://localhost:8000.
 
 ## The contact form
 
-The form on the contact page (`contact.html`, "Say hello" in every footer) sends messages to
+The form on the contact page (`contact.html`, "Say hello" on the Other page) sends messages to
 Longlight's own little Cloudflare Worker at `contact.longlight.games`, which
 emails them to you with Cloudflare Email Routing (free). No outside form
 service. Your email address isn't anywhere on the site or in this repo: it
@@ -1258,7 +1312,7 @@ you can see how good the calls really are over time.
 | **Grader** | Grades that brief after the close (`postmarket-recap.yml`) | Weekdays 4:45 pm |
 | **Coach** | Turns the report cards into lessons for the Morning Writer (`brief-lessons.yml`) | Sundays 11:45 am (batch) |
 | **Devlog Writer** | Drafts devlog posts and "Now building" lines, and opens a pull request for you (`devlog-draft.yml`) | Sundays 11:20 am |
-| **Release Writer** | Writes the player-friendly "What's new" line for game releases (`release-lines.yml`) | Every 6 hours |
+| **Release Writer** | Writes the player-friendly "What's new" line for game releases (`release-lines.yml`) | Twice a day, 6:53 AM and PM |
 | **Forecaster** | Writes the journal's forecast for the coming week (`journal-forecast.yml`) | Sundays 7:45 pm (batch) |
 | **Scorekeeper** | Grades that week's journal calls (`journal-grade.yml`) | Sundays 11:35 am (batch) |
 | **Scanner** | The weekly market scan on Agent Fleet (a Claude routine on your own plan, not a workflow) | Saturdays 8:55 am |
@@ -1368,7 +1422,7 @@ back on).
 
 ### The Release Writer (the "What's new" line on each game card)
 
-- **When:** every 6 hours at :53 (`release-lines.yml`).
+- **When:** twice a day, at 6:53 AM and 6:53 PM Saskatoon (12:53 and 00:53 UTC, `release-lines.yml`). It was every 6 hours; Kelbo capped it at twice a day (5 Dec 2026), so it makes at most two paid calls a day for all the games together. Until it runs, a new release shows its plain title.
 - **What it does:** checks each game's newest GitHub Release. If
   `release-lines.json` has no line for it yet (keyed like
   `"350Chev@v1.2.0"`), it asks Sonnet 5.5 to rewrite the release title and

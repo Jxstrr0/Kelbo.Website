@@ -5,7 +5,7 @@
 
 import { readFile, readdir, writeFile, mkdir, access } from "node:fs/promises";
 import { updateIndex, BRIEFS_DIR } from "./brief-index.mjs";
-import { costNote, oneLine, noTags, hasLink, resultPages, pickSources, sameAddress } from "./claude.mjs";
+import { costNote, oneLine, noTags, hasLink, resultPages, pickSources, plainText, PAGE_TOKENS } from "./claude.mjs";
 import { request } from "node:https";
 
 const MODEL = "claude-fable-5-2"; // the top model (history: Fable 5.1 wrote the Nov 9, 2026 brief; Opus 5.5 at xhigh before that)
@@ -124,7 +124,8 @@ TLDR: <one sentence summary>
 // it reaches the model, which keeps the token count down.
 const tools = [
   { type: "web_search_20260209", name: "web_search", max_uses: MAX_SEARCHES },
-  { type: "web_fetch_20260209", name: "web_fetch", max_uses: MAX_FETCHES },
+  // PAGE_TOKENS (claude.mjs): the most of one page it reads, so a huge page can't run up the bill.
+  { type: "web_fetch_20260209", name: "web_fetch", max_uses: MAX_FETCHES, max_content_tokens: PAGE_TOKENS },
 ];
 
 // Sends one request to the Messages API and returns {status, text}.
@@ -403,28 +404,26 @@ if (missing().length && spent() >= HARD_CAP) {
   if (missing().length) console.warn(`Still missing ${missing().join(", ")}; saving it as is.`);
 }
 
+// No markup in the saved brief (see plainText in claude.mjs): a tag a web
+// page talked the model into writing is taken out before anything else.
+brief = plainText(brief);
 const headline = (brief.match(/^#\s+(.+)$/m)?.[1] ?? "Pre-market brief").trim();
 const tldr = (brief.match(/^TLDR:\s*(.+)$/m)?.[1] ?? "").trim();
 
 // Sources: the model's own list (only links the searches really returned),
 // then any inline citations, without repeats, at most 15.
 const srcAt = brief.search(/^## Sources\s*$/m);
-if (srcAt >= 0) {
-  const listed = brief.slice(srcAt);
-  brief = brief.slice(0, srcAt).trimEnd();
-  const picked = new Map();
-  // A title stays on its own line ([^\]\n]), so it can't smuggle extra
-  // lines into the Sources list. pickSources keeps only https links the
-  // searches returned and gives each its page's own title, not the model's.
-  const asked = [...listed.matchAll(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g)].map((m) => ({ title: m[1], url: m[2] }));
-  for (const s of pickSources(pages, asked, 15)) picked.set(s.url, s.title);
-  // Inline citations come from the API itself; https only, no repeats.
-  for (const [url, title] of sources) {
-    if (/^https:\/\/\S+$/.test(url) && ![...picked.keys()].some((k) => sameAddress(k) === sameAddress(url))) picked.set(url, title);
-  }
-  sources.clear();
-  for (const [url, title] of picked) sources.set(url, title);
-}
+// A title stays on its own line ([^\]\n]), so it can't smuggle extra
+// lines into the Sources list.
+const asked = srcAt < 0 ? [] : [...brief.slice(srcAt).matchAll(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g)].map((m) => ({ title: m[1], url: m[2] }));
+if (srcAt >= 0) brief = brief.slice(0, srcAt).trimEnd();
+// Inline citations come from the API itself. Both lists go through the
+// same checks (pickSources): https only, only pages the searches really
+// returned, no repeats, each page's own title (not the model's), and
+// nothing the privacy scan would stop. The model's own list comes first.
+const cited = [...sources].map(([url, title]) => ({ title, url }));
+sources.clear();
+for (const s of pickSources(pages, [...asked, ...cited], 15)) sources.set(s.url, s.title);
 // Links belong in the Sources list, where each one is checked against what
 // the searches really returned. A link anywhere else in the brief becomes
 // its plain words, so text picked up from a web page can't plant a link
@@ -452,7 +451,9 @@ await writeFile(briefPath, brief);
 // time: when this brief went out, so the site can flag it as new for an hour.
 await updateIndex({ date: isoDate, time: new Date().toISOString(), headline, tldr });
 
-console.log(`Wrote ${briefPath}: ${oneLine(headline, 160)}`);
+// The headline isn't printed: the run log is public even when the check
+// before saving stops the brief.
+console.log(`Wrote ${briefPath} (headline ${headline.length} characters).`);
 console.log(`Tokens: ${usage.input_tokens} in, ${usage.cache_read} cache reads, ${usage.cache_write} cache writes, ${usage.output_tokens} out`);
 console.log(`Searches: ${usage.searches} of ${MAX_SEARCHES}; pages read: ${usage.fetches} of ${MAX_FETCHES}`);
 // An estimate at list prices; the Anthropic console has the real bill.

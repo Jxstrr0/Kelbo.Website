@@ -1,5 +1,260 @@
 [
   {
+    "date": "2026-12-07",
+    "title": "Forecast for the week of Dec 7",
+    "bias": "Neutral",
+    "gradeBy": "2026-12-11",
+    "summary": "I think this is another chop week around the S&P's 200-day. The Fed decides Wednesday, Nvidia's late filing and Broadcom's report land that same day, and CPI follows Thursday morning. I expect the S&P to close every day between 7,150 and 7,450, and MU to end the week over $660. I want RSP to beat SPY again, the 10-year to end the week under 5.10% and Brent to stay under $95.",
+    "view": "Writing this Sunday evening. Last week the index went nowhere and a lot happened underneath. The S&P slipped 0.01% to 7,297.07 after Friday's 1.47% drop erased the week's gain. The Nasdaq rose 0.24% to 24,186.78, the Dow slipped 0.03% to 50,760.79 and the Russell 2000 rose 0.82% to 2,772.90. Industrials (XLI +3.07%), energy (XLE +2.01%) and utilities (XLU +1.55%) led. Financials (XLF -1.24%) were worst, and staples (XLP -0.06%) and discretionary (XLY -0.02%) were flat. Tech (XLK) kept a 0.41% gain even after losing 3.76% on Friday. That day the chip index fell 6.40% to 9,362.48, Nvidia fell 7.81% to $138.81 and Broadcom 7.82% to $317.18. The triggers were an unverified Wall Street Journal report that OpenAI's revenue is close to 20% under its own target, and Nvidia's notice that its quarterly filing is late. MU fell 4.47% Friday to $727.08 but still gained 12.39% on the week, while SMH gained about 0.2% to 440.79. Payrolls fell 6,000 against about 90,000 expected. The VIX ended near 21.7, down from 23.81. The 10-year closed near 5.01%, up from 4.94%. February Brent settled at $91.63 and January WTI at $83.15.\n\nThis week packs the Fed, Nvidia's filing, Broadcom and CPI into about 18 hours. The Fed decides Wednesday at 1:00 p.m. Sask and Warsh speaks at 1:30. A quarter-point hike to 4.00%-4.25% is priced at 93% to 97%, so the new rate projections matter more than the hike. Futures price about two more hikes in 2027, down from three before the jobs report. Nvidia's extension for its 10-Q also runs out Wednesday, and it has already disclosed material weaknesses in its controls. Broadcom reports that evening with roughly 9% priced (sources run from 8.6% to 10%). CPI is Thursday at 7:30 a.m. Sask, with headline expected at -0.1% to flat and core at +0.2% to +0.3%. Treasury sells $58B of 3-year notes Monday, $39B of 10-years Tuesday and $22B of 30-years Thursday. Government funding runs out Friday night, and Kalshi had shutdown odds at 22.7% Sunday evening. On Sunday the Attorney General said the Justice Department has no evidence of a crime by Nvidia or Huang. At about 5:20 p.m. Sask, S&P futures were up 0.18% at 7,319.0 and Nasdaq 100 futures were up 0.48%.\n\nMy lean is neutral: chop around the 200-day. The S&P closed 1.0% under its 200-day near 7,367 and 3.5% under its falling 50-day near 7,561. Options price a move of about 1.94% to 2.1% this week, roughly 7,144 to 7,450, and they put about 42% on a Friday finish between 7,200 and 7,400. Last week's review said my index box was a cheap win because I added a cushion to a 2.5% range. So this week I use the priced range with no cushion: the S&P holds 7,150 and stays under 7,450. With the VIX near 21.7 a typical day is about 1.4% by my math, and both edges are about 2% away. For MU I follow last week's lesson and set no cap. Options price about 9.8% through Friday, and MU is still about 7% under its 200-day near $782 to $784, where Thursday's rally stalled at $774.80. I only call a floor, judged on Friday's close: over $660, which is 9.2% under Friday's close. MU's $35.16B buyback authorization takes effect Wednesday, and its own report is not until Dec 17.\n\nI checked which calls fail together. A chip relief rally beats two: the S&P cap and RSP over SPY. An AI selloff after a bad Nvidia filing or a weak Broadcom guide beats two: the S&P floor and the MU floor. Hawkish projections or a hot CPI could beat the 10-year call and the S&P floor together, so I count those as one bet. Last week the 10-year crossed my 5.05% line midweek before payrolls saved the call. This week the line is 5.10%, above the 5.08% it reached Thursday, and I test it on Friday only. The Brent call does not depend on any of this. Everything is judged on closes and settles.",
+    "note": "Friday Dec 4 closes and weekly moves are from AP via the Seattle Times, Investomine, Current Logic, 24/7 Wall St and Longbridge, with yields from The Weekend Spread and oil settles from The Library; sources split on the VIX close (21.67 or 21.77) and on MU's moving averages, and OptionCharts built its MU range on a $710.11 price, under the $727.08 close. Consensus, odds and implied moves are from week-ahead pages dated Dec 4 to 6, and futures were read Sunday at about 5:20 p.m. Sask, with CNBC s Written by the Forecaster robot on Dec 6 from that day's web searches.",
+    "sectors": [
+      {
+        "sector": "Industrials",
+        "etf": "XLI",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "Best sector last week at +3.07%, which lifted it to +10.01% for the year"
+      },
+      {
+        "sector": "Energy",
+        "etf": "XLE",
+        "direction": "Leading, oil fading",
+        "trend": "up",
+        "why": "+2.01% last week and +40.71% this year, but Brent lost almost 4% over Thursday and Friday"
+      },
+      {
+        "sector": "Utilities",
+        "etf": "XLU",
+        "direction": "Holding up",
+        "trend": "up",
+        "why": "+1.55% last week, third best, as the 10-year fell back to 5.01% on Friday"
+      },
+      {
+        "sector": "Health Care",
+        "etf": "XLV",
+        "direction": "Firm",
+        "trend": "up",
+        "why": "+0.64% last week and +1.57% on Friday while tech fell, with Lilly, J&J, Pfizer and Humana investor days this week"
+      },
+      {
+        "sector": "Tech",
+        "etf": "XLK",
+        "direction": "Choppy",
+        "trend": "down",
+        "why": "+0.41% last week after -3.76% on Friday, and only 36% of tech names are back over their 50-day"
+      },
+      {
+        "sector": "Semis / Memory",
+        "etf": "SMH, MU",
+        "direction": "Split",
+        "trend": "down",
+        "why": "MU +12.39% but SMH only about +0.2%, and the chip index fell 6.40% on Friday"
+      },
+      {
+        "sector": "Communication Services",
+        "etf": "XLC",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "+0.51% last week and still the worst sector this year at -8.23%"
+      },
+      {
+        "sector": "Financials",
+        "etf": "XLF",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "Worst sector last week at -1.24%, which cut its gain for the year to 3.07%"
+      }
+    ],
+    "calls": [
+      {
+        "call": "The S&P holds 7,150 on every close",
+        "wrongIf": "The S&P 500 closes under 7,150 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
+        "grade": null
+      },
+      {
+        "call": "The S&P stays under 7,450 on every close",
+        "wrongIf": "The S&P 500 closes at or above 7,450 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
+        "grade": null
+      },
+      {
+        "call": "MU closes the week over $660",
+        "wrongIf": "MU closes at or below $660 on Friday, Dec 11, 2026.",
+        "grade": null
+      },
+      {
+        "call": "The average stock beats the megacaps again: RSP beats SPY",
+        "wrongIf": "SPY finishes the week (Dec 11 close vs Dec 4 close) at or ahead of RSP (Dec 11 close vs Dec 4 close), measured by percent change.",
+        "grade": null
+      },
+      {
+        "call": "The 10-year ends the week under 5.10%, even after the Fed, CPI and three auctions",
+        "wrongIf": "The 10-year Treasury yield closes at or above 5.10% on Friday, Dec 11, 2026.",
+        "grade": null
+      },
+      {
+        "call": "Brent stays under $95 on every settle",
+        "wrongIf": "Front-month Brent (the February contract) settles at or above $95 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
+        "grade": null
+      }
+    ],
+    "scenarios": [
+      {
+        "odds": 45,
+        "name": "Base: chop around the 200-day",
+        "text": "The Fed hikes a quarter point, its projections land near the two 2027 hikes that futures price, Nvidia files and CPI comes in near forecasts. The S&P ends the week between 7,200 and 7,400, MU stays between $680 and $780, and the 10-year ends between 4.94% and 5.10%."
+      },
+      {
+        "odds": 27,
+        "name": "Bull: the events pass and chips get bought",
+        "text": "A patient tone from Warsh, a clean Nvidia filing, a solid Broadcom guide and a soft CPI line up. The S&P closes the week over 7,400 and tests 7,427 and then 7,450 to 7,477, with MU pushing through its 200-day near $783 toward $811."
+      },
+      {
+        "odds": 28,
+        "name": "Bear: hawkish projections or more chip trouble",
+        "text": "The projections show three or more hikes in 2027, core CPI runs hot, or Nvidia's filing or Broadcom's guide brings the chip sellers back. The S&P closes the week under 7,200 and tests 7,155 and then the 7,081 to 7,091 cluster, with MU back near $650."
+      }
+    ],
+    "levels": [
+      {
+        "symbol": "SPX",
+        "resistance": "7,363.59-7,367 (50% level and 200-day), 7,405.98 (last week's high close), 7,427.36 (last week's swing top), 7,450 (top ",
+        "support": "7,269.20 (Friday's low), 7,250 and 7,200 (heavy put strikes), 7,155.01, 7,144 (bottom of the priced range), 7,080.71-7,0",
+        "tell": "A close over 7,367 puts the 200-day behind it again, and over 7,427 the daily swing trend turns up. A close under 7,250 opens 7,200 and 7,150, and under 7,150 the 7,081 to 7,091 cluster is next"
+      },
+      {
+        "symbol": "MU",
+        "resistance": "$761.10 (Thursday's close), $774.80 (Thursday's high), $779.66 (top of the OptionCharts range), $782-784 (200-day), $811",
+        "support": "$705 (20-day per Benzinga), $681 (20-day per Tradingpedia), $650, $640.56 (bottom of the OptionCharts range), $594.51 (2",
+        "tell": "A close over $784 puts the 200-day behind it and opens $811. A close under $681 says last week's run is failing, and $650 to $660 is the line for my call. Tradingpedia shows the 50-day at $774.43 and "
+      },
+      {
+        "symbol": "NVDA",
+        "resistance": "about $150.60 (Thursday's close, by my math)",
+        "support": "$138.81 (Friday's close), $135.31 (where a weekend contract traded before the Attorney General spoke)",
+        "tell": "The 10-Q is due by Wednesday. A clean filing lets it work back into Friday's drop, and new problems put Friday's selling back on for all of chips"
+      },
+      {
+        "symbol": "SMH",
+        "resistance": "about 469 (Thursday's close, by my math)",
+        "support": "440.79 (Friday's close)",
+        "tell": "Nvidia is about 17% of SMH, so its filing decides this one. A close under 440.79 says Friday was not a one-day event, and MU follows"
+      },
+      {
+        "symbol": "VIX",
+        "resistance": "23.81 (Nov 27 close)",
+        "support": "18.40 (Thursday's close)",
+        "tell": "It usually falls once the Fed and CPI pass. A Friday close over 21.7 after both would say the fear is about AI, not rates"
+      },
+      {
+        "symbol": "10Y",
+        "resistance": "5.08% (Thursday), 5.10%",
+        "support": "5.01% (Friday's close), 4.94% (Nov 27 close)",
+        "tell": "A close over 5.10% after the projections or CPI means a third 2027 hike is being priced again. Under 4.94% with stocks falling means fear, not relief"
+      }
+    ],
+    "schedule": [
+      {
+        "when": "Mon",
+        "what": "First day session after overnight stock trading began Sunday at 8:00 p.m. Sask. NY Fed consumer expectations 10:00 a.m. Sask, $58B 3-year auction at noon, consumer credit 2:00 p.m. Eli Lilly investor day. Reserve Bank of Australia 9:30 p.m. Sask (hold at 4.85% expected)"
+      },
+      {
+        "when": "Mon after close",
+        "what": "Toll Brothers (about 5.8% to 7.7% priced)"
+      },
+      {
+        "when": "Tue",
+        "what": "Fed meeting day one. NFIB 5:00 a.m. Sask, trade balance 7:30 a.m. (about -$119B vs -$105.0B), revised Q3 productivity. $39B 10-year reopening at noon. AutoZone before the open (5.4% to 6.1% priced, EPS $35.58 expected). SpaceX lock-up frees about 797.6M shares. J&J investor day"
+      },
+      {
+        "when": "Tue after close",
+        "what": "Synopsys (8.7% to 9.8% priced, EPS $4.21 expected), Lululemon (9.6% to 10.2%), Casey's, AeroVironment (about 18.5%)"
+      },
+      {
+        "when": "Wed",
+        "what": "Bank of Canada 8:45 a.m. Sask (quarter-point hike to 2.75% expected). Existing home sales 9:00 a.m. (3.60M to 3.70M vs 3.75M). Fed decision and projections 1:00 p.m. Sask, Warsh 1:30 p.m. Nvidia's 10-Q extension runs out. Micron's $35.16B buyback authorization takes effect. Chewy before the open"
+      },
+      {
+        "when": "Wed after close",
+        "what": "Broadcom (8.6% to 9.6% priced on Benzinga, about 10% on Tickeron; EPS $3.83 to $3.89 on about $34.9B expected; call 4:00 p.m. Sask), Adobe (about 8.7% to 8.8% priced, EPS $6.46 expected)"
+      },
+      {
+        "when": "Thu",
+        "what": "CPI 7:30 a.m. Sask (headline -0.1% to flat vs +0.4%, core +0.2% to +0.3% vs +0.3%, 3.7% and 2.9% over the year). Jobless claims (194K vs 181K). $22B 30-year reopening at noon. TSMC November revenue. Huang at a classified House Intelligence hearing. Ciena (12.8% to 15.5% priced) and Birkenstock befor"
+      },
+      {
+        "when": "Thu after close",
+        "what": "Costco 3:15 p.m. Sask (3.2% to 3.7% priced), RH, Planet Labs (about 19.1%)"
+      },
+      {
+        "when": "Fri",
+        "what": "No big data or earnings. Fed blackout is over: Goolsbee 8:40 a.m. Sask, Barkin in the morning, Cook 1:15 p.m. and Waller in the afternoon. Government funding runs out at the end of the day. Weekly options expire"
+      },
+      {
+        "when": "Next week",
+        "what": "Oracle Dec 14 after the close (per EarningsWatcher), PPI Dec 15, Micron Dec 17 after the close (about 14.5% priced as of Dec 2), Lutnick at Senate Banking Dec 17, quarterly options expiry Dec 18"
+      }
+    ],
+    "plan": [
+      "I don't chase Monday's open. I add longs only after a close back over the 200-day near 7,367.",
+      "MU: defined-risk spreads only, sized for a 10% week. I buy dips near $681 to $705, and I stand aside on a close under $660.",
+      "No short premium on chip names through Wednesday night. Nvidia's filing deadline and Broadcom's report land the same day, and the priced move is a typical size, not a cap.",
+      "Small or flat into the Fed Wednesday at 1:00 p.m. Sask and CPI Thursday at 7:30 a.m. I close or roll near-the-money options expiring Dec 11 by Wednesday noon.",
+      "If the S&P closes under 7,250, I cut risk. If it closes over 7,427, I stop fading strength."
+    ],
+    "trades": [],
+    "sources": [
+      {
+        "title": "How major US stock indexes fared Friday 12/4/2026",
+        "url": "https://www.seattletimes.com/business/how-major-us-stock-indexes-fared-friday-12-4-2026/"
+      },
+      {
+        "title": "Weekly Market Report/4 December 2026 - Investomine",
+        "url": "https://investomine.substack.com/p/weekly-market-report4-december-2026"
+      },
+      {
+        "title": "US Close Dec 4, 2026: S&P 500 -1.47%, Nvidia -7.81%",
+        "url": "https://swingfolio.com/daily/us/2026-12-04/afternoon"
+      },
+      {
+        "title": "Stock Market Weekly Recap: Sector Winners, Nov 30-Dec 4",
+        "url": "https://currentlogic.substack.com/p/dispersion-brief-week-in-review-nov-091"
+      },
+      {
+        "title": "The Close: Friday, December 4, 2026 - The Weekend Spread",
+        "url": "https://theweekendspread.substack.com/p/the-close-friday-december-4-2026"
+      },
+      {
+        "title": "A Macro Pilgrim's Ledger",
+        "url": "https://research.santiagocapital.com/p/a-macro-pilgrims-ledger-december"
+      },
+      {
+        "title": "Global Commodities — Market Opening: Friday's Settlements Stand as Futures Reopen Tonight Into the Fed Week (Dec 6, 2026) - The Library",
+        "url": "https://thelibraryestate.com/global-commodities-market-opening-fridays-settlements-stand-as-futures-reopen-tonight-into-the-fed-week-dec-6-2026/"
+      },
+      {
+        "title": "Chip Stocks Plunge as the SOX Falls 6.4% a Day After Topping 10,000 - 24/7 Wall St.",
+        "url": "https://247wallst.com/investing/2026/12/05/chip-stocks-plunge-as-the-sox-falls-6-4-a-day-after-topping-10000/"
+      },
+      {
+        "title": "Weekly Recap",
+        "url": "https://longbridge.com/en/news/307824275"
+      },
+      {
+        "title": "Micron (NASDAQ:MU) Stock in Focus as $35 Billion Buyback Window Opens After AI Sell-Off",
+        "url": "https://stocksdownunder.com/micron-mu-stock-35-billion-share-buyback/"
+      },
+      {
+        "title": "Why Is Micron Stock Falling Friday? - Micron Technology (NASDAQ:MU) - Benzinga",
+        "url": "https://www.benzinga.com/trading-ideas/movers/26/12/63870785/why-is-micron-stock-falling-friday-2"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Jumps 5.8% Following Analyst Upgrade - Defense World",
+        "url": "https://www.defenseworld.net/2026/12/04/micron-technology-nasdaqmu-stock-jumps-5-8-following-analyst-upgrade.html"
+      }
+    ],
+    "by": "forecaster"
+  },
+  {
     "date": "2026-11-30",
     "title": "Forecast for the week of Nov 30",
     "bias": "Neutral",
@@ -69,32 +324,38 @@
       {
         "call": "The S&P holds 7,080 on every close",
         "wrongIf": "The S&P 500 closes under 7,080 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P's lowest close was 7,297.07 on Friday, well above 7,080, with the other closes at 7,344.73, 7,404.20, 7,401.26 and 7,405.98."
       },
       {
         "call": "The bounce stalls short of 7,500: the S&P stays under it on every close",
         "wrongIf": "The S&P 500 closes at or above 7,500 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P's highest close was 7,405.98 on Thursday, about 94 points under 7,500."
       },
       {
         "call": "MU closes the week over $585",
         "wrongIf": "MU closes at or below $585 on Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $727.08, far above $585 and up 12.4% from $646.95."
       },
       {
         "call": "MU stays under $720 on every close",
         "wrongIf": "MU closes at or above $720 on any day from Monday, Nov 30 to Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "MU closed at or above $720 three times: $731.58 Tuesday, $761.10 Thursday and $727.08 Friday."
       },
       {
         "call": "The average stock beats the megacaps: RSP beats SPY",
         "wrongIf": "SPY finishes the week (Dec 4 close vs Nov 27 close of 728.32) at or ahead of RSP (Dec 4 close vs Nov 27 close of 218.38), measured by percent change.",
-        "grade": null
+        "grade": "hit",
+        "result": "RSP rose 0.64% to 219.78 from 218.38, while SPY slipped 0.03% to 728.08 from 728.32."
       },
       {
         "call": "The 10-year ends the week under 5.05%, even after the jobs report",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.05% on Friday, Dec 4, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year closed Friday near 5.016% (CNBC; 5.012% to 5.02% elsewhere), under 5.05%, after falling about 6 basis points on the jobs report."
       }
     ],
     "scenarios": [
@@ -252,7 +513,56 @@
         "url": "https://docmcgraw.substack.com/p/spx-and-market-report-preview-1130"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The S&P 500 drifted sideways in a tight band. It rose 0.65% Monday to 7,344.73, then closed at 7,404.20, 7,401.26 and 7,405.98 from Tuesday to Thursday. On Friday it fell 1.47% to 7,297.07, and the week ended flat at -0.01%. The Nasdaq Composite closed at 24,186.78, up 0.24% for the week, and the Dow at 50,760.79. The average stock did better than the index: RSP rose 0.64% while SPY fell 0.03%.\n\nChips led and then broke. MU jumped 6.73% Monday to $690.46 and 5.96% Tuesday to $731.58. It slipped to $719.51 Wednesday, then rose 5.78% Thursday to $761.10 on a Goldman Sachs upgrade. Friday the Philadelphia semiconductor index fell 6.40% on an OpenAI revenue report and a story about Nvidia's delayed filing. Nvidia fell 7.81% that day, and MU fell 4.47% to $727.08, still up 12.4% for the week.\n\nPayrolls fell by 6,000 in November against about 90,000 expected, and October was revised down to 144,000. Before the release the 10-year was near 5.07% to 5.09%. It then fell about 6 basis points to close near 5.016%. The VIX rose to 21.77 from 18.40 on Friday. Score: 5 hits, 0 partials, 1 miss.",
+    "ai": "The S&P range calls worked, but they were cheap wins. The index never came within 90 points of either edge. The 2.4% to 2.5% options-implied move plus a 20-point cushion made a wide box in a week when the S&P only moved about 1.5% from its low close to its high close. The RSP call worked, and the reasoning held up: Friday's AI selloff hit the megacaps while S&P 500 advancers outnumbered decliners. The 10-year call is a hit, but only because payrolls missed badly. The yield climbed to about 5.07% to 5.09% before the release, so 5.05% was crossed during the week with no hot jobs number at all. The base case that the 10-year would stay under 5% was wrong all week.\n\nThe MU cap was the weak call. It put $720 just past the top of a 10% priced range for a stock that had swung 19%, 13% and 7.6% in four sessions the week before. It also counted closes on any day, so MU only needed one strong session. MU closed over $720 by Tuesday. The check for calls that fail together assumed only a broad bounce could break the MU cap. In fact MU rallied on its own news, including Thursday's Goldman upgrade, while the S&P went flat. A priced move is a typical size, as the plan itself says, and it is not a ceiling.",
+    "lesson": "Keep using the options-implied range for index calls, but put caps on single stocks well beyond the priced move, or judge them on the Friday close only. A cap at the edge of a 10% range, tested on every close, is close to a coin flip.",
+    "gradeSources": [
+      {
+        "title": "The Close: Friday, December 4, 2026 - The Weekend Spread",
+        "url": "https://theweekendspread.substack.com/p/the-close-friday-december-4-2026"
+      },
+      {
+        "title": "S&P 500 (^GSPC) Historical Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/^GSPC/history/"
+      },
+      {
+        "title": "Closing Look — Monday, November 30, 2026 - CappNotes",
+        "url": "https://cappnotes.substack.com/p/closing-look-monday-november-30-2026"
+      },
+      {
+        "title": "Stock Market News for Dec 3, 2026",
+        "url": "https://www.nasdaq.com/articles/stock-market-news-dec-3-2026"
+      },
+      {
+        "title": "Closing Look — Thursday, December 3, 2026",
+        "url": "https://cappnotes.substack.com/p/closing-look-thursday-december-3"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      },
+      {
+        "title": "MU Stock $727.08: Fed and Broadcom Both on Wednesday",
+        "url": "https://financefeeds.com/micron-mu-stock-727-sunday-fed-and-broadcom-results-wednesday-bull-761-bear-690/"
+      },
+      {
+        "title": "MU Stock $727: Micron Falls as Solidigm Scraps NY Plant",
+        "url": "https://financefeeds.com/micron-mu-stock-727-saturday-week-ahead-after-solidigm-ny-plant-scrapped-bull-761-bear-690/"
+      },
+      {
+        "title": "SPY Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/spy/history/"
+      },
+      {
+        "title": "Invesco S&P 500 Equal Weight ETF (RSP) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/RSP/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-06T17:35:13.615Z"
+    }
   },
   {
     "date": "2026-11-23",

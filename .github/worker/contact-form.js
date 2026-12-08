@@ -1,6 +1,9 @@
 // Contact form Worker: takes a message from the site's contact form
 // (contact.html, "Say hello" in every footer) and emails it to Kelbo with
-// Cloudflare Email Routing. No outside form service.
+// Cloudflare Email Routing. No outside form service. It also takes player
+// feedback from the Feedback form inside On the Record (Kelbo, 5 Dec 2026),
+// with the same checks; those emails say they came from the game. And the
+// project form on work.html (8 Dec 2026), whose emails say "Project enquiry".
 //
 // This copy is the reference. The live one is the contact-form Worker in
 // Cloudflare (Workers & Pages > contact-form), served at
@@ -29,7 +32,19 @@
 
 import { DurableObject } from "cloudflare:workers";
 
-const SITES = ["https://longlight.games"];
+// The pages allowed to send, and how each one's emails are labelled. The
+// Turnstile pass must come from the same address (passedCheck, below).
+const SITES = ["https://longlight.games", "https://ontherecord.longlight.games"];
+const FROM_PAGE = {
+  "https://longlight.games": { subject: "longlight.games", line: "Sent from the contact form on longlight.games" },
+  "https://ontherecord.longlight.games": { subject: "On the Record feedback", line: "Sent from the Feedback form in On the Record" },
+};
+// The project form on longlight.games/work.html (Work with Longlight, Kelbo,
+// 8 Dec 2026) sends kind=work. Its emails get their own subject so paid work
+// stands out in the inbox. The page folds the organization, project type,
+// budget and timeline into the top of the message, so they arrive below the
+// marker with everything else the visitor typed.
+const WORK_FORM = { subject: "Project enquiry", line: "Sent from the Work with Longlight form on longlight.games" };
 const LIMITS = { name: 100, email: 200, message: 5000 };
 // The biggest upload the Worker will read. A full-length message in any
 // language fits: 5,000 Chinese or Japanese characters come to about 45 KB in
@@ -117,7 +132,7 @@ export default {
 
     // Turnstile: ask Cloudflare whether this visitor passed the check. A
     // script can fake the Origin header, but it can't fake a pass.
-    if (!(await passedCheck(form.get("cf-turnstile-response"), request, env))) {
+    if (!(await passedCheck(form.get("cf-turnstile-response"), request, env, new URL(origin).hostname))) {
       return refuse("turnstile", "Please tick the “I'm human” check above Send, then try again.", 403);
     }
 
@@ -138,18 +153,24 @@ export default {
       return refuse("daily cap", "The form has had a lot of messages today. Please try again tomorrow.", 429);
     }
 
+    // Which form it came from: the project form (only on longlight.games),
+    // or the page's usual label. The words come from this file, never the visitor.
+    const label = origin === "https://longlight.games" && field("kind") === "work" ? WORK_FORM : FROM_PAGE[origin];
+
     try {
       await env.EMAIL.send({
         from: { email: "form@longlight.games", name: "Longlight contact form" },
         to: env.TO,
         ...(emailOk ? { replyTo: { email, name } } : {}),
-        subject: `New message from ${name} (longlight.games)`,
+        subject: label === WORK_FORM ? `${WORK_FORM.subject} from ${name}` : `New message from ${name} (${label.subject})`,
         // The sender's details go first, above the marker, so nothing typed
         // into the message can pass itself off as them.
-        text: `From: ${name}\nEmail: ${email || "(none left)"}\nSent from the contact form on longlight.games\n\n----- Message -----\n${message}`,
+        text: `From: ${name}\nEmail: ${email || "(none left)"}\n${label.line}\n\n----- Message -----\n${message}`,
       });
     } catch (err) {
-      console.error("Send failed:", err && err.message);
+      // Only the kind of error: the mail service's own words can hold the
+      // address the mail was going to, and logs are kept.
+      console.error("Send failed:", (err && err.name) || "error");
       // Nothing was emailed, so this message shouldn't use up one of the
       // day's places: a mail hiccup must not close the form until midnight.
       await giveSlotBack(env, day);
@@ -246,8 +267,9 @@ export class SendCounter extends DurableObject {
 }
 
 // True when Cloudflare confirms the Turnstile pass is real, fresh and for
-// this site. No secret set, or Cloudflare unreachable: refuse (fail closed).
-async function passedCheck(token, request, env) {
+// the page that sent the message (`host`, from its Origin). No secret set,
+// or Cloudflare unreachable: refuse (fail closed).
+async function passedCheck(token, request, env, host) {
   if (!token || !env.TURNSTILE_SECRET) return false;
   const body = new FormData();
   body.append("secret", env.TURNSTILE_SECRET);
@@ -257,7 +279,7 @@ async function passedCheck(token, request, env) {
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
     const out = await res.json();
-    return out.success === true && out.hostname === "longlight.games";
+    return out.success === true && out.hostname === host;
   } catch {
     return false;
   }

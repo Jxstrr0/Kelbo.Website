@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Longlight Interactive</title>
   <meta name="description" content="Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.">
@@ -20,7 +20,7 @@
   <meta property="og:title" content="Longlight Interactive">
   <meta property="og:description" content="Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.">
   <meta property="og:url" content="https://longlight.games/">
-  <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=22">
+  <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=23">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Longlight Interactive sun over a purple horizon, beside screenshots of four of its games.">
@@ -92,7 +92,7 @@
         <ul class="nav">
           <li><a href="games.html">Games</a></li>
           <li><a href="trading.html">Trading</a></li>
-          <li><a href="projects.html">All</a></li>
+          <li><a href="other.html">Other</a></li>
           <li><a href="about.html">About</a></li>
         </ul>
       </nav>
@@ -229,10 +229,29 @@
             <span class="spotlight__title" data-spotlight-title></span>
             <span class="spotlight__version" data-spotlight-version></span>
             <span class="spotlight__latest" data-spotlight-latest></span>
+            <span class="visually-hidden">. About this game</span>
           </span>
         </a>
         <a class="button button--play spotlight__play" data-spotlight-link href="games.html">Play</a>
       </article>
+
+      <!-- The pick: a small card beside the spotlight (under it on a phone)
+           for the first listed game with a "pick" label in projects.json
+           (Kelbo's "GF's pick"). main.js fills it in (setUpPick); it stays
+           hidden while that game is hidden, and shows by itself once it's
+           listed. -->
+      <aside class="pick" data-pick aria-label="A pick" hidden>
+        <a class="pick__main" data-pick-page href="games.html">
+          <span class="pick__cover" data-pick-cover></span>
+          <span class="pick__body">
+            <span class="pick__chip" data-pick-chip></span>
+            <span class="pick__title" data-pick-title></span>
+            <span class="pick__line" data-pick-line></span>
+            <span class="visually-hidden">. About this game</span>
+          </span>
+        </a>
+        <a class="button button--ghost pick__play" data-pick-link href="games.html">Play</a>
+      </aside>
     </div>
 
     <!-- 2. Games: a grid of every game in projects.json, in its order
@@ -295,6 +314,26 @@
         </a>
       </div>
     </section>
+
+    <!-- 4. Support Longlight (Kelbo, 7 Dec 2026): one quiet card at the foot
+         of the page, the same card as on the Other page. It links to
+         support.html, never straight to a payment page (the Site check
+         only allows the payment link there). No pop-ups, no nagging. -->
+    <section class="section wrap" aria-labelledby="home-support-heading">
+      <div class="other-support">
+        <div class="other-support__words">
+          <h2 id="home-support-heading">Enjoying the games?</h2>
+          <p>
+            Every Longlight game is free, with no ads. If one has given you
+            a good break, you can leave a tip to help keep the lights on.
+          </p>
+        </div>
+        <p class="other-support__action">
+          <a class="button button--send" href="support.html">Support Longlight</a>
+          <span class="other-support__note">Any amount from C$2, paid through Stripe.</span>
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -323,8 +362,8 @@
           <use class="logo__sub" href="#ll-sub"/>
         </svg>
       </a>
-      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.
-        <a href="contact.html">Say hello</a> &middot; <a href="about.html">About Kelbo</a> &middot; <a href="whats-new.html">What's new</a> &middot; <a href="devlog.html">Devlog</a> &middot; <a href="gallery.html">Gallery</a> &middot; <a href="passport.html">Passport</a> &middot; <a href="press.html">Press kit</a></p>
+      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
+        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a></p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

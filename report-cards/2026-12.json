@@ -1,0 +1,359 @@
+{
+  "2026-12-07": {
+    "date": "2026-12-07",
+    "time": "2026-12-07T22:46:35.192Z",
+    "summary": "The gap-down call hit with a −6.18% open inside the called range, first support was lost at the open, the lower support zone held after a dip to 653.88, and no resistance was tested.",
+    "gap": {
+      "call": "Gap down about 4.9%, range −7.4% to −2.4% ($673–$710)",
+      "result": "MU opened at 682.13, down 6.18% from 727.08, inside the range but about 1.3 points weaker than the centre.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 727.08,
+      "open": 682.13,
+      "high": 682.13,
+      "low": 653.88,
+      "close": 678.12,
+      "open_pct": -6.18,
+      "close_pct": -6.73
+    },
+    "levels": [
+      {
+        "level": "First support $686.64–$690.46 (Tuesday's low and last Monday's close)",
+        "result": "MU gapped below it at the open, peaked at 682.13 (0.66% under the band) and closed below it at 678.12.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next support $669.84–$674.75 (last Monday's low and open)",
+        "result": "Price fell through to 653.88, about 2.4% under the zone, then closed back above it at 678.12.",
+        "grade": "held"
+      },
+      {
+        "level": "First resistance $701.95–$705.61 (4:11–5:48 ET prints, last Monday's high, Friday's low)",
+        "result": "The day's high of 682.13 stayed about 2.8% below the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next resistance $710.10–$712.92 (Friday's after-hours print and Wednesday's low)",
+        "result": "The day's high of 682.13 stayed about 3.9% below the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far reference $727.08 (Friday's close)",
+        "result": "The day's high of 682.13 stayed about 6.2% below it, so the gap did not fill.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. - MU - Stock Historical Data & Price",
+        "url": "https://stoculator.com/stock/MU/historical"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Shares Gap Down - Should You Sell?",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-gap-down-should-you-sell-2026-12-07/"
+      },
+      {
+        "title": "Here's Why Micron Stock Fell Today",
+        "url": "https://www.fool.com/investing/2026/12/07/here-is-why-micron-stock-fell-today/"
+      },
+      {
+        "title": "Micron Shares Fall 6.7% as Bernstein Cuts Rating on Memory Peak Warnings : Finance : JKN",
+        "url": "https://news.jkn.co.kr/editions/english/post/1150389"
+      },
+      {
+        "title": "Chip Stocks Fall as Nvidia Slips on Delayed 10-Q — Chip Dispatch",
+        "url": "https://chipdispatch.com/articles/chip-stocks-fall-4-as-nvidia-slides-5-7-on-delayed-10-q"
+      }
+    ]
+  },
+  "2026-12-04": {
+    "date": "2026-12-04",
+    "time": "2026-12-04T22:47:52.125Z",
+    "summary": "The gap call was right on direction and range, though the open was about 1.6 points below the −3.9% centre, and all four tested levels held on a 727.08 close.",
+    "gap": {
+      "call": "Down about 3.9%, range −7.4% to −0.4%",
+      "result": "MU opened at 719.50, down 5.47% from the 761.10 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 761.1,
+      "open": 719.5,
+      "high": 743.43,
+      "low": 705.61,
+      "close": 727.08,
+      "open_pct": -5.47,
+      "close_pct": -4.47
+    },
+    "levels": [
+      {
+        "level": "First resistance $736.01–$738.30 (Thursday's low, Thursday's open and Tuesday's high)",
+        "result": "The 743.43 high poked about 0.7% above the band, but the 727.08 close was back below it.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $759.72–$761.10 (Wednesday's high and Thursday's close)",
+        "result": "The 743.43 high stayed about 2% short of the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Resistance $774.80–$776.76 (Thursday's high and the after-hours print)",
+        "result": "The 743.43 high was about 4% below the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "First support $719.48–$719.51 (Wednesday's close and the lowest morning print)",
+        "result": "MU opened on it at 719.50, dipped about 1.9% under to 705.61, and closed back above at 727.08.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support $712.92 (Wednesday's low)",
+        "result": "The 705.61 low poked about 1% under it, but the 727.08 close was well above.",
+        "grade": "held"
+      },
+      {
+        "level": "Support $703.50–$707.58 (Monday's high and Tuesday's open)",
+        "result": "The 705.61 low landed inside the band and the 727.08 close was well above it.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Check out Micron Technology, Inc.'s stock price (MU) in real time",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "MU Stock Price (XNAS) & Analyst Rating",
+        "url": "https://www.morningstar.com/stocks/xnas/mu/quote"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://ca.finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Price Down 4.5% - Should You Sell?",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-stock-price-down-45-should-you-sell-2026-12-04/"
+      }
+    ]
+  },
+  "2026-12-03": {
+    "date": "2026-12-03",
+    "time": "2026-12-03T22:48:36.734Z",
+    "summary": "The gap call was a hit (MU opened up 2.64%, inside the brief's range), but MU closed at 761.10, above both resistance levels, and never came near any support.",
+    "gap": {
+      "call": "Gap up about 1.7%, range −0.8% to +4.2% ($714–$750)",
+      "result": "MU opened at 738.47, up 2.64% from the 719.51 previous close (Yahoo shows 738.29, up 2.61%).",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 719.51,
+      "open": 738.47,
+      "high": 774.8,
+      "low": 736.01,
+      "close": 761.1,
+      "open_pct": 2.64,
+      "close_pct": 5.78
+    },
+    "levels": [
+      {
+        "level": "First resistance $731.58–$738.30 (Tuesday's close and Tuesday's high)",
+        "result": "MU opened just above the zone, dipped into it at the 736.01 low, then closed at 761.10, well above it.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next resistance $759.72 (Wednesday's high)",
+        "result": "MU ran to 774.80 and closed at 761.10, which is 1.38 above the level.",
+        "grade": "broke"
+      },
+      {
+        "level": "First support $712.92–$719.51 (Wednesday's low, open and close)",
+        "result": "The day's low of 736.01 stayed about 2.3% above the top of the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next support $703.50–$707.58 (Monday's high and Tuesday's open)",
+        "result": "The day's low of 736.01 stayed about 4% above the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Support $686.64–$690.46 (Tuesday's low and Monday's close)",
+        "result": "The day's low of 736.01 stayed about 6.6% above the zone.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Historical Prices & Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/history/"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Historical Price Data, Closing Price",
+        "url": "https://seekingalpha.com/symbol/MU/historical-price-quotes"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Shares Climb 5.8% on Analyst Upgrade",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-climb-58-on-analyst-upgrade-2026-12-03/"
+      },
+      {
+        "title": "Big Gainer Alert: Trading today’s 7.1% move in MICRON TECHNOLOGY $MU",
+        "url": "https://ideas.quantcha.com/2026/12/03/big-gainer-alert-trading-todays-7-1-move-in-micron-technology-mu/"
+      }
+    ]
+  },
+  "2026-12-02": {
+    "date": "2026-12-02",
+    "time": "2026-12-02T22:46:39.338Z",
+    "summary": "The gap-down call was a hit (−2.46% against a −0.4% to −5.4% range), both resistance zones held on a closing basis after a spike to 759.72, and neither support zone was tested.",
+    "gap": {
+      "call": "Down about 0.4% to 5.4%, centred near −2.90%",
+      "result": "MU opened at 713.55, a gap of −2.46% from the 731.58 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 731.58,
+      "open": 713.55,
+      "high": 759.72,
+      "low": 712.93,
+      "close": 719.51,
+      "open_pct": -2.46,
+      "close_pct": -1.65
+    },
+    "levels": [
+      {
+        "level": "First support $703.50–$707.58 (Monday's high and Tuesday's open)",
+        "result": "The day's low of 712.93 stayed about 0.76% above the top of the zone, so it was never tested.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next support $686.64–$690.46 (Tuesday's low and Monday's close)",
+        "result": "The day's low of 712.93 was more than 3% above this zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $712.42–$720.69 (the Nov 17 close and the Nov 23 high)",
+        "result": "MU traded far through the zone to 759.72 but closed at 719.51, back inside it and below its 720.69 top.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $731.58–$738.30 (Tuesday's close, the gap-fill level, and Tuesday's high)",
+        "result": "MU filled the gap and ran about 2.9% past the top of the zone to 759.72, then closed well below it at 719.51.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology Inc (MU) Stock Price & News - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ?window=1M"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Check out Micron Technology, Inc.'s stock price (MU) in real time",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "Micron Stock Price Forecast. Should You Buy MU?",
+        "url": "https://stockinvest.us/stock/MU"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      }
+    ]
+  },
+  "2026-12-01": {
+    "date": "2026-12-01",
+    "time": "2026-12-01T22:47:04.889Z",
+    "summary": "The gap call hit (+2.48% against a 0.5% to 5.5% range) and the supports held after a dip to 686.64, but the first resistance broke as MU closed at 731.58.",
+    "gap": {
+      "call": "Up about 0.5% to 5.5%",
+      "result": "MU opened at 707.58, up 2.48% from the 690.46 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 690.46,
+      "open": 707.58,
+      "high": 738.3,
+      "low": 686.64,
+      "close": 731.58,
+      "open_pct": 2.48,
+      "close_pct": 5.96
+    },
+    "levels": [
+      {
+        "level": "Pivot $703.50–$707.70 (Monday's high and the Nov 23 close)",
+        "result": "Treated as support; price fell 2.4% under it to 686.64, then closed well above at 731.58.",
+        "grade": "held"
+      },
+      {
+        "level": "First resistance $712.42–$720.69 (Nov 17 close and Nov 23 high)",
+        "result": "Price ran through the zone and closed at 731.58, about 1.5% above its top.",
+        "grade": "broke"
+      },
+      {
+        "level": "Weak marker $739.51 (Nov 17 overnight print)",
+        "result": "The 738.30 high stopped 0.16% short of it and MU closed below.",
+        "grade": "held"
+      },
+      {
+        "level": "First support $687.33–$690.72 (gap-fill zone)",
+        "result": "The 686.64 low poked 0.1% under the zone before MU closed far above it.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support $669.84–$674.97 (Monday's low and open)",
+        "result": "The day's low of 686.64 stayed about 1.7% above the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Deeper support $646.95–$654.44 (Friday's close and high)",
+        "result": "Price never came near it.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "MU: Micron Technology, Inc. - Stock Price, Quote and News - CNBC",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Shares Climb 6% - Time to Buy?",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-shares-climb-6-time-to-buy-2026-12-01/"
+      },
+      {
+        "title": "MU - Micron Technology Inc Stock Price and Quote",
+        "url": "https://finviz.com/stock?t=MU"
+      }
+    ]
+  }
+}

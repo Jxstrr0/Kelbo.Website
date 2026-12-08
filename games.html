@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-yfI1vJawzSMngPDeZj1QX3aa793BanIkz4n/cme5O0g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Games · Longlight Interactive</title>
   <meta name="description" content="Browser games from Longlight Interactive. Play them on your phone or computer, or look at the code.">
@@ -20,7 +20,7 @@
   <meta property="og:title" content="Games · Longlight Interactive">
   <meta property="og:description" content="Browser games from Longlight Interactive. Play them on your phone or computer, or look at the code.">
   <meta property="og:url" content="https://longlight.games/games.html">
-  <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=22">
+  <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=23">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Longlight Interactive sun over a purple horizon, beside screenshots of four of its games.">
@@ -88,7 +88,7 @@
         <ul class="nav">
           <li><a href="games.html" aria-current="page">Games</a></li>
           <li><a href="trading.html">Trading</a></li>
-          <li><a href="projects.html">All</a></li>
+          <li><a href="other.html">Other</a></li>
           <li><a href="about.html">About</a></li>
         </ul>
       </nav>
@@ -102,7 +102,7 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" class="page-wide">
     <section class="page-head">
       <div class="wrap">
         <!-- The studio name. It also shows in the games' own credits. -->
@@ -110,8 +110,8 @@
         <h1>Games</h1>
         <p class="page-head__line">
           Every Longlight game runs in your browser, on your phone or a
-          computer. Tap Play it to try one, or See the code to look at how
-          it's built.
+          computer. Tap Play to start one, or tap a game's name to read
+          about it and see how it's built.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -133,15 +133,17 @@
 
     <section class="section wrap" aria-labelledby="games-heading">
       <h2 id="games-heading" class="visually-hidden">All games</h2>
-      <!-- main.js fills this with every project in projects.json whose
-           "category" matches data-category below. To add one, add it there. -->
-      <ul class="project-list" data-projects="category" data-category="Game">
-        <li class="project-list__note is-loading">Loading games&hellip;</li>
-      </ul>
+      <!-- main.js (setUpShelf) fills this with every game in projects.json,
+           one short row each, in groups by status: Ready to play, Still
+           being polished, Early builds. To add a game, add it there. -->
+      <div class="shelf" data-projects="shelf">
+        <p class="project-list__note is-loading">Loading games&hellip;</p>
+      </div>
       <noscript>
         <p>Turn on JavaScript to see the games, or <a href="projects.json">view the raw project list</a>.</p>
       </noscript>
       <p class="games-more"><a href="gallery.html">See the art from the games &rarr;</a></p>
+      <p class="games-more games-more--quiet">Longlight Supporters: early builds are on <a href="workbench.html">the Workbench &rarr;</a></p>
     </section>
   </main>
 
@@ -171,8 +173,8 @@
           <use class="logo__sub" href="#ll-sub"/>
         </svg>
       </a>
-      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.
-        <a href="contact.html">Say hello</a> &middot; <a href="about.html">About Kelbo</a> &middot; <a href="whats-new.html">What's new</a> &middot; <a href="devlog.html">Devlog</a> &middot; <a href="gallery.html">Gallery</a> &middot; <a href="passport.html">Passport</a> &middot; <a href="press.html">Press kit</a></p>
+      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
+        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a></p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

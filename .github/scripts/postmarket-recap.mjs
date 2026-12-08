@@ -9,7 +9,7 @@
 // Needs ANTHROPIC_API_KEY in the environment.
 
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
-import { costNote, noTags, seenSources } from "./claude.mjs";
+import { costNote, noTags, seenSources, noMarkup, PAGE_TOKENS } from "./claude.mjs";
 import { marketHolidays } from "./market-days.mjs";
 
 const MODEL = "claude-fable-5-2"; // the same model as the brief (Opus 5.5 until Nov 24, 2026; Sonnet 5.5 before that)
@@ -134,7 +134,8 @@ When you are done, output the line ${MARKER} and then one JSON object, with noth
 
 const tools = [
   { type: "web_search_20260209", name: "web_search", max_uses: MAX_SEARCHES },
-  { type: "web_fetch_20260209", name: "web_fetch", max_uses: MAX_FETCHES },
+  // PAGE_TOKENS (claude.mjs): the most of one page it reads, so a huge page can't run up the bill.
+  { type: "web_fetch_20260209", name: "web_fetch", max_uses: MAX_FETCHES, max_content_tokens: PAGE_TOKENS },
 ];
 
 // withTools = false sends the request with search and page reads off.
@@ -303,10 +304,10 @@ function gradeTicker(name, rawGap, rawLevels, day) {
     // A gap can't be graded without both prices, whatever the model said.
     grade: day.open_pct === null ? "unknown" : checkedGap ?? modelGap,
   };
-  const levels = (Array.isArray(rawLevels) ? rawLevels : []).slice(0, 8).map((l) => {
+  const levels = (Array.isArray(rawLevels) ? rawLevels : []).slice(0, 8).map((l, n) => {
     const said = oneOf(l?.grade, ["held", "broke", "untested"]);
     const checked = levelGrade(l?.kind, l?.low, l?.high, day);
-    if (checked && checked !== said) console.warn(`${name} ${text(l?.level, 60)}: Claude said ${said}, the arithmetic says ${checked}. Using ${checked}.`);
+    if (checked && checked !== said) console.warn(`${name} level ${n + 1}: Claude said ${said}, the arithmetic says ${checked}. Using ${checked}.`);
     // Without the day's high, low and close no level can be graded.
     const grade = !day.high || !day.low || !day.close ? "unknown" : checked ?? said;
     return { level: text(l?.level, 120), result: text(l?.result), grade };
@@ -328,7 +329,8 @@ if (hasSox && raw.sox && typeof raw.sox === "object") {
 // with the page's own title (see "SOURCES A ROBOT MAY PUBLISH" in claude.mjs).
 const sources = seenSources(allBlocks, raw.sources, 6);
 
-const card = {
+// noMarkup (claude.mjs): every piece of text in the card loses any markup.
+const card = noMarkup({
   date: isoDate,
   time: new Date().toISOString(),
   summary: text(raw.summary, 300),
@@ -337,7 +339,7 @@ const card = {
   levels: muGrades.levels,
   ...(sox ? { sox } : {}),
   sources: sources.slice(0, 6),
-};
+});
 
 /* ---------- Save ---------- */
 await mkdir(CARDS_DIR, { recursive: true });

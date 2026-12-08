@@ -26,7 +26,7 @@
 // =====================================================================
 
 import { readFile, writeFile } from "node:fs/promises";
-import { askClaude, logCost, readJson, setOutput, skDate, oneLine, asJson, badAnswerNote, DRY_RUN } from "./claude.mjs";
+import { askClaude, logCost, readJson, setOutput, skDate, oneLine, asJson, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
 const MODEL = "claude-opus-5-5"; // the bigger model (Sonnet 5.5 until Nov 9, 2026)
 const EFFORT = "high"; // written out so it stays high if the default changes
@@ -167,10 +167,11 @@ const used = new Set();
 const posts = [];
 for (const [i, raw] of answer.posts.entries()) {
   const label = `Post ${i + 1}`;
-  const title = typeof raw?.title === "string" ? raw.title.replace(/\s+/g, " ").trim() : "";
-  const body = typeof raw?.body === "string" ? raw.body.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim() : "";
+  // plainText (claude.mjs): no markup in a post.
+  const title = typeof raw?.title === "string" ? plainText(raw.title).replace(/\s+/g, " ").trim() : "";
+  const body = typeof raw?.body === "string" ? plainText(raw.body).replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim() : "";
   const game = typeof raw?.game === "string" ? raw.game : "";
-  if (!titles.includes(game)) { console.warn(`${label} dropped: "${oneLine(game, 60)}" isn't a title in projects.json.`); continue; }
+  if (!titles.includes(game)) { console.warn(`${label} dropped: its game isn't a title in projects.json.`); continue; }
   if (!active.has(game)) { console.warn(`${label} dropped: ${game} had no activity this week.`); continue; }
   if (used.has(game)) { console.warn(`${label} dropped: already have a post for ${game}.`); continue; }
   if (title.length < 3 || title.length > 90) { console.warn(`${label} dropped: the title is missing or too long.`); continue; }
@@ -179,7 +180,7 @@ for (const [i, raw] of answer.posts.entries()) {
   if (/#\d+|\bpull request\b|\bPR\b/i.test(words)) { console.warn(`${label} dropped: it mentions a pull request.`); continue; }
   const named = [...people].find((login) => new RegExp(`\\b${login.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(words));
   if (named) { console.warn(`${label} dropped: it names "${named}".`); continue; }
-  if (raw.date && raw.date !== today) console.warn(`${label}: date "${oneLine(raw.date, 20)}" changed to ${today}.`);
+  if (raw.date && raw.date !== today) console.warn(`${label}: its date changed to ${today}.`);
   used.add(game);
   posts.push({ date: today, title, game, body });
   if (posts.length === MAX_POSTS) break;
@@ -191,8 +192,8 @@ const nowItems = [];
 for (const [i, raw] of (Array.isArray(answer.now) ? answer.now : []).entries()) {
   const label = `Now line ${i + 1}`;
   const game = typeof raw?.game === "string" ? raw.game : "";
-  const text = typeof raw?.text === "string" ? raw.text.replace(/\s+/g, " ").trim().replace(/\.$/, "") : "";
-  if (!active.has(game)) { console.warn(`${label} dropped: "${oneLine(game, 60)}" had no activity this week.`); continue; }
+  const text = typeof raw?.text === "string" ? plainText(raw.text).replace(/\s+/g, " ").trim().replace(/\.$/, "") : "";
+  if (!active.has(game)) { console.warn(`${label} dropped: its game had no activity this week.`); continue; }
   if (nowItems.some((it) => it.game === game)) { console.warn(`${label} dropped: already have a line for ${game}.`); continue; }
   if (text.length < 5 || text.length > NOW_CHARS + 20) { console.warn(`${label} dropped: missing or too long.`); continue; }
   if (/#\d+|\bpull request\b|\bPR\b/i.test(text)) { console.warn(`${label} dropped: it mentions a pull request.`); continue; }
@@ -237,15 +238,21 @@ const lines = [
   "Read them on the Files tab. To fix wording, edit `devlog.json` or `now.json` on this branch (pencil icon), then merge. To drop a post, delete it from the file. To skip the week, close this pull request.",
   "",
 ];
+// The drafts are the model's words, so in the description they sit inside
+// a plain-text box (a "~~~~" fence): GitHub shows them as typed, and no
+// link, picture or heading in them is turned into a real one.
+const box = (text) => ["~~~~text", String(text).replace(/~{3,}/g, "~~"), "~~~~"];
 if (nowChanged) {
-  lines.push("### Now building (home page strip)", "", ...newNow.map((it) => `- ${it.text}`), "");
+  lines.push("### Now building (home page strip)", "", ...box(newNow.map((it) => `- ${it.text}`).join("\n")), "");
 }
 if (!posts.length) lines.push("No devlog posts this week, only the strip.", "");
 for (const post of posts) {
   const a = activity.find((x) => x.game === post.game);
-  lines.push(`### ${post.game}: ${post.title}`, "", post.body.split("\n\n").map((p) => `> ${p.replace(/\n/g, "\n> ")}`).join("\n>\n"), "", "Sources:");
-  for (const pr of a.prs) lines.push(`- [${oneLine(pr.title, 160).replace(/[\[\]]/g, "")}](${pr.url}) (merged ${pr.merged})`);
-  for (const r of a.releases) lines.push(`- Release [${oneLine(r.title, 160).replace(/[\[\]]/g, "")}](${r.url})`);
+  lines.push(`### ${post.game}`, "", ...box(`${post.title}\n\n${post.body}`), "", "Sources:");
+  // Titles from the game repos: one line, no brackets and no markup.
+  const label = (t) => oneLine(plainText(t), 160).replace(/[\[\]]/g, "");
+  for (const pr of a.prs) lines.push(`- [${label(pr.title)}](${pr.url}) (merged ${pr.merged})`);
+  for (const r of a.releases) lines.push(`- Release [${label(r.title)}](${r.url})`);
   lines.push("");
 }
 const bodyFile = `${process.env.RUNNER_TEMP || "."}/devlog-draft-pr.md`;

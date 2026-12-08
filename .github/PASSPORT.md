@@ -25,7 +25,11 @@ is on (`bridgeUrl` set, `https://pew.longlight.games` in `passport.html`'s
 (`passport/kit/HANDOFF.md`). **The iPhone check passed** (Kelbo, 26
 November 2026, Safari on his iPhone: one dyno pull, then the Passport
 picked up the stamp by itself; section 7, item 6), so each game's bridge
-can now be turned on once its own bridge page is live.
+can now be turned on once its own bridge page is live. **Every game on
+the site has its bridge on** (1 December 2026, Kelbo's pick "Finish the
+Passport"): Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket and
+Lombard joined Prairie Engine Works, each with its address in
+`passport.html`'s `frame-src`.
 Kelbo's answers are in section 7.
 
 ---
@@ -53,9 +57,9 @@ stamp link and the bridge, section 3).
 | Funded | `https://funded.longlight.games` | Yes | Yes | Link + bridge |
 | Lombard | `https://lombard.longlight.games` | Yes | Yes | Link + bridge |
 | Burn Rate | `https://burnrate.longlight.games` | Yes | Yes | Link + bridge |
+| Bump Stop | `https://bumpstop.longlight.games` | Yes (from 27 Nov) | Yes | Link + bridge |
 | Frontier Lab | `https://frontierlab.longlight.games` | Hidden | Yes | Link + bridge |
 | Hull Down | `https://hulldown.longlight.games` | Hidden | Yes | Link + bridge |
-| Laminar | `https://laminar.longlight.games` | Hidden | Yes | Link + bridge |
 
 What else the audit found:
 
@@ -132,15 +136,31 @@ The game's "Add to Longlight Passport" button opens:
 - The part after `#` never reaches a server, GitHub's included.
 - The Passport removes the `#...` from the address bar
   (`history.replaceState`) the moment its script runs, before the visit
-  counter can see the address, then checks the code. A game's first stamp
-  is stored and a toast says "Stamp added: <Game>" (or why it was refused).
+  counter can see the address, then checks the code.
+- **A link never adds a first stamp by itself** (red-team round, 2 Dec
+  2026: a stranger's page opened the Passport as a pop-up, changed its
+  address 9 times and filled an empty Passport with 9 made-up first
+  stamps, lighting 7 of 8 badges). When the game has no stamp yet, even
+  after its bridge has answered, the page asks "Add this <Game> stamp?",
+  shows the stamp (date, version, headline) and waits for **Not now**
+  (where the focus starts; Esc does the same) or **Add**; then the toast
+  says "Stamp added: <Game>". The normal way in costs no extra tap: the
+  game's button saves its stamp before it opens the link, so the bridge
+  brings the same stamp first and the link just finds it there. Only a
+  game with no bridge, or a stamp the game didn't keep, asks.
+- **A link for a hidden game is turned away** ("<Game> isn't on the site
+  yet, so a link can't add its stamp"), and so is one for a game the site
+  doesn't list. A hidden game's stamp still comes in through its own
+  bridge, from its own address, and counts once the game is on the site.
 - **A link never replaces a stamp by itself** (security test, 25 Nov 2026:
   a stranger's link dated tomorrow replaced a real stamp, and the real one
   was then "older"). When the game already has a stamp and the link holds a
   different one, the page asks "Replace your <Game> stamp?", shows both
   (date, version, headline), says whether the link's is newer or older, and
   waits for **Keep mine** (where the focus starts; Esc does the same) or
-  **Replace**. Replace works for an older stamp too, which is how a real
+  **Replace**. **Add** and **Replace** ignore taps in the first 0.6
+  seconds after the question appears (`ASK_ARM_MS`), so a tap meant for the
+  page underneath can't land on them. Replace works for an older stamp too, which is how a real
   stamp takes back its place. The same stamp again says "Already stamped".
   A link that arrives while the question is open is skipped, and a toast
   says so after. `updates` only counts a Replace that was truly newer.
@@ -263,7 +283,6 @@ there):
 | Burn Rate | `brn-passport` |
 | Frontier Lab | `frontierlab.passport` |
 | Hull Down | `hulldown.passport` |
-| Laminar | `laminar.passport` |
 
 A new key is a new localStorage key in that game. Scrapline and Burn Rate's
 rules say to ask Kelbo before adding one, so their sessions ask first.

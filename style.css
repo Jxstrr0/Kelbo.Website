@@ -277,6 +277,13 @@ img {
   height: auto;
 }
 
+/* A <picture> only offers the lighter WebP copy of the <img> inside it
+   (gallery.html, work.html). "contents" keeps it out of the layout, so the
+   picture sits exactly where a bare <img> would. */
+picture {
+  display: contents;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);
@@ -444,6 +451,28 @@ img {
   font-size: 0.85rem;
   text-decoration: none;
   color: var(--sky-ink); /* full strength: faded text failed contrast */
+}
+
+/* Five links (Other joined the menu, 7 Dec 2026) need about 401px beside
+   the logo and the button. On phones between the second-row width above and
+   a little past that, the links sit closer together and a touch smaller so
+   they still fit on one row: the space each side of a link grows with the
+   screen (cqi = 1% of the header's width) until it is back to the usual
+   0.35rem. The sums, in rem: 8.9 for the gutters, logo, button and gaps,
+   10.93 for the five words at 0.8rem, and the rest spare for the stand-in
+   font, which is about 7px wider (it fits a 360px phone with 2px to spare).
+   The shortest link, All, keeps a 24px-wide tap area. */
+@container site-header (min-width: 22.21rem) and (max-width: 25.7rem) {
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    min-width: 1.5rem;
+    padding-inline: clamp(0.2rem, (100cqi - 20.6rem) / 10, 0.35rem);
+    font-size: 0.8rem;
+    text-align: center;
+  }
 }
 
 .nav a:hover {
@@ -958,6 +987,153 @@ img {
   }
 }
 
+/* ----- The pick, beside the spotlight -----
+   A small card (main.js, setUpPick) for the first listed game with a
+   "pick" label in projects.json ("GF's pick"). On a phone it sits under
+   the spotlight as one row: a small cover, the label, title and tagline,
+   and a Play button. On a computer it stands in a narrow column to the
+   spotlight's right. Hidden (and the band stays one column) when there's
+   no listed pick. */
+.pick[hidden] {
+  display: none;
+}
+
+.pick {
+  position: relative;
+  margin-top: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.pick__main {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  min-height: 5.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pick__main:focus-visible,
+.pick__play:focus-visible {
+  outline: 3px solid var(--ll-lilac);
+  outline-offset: -3px;
+}
+
+.pick__cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ll-purple);
+}
+
+.pick__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The right padding leaves room for the Play button over that edge */
+.pick__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.6rem 5.5rem 0.6rem 0.75rem;
+}
+
+.pick__chip {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--ll-lilac);
+  color: var(--secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.pick__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.pick__line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.pick__line:empty {
+  display: none;
+}
+
+.pick__play {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+}
+
+/* On a computer: a narrow column to the spotlight's right, the cover on
+   top, the words under it and the Play button at the bottom */
+@media (min-width: 64rem) {
+  .spotlight-band.has-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .spotlight-band.has-pick .spotlight {
+    --spot-cover: 18rem;
+  }
+
+  .pick {
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pick__main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .pick__cover {
+    height: 7.5rem;
+    flex: none;
+  }
+
+  .pick__body {
+    justify-content: flex-start;
+    padding: 0.8rem 1rem 4.25rem;
+  }
+
+  .pick__play {
+    top: auto;
+    right: auto;
+    left: 1rem;
+    bottom: 0.9rem;
+    transform: none;
+  }
+}
+
 /* The hero's Play button names the spotlight game; a phone gets "Play" */
 .hero__play-short {
   display: none;
@@ -1198,12 +1374,17 @@ img {
 }
 
 .page-head .horizon {
-  --sky-height: 90px;
-  --sun-size: 64px;
+  /* How big the page-head horizon is drawn: the sky, the sun, the ground
+     and everything standing on the horizon grow together, so they keep
+     their sizes to each other. 1 is the old size; Kelbo tried 2, then
+     picked 1.77 (8 Dec 2026). Change this one number to try another size. */
+  --hz: 1.77;
+  --sky-height: calc(90px * var(--hz));
+  --sun-size: calc(64px * var(--hz));
   --sun-alt: 0.55;
   --sun-x: 0.12;
-  --ground-height: 1.5rem;
-  --cloud-reach: 7rem;
+  --ground-height: calc(1.5rem * var(--hz));
+  --cloud-reach: calc(7rem * var(--hz));
 }
 
 /* On a phone the page head is shorter, so the page's own content starts
@@ -1219,10 +1400,10 @@ img {
   }
 
   .page-head .horizon {
-    --sky-height: 66px;
-    --sun-size: 50px;
-    --ground-height: 1rem;
-    --cloud-reach: 5rem;
+    --sky-height: calc(66px * var(--hz));
+    --sun-size: calc(50px * var(--hz));
+    --ground-height: calc(1rem * var(--hz));
+    --cloud-reach: calc(5rem * var(--hz));
   }
 
   .page-head + .section {
@@ -1253,10 +1434,12 @@ img {
      hugging it, so the disc reads sharp against the sky */
   box-shadow:
     inset 0 0 0 1.5px rgba(250, 249, 245, calc(0.2 * (1 - var(--smoke, 0)))),
-    0 0 calc(var(--sun-size) * 0.1) rgba(217, 119, 87, calc(0.7 * var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0))));
-  /* The halo: a thin clay ring around the sun, like the logo's */
-  outline: 2px solid rgba(217, 119, 87, calc((0.45 + 0.3 * var(--sun-low, 0)) * var(--sun-show, 1) * (1 - var(--smoke, 0))));
-  outline-offset: calc(var(--sun-size) * 0.13);
+    0 0 calc(var(--sun-size) * (0.1 + 0.12 * var(--bloom, 0))) rgba(217, 119, 87, calc((0.7 + 0.25 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0))));
+  /* The halo: a thin clay ring around the sun, like the logo's. In the
+     sunset bloom (--bloom from main.js, the last half hour before sunset)
+     it brightens to full and stands a little further out. */
+  outline: 2px solid rgba(217, 119, 87, calc(min(1, 0.45 + 0.3 * var(--sun-low, 0) + 0.3 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - var(--smoke, 0))));
+  outline-offset: calc(var(--sun-size) * (0.13 + 0.05 * var(--bloom, 0)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1319,9 +1502,10 @@ img {
 .horizon__sun::before {
   content: "";
   position: absolute;
-  inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0)));
+  /* The sunset bloom (--bloom) swells it further and warms its middle */
+  inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0) - 0.4 * var(--bloom, 0)));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(217, 119, 87, calc((0.5 + 0.3 * var(--sun-low, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
   pointer-events: none;
 }
 
@@ -2359,7 +2543,7 @@ img {
 .page-head .train-path,
 .page-head .tumble-path,
 .page-head .harvest-path {
-  --elevator-h: 37.5px;
+  --elevator-h: calc(37.5px * var(--hz, 1));
 }
 
 .horizon__elevator {
@@ -2568,11 +2752,11 @@ img {
 }
 
 .page-head .horizon__wheat {
-  --wheat-h: 4px;
+  --wheat-h: calc(4px * var(--hz, 1));
 }
 
 .page-head .horizon--gold .horizon__wheat {
-  --wheat-h: 7px;
+  --wheat-h: calc(7px * var(--hz, 1));
 }
 
 :root[data-theme="dark"] .horizon__wheat {
@@ -2593,8 +2777,8 @@ img {
 }
 
 .page-head .horizon__crocuses {
-  top: calc(var(--sky-height) - 8px + 0.5px);
-  height: 8px;
+  top: calc(var(--sky-height) - 8px * var(--hz, 1) + 0.5px);
+  height: calc(8px * var(--hz, 1));
 }
 
 .horizon--crocus .horizon__crocuses {
@@ -2837,9 +3021,9 @@ img {
 }
 
 .page-head .horizon__lanterns {
-  --lantern-w: 4.5px;
-  --lantern-h: 6px;
-  --lantern-gap: 24px;
+  --lantern-w: calc(4.5px * var(--hz, 1));
+  --lantern-h: calc(6px * var(--hz, 1));
+  --lantern-gap: calc(24px * var(--hz, 1));
 }
 
 .horizon--long-night .horizon__lanterns {
@@ -2921,7 +3105,7 @@ img {
 }
 
 .page-head .tumbleweed {
-  top: calc(20px + 12px - var(--elevator-h) * 0.22);
+  top: calc(20px + 12px * var(--hz, 1) - var(--elevator-h) * 0.22);
 }
 
 .tumbleweed path {
@@ -2947,7 +3131,7 @@ img {
 }
 
 .page-head .stockcar {
-  top: calc(20px + 14px - var(--elevator-h) * 0.15);
+  top: calc(20px + 14px * var(--hz, 1) - var(--elevator-h) * 0.15);
 }
 
 .stockcar path,
@@ -4077,6 +4261,15 @@ a.ticker__chip {
   color: var(--secondary);
 }
 
+/* A game's optional "pick" label (main.js, pickTag): a lilac outline pill. */
+.project__pick {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--ll-lilac);
+  color: var(--secondary);
+  font-weight: 700;
+}
+
 .project__category {
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
@@ -4237,7 +4430,7 @@ a.ticker__chip {
 .game-filters__count {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  opacity: 0.8;
+  opacity: 0.9; /* 0.8 left the count just under 4.5:1 on the purple chosen chip */
 }
 
 .project-list.project-list--grid {
@@ -4770,7 +4963,7 @@ a.ticker__chip {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #E6D8F7;
+  color: var(--ll-ivory, #FAF9F5); /* the lilac tint was 3.7:1 on the sheet's purple; ivory is 4.7:1 */
 }
 
 .sheet__stats dd {
@@ -5336,6 +5529,773 @@ a.quest__top:focus-visible .quest__name {
   margin-top: 0;
 }
 
+/* The support page: a short note and the tip button (Stripe Payment Link) */
+.support-page {
+  max-width: 40rem;
+}
+
+.support-page__actions {
+  margin: 1.5rem 0;
+}
+
+.support-page__note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Tips, sign-in and Supporter (support.html, thanks.html, account.html;
+   run by supporter.js). The amount chips are radio buttons dressed as
+   pills: the real input is hidden but still takes focus and arrow keys. */
+/* "hidden" has to win over the button and flex rules on these pages. */
+.support-page [hidden] {
+  display: none !important;
+}
+
+.tip-form {
+  margin: 1.5rem 0;
+}
+
+.tip-form__amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.tip-form__amounts legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.tip-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.tip-chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tip-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.25rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.tip-chip input:checked + span {
+  border-color: var(--secondary);
+  background: var(--secondary-soft);
+}
+
+.tip-chip input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tip-form__other {
+  max-width: 14rem;
+}
+
+.tip-form__other input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.pay-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+/* A ghost button on the page itself (not on the purple sky). */
+.support-page .button--ghost {
+  border-color: var(--rule);
+  color: var(--ink);
+}
+
+.support-page .button--ghost:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.support-page .button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pay-status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pay-status:empty {
+  display: none;
+}
+
+.pay-status.is-done {
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.pay-status.is-error {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.pay-have {
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+/* The strip that says "Test mode" while trying things with ?pay=test. */
+.pay-test {
+  margin: 1.25rem 0 0;
+  padding: 0.7rem 1rem;
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.pay-sure {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem 0.25rem;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* A button that reads as a plain link (Delete my account). */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The Other page (other.html): a side directory for the pages that used to
+   crowd the footer. A tip card on top, then short groups of link cards.
+   One column on a phone, two or three across once there's room. */
+.other-support {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.other-support p {
+  margin: 0;
+}
+
+.other-support__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.other-support__note,
+.other-page__note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* A group heading: smaller than a full section heading, with room above */
+.other-page h2.other-group {
+  margin-top: 2.75rem;
+  font-size: clamp(1.4rem, 5vw, 1.75rem);
+}
+
+.other-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  height: 100%;
+  min-height: 4.5rem;
+  box-sizing: border-box;
+  padding: 0.9rem 2.75rem 0.95rem 1.15rem; /* room on the right for the arrow */
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms;
+}
+
+/* The arrow on the right says "this opens a page" without a word */
+.other-link::after {
+  content: "\2192";
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.other-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .other-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--secondary);
+  }
+}
+
+.other-link__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.other-link__line {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.other-page__note {
+  margin: 1.25rem 0 0;
+}
+
+@media (min-width: 40rem) {
+  .other-support {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 1.6rem 1.75rem;
+  }
+
+  .other-support__action {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .other-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .other-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The Work with Longlight page (work.html, Kelbo, 8 Dec 2026): the
+   freelance page. A smaller headline in the page head with a button under
+   it, then cards for what I build, the portfolio, the packages, numbered
+   steps, tap-to-open questions and the project form. One column on a
+   phone; two or three across once there's room. */
+.page-head--work h1 {
+  max-width: 18ch;
+  font-size: clamp(2.4rem, 10vw, 4.25rem);
+}
+
+.page-head--work .page-head__line {
+  margin-bottom: 1.25rem;
+}
+
+.page-head__actions {
+  margin: 0 0 2rem;
+}
+
+.work-intro {
+  max-width: 36rem;
+  color: var(--muted);
+}
+
+.work-cards,
+.work-shows,
+.work-packages,
+.work-steps {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-card,
+.work-show,
+.work-package,
+.work-steps li,
+.work-faq details {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.work-card,
+.work-package,
+.work-steps li {
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+
+.work-page h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.4rem;
+}
+
+.work-card p,
+.work-steps p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Portfolio: a cover on top, then the name, what it shows and Play */
+.work-show {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.work-show img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.work-show__words {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.work-show__words p {
+  flex: 1;
+}
+
+.work-show__label {
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.work-show .button {
+  align-self: flex-start;
+}
+
+/* Packages: the price large, the time small, a button at the foot */
+.work-package {
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid var(--accent);
+}
+
+.work-package p {
+  margin: 0 0 0.6rem;
+}
+
+.work-package__price {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.work-package__time {
+  color: var(--muted);
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.work-package .button {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}
+
+/* How it works: numbered steps, the number in a clay circle */
+.work-steps {
+  counter-reset: work-step;
+}
+
+.work-steps li {
+  position: relative;
+  padding-left: 4rem;
+  counter-increment: work-step;
+}
+
+.work-steps li::before {
+  content: counter(work-step);
+  position: absolute;
+  left: 1.1rem;
+  top: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+/* Questions: plain <details>, each a card that opens when tapped */
+.work-faq {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin-top: 1.25rem;
+}
+
+.work-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.work-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus when the answer is open */
+.work-faq summary::after {
+  content: "+";
+  flex: none;
+  color: var(--secondary);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.work-faq details[open] summary::after {
+  content: "\2212";
+}
+
+.work-faq summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.work-faq details p {
+  margin: 0;
+  padding: 0 1.2rem 1.1rem;
+  color: var(--muted);
+}
+
+/* The project form's drop-down lists match the text boxes */
+.contact-form select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 2.4rem 0.65rem 0.9rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237B3FC4' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 0.75rem;
+  color: var(--ink);
+  font: inherit;
+  appearance: none;
+}
+
+.contact-form select:focus-visible {
+  border-color: var(--secondary);
+  outline-offset: 0;
+}
+
+/* ---------- Longlight drop-down lists (setUpPickers in main.js) ----------
+   A <select data-picker> becomes a button that looks like the text boxes
+   and a rounded panel of choices with a dusk glow, instead of the phone's
+   grey system menu. The picked choice wears a little half-set sun on its
+   horizon line. The real <select> stays in the form, hidden. */
+.picker {
+  position: relative;
+}
+
+.picker__native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  margin: -1px;
+  padding: 0 !important;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0 !important;
+}
+
+.picker__button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 2.6rem 0.65rem 0.9rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.picker__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker__button.is-empty .picker__value {
+  color: var(--muted);
+}
+
+/* The chevron, in brand purple (lilac in the dark), turning over when open */
+.picker__button::after {
+  content: "";
+  position: absolute;
+  right: 0.95rem;
+  top: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: -0.4rem;
+  border-right: 2px solid var(--secondary);
+  border-bottom: 2px solid var(--secondary);
+  transform: rotate(45deg);
+}
+
+.picker.is-open .picker__button::after {
+  margin-top: -0.1rem;
+  transform: rotate(-135deg);
+}
+
+.picker__button:focus-visible,
+.picker.is-open .picker__button {
+  border-color: var(--secondary);
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.picker.is-invalid .picker__button {
+  border-color: var(--accent-ink);
+}
+
+.picker__note {
+  margin: 0.35rem 0 0;
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* The panel of choices: a rounded card with a purple-and-clay dusk glow */
+.picker__list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 8; /* over the next fields, under the sticky header (10) */
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1.5px solid color-mix(in srgb, var(--secondary) 45%, var(--rule));
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--ll-lilac) 14%, transparent), transparent 70%),
+    radial-gradient(120% 70% at 100% 100%, color-mix(in srgb, var(--ll-clay) 12%, transparent), transparent 70%),
+    var(--card);
+  box-shadow:
+    0 18px 40px rgba(76, 40, 130, 0.28),
+    0 4px 14px rgba(217, 119, 87, 0.14);
+}
+
+.picker--up .picker__list {
+  top: auto;
+  bottom: calc(100% + 0.4rem);
+}
+
+.picker__list[hidden] {
+  display: none;
+}
+
+.picker__option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.picker__option + .picker__option {
+  margin-top: 2px;
+}
+
+/* Room for the little sun, so every choice lines up */
+.picker__option::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 0.55rem;
+}
+
+.picker__option--empty {
+  color: var(--muted);
+}
+
+.picker__option.is-active {
+  background: var(--secondary-soft);
+}
+
+.picker__option:active {
+  background: var(--secondary-soft);
+}
+
+/* The picked one: bold, with a half-set clay sun sitting on a purple line */
+.picker__option[aria-selected="true"] {
+  font-weight: 700;
+}
+
+.picker__option[aria-selected="true"]::before {
+  border-radius: 1rem 1rem 0 0;
+  background: var(--ll-clay);
+  box-shadow: 0 2px 0 -0.5px var(--secondary);
+}
+
+/* "Choose one" is a prompt, not an answer: no sun on it */
+.picker__option--empty[aria-selected="true"] {
+  font-weight: inherit;
+}
+
+.picker__option--empty[aria-selected="true"]::before {
+  background: none;
+  box-shadow: none;
+}
+
+.picker__option[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .picker__button::after {
+    transition: transform 0.18s var(--ease), margin-top 0.18s var(--ease);
+  }
+
+  .picker.is-open .picker__list {
+    animation: picker-in 0.16s var(--ease);
+  }
+
+  .picker--up.is-open .picker__list {
+    animation-name: picker-in-up;
+  }
+}
+
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes picker-in-up {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (forced-colors: active) {
+  .picker__option.is-active,
+  .picker__option[aria-selected="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* The form lands under the sticky header when "Start a project" jumps to it */
+.work-start {
+  scroll-margin-top: 5rem;
+}
+
+@media (min-width: 40rem) {
+  .work-cards,
+  .work-shows,
+  .work-packages,
+  .work-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .work-packages.work-packages--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .work-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .work-packages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .work-shows {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.work-start) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* ---------- Filters (projects page, journal) ---------- */
 .filters {
   display: flex;
@@ -5723,6 +6683,30 @@ a.quest__top:focus-visible .quest__name {
   text-decoration-color: var(--accent);
 }
 
+/* The Supporter thanks line (setUpSupporterMark in main.js): only on a
+   Supporter's own phone. Small, no box, and a crown that slowly fades
+   through the Longlight colours: clay, purple, lilac. Still (clay) for
+   reduced motion. */
+.site-footer .supporter-mark {
+  margin: 0 0 0.9rem;
+  font-size: 0.85rem;
+}
+.supporter-mark__crown {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  fill: var(--ll-clay);
+  animation: supporter-crown 9s ease-in-out infinite;
+}
+@keyframes supporter-crown {
+  0%, 100% { fill: var(--ll-clay); }
+  33%      { fill: var(--ll-purple); }
+  66%      { fill: var(--ll-lilac); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supporter-mark__crown { animation: none; }
+}
+
 /* The footer's Sound switch (setUpSound in main.js): looks like the links
    beside it, with a tall enough tap area. */
 .sound-toggle {
@@ -5847,6 +6831,25 @@ html.bp--purple {                  /* the Longlight purple paper */
   height: 16px;
   flex: none;
 }
+/* On phones the word took the button over the spotlight card's Play
+   button on the first screen, so there it shrinks to a round icon. The
+   word stays for screen readers (and in the title). */
+@media (max-width: 640px) {
+  .bp-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .bp-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .bp-toggle:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -5938,6 +6941,7 @@ html.bp .site-header {
   border-bottom: 1px solid var(--bp-faint) !important;
 }
 html.bp .spotlight,
+html.bp .pick,
 html.bp .project,
 html.bp .studio-card,
 html.bp .ticker__chip,
@@ -5955,6 +6959,7 @@ html.bp .button--play {
 }
 html.bp .project__cover,
 html.bp .spotlight__cover,
+html.bp .pick__cover,
 html.bp .studio-card__cover {
   outline: 1px dashed var(--bp-faint);
   outline-offset: -1px;
@@ -5964,6 +6969,8 @@ html.bp .game-filters button[aria-pressed="true"] {
   border-width: 3px !important;
 }
 html.bp .project__status,
+html.bp .project__pick,
+html.bp .pick__chip,
 html.bp .spotlight__chip {
   border: 1px solid var(--bp-faint) !important;
 }
@@ -6532,7 +7539,8 @@ html.bp .horizon > .bp-hz {
   .press-game,
   .contact-form input[type="text"],
   .contact-form input[type="email"],
-  .contact-form textarea {
+  .contact-form textarea,
+  .picker__button {
     background: var(--glass);
     border-color: var(--glass-line);
     -webkit-backdrop-filter: blur(20px) saturate(170%);
@@ -6674,6 +7682,7 @@ html.bp .horizon > .bp-hz {
   .contact-form input[type="text"],
   .contact-form input[type="email"],
   .contact-form textarea,
+  .picker__button,
   .filters button:not([aria-pressed="true"]) {
     background: var(--card);
     border-color: var(--rule);
@@ -7233,6 +8242,34 @@ html.bp .horizon > .bp-hz {
     50% { transform: scale(1.08); opacity: 1; }
   }
 
+  /* In the sunset bloom (main.js horizon--bloom) the glow breathes deeper
+     and a little quicker, and the halo ring pulses with it */
+  .horizon--bloom .horizon__sun::before {
+    animation-name: sun-bloom;
+    animation-duration: 4.5s;
+  }
+
+  @keyframes sun-bloom {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(calc(1.08 + 0.1 * var(--bloom, 0))); opacity: 1; }
+  }
+
+  .horizon--bloom .horizon__sun {
+    animation: sun-halo 4.5s ease-in-out infinite;
+  }
+
+  .horizon--bloom.horizon--low-sun .horizon__sun {
+    animation: sun-wobble 2.8s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
+  }
+
+  .horizon--bloom.horizon--rim .horizon__sun {
+    animation: sun-wobble 2.8s ease-in-out infinite, sun-rim 1.3s ease-in-out infinite, sun-halo 4.5s ease-in-out infinite;
+  }
+
+  @keyframes sun-halo {
+    50% { outline-offset: calc(var(--sun-size) * (0.13 + 0.09 * var(--bloom, 0))); }
+  }
+
   /* ...and its rays turn, once every two minutes */
   .horizon__sun::after {
     animation: sun-rays 120s linear infinite;
@@ -7577,6 +8614,9 @@ html.bp .horizon > .bp-hz {
   font-size: 1.15rem;
 }
 .gallery__game:first-of-type { margin-top: 0; }
+/* A hidden game's group (main.js setUpGalleryHidden). */
+.gallery__game[hidden],
+.gallery[hidden] { display: none; }
 .gallery {
   columns: 2 15rem;
   column-gap: 1rem;
@@ -7602,3 +8642,109 @@ html.bp .horizon > .bp-hz {
 }
 .gallery__note { margin-top: 1.5rem; font-size: 0.9rem; }
 .games-more { margin-top: 1.5rem; }
+
+/* Games page shelf (main.js, setUpShelf): one short row per game, in
+   groups by status. Picture | name, tagline, status | Play. */
+.shelf { display: grid; gap: 1.75rem; }
+.shelf__title { margin: 0; font-size: 1.35rem; }
+.shelf__line { margin: 0.2rem 0 0.8rem; color: var(--muted); font-size: 0.9rem; }
+.shelf__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+@media (min-width: 52rem) and (max-width: 63.99rem) {
+  .shelf__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+}
+.shelf-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.shelf-row__pic {
+  flex: none;
+  width: 6rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--secondary);
+}
+.shelf-row__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shelf-row__initials {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ll-ivory);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+.shelf-row__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.shelf-row__title { margin: 0; font-size: 1.05rem; line-height: 1.2; }
+.shelf-row__title a { color: var(--ink); text-decoration: none; }
+.shelf-row__title a:hover { color: var(--secondary); text-decoration: underline; }
+.shelf-row__line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shelf-row__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.1rem 0 0; font-size: 0.75rem; }
+.shelf-row__play { flex: none; padding-inline: 0.95rem; }
+/* Big screens (Kelbo, 8 Dec 2026: rows left too much empty space on a
+   computer): the Games page gets a wider column (.page-wide on its <main>)
+   and each row turns into a tile, a big cover on top and the words and
+   Play under it, four across. Phones and tablets keep the rows above. */
+@media (min-width: 64rem) {
+  .page-wide { --wrap: 86rem; }
+  .shelf__list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+  .shelf-row { flex-direction: column; align-items: stretch; padding: 0; overflow: hidden; gap: 0; }
+  .shelf-row__pic { width: 100%; border-radius: 0; }
+  .shelf-row__body { padding: 0.85rem 1rem 0.4rem; gap: 0.35rem; }
+  .shelf-row__title { font-size: 1.15rem; }
+  .shelf-row__line { font-size: 0.9rem; }
+  .shelf-row__play { align-self: flex-start; margin: 0.5rem 1rem 1rem; }
+}
+@media (max-width: 22.5rem) {
+  .shelf-row__pic { width: 4.75rem; }
+  .shelf-row__play { padding-inline: 0.75rem; }
+}
+.games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
+.shelf-row__rough {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* The Workbench (workbench.html): a locked card for everyone, swapped for
+   the list of early builds once supporter.js hears a Supporter yes. */
+.workbench-lock {
+  max-width: 34rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.workbench-lock__peek { display: flex; height: 5.5rem; overflow: hidden; background: var(--secondary-soft); }
+.workbench-lock__peek img { flex: 1; min-width: 0; object-fit: cover; filter: blur(6px) grayscale(0.4); transform: scale(1.1); }
+.workbench-lock__words { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: 0.75rem; }
+.workbench-lock__words h3 { margin: 0; font-size: 1.3rem; }
+.workbench-lock__words p { margin: 0; }
+.workbench-lock .pay-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.workbench__note { margin-top: 1.25rem; color: var(--muted); font-size: 0.9rem; }
+html.bp .shelf-row,
+html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-radius: 3px !important; box-shadow: none !important; }

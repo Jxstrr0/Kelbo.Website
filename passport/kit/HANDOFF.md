@@ -15,6 +15,13 @@ game's stamp link and button can ship before then. **Passed** (26 Nov
 2026, with Prairie Engine Works): a game's bridge can now be turned on as
 soon as its bridge page is live.
 
+**All seven games on the site have the kit and their bridge on** (1 Dec
+2026, Kelbo picked "Finish the Passport"): Scrapline 0.1.69.0, Burn Rate
+1.7.1.0, Funded 0.10.1.0, Season Ticket 1.3.0.0, Lombard 1.5.0.0 and Bump
+Stop 1.43.0.0 joined Prairie Engine Works. The TypeScript kit needed one
+change for the games with `noUncheckedIndexedAccess` (`bytes[i] ?? 0`),
+now in the master copy too.
+
 Every paragraph ends with the same last step: once the game's PR is live,
 tell the studio site's session "turn on the Passport bridge for <Game>".
 That session sets the game's `bridgeUrl` in `passport/registry.json` and
@@ -28,9 +35,9 @@ adds its address to `passport.html`'s `frame-src`.
 | Funded | `Jxstrr0/Funded` | `funded` | `funded.passport` | `passport-stamp.js` |
 | Lombard | `Jxstrr0/Lombard` | `lombard` | `lombard.passport` | `passportStamp.ts` |
 | Burn Rate | `Jxstrr0/BurnRate` | `burnrate` | `brn-passport` | `passport-stamp.js` |
+| Bump Stop | `Jxstrr0/BumpStop` | `bumpstop` | `bumpstop.passport` | `passportStamp.ts` |
 | Frontier Lab (hidden) | `Jxstrr0/FrontierLab` | `frontierlab` | `frontierlab.passport` | `passportStamp.ts` |
 | Hull Down (hidden) | `Jxstrr0/hull-down` | `hulldown` | `hulldown.passport` | `passportStamp.ts` |
-| Laminar (hidden) | `Jxstrr0/Laminar` | `laminar` | `laminar.passport` | `passportStamp.ts` |
 
 **The button saves, then opens** (26 Nov 2026): in every game, the "Add to
 Longlight Passport" button keeps the stamp with `save` / `saveStamp` just
@@ -203,8 +210,6 @@ The same steps, with each repo's own rules:
   page goes in `public/`. The built page's policy
   (`scripts/page-policy.mjs`) covers `index.html` only, and the bridge page
   has its own, so nothing needs adding there.
-- **Laminar:** `passportStamp.ts`; key `laminar.passport`; the bridge page
-  in `public/`; the button's words in `src/data`.
 
 A hidden game's stamp is kept by the Passport but not shown, and earns no
 badge, until the game goes on the site (`"hidden": false` in

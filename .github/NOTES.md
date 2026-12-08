@@ -30,11 +30,21 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Shown games, in Kelbo's order (2026-11-30): Prairie Engine
-  Works, Scrapline, Funded, Burn Rate, Bump Stop, Season Ticket, Lombard;
-  the hidden games follow. The art gallery (`gallery.html`) and the
-  Passport's `passport/registry.json` list their games in the same order
-  by hand. Nothing sorts by progress except the
+  first. Games in Kelbo's order (2026-12-08): Prairie Engine Works (the home
+  spotlight, the first `featured` game), On the Record, Season Ticket,
+  Scrapline, Late Checkout, Bump Stop, Funded, Lombard; the hidden games
+  follow (Burn Rate, hidden since 2026-12-08, then Frontier Lab and Hull
+  Down). A hidden game's gallery group is hidden in the browser by
+  `setUpGalleryHidden` (`main.js`), so the HTML keeps every group. The art gallery (`gallery.html`) and the
+  Passport's `passport/registry.json` list their games in the same order.
+  `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
+  hidden ones too, top to bottom) moves them in all three files at once
+  and stops without writing if a title is missing, unknown or doubled;
+  with no titles it prints the current order. Kelbo picks the order on
+  his private "Games order" artifact, whose Copy button gives that list;
+  refresh the artifact's built-in list when a game is added, hidden or
+  shown. Since 2026-12-08 the page also has a Listed / Hidden switch per
+  game; flipping one means setting `hidden` here as well as reordering. Nothing sorts by progress except the
   Projects page's filter buttons (`sortByProgress`). Adding a project should never need an HTML edit. Each project
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be
@@ -147,6 +157,18 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   cover and shot `<img>` goes through `setPicture` in `main.js`, which adds
   `srcset` "1x, @2x 2x" and drops it if the twin fails to load; check-site
   warns when a twin is missing; captured from each live game;
+  **WebP twins** (8 Dec 2026, site speed audit): every JPG in `assets/covers`,
+  `assets/shots` and `assets/gallery` has a `.webp` twin beside it
+  (`name.webp`, `name@2x.webp`, about half the download). `setPicture`
+  asks for the WebP pair first, then the JPG pair, then the small JPG;
+  `gallery.html` and `work.html` wrap their `<img>` in a `<picture>` with a
+  WebP `<source>` (`picture { display: contents }` in `style.css`). The
+  Site check warns when a JPG there has no `.webp` twin. Make one in a
+  session with Pillow: `python3 -c "from PIL import Image; import sys;
+  [Image.open(f).convert('RGB').save(f[:-4]+'.webp','WEBP',quality=72 if
+  '@2x' in f else 80,method=6) for f in sys.argv[1:]]" assets/covers/x.jpg
+  assets/covers/x@2x.jpg` (quality 80 for the small one, 72 for `@2x`;
+  saving this way also drops any photo location data);
   Prairie Engine Works is the Three-fifty small-block (`sbc350`) on its stand
   in the garage: photo mode with the turntable spin and the UI hidden; Season Ticket is
   the game's dusk title scene (ground and town) at 1280 wide, with every element except the 3D
@@ -157,6 +179,21 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (a V of small bots over the sun). Brief sits above the journal.
 ## The live sky (the horizon)
 
+- Page-head size: `--hz` on `.page-head .horizon` (style.css) scales the
+  whole page-head horizon at once: sky, sun (and moon), ground, the
+  elevator and everything sized from `--elevator-h` (windmill, depot,
+  pumpkin, train, tumbleweed, combine, stock car), wheat, crocuses and the
+  Long Night lanterns. 1 is the old size; 1.77 since 8 Dec 2026 (Kelbo, after trying 2). The
+  line and the rails keep their thickness, and the birds and sparks their
+  size. Clouds read it too (`paintWeather`, capped at the home size).
+  The home hero is not affected.
+- Sunset bloom (Kelbo, 8 Dec 2026): `placeLowSun` sets `--bloom` (0..1,
+  eased over the last `BLOOM_MS`, 30 minutes, before sunset, held while
+  the sun sinks) on `.horizon__sun` and toggles `horizon--bloom`. style.css
+  swells the glow (`::before`), brightens the halo outline and pushes it
+  out; in the motion block the glow breathes deeper (`sun-bloom`) and the
+  halo pulses (`sun-halo`). Every horizon, home included. Preview
+  `?at=sunset`.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
@@ -785,6 +822,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   projects.json loads the empty card holds its height (`min-height` 12rem,
   16.5rem from 64rem) so the games don't jump, and `[data-spotlight-band]`
   is hidden if there's no game or projects.json fails.
+- The pick card (Kelbo, 5 Dec 2026, for "GF's pick"): `setUpPick` fills
+  `[data-pick]`, an `<aside>` in `.spotlight-band` after the spotlight,
+  from the first listed game with a `pick` label that isn't the spotlight
+  game: a small cover, the label as a lilac chip, title, tagline (two
+  lines), a link to its game page and a ghost Play button. On a phone it's
+  one row under the spotlight (cover 5.5rem, Play at the right); from
+  64rem the band turns into a grid (`.has-pick`: the spotlight, then a
+  15rem column) and the spotlight's cover shrinks to 18rem. `--card`
+  colours in both themes. Hidden games are already filtered out, so a
+  hidden pick keeps the card away.
   `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
@@ -824,7 +871,17 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   no server), so their data stays on the visitor's device.
 - Sections: `games.html`, `trading.html`, and `tools.html` each list the
   projects whose `category` matches the list's `data-category` (Game,
-  Trading, Tool); `projects.html` is "All" in the nav and on its `<h1>`.
+  Trading, Tool). `games.html` is the exception since 8 Dec 2026 (Kelbo):
+  `data-projects="shelf"` (`setUpShelf`, `shelfRow` in `main.js`, `.shelf`
+  in `style.css`) shows each game as one short row (small cover, name,
+  tagline, status, Play) in groups by status (`SHELF_GROUPS`: Ready to
+  play, Still being polished, Early builds), projects.json order inside
+  each group; the name and cover open the game's own page. From 64rem wide
+  (Kelbo, 8 Dec 2026: too much empty space on a computer) `.page-wide` on
+  the page's `<main>` widens it to 86rem and each row becomes a tile (big
+  cover on top), four across; `workbench.html` does the same. `projects.html` ("All") was taken off the site on 8 Dec 2026
+  (Kelbo): it only repeated Games and Trading. `404.html` sends the old
+  address to `games.html`, and the Explorer badge counts Other instead.
   Trading = anything for the trading day (Agent Fleet is there, since its
   bot is the weekly market scan); Tool = every other tool (the winter
   roads checker goes here). `tools.html` was `ai.html` until November 2026:
@@ -850,7 +907,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Longlight games". A post whose `game` is a hidden project is left off
   the page (and the feed) until that game is un-hidden. Posts speak as Longlight and report only real changes.
   `check-site.mjs` checks the fields, the order and the `game` titles.
-  Linked from every footer ("Devlog") and the What's new intro; in
+  Linked from the Other page and the What's new intro; in
   `sitemap.xml` and `sw.js` `CORE`.
 - `feed.xml` is the RSS feed (devlog posts plus each listed game's newest
   release), written into `_site` by `.github/scripts/make-feed.mjs` in the
@@ -866,13 +923,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   in the deploy the Site check then reads `feed.xml` the strict way
   (`feedProblem`) and fails if it isn't well-formed.
 - `press.html` is the press kit: a fact sheet (`.facts`, the game count
-  filled by `setUpPress` into `[data-press-count]`), the logo files in
+  filled by `setUpPress` into `[data-press-count]`, and the "We make
+  browser games ..." line, built into `[data-press-kinds]` from each listed
+  game's `kind` in `projects.json`, like "an engine builder"; give a new
+  game one), the logo files in
   `assets/press/` (`longlight-logo-dark/light`, SVG with the letters as
   paths and fixed colours, plus 2× PNG; remake both if the logo changes)
   and the sun icon, the five colours, and a `data-projects="press"` list
   where `setUpPress` shows every game (cover, status, version, summary,
   game page and Play links, each screenshot as a link to the file).
-  Linked from every footer ("Press kit"), in `sitemap.xml` and `sw.js` `CORE`.
+  Linked from the Other page, in `sitemap.xml` and `sw.js` `CORE`.
 - `gallery.html` is the art gallery: plain HTML, no script. Pictures sit
   in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`; three
   reuse their game's cover from `assets/covers/`), grouped
@@ -880,12 +940,62 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   uncropped); each links to its big copy. Every caption says how the
   picture was made (captured from the live game, or a render from the
   game's own Blender scripts). No AI art (taken off on 2026-11-27).
-  Linked from every footer ("Gallery") and the bottom of `games.html`
+  Linked from the Other page and the bottom of `games.html`
   (`.games-more`), in `sitemap.xml` and `sw.js` `CORE`. Hidden games stay out.
 - `whats-new.html` is a `data-projects="news"` list: `setUpNews` in
   `main.js` shows every project with a `version` or `latest`, in
   `projects.json` order, with no dates (the file has none). Linked from
-  every footer ("What's new") and listed in `sitemap.xml`.
+  the Other page and listed in `sitemap.xml`.
+- `other.html` is "Other" in the nav (Kelbo, 7 Dec 2026): a side directory
+  for the pages that used to crowd the footer. Plain HTML, no script of its
+  own. On top a tip card (`.other-support`) whose button reads "Support the
+  studio" and goes to `support.html`, never straight to the payment page
+  (the Site check allows the payment link only there). Then three groups of
+  link cards (`.other-list`, `.other-link`): Follow along (What's new,
+  Devlog, the RSS feed), The studio (About Kelbo, Say hello, Press kit) and
+  Extras (Gallery, Passport), and a line pointing at the footer's Sound
+  switch. One column on a phone, two from 40rem, three from 60rem. In
+  `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
+  copyright line, then Work with me, Support the studio, Other pages and
+  the Sound switch. A new side page gets a card on `other.html`, not a
+  footer link. (8 Dec 2026: Kelbo picked "Work with me" for the footer, and
+  "Say hello" left it so the links still fit one row at 360px; Say hello
+  stays on Other. At 320px "Other pages" wraps to a second line.)
+- **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
+  page. The page head is the hero (`.page-head--work`, a smaller headline
+  and a Start a project button down to `#start`; headline "Browser games,
+  websites and web apps, built fast."), then Games I make
+  (`.work-cards`, two cards: museums/schools/events and sound and physics;
+  mini-games and prototypes are packages), Work you can play (`.work-shows`, four game covers with
+  a "What this shows" line and Play), Game packages (`.work-packages`: Starter
+  prototype, Mini-game, Campaign game, Custom build; no prices on the
+  page, each says "Contact me", Kelbo's call; each button's
+  `data-project-type` picks that package in the form), Websites and
+  software (`.work-packages--three`, three across on wide screens: Websites,
+  Web apps and tools, 3D product viewers, Data pages, Website tune-ups,
+  Small AI automations, each "Contact me" with a "See it:" line naming
+  Longlight work that proves it; Kelbo picked all six, 8 Dec 2026; each
+  `data-project-type` must match one of the form's Project type options),
+  How it works
+  (`.work-steps`), Questions (plain `<details>`, `.work-faq`) and the
+  project form. The form posts to the contact Worker like Say hello:
+  `formBody` (`main.js`) folds the boxes marked `data-detail`
+  (organization, project type, budget, timeline) into the top of the
+  message as "Label: answer" lines and adds `kind=work`, which the Worker
+  turns into a "Project enquiry from ..." subject. Its three drop-down
+  lists carry `data-picker`, so `setUpPickers` (`main.js`, styles under
+  "Longlight drop-down lists" in `style.css`; Kelbo, 8 Dec 2026) swaps the
+  phone's grey system menu for a Longlight panel: a button like the text
+  boxes, a rounded list with a dusk glow, the picked choice marked with a
+  half-set sun. The real `<select>` stays hidden in the form (same answer
+  sent; without JavaScript the plain styled one shows). Keyboard and
+  screen readers follow the select-only combobox pattern. Anything that
+  sets a list's value in code must fire `change` on it so the button
+  updates. Add `data-picker` to any new `<select>` on the site. It is the one page with
+  its own link preview picture, `assets/social-work.jpg` (1200x630, the
+  four covers on the Longlight sky; `OWN_PREVIEW` in `check-site.mjs`).
+  Linked from Other ("Work together") and every footer. In `sitemap.xml`
+  and `sw.js` `CORE`.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
   Lombard, Scrapline). Lombard keeps its drawn cover until its real art
@@ -930,18 +1040,6 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   and screenshots were recorded from the live game at a phone size. Its
   `publish-release.yml` (from 0.8.0.0) publishes a release whenever
   `VERSION` in its `js/config.js` changes.
-  Laminar (the wind-tunnel aerodynamics consultancy game,
-  laminar.longlight.games, repo `Jxstrr0/Laminar`) was added hidden
-  (Kelbo, 2026-11-16) with the full set: a cover and card clip of the
-  rider on the tunnel's turntable, dark wall on, smoke from the rake
-  streaming past while the camera swings gently, plus a tall clip (a yaw
-  sweep, the tufts, then the Shape screen) and four screenshots, all
-  recorded from the live game with Playwright on a stepped clock. Its
-  `publish-release.yml` publishes a release when `VERSION` changes, titled
-  from the `PR <n>: summary — v<version>` merge. On 2026-11-17 it got
-  four new screenshots in its Isobar look (Jobs, Shape, the tunnel with
-  smoke, the tunnel in dark mode with tufts and the rake) and stays hidden
-  (Kelbo). The cover and clips are still the first recordings.
   Bump Stop (the rally-raid truck builder, bumpstop.longlight.games, repo
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
@@ -956,10 +1054,51 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   first frame. Its five
   screenshots (Build, a washboard ladder run, the damper fade, the report,
   picking a raid) are 390×844 phone captures. Its `publish-release.yml`
-  publishes a release when `VERSION` changes, like Laminar's. Kelbo chose
+  publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
   month), so it is not on `SKIP_REPOS`.
+  On the Record (the courtroom career game, ontherecord.longlight.games,
+  repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
+  went on the site the same day at 0.90.8.0 (Kelbo), first in the order and
+  the home spotlight, status In development, with a How to play card, five
+  390×844 phone screenshots (the docket, the case board, the opening's
+  themes, Crake's opening, an objection) and the Passport bridge on. Its
+  card clip and cover are the Provincial Court during case 1 from the
+  public gallery: the camera pushes slowly in towards the bench while
+  Fiona Crake questions Mrs. Becker in the witness box, recorded from the
+  live game (`?debug3d`, which hands the court view to the script) with
+  Playwright at 1280×960, voices off, the page's clock faked and stepped
+  one thirtieth of a second per frame (`page.clock`), the interface hidden
+  and the visit counter blocked. The cover is the clip's first frame. Its
+  `release.yml` publishes a release when `VERSION` changes. It ships many
+  releases a day, so Kelbo first chose (2026-12-04) to keep it on the
+  Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
+  lines on for it (off the list; the Release Writer runs twice a day, so
+  at most two calls a day for all the games). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  "(0.90.8.0)" off the end of a release title.
+  Late Checkout (the hotel time-management game,
+  latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
+  hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
+  Its card clip and cover (2026-12-08, Kelbo) are the Starlite Motel's
+  first floor during shift 1, from the live game's `#demo` (a fresh demo
+  save, never written to storage; the bot plays) at 390×844, device scale
+  4, cropped to 4:3 (320×240 at x 12, y 298), the page's
+  `performance.now` and `requestAnimationFrame` replaced so the clock is
+  stepped one thirtieth of a second per frame, 18.5 s to 26 s into the
+  shift; the clip is 19 s to 26 s, its last half second blended into the
+  lead-in, and the cover is its first frame. Its card
+  carries `"pick": "GF's pick"` (Kelbo's words; `pickTag` in `main.js`
+  draws any game's `pick` as a lilac pill beside the status, on the card
+  and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
+  stamp key is `late-checkout-passport` (the game's prefix has a hyphen in
+  it, so the stamp-key check allows hyphenated prefixes). Its
+  `publish-release.yml` publishes a release when `VERSION` in
+  `js/version.js` changes. It went on the site the same day (Kelbo,
+  2026-12-05), last of the listed games: hidden off, its Passport bridge
+  on (registry `bridgeUrl` and `passport.html`'s frame-src), the game's
+  `noindex` taken off. Kelbo chose robot-written release lines for it
+  (not on the Release Writer's `SKIP_REPOS`, about US$0.05 a call).
   Each game keeps its own look (fonts, colours, art). The Longlight logo,
   the five colours and Space Grotesk belong to studio pieces only (logo or
   splash, credit line, studio block, links back here); every game repo's
@@ -985,9 +1124,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   ray. Below 40rem the header shows `.logo--compact` (sun +
   short line), from 40rem `.logo--full`; the footer always shows the full
   lockup.
-- The header (the logo as home, the nav Games, Trading, All, About, and the ☀/☾ button) is copied in every page and only
+- The header (the logo as home, the nav Games, Trading, Other, About, and the ☀/☾ button) is copied in every page and only
   just fits at 360px, where only the compact mark shows. Test before adding
-  to it. The parked tracker doesn't load
+  to it. Five links from 7 Dec 2026 (Kelbo: All and About swapped, Other
+  added in the middle); four since 8 Dec 2026, when the All page went. At full size the five need about 401px, so from
+  22.21rem to 25.7rem of header width (356 to 411px at normal text size) a
+  second container rule sets the links closer and a touch smaller (0.8rem,
+  no gap, side padding that grows with the width in `cqi`, All kept 24px
+  wide): one row at 360px with the web font and, with 2px to spare, with
+  the stand-in font. From 412px the header is as it was. There is no room
+  for a sixth link on one row at 360px. The parked tracker doesn't load
   `main.js` (its names clash), so it has no ☀/☾ button or live sun.
 - When the header is cramped (20 November 2026): logo, menu and button need
   about 356px side by side. Narrower than that, or with bigger text or the
@@ -1049,6 +1195,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `passport/kit/passport-stamp.html` (its stamp key in a meta tag, so its
   script fingerprint never changes). `check-site.mjs` lets `passport.html`
   add exactly the bridge origins to `frame-src`, and requires each one.
+  Bridges on (1 Dec 2026): all seven games on the site (PEW, Scrapline,
+  Funded, Burn Rate, Bump Stop, Season Ticket, Lombard), listed in the
+  registry in the site's order; On the Record's on 4 Dec 2026, when it
+  went on the site.
 - Passport badges (PR 4, 25 Nov 2026): the rules are data in
   `passport/badges.json` (types `gamesStamped` with `min` or `all`, `stat`
   with `game`/`stat`/`gte`, `flag` with `game` or `minGames`, `updates`
@@ -1071,8 +1221,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   gives the words, game names and counts only; `draw` paints 1200 x 630 on
   a canvas with `assets/press/longlight-logo-dark.png`; `make` gives a PNG
   `File`; `share` uses the share sheet or downloads). passport.js makes the
-  picture ahead in `prepareCard()` so iPhones allow the share sheet. Every
-  footer links "Passport". The home ticker has a Passport chip
+  picture ahead in `prepareCard()` so iPhones allow the share sheet. The
+  Other page links "Passport". The home ticker has a Passport chip
   (`[data-passport-chip]`, `setUpPassportChip(projects)` in `main.js`),
   hidden until `kelbo.passport.stamps` holds a stamp from a game on the
   site; it fetches `passport/registry.json` only then.
@@ -1378,7 +1528,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `askClaudeWeb`, `logWebCost` and the source filter (`resultPages`,
   `pickSources`, `seenSources`, `sameAddress`) live at the bottom of
   `claude.mjs`.
-- Release Writer: `release-lines.yml` (cron `53 */6 * * *`) runs
+- Release Writer: `release-lines.yml` (cron `53 0,12 * * *`, twice a day; Kelbo's cap, 5 Dec 2026, was every 6 hours) runs
   `release-lines.mjs` (`claude-sonnet-5-5`, effort high): each game's
   latest release; keys `<repo>@<tag>` missing from `release-lines.json`
   go to Claude in one batched call (no new ones: no call). Lines are ≤ 90
@@ -1418,6 +1568,37 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
     (`pickSources`). All four web robots use it (Morning Writer, Grader,
     Forecaster, Scorekeeper). `hasLink(text)` makes the Coach drop a lesson
     holding a web address, and the Morning Writer skip one.
+  - **A cited page can't waste a run** (round of 2 December 2026). A page's
+    own address and title are written by whoever runs the page, so
+    `pickSources` leaves out a source whose address would trip the privacy
+    scan (`tripsPrivacy`, the same shapes as the Site check:
+    `privacy-shapes.mjs`, which `check-site.mjs` imports too) and swaps a
+    title that would for the site's name. Before, one such page made the
+    check before saving throw the paid run away. Kept addresses are saved
+    in standard form (`new URL().href`, so quotes and angle brackets are
+    %-codes); the Morning Writer's inline citations go through
+    `pickSources` as well. The log gets counts only. The check itself is
+    unchanged and as strict on the robot's own words.
+  - **No markup in saved text.** `plainText` / `noMarkup` in `claude.mjs`
+    take out anything shaped like a tag or a hidden comment (a lone `<` or
+    `>` before a space or a number, "MU > 230", stays). Every robot runs its
+    saved text through it: each script's `clean`/text helper, the Grader's
+    whole card, the Morning Writer's brief (before its own `<small>`
+    footer is added), page titles in `pickSources`. The pages show robot
+    text as plain text anyway; this keeps the repo and the site free of it.
+  - **Page size.** Every `web_fetch` tool has `max_content_tokens:
+    PAGE_TOKENS` (10,000, `claude.mjs`), so one huge page can't run up the
+    bill. It can only lower a run's cost.
+  - **The key only goes to api.anthropic.com.** `batchApi` refuses any
+    other address. The batch's `results_url` comes from the API's reply,
+    so it is checked first; if it names anywhere else, the results are read
+    from the batch's own address (`/v1/messages/batches/<id>/results`)
+    instead, so the run isn't wasted either.
+  - **The run log gets no dropped model text.** A line, lesson, post or
+    date the script throws away is logged by reason only (Release Writer,
+    Coach, Devlog Writer); the Morning Writer logs its headline's length,
+    not the headline. The Devlog Writer's pull request shows each draft
+    inside a `~~~~text` box, so no link, picture or heading in it renders.
   - **Check before save.** The six robots that commit to `main` (all but
     the Devlog Writer, whose pull request gets the Site check anyway) run
     `check-before-save.mjs` between writing and committing. It runs
@@ -1438,11 +1619,259 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   never by pasting `${{ }}` into a command. `make-game-pages.mjs` `swap`
   takes a function, so a `$` in a game's title or summary stays a `$`;
   the Site check fails a page with two description tags.
+## Support page (tips through Stripe)
+
+- `support.html` (Kelbo, 7 Dec 2026): a short note and a **Leave a tip**
+  button that opens a Stripe Payment Link ("customers choose what to pay",
+  CAD, C$2 minimum). Stripe hosts the payment page, so the site holds no
+  Stripe keys, sees no cards, and its security tag is unchanged (a plain
+  link is a navigation, not a load). Amount rules and the thank-you
+  message are edited in the Stripe Dashboard, not here.
+- Worded as a tip, never a donation: Longlight isn't a registered charity,
+  so there are no tax receipts.
+- From 8 Dec 2026 the page also holds a tip form and a Supporter section,
+  both hidden until the switch in `supporter.js` is turned on (next
+  section). Until then the pinned link below is the whole live page.
+- **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
+  the live link (`donate.stripe.com/...`, no `test_`), the page is in
+  `sitemap.xml`, and every footer links "Support the studio" (after
+  "Work with me" since 8 Dec 2026; the Other page's tip card links it too). A new page copies
+  that footer line. Test tips go through the
+  sandbox link in Stripe instead (`donate.stripe.com/test_...`).
+- **The tip link is pinned** (Stripe security test, 7 Dec 2026). The address
+  on the button decides where the money goes, so `check-site.mjs` holds it as
+  `TIP_LINK` and fails when: the button in `support.html` is missing, points
+  anywhere else, has anything added on the end or opens a new tab; any other
+  file on the site (a page, a data file, a brief or other robot-written
+  text) holds a link to a payment or tip page (Stripe's payment hosts,
+  look-alike "stripe" addresses, the common tip jars); or a "Support the
+  studio" link doesn't go to `support.html`. The robots run the same check
+  before saving, so a brief that picked up a payment link is not saved. To
+  change the link on purpose, change `support.html` and `TIP_LINK` together.
+  The privacy scan also knows Stripe's webhook secret shape (`whsec_`); the
+  site has no webhook, and one would live in a Worker's settings, never here.
+- What the test found sound: the page loads nothing from Stripe, hostile
+  saved data and addresses can't move or add a tip link, and the button
+  opens in the same tab. Another site can show the page inside a frame
+  (GitHub Pages can't send the header that forbids it); a tap there only
+  opens Stripe's page inside that frame, so it gains nothing over copying
+  the page.
+
+## Supporter and accounts (the account Worker)
+
+Built 8 Dec 2026 (Kelbo's spec), **live for visitors** since the same
+night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site check.
+
+- **The switch.** `supporter.js` has `LIVE = true`, pinned by `PAY_LIVE`
+  in `check-site.mjs` (change both together, like the tip link). Set to
+  false, a visitor gets exactly the page from 7 Dec: the one pinned
+  Payment Link, and the Worker is never called. Opening
+  `support.html?pay=test` (kept for the tab in `sessionStorage`
+  `kelbo.pay`; `?pay=off` undoes it) shows the new screens, but only when
+  the Worker itself reports `mode: "test"`, so the test screens can never
+  sit on top of real money. Test mode shows a dashed "Test mode" strip.
+- **The Worker**: `.github/worker/account.js` is the reference copy; the
+  live one is `longlight-account` at `https://account.longlight.games`,
+  with the D1 database `longlight-account` (`account-schema.sql`, binding
+  `DB`). Plain `fetch` to Stripe, no packages. What it answers:
+  - `GET /api/config`: the mode (`off`, `test` or `live`, read from the
+    key's first letters), the tip limits, the two Supporter prices, and the
+    public Turnstile site key when a check is on.
+  - `POST /api/tip {amount}`: a Stripe Checkout page for a tip in CAD,
+    C$2 to C$500, no account. Suggested C$3, C$5, C$10 (`TIP`).
+    Every checkout (tip and Supporter) carries `PLAIN_CHECKOUT`: Managed
+    Payments off and Adaptive Pricing off. The first sandbox test (8 Dec
+    2026) found the Stripe account has Managed Payments on by default,
+    which made Stripe refuse both; and the site quotes Canadian dollars,
+    so the checkout shows CA$ to everyone, wherever they are.
+  - `POST /api/login {email}`, `POST /api/login/verify {token}`,
+    `POST /api/logout`: sign-in by emailed link, no passwords.
+  - `GET /api/me`: `{ ok, signedIn, supporter }`; the site also gets the
+    email and which kind of support. **This is the one call games make.**
+  - `POST /api/checkout {kind}` (`once` or `monthly`), `POST /api/portal`
+    (Stripe's own billing page), `POST /api/account/delete`.
+  - `POST /stripe/webhook`: Stripe telling us a payment happened.
+- **Who may call it.** Only `https://longlight.games` may send anything or
+  read the full account. The games' addresses (`GAMES`) may only `GET
+  /api/me` and get the three plain fields. Everything else is refused
+  before any work is done. A new game gets a line in `GAMES`.
+- **Sign-in links.** A link is a 32-byte random code, good for 15 minutes
+  and one use; the database keeps only its SHA-256, so a copy of the
+  database can't sign anyone in. The link opens
+  `account.html#t=<code>` (after the `#`, so it never reaches GitHub's
+  logs or Cloudflare's analytics); the page wipes it from the address bar
+  and posts it to the Worker. The session is a cookie named
+  `__Host-ll_session` (Secure, HttpOnly, SameSite=Lax, 90 days, renewed as
+  it's used), again stored only as a hash. Asking for a link always
+  answers the same way, whether or not the address has an account.
+- **Brakes** (table `throttle`, keys hashed): tips 20 an hour per
+  connection; sign-in emails 10 an hour per connection, 3 per 15 minutes
+  per address, and `DAILY_EMAILS` in all per day (80, under the free email
+  plan's 100); code checks 30 an hour; checkouts 10 an hour per account.
+  An optional Turnstile check on the sign-in form (`TURNSTILE_SECRET` plus
+  the public `TURNSTILE_SITEKEY`).
+- **The Supporter flag.** Only the webhook sets it, never the thank-you
+  page (anyone can open a thank-you address). The Worker checks Stripe's
+  signature (HMAC-SHA256, five minutes' tolerance), that the event's mode
+  matches the key's, and remembers each event id so a repeat does nothing.
+  One-time: `checkout.session.completed` or
+  `checkout.session.async_payment_succeeded` with `payment_status` paid
+  sets `lifetime`; a full `charge.refunded` or a `charge.dispute.created`
+  on that payment clears it. Monthly: `customer.subscription.updated` /
+  `.deleted` make the Worker **ask Stripe for the subscription as it is
+  now** (events can arrive out of order), and `sub_active` follows its
+  status (`active`, `trialing` and `past_due` count as on). Supporter =
+  `lifetime` or `sub_active`.
+- **Stripe side.** The two Supporter prices are found by their lookup keys,
+  `supporter_once` and `supporter_monthly`, so a price can be changed in
+  Stripe with no code change (move the lookup key to the new price). The
+  key is a **restricted** key (`rk_...`: Checkout Sessions write, Customers
+  write, Prices read, Subscriptions read, Customer portal write), kept as
+  the Worker secret `STRIPE_KEY`; the webhook's signing secret is
+  `STRIPE_WEBHOOK_SECRET`. Kelbo pastes both in Cloudflare himself; they
+  never go in chat, this repo or a log. The Worker logs only a status and
+  Stripe's error code, never an email or an amount.
+- **Email.** Sign-in links go out from `signin@longlight.games`
+  (`MAIL_FROM`) through Resend when the Worker has its key
+  (`RESEND_API_KEY`, free plan, Kelbo, 8 Dec 2026). Cloudflare's `EMAIL`
+  send binding is only the fallback: it reaches nothing but addresses
+  verified in Cloudflare, so it is for testing. Resend's signing records
+  must be in place before players use it, or the emails bounce. That
+  sender is the second real
+  address the privacy scan allows (`EMAIL_OK`).
+- **What's kept**: the email, when the account was made, Stripe's
+  reference numbers for the customer, payment and subscription, and the
+  two on/off flags. No names, no cards, no addresses, no IP addresses (the
+  brakes hash them). "Delete my account" on `account.html` removes the row
+  and its sessions (refused while monthly support is running: cancel
+  first). The page says all this under "What's kept".
+- **Cloud saves are not part of this** and stay free for everyone.
+  Late Checkout's saves Worker and database are separate and untouched.
+- **Perks** (sandbox extras, cosmetics, early access) are decided game by
+  game (Kelbo, 8 Dec 2026): a short list per game for him to approve before
+  anything is built. Don't promise on the site that a free mode stays
+  free, and don't move one behind Supporter without his yes.
+- **The pages.** `support.html` holds the pinned link in
+  `[data-tip-fallback]`, the tip form (`[data-tip-form]`, hidden) and the
+  Supporter section (`[data-supporter]`, hidden). `thanks.html` and
+  `account.html` are `noindex`, out of the sitemap and not linked from the
+  menu yet. `[data-pay-on]` / `[data-pay-off]` / `[data-pay-test]` are
+  shown or hidden by `start()` in `supporter.js`. The home page's
+  "Support Longlight" card (section 4) is a plain link to `support.html`.
+- **The Site check** (payment section) lets `supporter.js` hold exactly
+  three addresses: the Worker (`PAY_API`) and Stripe's two page hosts
+  (`PAY_LEAVE`: checkout and billing). It may only `fetch(API + path` and
+  only leave for an address that starts with one of those hosts or for
+  `account.html`; no `innerHTML`, no `eval`. Any other address with
+  "account" and "longlight" in its host fails, the Worker's reference copy
+  must name the site as its one trusted page, and neither file may hold a
+  key shape.
+- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (39
+  tests, run by the Site check workflow) drives the Worker against a
+  pretend Stripe and a real SQLite database (`node:sqlite`, Node 22.13 or
+  newer). Change the Worker, run them.
+- **To change the Worker**: edit `.github/worker/account.js`, PR, then
+  upload the same file to Cloudflare (each upload needs Kelbo's yes). Keep
+  the two the same.
+- **Live** (8 Dec 2026, Kelbo's go): the live restricted key and live
+  webhook secret pasted in Cloudflare by Kelbo, live prices with the same
+  lookup keys, Stripe's customer portal switched on, `LIVE` and `PAY_LIVE`
+  `true`, and `account.html` linked from `other.html`. Every checkout,
+  Supporter included, keeps Managed Payments off and shows CAD (Kelbo's
+  call). Going back to test means a test key on the Worker, which turns
+  the live screens off by itself.
+- **Renews on / Ends on, and the footer thanks** (Kelbo, 8 Dec 2026).
+  For a monthly Supporter, `/api/me` (site only) asks Stripe for the
+  subscription each time and adds `monthlyRenews` or `monthlyEnds`
+  (seconds; `monthlyDates` reads the period's end from the subscription
+  or its first item, and `cancel_at` / `cancel_at_period_end`). The
+  account page shows "Monthly support renews on ..." or "... is cancelled.
+  It stays on until ..., then stops." Games still get only yes or no.
+  The account page also leaves `kelbo.supporter` in localStorage (kind,
+  and `until`: none for one-time, the next date plus 3 days for monthly)
+  and clears it on sign-out, delete or a signed-out visit;
+  `setUpSupporterMark` in `main.js` reads it and adds a crown and "Thanks for being
+  a Longlight Supporter" above the footer's copyright line. The crown
+  slowly fades through clay, purple and lilac (`supporter-crown` in
+  `style.css`) and stays clay for reduced motion. Only that visitor's own
+  phone ever shows it.
+- **Gifted Supporters** (Kelbo, 8 Dec 2026). The users table's `gifted`
+  column (1 = Supporter for good) is set by hand in the D1 console, never
+  by the site or Stripe: no webhook reads or writes it, so a refund, a
+  dispute or an ended subscription leaves it on. `/api/me` says
+  `gifted: true`, checkout refuses both kinds, the account page says
+  "Supporter (for good)", and the footer note is kind `gifted` with no end.
+  Deleting the account removes it with everything else. Who has it stays
+  out of this repo.
+- **Safari.** Because the Worker and the site sit on different servers,
+  Safari may keep the sign-in cookie for only 7 days at a time (renewed on
+  each visit). Games should keep the last answer from `/api/me` on the
+  phone so a perk doesn't flicker off.
+
+
+### The Workbench (workbench.html, Kelbo, 8 Dec 2026)
+
+- Early, rough builds for Longlight Supporters: every game marked
+  `"hidden": true` in `projects.json`. Hide a game on the Games order page
+  and it moves here; list it again and it goes back to the Games page.
+- `main.js` (`setUpWorkbench`, `shelfRow(project, { rough: true })`) fills
+  the list and the locked card's blurred covers and count. Hidden games have
+  no game page, so the rows link only to Play. An optional `"workbench"` note
+  in `projects.json` (plain text, 160 letters at most, checked by the Site
+  check) shows under a game's tagline.
+- `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
+  (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
+  locked card with Become a Supporter and Sign in.
+- Only the list is locked. Each hidden game's own address still opens for
+  anyone with the link (search engines stay out with `noindex`), its code is
+  public on GitHub, and `projects.json` is public. A real lock would need a
+  gate in front of each game's address; Kelbo hasn't asked for one.
+- Linked from a quiet line at the foot of `games.html`, a card on
+  `other.html` (The studio), and the Supporter section of `support.html`.
+## Cloud saves (the saves Worker)
+
+Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
+game). One Worker keeps a copy of a player's backup code for every
+Longlight game but Late Checkout, which keeps its own older Worker
+(`late-checkout-saves`). Cloud saves stay free (Kelbo, 8 Dec).
+
+- **The Worker**: `.github/worker/saves.js` is the reference copy; the
+  live one is `longlight-saves` at `https://saves.longlight.games`, with
+  the D1 database `longlight-saves` (`saves-schema.sql`, binding `DB`),
+  workers.dev off. `GET` / `PUT /v1/<game>/<cloud code>`, body
+  `{ savedAt, code }`. `GAMES` in the Worker lists each game's address,
+  its backup code's start and a size limit; a request from any other
+  address is refused, and so is a copy that doesn't start right.
+- **What is stored** is the game's own backup code, the same text as its
+  Back up button. The Worker only checks its shape; each game runs a
+  restored copy through its own Restore with every save check. Rows are
+  filed under a SHA-256 hash of the game and the cloud code, so the tables
+  hold no codes. Each row keeps the copy from an earlier day as `prev`.
+- **Guards** (as Late Checkout's, pen tested 5 Dec): size limits per game,
+  30 reads and 60 writes per address per game every ten minutes, 100 new
+  codes a day per game and 400 in all, no new codes past 350 MB and no
+  writes past 450 MB (the free plan stops at 500 MB), copies untouched for
+  a year deleted, HTTPS only.
+- **In the games**: off until the player switches it on. The cloud code (16
+  letters and numbers, made on the phone) lives in the game's own
+  per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,
+  `seasonticket.cloud`, `bumpstop.cloud`, `funded.cloud`, `lombard.cloud`,
+  `hulldown.cloud`), never in a save, a backup code or a request body.
+  Games with several saves send them all in one copy, joined by `$`.
+- **Changing it**: PR here first, then (Kelbo's yes typed in words each
+  time) upload with the Cloudflare API: GET the live script, apply the
+  edit, check its sha256 against the merged file, PUT `/content` with
+  metadata `{main_module:"saves.js"}` so the binding stays. Adding a game
+  is a line in `GAMES`, the game's page policy (`connect-src` for its own
+  folder only) and a test.
+- Tests: `node --test .github/scripts/saves-worker.test.mjs` (in the Site
+  check; plain node:test and node:sqlite, no packages, no network).
+
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the
-  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" opens every
-  footer's links). It posts to `https://contact.longlight.games/`,
+  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" on the Other page,
+  and in every footer until 8 Dec 2026). It posts to `https://contact.longlight.games/`,
   the `contact-form` Cloudflare Worker (reference copy:
   `.github/worker/contact-form.js`, kept the same as the live one). It
   emails Kelbo through Cloudflare Email Routing (`send_email` binding
@@ -1453,8 +1882,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Kelbo's yes: code only, through the Worker's content upload, so its
   settings stayed as they were); any other method but a POST
   (or the CORS OPTIONS check) gets a plain 404.
-  It only takes posts whose `Origin` is https://longlight.games (403
-  otherwise), drops posts with the `botcheck` honeypot ticked (fake
+  A post with `kind=work` from longlight.games (the project form on
+  `work.html`, 8 Dec 2026) is titled "Project enquiry from <name>" and
+  labelled as coming from that form (`WORK_FORM`); nothing else changes.
+  It only takes posts whose `Origin` is https://longlight.games or, since
+  5 Dec 2026, https://ontherecord.longlight.games (On the Record's in-game
+  Feedback form, Kelbo's pick; its emails' subject says "On the Record
+  feedback"), 403 otherwise; the Turnstile pass must be for the same
+  address (`passedCheck`), and the two share the daily cap. It drops posts with the `botcheck` honeypot ticked (fake
   success), caps name/email/message at 100/200/5000 characters, and
   answers `{success, message}` JSON when asked (`Accept: application/json`,
   what `setUpContactForm` sends) or a small HTML page otherwise.
@@ -1487,7 +1922,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   bindings (`EMAIL`, `TO`, `TURNSTILE_SECRET`, `SENDS`); the class needed
   a one-time "new class" migration, already done.
   Workers Logs are on for the Worker (free tier); each refusal logs a
-  short reason only, never what was sent. The logs keep request details,
+  short reason only, never what was sent, and a failed send logs only the
+  kind of error, since the mail service's own words can name the address
+  (2 Dec 2026). Inside another site's frame, `setUpContactForm` swaps the
+  form for a link that opens `contact.html` on its own (2 Dec 2026; GitHub
+  Pages can't send the header that forbids framing). The logs keep request details,
   visitor IPs included, inside Kelbo's Cloudflare account; Claude never
   queries them.
 - **Cloudflare zone rules** (set in the dashboard, free plan, not in the
@@ -1560,7 +1999,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   errors on a dollar amount within 30 characters of a money word
   (`MONEY_WORDS`: made, lost, profit, account, risked...), a count of
   contracts or shares, and "account size/balance"; a bare price level
-  ("$230") is allowed. False alarm: reword, or widen the rule there. The
+  ("$230") is allowed. False alarm: reword, or widen the rule there (the
+  patterns are in `.github/scripts/privacy-shapes.mjs` since 2 December
+  2026, shared with the robots' source filter). The
   human rules it backs up are the "Privacy" section of `CLAUDE.md`.
 - **Wider since 20 November 2026** (a stress test planted 129 made-up
   mistakes in a scratch copy; the check caught 44, now 101, with no false
@@ -1574,7 +2015,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (`BEACON`), Kelbo's own money or contract count in the first person in
   any page or data file (`MINE`), a `.env` file, and a JPEG that carries
   where it was taken. `form@longlight.games`, the contact Worker's sender,
-  is the one real address allowed (`EMAIL_OK`).
+  and `signin@longlight.games`, the account Worker's, are the two real
+  addresses allowed (`EMAIL_OK`).
   Links: single-quoted and unquoted `src`/`href`, `poster`, every `srcset`
   picture, `url()` in stylesheets, the manifest's icons and every sitemap
   entry must exist; a link that starts with "/" or `javascript:` is an

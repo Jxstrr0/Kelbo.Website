@@ -5,7 +5,7 @@
 // in from the game's newest GitHub Release (sync-releases.mjs), and
 // release titles are often written for coders ("fix sim tick drift").
 //
-// Every 6 hours this checks each game's newest release. Any release that
+// Twice a day this checks each game's newest release. Any release that
 // release-lines.json doesn't have yet (keyed "<repo>@<tag>", for example
 // "350Chev@v1.2.0") goes to Claude in ONE call for all of them, to be
 // rewritten as a single line for players: 90 characters at most, no
@@ -20,7 +20,7 @@
 // =====================================================================
 
 import { readFile, writeFile } from "node:fs/promises";
-import { askClaude, logCost, readJson, setOutput, oneLine, asJson, badAnswerNote, DRY_RUN } from "./claude.mjs";
+import { askClaude, logCost, readJson, setOutput, oneLine, asJson, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
 const MODEL = "claude-sonnet-5-5";
 const FILE = "release-lines.json";
@@ -52,7 +52,12 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // SKIP_REPOS are games whose card keeps its plain release title: no paid
 // call for them (Kelbo, 2026-11-11, to keep the robot's bill where it was).
 // Bump Stop is not on it: Kelbo chose robot-written lines for it when it
-// went on the site (2026-11-27), about US$0.05 a call.
+// went on the site (2026-11-27), about US$0.05 a call. On the Record went
+// on the site on 2026-12-04 on the skip list (it ships many releases a
+// day), then came off it on 2026-12-05 (Kelbo). The workflow runs twice a
+// day (Kelbo's cap, 2026-12-05), so it's at most two calls a day in all.
+// Late Checkout is not on it either: Kelbo chose robot-written lines for it
+// when it went on the site (2026-12-05).
 const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden);
 const fresh = []; // { key, game, title, notes }
@@ -77,9 +82,10 @@ for (const p of projects) {
   const key = `${name}@${tag}`;
   if (saved[key]) { console.log(`${p.title}: ${key} already has a line.`); continue; }
   const notes = String(release.body || "").replace(/<!--[\s\S]*?-->/g, "").trim();
-  // The release title is kept on one line: it is printed in the run log
-  // and saved in release-lines.json (see oneLine in claude.mjs).
-  const title = oneLine(release.name || tag, 200);
+  // The release title is kept on one line, with no markup: it is printed
+  // in the run log and saved in release-lines.json (oneLine and plainText
+  // in claude.mjs).
+  const title = plainText(oneLine(release.name || tag, 200));
   fresh.push({ key, game: p.title, title, notes: notes.length > NOTES_CHARS ? notes.slice(0, NOTES_CHARS) + " …" : notes });
   console.log(`${p.title}: ${key} is new ("${title}").`);
 }
@@ -121,10 +127,13 @@ if (!answer || typeof answer.lines !== "object" || !answer.lines) {
 /* ---------- Check each line, then save the good ones ---------- */
 const added = {};
 for (const r of fresh) {
-  const line = typeof answer.lines[r.key] === "string" ? answer.lines[r.key].replace(/\s+/g, " ").trim() : "";
+  // plainText (claude.mjs): no markup in a line.
+  const line = typeof answer.lines[r.key] === "string" ? plainText(answer.lines[r.key]).replace(/\s+/g, " ").trim() : "";
   if (!line) { console.warn(`${r.key}: no line came back; the card keeps the release title for now.`); continue; }
-  if (line.length > MAX_LINE) { console.warn(`${r.key}: "${line}" is over ${MAX_LINE} characters, dropped.`); continue; }
-  if (/\bv?\d+\.\d+/i.test(line)) { console.warn(`${r.key}: "${line}" has a version number, dropped.`); continue; }
+  // A dropped line never reaches the site, so it isn't printed either:
+  // the run log is public. Only why it was dropped.
+  if (line.length > MAX_LINE) { console.warn(`${r.key}: the line is over ${MAX_LINE} characters (${line.length}), dropped.`); continue; }
+  if (/\bv?\d+\.\d+/i.test(line)) { console.warn(`${r.key}: the line has a version number, dropped.`); continue; }
   added[r.key] = { line, title: r.title, at: new Date().toISOString() };
   console.log(`${r.key}: "${r.title}"  →  "${line}"`);
 }

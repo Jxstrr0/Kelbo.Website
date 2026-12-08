@@ -16,7 +16,7 @@
 // =====================================================================
 
 import { readFile, writeFile } from "node:fs/promises";
-import { askClaudeWeb, logWebCost, seenSources, readJson, setOutput, skDate, pullLatest, oneLine, asJson, DRY_RUN } from "./claude.mjs";
+import { askClaudeWeb, logWebCost, seenSources, readJson, setOutput, skDate, pullLatest, oneLine, asJson, plainText, DRY_RUN } from "./claude.mjs";
 import { addDays } from "./market-days.mjs";
 
 const MODEL = "claude-opus-5-5"; // the bigger model, like the Forecaster (Sonnet 5.5 until Nov 9, 2026)
@@ -110,9 +110,10 @@ const answer = readJson(res.text, MARKER);
 if (!answer) throw new Error("Claude didn't return the grades in the expected format.");
 
 /* ---------- Check and fill in ---------- */
+// plainText (claude.mjs) takes out any markup first.
 const clean = (v, max = 400) =>
   typeof v === "string"
-    ? v.replace(/\s*—\s*/g, ", ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max)
+    ? plainText(v).replace(/\s*—\s*/g, ", ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max)
     : "";
 
 const updated = structuredClone(entry);

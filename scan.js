@@ -15,7 +15,7 @@
      economy    [{ when: "Fri Oct 23", what: "Consumer sentiment" }]
      sources    [{ name, url }]: where the numbers came from
 
-   Uses el() and reveal() from main.js, which loads first.
+   Uses el(), reveal() and siteLabel() from main.js, which loads first.
    ========================================================================== */
 
 // "2026-10-16" -> "Oct 16, 2026" (in the visitor's own date style).
@@ -121,7 +121,10 @@ function renderScan(box, scan) {
       const a = el("a", null, s.name || s.url);
       a.href = s.url;
       a.rel = "noopener";
-      small.append(a, i < sources.length - 1 ? ", " : ".");
+      // The site the link really goes to, like the journal's sources: the
+      // name comes from a web search, so it can't be trusted to say.
+      const site = siteLabel(s.url);
+      small.append(a, site ? " " : "", site || "", i < sources.length - 1 ? ", " : ".");
     });
   }
   box.append(small);

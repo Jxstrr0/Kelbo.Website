@@ -15,7 +15,7 @@
 // =====================================================================
 
 import { readFile, writeFile } from "node:fs/promises";
-import { askClaudeWeb, logWebCost, seenSources, readJson, setOutput, skDate, pullLatest, asJson, DRY_RUN } from "./claude.mjs";
+import { askClaudeWeb, logWebCost, seenSources, readJson, setOutput, skDate, pullLatest, asJson, plainText, DRY_RUN } from "./claude.mjs";
 import { isMarketDay, addDays } from "./market-days.mjs";
 
 const MODEL = "claude-fable-5-2"; // the top model, like the brief (Opus 5.5 until Nov 24, 2026)
@@ -137,9 +137,10 @@ if (!answer) throw new Error("Claude didn't return the entry in the expected for
 /* ---------- Check and tidy what came back ----------
    Anything not in the expected shape is dropped, so the page never shows
    a broken row. Em-dashes become commas (the journal doesn't use them). */
+// plainText (claude.mjs) takes out any markup first.
 const clean = (v, max = 400) =>
   typeof v === "string"
-    ? v.replace(/\s*—\s*/g, ", ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max)
+    ? plainText(v).replace(/\s*—\s*/g, ", ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max)
     : "";
 const rows = (v, max) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object").slice(0, max) : []);
 

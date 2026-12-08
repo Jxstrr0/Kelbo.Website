@@ -8,7 +8,7 @@
      2. on the home page, shows every game in a grid with filter chips, and puts
         the number of games in the hero's line and button, and fills the
         Featured game card under the hero's sky (setUpSpotlight)
-     3. on the projects page, shows every project with filter buttons
+     3. (the All page, which listed every project, went in December 2026)
      4. on the Games, Trading, and Tools pages, shows every project in that
         "category"
      5. fills the home page's studio row: the Trading desk card and the
@@ -84,6 +84,13 @@ function statusPill(status) {
   return pill;
 }
 
+// An optional short label on a game's card and page ("pick" in
+// projects.json, for example "GF's pick"). Plain text, at most 24 letters.
+function pickTag(project) {
+  const text = typeof project.pick === "string" ? project.pick.trim().slice(0, 24) : "";
+  return text ? el("span", "project__pick", text) : null;
+}
+
 // Small helper: make an element with a class and optional text.
 // Using textContent (not innerHTML) means text from projects.json
 // is always shown as plain text, never run as code.
@@ -98,7 +105,7 @@ function el(tag, className, text) {
 // "(reuters.com)". It goes right after the link in a Sources list. A web
 // page picks its own title, so the title can't be trusted to say where a
 // link leads; the address can. Returns null if the address can't be read.
-// Used by briefs.js and journal.js.
+// Used by briefs.js, journal.js and scan.js.
 function siteLabel(url) {
   let site = "";
   try {
@@ -118,7 +125,9 @@ function safeAddress(value) {
   if (!text) return "";
   try {
     const url = new URL(text, location.href);
-    if (url.protocol === "https:" || url.origin === location.origin) return text;
+    // Only web addresses: https anywhere, or http(s) on this site. (A
+    // "blob:" address counts as this site's too, so it is named out here.)
+    if (url.protocol === "https:" || (url.origin === location.origin && url.protocol === "http:")) return text;
   } catch (e) {}
   return "";
 }
@@ -160,13 +169,40 @@ function isGame(project) {
 function twin(src) {
   return String(src || "").replace(/(\.[a-z]+)$/i, "@2x$1");
 }
+// Lighter copies: every JPG in assets/covers, assets/shots and
+// assets/gallery also has a WebP twin beside it ("lombard.webp",
+// "lombard@2x.webp"), the same picture at about half the download. The page
+// asks for the WebP pair first. If one is missing (or a very old browser
+// can't show WebP) it tries the JPG pair, then just the small JPG.
+const WEBP_TWINS = /^(\.\/)?assets\/(covers|shots|gallery)\/[^?#]+\.jpg$/i;
+function webp(src) {
+  return String(src).replace(/\.jpg$/i, ".webp");
+}
 function setPicture(img, src) {
-  img.src = src;
-  if (!src || /@2x\./.test(src)) return;
-  img.srcset = src + " 1x, " + twin(src) + " 2x";
+  if (!src) {
+    img.src = src;
+    return;
+  }
+  const pair = (s) => (/@2x\./.test(s) ? [s] : [s, twin(s)]);
+  const tries = [];
+  if (WEBP_TWINS.test(src)) tries.push(pair(webp(src)));
+  tries.push(pair(src));
+  if (tries[tries.length - 1].length > 1) tries.push([src]); // just the small one, at its real size
+  let step = 0;
+  const show = () => {
+    const [small, big] = tries[step];
+    if (big) img.srcset = small + " 1x, " + big + " 2x";
+    else img.removeAttribute("srcset");
+    img.src = small;
+  };
+  show();
   img.addEventListener("error", function fallBack() {
-    img.removeEventListener("error", fallBack);
-    img.srcset = src; // just the small one, at its real size
+    step += 1;
+    if (step >= tries.length) {
+      img.removeEventListener("error", fallBack);
+      return;
+    }
+    show();
   });
 }
 
@@ -246,6 +282,8 @@ function renderProject(project) {
   // Status pill + category
   const meta = el("p", "project__meta");
   meta.append(statusPill(status));
+  const pick = pickTag(project);
+  if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
   if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser"));
   body.append(meta);
@@ -499,23 +537,6 @@ async function refilter(listEl, projects, emptyMessage, isStillCurrent) {
   });
 }
 
-// Where a status sits in the STATUSES list (unknown ones go last).
-function statusRank(statusText) {
-  const rank = STATUSES.indexOf(findStatus(statusText));
-  return rank === -1 ? STATUSES.length : rank;
-}
-
-// Sort projects so the furthest-along come first (in STATUSES order).
-// Projects with the same status keep the order they have in projects.json.
-// Only the Projects page's filter buttons use this now; the lists
-// themselves show projects.json order (Kelbo's own ranking).
-function sortByProgress(projects) {
-  return projects
-    .map((p, i) => ({ p, i }))
-    .sort((a, b) => statusRank(a.p.status) - statusRank(b.p.status) || a.i - b.i)
-    .map((x) => x.p);
-}
-
 // A game's own page (game.html?g=burn-rate): the cover, the story, every
 // screenshot open in a strip, the buttons, and links to the other games.
 // Everything comes from projects.json. Optional "story" in a project is a
@@ -577,6 +598,8 @@ function setUpGame(box, projects) {
   const info = el("div", "game__info");
   const meta = el("p", "project__meta");
   meta.append(statusPill(status));
+  const pick = pickTag(project);
+  if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
   if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser, no download"));
   info.append(meta);
@@ -801,6 +824,32 @@ function renderPost(post, games) {
     .filter((para) => para.trim())
     .forEach((para) => item.append(el("p", null, para.trim())));
   return item;
+}
+
+// The art gallery (gallery.html) is plain HTML, one <h3> and its pictures
+// per game. A game marked "hidden": true in projects.json drops out of it
+// too, so hiding a game never needs a gallery edit; un-hide it and its
+// pictures come back by themselves. If projects.json can't load, every
+// group stays.
+async function setUpGalleryHidden() {
+  const heads = document.querySelectorAll(".gallery__game");
+  if (heads.length === 0) return;
+  let all;
+  try {
+    const response = await fetch("projects.json", { cache: "no-cache" });
+    if (!response.ok) return;
+    all = await response.json();
+  } catch (err) {
+    return;
+  }
+  if (!Array.isArray(all)) return;
+  const hiddenTitles = new Set(all.filter((p) => p && p.hidden === true).map((p) => p.title));
+  heads.forEach((head) => {
+    if (!hiddenTitles.has(head.textContent.trim())) return;
+    head.hidden = true;
+    const pics = head.nextElementSibling;
+    if (pics && pics.classList.contains("gallery")) pics.hidden = true;
+  });
 }
 
 async function setUpDevlog() {
@@ -1064,6 +1113,139 @@ function setUpCategory(listEl, projects) {
   fillList(listEl, inThis, "Nothing here yet. Check back soon.");
 }
 
+// Games page (games.html): every game as one short row (small cover, name,
+// tagline, status, Play) in groups: Ready to play, Still being polished,
+// Early builds (gameGroup above; a game with an unknown status joins the
+// last group). Inside each group the order is projects.json's, Kelbo's
+// ranking from his Games order page. A group with no games is left out.
+// The name and the picture open the game's own page, where the long
+// description, screenshots, what's new and the code link live (Kelbo,
+// 8 Dec 2026: it replaced one big card per game, about eight phone
+// screens of scrolling).
+const SHELF_GROUPS = [
+  { group: "Released", title: "Ready to play", line: "Finished, and still getting updates." },
+  { group: "Polishing", title: "Still being polished", line: "Fully playable, and still getting work." },
+  { group: "Early builds", title: "Early builds", line: "Rough and changing often." },
+];
+// options.rough (the Workbench): a hidden game has no page of its own, so
+// the name and picture link nowhere, the pill says "Rough build", and
+// Kelbo's optional "workbench" note (plain text in projects.json) shows.
+function shelfRow(project, options) {
+  const rough = Boolean(options && options.rough);
+  const title = project.title || "Untitled";
+  const row = el("li", "shelf-row");
+  const pic = el(rough ? "div" : "a", "shelf-row__pic");
+  if (!rough) {
+    pic.href = gamePage(title);
+    pic.tabIndex = -1;
+  }
+  pic.setAttribute("aria-hidden", "true");
+  if (project.image) {
+    const img = el("img");
+    setPicture(img, project.image);
+    img.alt = "";
+    img.width = 96;
+    img.height = 72;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(title)));
+  }
+  row.append(pic);
+
+  const body = el("div", "shelf-row__body");
+  const heading = el("h3", "shelf-row__title");
+  if (rough) {
+    heading.textContent = title;
+  } else {
+    const name = el("a", "", title);
+    name.href = gamePage(title);
+    heading.append(name);
+  }
+  body.append(heading);
+  const line = gameTagline(project);
+  if (line) body.append(el("p", "shelf-row__line", line));
+  const note = rough && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
+  if (note) body.append(el("p", "shelf-row__note", note));
+  const meta = el("p", "shelf-row__meta");
+  if (rough) meta.append(el("span", "shelf-row__rough", "Rough build"));
+  else meta.append(statusPill(findStatus(project.status)));
+  const pick = rough ? null : pickTag(project);
+  if (pick) meta.append(pick);
+  body.append(meta);
+  row.append(body);
+
+  if (project.link) {
+    const play = el("a", "button button--play shelf-row__play", "Play");
+    play.href = project.link;
+    play.setAttribute("aria-label", "Play " + title);
+    row.append(play);
+  }
+  return row;
+}
+function setUpShelf(boxEl, projects) {
+  const games = projects.filter(isGame);
+  boxEl.replaceChildren();
+  if (games.length === 0) {
+    boxEl.append(el("p", "project-list__note", "No games yet."));
+    return;
+  }
+  const last = SHELF_GROUPS[SHELF_GROUPS.length - 1].group;
+  SHELF_GROUPS.forEach((g) => {
+    const inGroup = games.filter((p) => (gameGroup(p) || last) === g.group);
+    if (inGroup.length === 0) return;
+    const part = el("section", "shelf__group");
+    const id = "shelf-" + projectSlug(g.title);
+    const heading = el("h2", "shelf__title", g.title);
+    heading.id = id;
+    part.setAttribute("aria-labelledby", id);
+    part.append(heading, el("p", "shelf__line", g.line));
+    const list = el("ul", "shelf__list");
+    inGroup.forEach((p) => list.append(shelfRow(p)));
+    part.append(list);
+    boxEl.append(part);
+  });
+}
+
+// The Workbench (workbench.html, Kelbo, 8 Dec 2026): the games marked
+// "hidden": true in projects.json, as rough builds for Longlight
+// Supporters. This fills the list and the locked card's blurred covers;
+// supporter.js asks the account Worker whether the visitor is a Supporter
+// and then shows the list ([data-workbench-in]) or keeps the locked card.
+// Only the list is locked: the games' own addresses stay open to anyone
+// with the link, and projects.json is public, so nothing secret goes here.
+function setUpWorkbench(listEl, hiddenGames) {
+  listEl.replaceChildren();
+  const count = document.querySelector("[data-workbench-count]");
+  const peek = document.querySelector("[data-workbench-peek]");
+  if (hiddenGames.length === 0) {
+    listEl.append(el("p", "project-list__note", "Nothing on the Workbench right now. Check back soon."));
+    if (count) count.textContent = "Early builds show up here";
+    return;
+  }
+  if (count) {
+    count.textContent =
+      hiddenGames.length === 1
+        ? "1 early build is on the Workbench"
+        : hiddenGames.length + " early builds are on the Workbench";
+  }
+  if (peek) {
+    peek.replaceChildren();
+    hiddenGames.slice(0, 4).forEach((p) => {
+      if (!p.image) return;
+      const img = el("img");
+      img.src = p.image;
+      img.alt = "";
+      img.loading = "lazy";
+      peek.append(img);
+    });
+  }
+  const list = el("ul", "shelf__list");
+  hiddenGames.forEach((p) => list.append(shelfRow(p, { rough: true })));
+  listEl.append(list);
+}
+
 // What's new page: every project that has a "version" or a "latest" line,
 // in the same order as projects.json. Nothing to edit here: change the
 // version and latest in projects.json and this page follows.
@@ -1091,6 +1273,16 @@ function setUpPress(listEl, projects) {
   const games = projects.filter(isGame);
   const count = document.querySelector("[data-press-count]");
   if (count) count.textContent = games.length + " browser game" + (games.length === 1 ? "" : "s");
+  // The fact sheet's line "We make browser games you can play on a phone:
+  // an engine builder, ..." is built here from each listed game's "kind"
+  // (its title when it has none), in projects.json order, so a game that
+  // is hidden or deleted drops out by itself.
+  const kinds = document.querySelector("[data-press-kinds]");
+  if (kinds && games.length) {
+    const words = games.map((p) => String(p.kind || "").trim() || String(p.title || "").trim()).filter(Boolean);
+    const list = words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words[words.length - 1] : words[0];
+    if (list) kinds.textContent = ": " + list + ".";
+  }
   listEl.replaceChildren();
   if (games.length === 0) {
     listEl.append(el("li", "project-list__note", "No games yet. Check back soon."));
@@ -1213,76 +1405,70 @@ function renderNews(project) {
   return row;
 }
 
-// Projects page: all projects plus filter buttons.
-function setUpAll(listEl, projects) {
-  const filtersEl = document.querySelector("[data-filters]");
-  const countEl = document.querySelector("[data-count]");
-  // Cards stay in projects.json order; only the filter buttons run in
-  // STATUSES order.
-  const sorted = projects;
-
-  // One button for "All", then one per status that has projects
-  // (in the STATUSES order, then any unknown statuses).
-  const labels = [];
-  sortByProgress(projects).forEach((p) => {
-    const label = findStatus(p.status).label;
-    if (!labels.includes(label)) labels.push(label);
-  });
-  const options = ["All"].concat(labels);
-
-  // Counts taps, so a quick second tap can cancel the first one's animation.
-  let taps = 0;
-
-  // "smooth" is true when a button was tapped (not on first load).
-  function show(choice, smooth) {
-    const shown =
-      choice === "All" ? sorted : sorted.filter((p) => findStatus(p.status).label === choice);
-    const tap = ++taps;
-    if (smooth && !REDUCE_MOTION && "animate" in Element.prototype) {
-      refilter(listEl, shown, "Nothing here yet.", () => tap === taps);
-    } else {
-      fillList(listEl, shown, "Nothing here yet.");
-    }
-
-    if (filtersEl) {
-      filtersEl.querySelectorAll("button").forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.status === choice));
-      });
-    }
-    if (countEl) {
-      const noun = shown.length === 1 ? "project" : "projects";
-      countEl.textContent =
-        choice === "All"
-          ? `Showing all ${shown.length} ${noun}.`
-          : `Showing ${shown.length} ${noun} marked "${choice}".`;
-    }
-  }
-
-  if (filtersEl) {
-    options.forEach((choice) => {
-      const count =
-        choice === "All"
-          ? sorted.length
-          : sorted.filter((p) => findStatus(p.status).label === choice).length;
-      const btn = el("button", null, `${choice} (${count})`);
-      btn.type = "button";
-      btn.dataset.status = choice;
-      btn.addEventListener("click", () => show(choice, true));
-      filtersEl.append(btn);
-    });
-  }
-
-  show("All");
-}
-
 // Contact form on the home page. Sends the message to the contact Worker in the
 // background so the visitor stays on the page, then says whether it worked.
 // Without JavaScript the form still posts normally.
+// What the contact form sends. The Say hello form goes as it is. The
+// project form on work.html (data-contact-kind="work") has extra boxes
+// (organization, project type, budget, timeline, each marked data-detail
+// with its label): those are folded into the top of the message as
+// "Label: answer" lines, so the Worker only ever reads name, email and
+// message, and kind=work tells it to title the email "Project enquiry".
+function formBody(form) {
+  const data = new FormData(form);
+  if (form.dataset.contactKind !== "work") return data;
+  const lines = [];
+  form.querySelectorAll("[data-detail]").forEach((box) => {
+    const answer = String(box.value || "").trim();
+    if (answer) lines.push(box.dataset.detail + ": " + answer);
+    data.delete(box.name);
+  });
+  const message = String(data.get("message") || "").trim();
+  data.set("message", lines.length ? lines.join("\n") + "\n\n" + message : message);
+  data.set("kind", "work");
+  return data;
+}
+
 function setUpContactForm() {
   const form = document.querySelector("[data-contact-form]");
   if (!form) return;
+
+  // Never inside another site's frame (red-team round, 2 Dec 2026). GitHub
+  // Pages can't send the header that forbids framing, so a page elsewhere
+  // could show this one in a frame and dress it up as its own form. When
+  // framed, the form is swapped for a link that opens the page on its own,
+  // as the Passport does (passport/passport.js, section 1b).
+  let framed = true;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) {
+    const note = el("p", null, "The contact form only works on its own page. ");
+    const own = el("a", null, "Open this page on its own");
+    own.href = "contact.html";
+    own.target = "_blank";
+    own.rel = "noopener";
+    note.append(own);
+    form.replaceWith(note);
+    return;
+  }
+
   const status = form.querySelector("[data-contact-status]");
   const button = form.querySelector('button[type="submit"]');
+
+  // The Work with Longlight page (work.html): each package's "Start a
+  // project" button picks that package in the form's Project type list.
+  // The plain #start link still scrolls down to the form.
+  document.querySelectorAll("a[data-project-type]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const list = form.querySelector('select[name="project_type"]');
+      if (!list) return;
+      const want = link.dataset.projectType;
+      if ([...list.options].some((o) => o.value === want)) {
+        list.value = want;
+        // Tell the Longlight list (setUpPickers) so its button shows the new pick.
+        list.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  });
 
   function say(text, kind) {
     status.textContent = text;
@@ -1304,7 +1490,7 @@ function setUpContactForm() {
       const response = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new FormData(form),
+        body: formBody(form),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
@@ -1324,6 +1510,267 @@ function setUpContactForm() {
       if (window.turnstile) window.turnstile.reset();
     }
   });
+}
+
+/* ======================================================================
+   LONGLIGHT DROP-DOWN LISTS
+   ----------------------------------------------------------------------
+   A phone shows a plain <select> as its own grey system menu, which
+   looks nothing like the site (Kelbo, 8 Dec 2026). Any <select> marked
+   data-picker gets a Longlight list instead: a button that looks like
+   the text boxes and opens a rounded panel of choices under it (above
+   it when there's no room below), the picked one marked with a little
+   half-set sun.
+
+   The real <select> stays in the form, just hidden, so the form still
+   sends exactly the same answer and anything that reads it keeps
+   working. If this script never runs, the plain (styled) <select> shows.
+
+   It follows the "select-only combobox" pattern for screen readers and
+   keyboards: the button is the combobox, focus stays on it, and the
+   arrow keys, Home/End, Page Up/Down, typing a letter, Enter, Space,
+   Escape and Tab all work as they do in a normal list. Anything that
+   sets the <select>'s value should fire a "change" event on it so the
+   button updates (the package buttons on work.html do).
+   ====================================================================== */
+let pickerCount = 0;
+
+function setUpPickers() {
+  document.querySelectorAll("select[data-picker]").forEach(makePicker);
+}
+
+function makePicker(select) {
+  if (!select.id || select.multiple || select.dataset.pickerReady) return;
+  select.dataset.pickerReady = "1";
+  const id = "picker-" + ++pickerCount;
+  const label = document.querySelector('label[for="' + select.id + '"]');
+
+  const wrap = el("div", "picker");
+  const button = el("button", "picker__button");
+  button.type = "button";
+  button.id = id;
+  button.setAttribute("role", "combobox");
+  button.setAttribute("aria-haspopup", "listbox");
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", id + "-list");
+  const shown = el("span", "picker__value");
+  button.append(shown);
+
+  const list = el("ul", "picker__list");
+  list.id = id + "-list";
+  list.setAttribute("role", "listbox");
+  list.hidden = true;
+
+  // A short note that only shows when a required list is left on "Choose one".
+  const note = el("p", "picker__note", "Please choose one.");
+  note.id = id + "-note";
+  note.hidden = true;
+
+  if (label) {
+    if (!label.id) label.id = id + "-label";
+    label.htmlFor = id; // tapping the label opens the list, not the hidden <select>
+    button.setAttribute("aria-labelledby", label.id);
+    list.setAttribute("aria-labelledby", label.id);
+  }
+  if (select.required) button.setAttribute("aria-required", "true");
+
+  const options = [...select.options].map((option, i) => {
+    const item = el("li", "picker__option", option.textContent);
+    item.id = id + "-opt-" + i;
+    item.setAttribute("role", "option");
+    item.dataset.index = String(i);
+    if (option.value === "") item.classList.add("picker__option--empty");
+    if (option.disabled) item.setAttribute("aria-disabled", "true");
+    list.append(item);
+    return item;
+  });
+
+  // The real <select> stays in the form for sending, out of sight and out of reach.
+  select.classList.add("picker__native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.after(wrap);
+  wrap.append(button, list, note);
+
+  let active = select.selectedIndex;
+  let typed = "";
+  let typedAt = 0;
+
+  // Make the button and the list match the <select>.
+  function render() {
+    const i = select.selectedIndex;
+    const option = select.options[i];
+    shown.textContent = option ? option.textContent : "";
+    button.classList.toggle("is-empty", !option || option.value === "");
+    options.forEach((item, n) => item.setAttribute("aria-selected", n === i ? "true" : "false"));
+    if (option && option.value !== "") clearProblem();
+  }
+
+  function clearProblem() {
+    wrap.classList.remove("is-invalid");
+    button.removeAttribute("aria-invalid");
+    button.removeAttribute("aria-describedby");
+    note.hidden = true;
+  }
+
+  function isOpen() {
+    return button.getAttribute("aria-expanded") === "true";
+  }
+
+  function usable(n) {
+    return n >= 0 && n < options.length && !select.options[n].disabled;
+  }
+
+  function setActive(n) {
+    if (!usable(n)) return;
+    active = n;
+    options.forEach((item, k) => item.classList.toggle("is-active", k === n));
+    button.setAttribute("aria-activedescendant", options[n].id);
+    // Keep the highlighted choice in view inside the panel (not the page).
+    const item = options[n];
+    if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
+    }
+  }
+
+  // Step from n by `by`, skipping any disabled choices, stopping at the ends.
+  function step(n, by) {
+    let k = n;
+    for (;;) {
+      const next = k + by;
+      if (next < 0 || next >= options.length) return usable(k) ? k : n;
+      k = next;
+      if (usable(k)) return k;
+    }
+  }
+
+  function open(start) {
+    if (isOpen()) return;
+    // Open upward when there isn't room below (say, near the bottom of a phone screen).
+    const box = button.getBoundingClientRect();
+    const header = document.querySelector(".site-header");
+    const roof = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0; // the sticky header covers the top
+    const below = window.innerHeight - box.bottom;
+    const above = box.top - roof;
+    wrap.classList.toggle("picker--up", below < 240 && above > below);
+    const room = Math.max(below, above) - 16;
+    list.style.maxHeight = Math.max(160, Math.min(room, 352)) + "px";
+    list.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    wrap.classList.add("is-open");
+    setActive(start === undefined ? Math.max(select.selectedIndex, 0) : start);
+    document.addEventListener("pointerdown", outside, true);
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.removeAttribute("aria-activedescendant");
+    wrap.classList.remove("is-open");
+    document.removeEventListener("pointerdown", outside, true);
+  }
+
+  function choose(n) {
+    if (!usable(n)) return;
+    if (select.selectedIndex !== n) {
+      select.selectedIndex = n;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    render();
+  }
+
+  function outside(event) {
+    if (!wrap.contains(event.target)) close();
+  }
+
+  // Typing letters jumps to the next choice that starts with them.
+  function typeAhead(key) {
+    const now = Date.now();
+    typed = now - typedAt > 700 ? key : typed + key;
+    typedAt = now;
+    const from = isOpen() ? active : select.selectedIndex;
+    const order = options.map((_, k) => (from + 1 + k) % options.length);
+    if (typed.length > 1) order.unshift(from); // still typing the same word: stay if it fits
+    const hit = order.find((k) => usable(k) && select.options[k].textContent.trim().toLowerCase().startsWith(typed));
+    if (hit === undefined) return;
+    if (isOpen()) setActive(hit);
+    else choose(hit);
+  }
+
+  button.addEventListener("click", () => {
+    if (isOpen()) close();
+    else open();
+  });
+
+  button.addEventListener("keydown", (event) => {
+    const key = event.key;
+    if (!isOpen()) {
+      if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || key === " ") {
+        event.preventDefault();
+        open();
+      } else if (key === "Home" || key === "End") {
+        event.preventDefault();
+        open(key === "Home" ? step(-1, 1) : step(options.length, -1));
+      } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && key !== " ") {
+        typeAhead(key.toLowerCase());
+      }
+      return;
+    }
+    if (key === "ArrowDown") { event.preventDefault(); setActive(step(active, 1)); }
+    else if (key === "ArrowUp" && event.altKey) { event.preventDefault(); choose(active); close(); }
+    else if (key === "ArrowUp") { event.preventDefault(); setActive(step(active, -1)); }
+    else if (key === "Home") { event.preventDefault(); setActive(step(-1, 1)); }
+    else if (key === "End") { event.preventDefault(); setActive(step(options.length, -1)); }
+    else if (key === "PageDown") { event.preventDefault(); setActive(Math.min(options.length - 1, active + 10)); }
+    else if (key === "PageUp") { event.preventDefault(); setActive(Math.max(0, active - 10)); }
+    else if (key === "Enter" || key === " ") { event.preventDefault(); choose(active); close(); }
+    else if (key === "Escape") { event.preventDefault(); close(); }
+    else if (key === "Tab") { choose(active); close(); }
+    else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) typeAhead(key.toLowerCase());
+  });
+
+  button.addEventListener("blur", close);
+
+  // Keep focus on the button while a choice is tapped, so the list doesn't
+  // close before the tap lands. A drag inside the panel still scrolls it.
+  list.addEventListener("mousedown", (event) => event.preventDefault());
+  list.addEventListener("click", (event) => {
+    const item = event.target.closest(".picker__option");
+    if (!item) return;
+    const n = Number(item.dataset.index);
+    if (!usable(n)) return;
+    choose(n);
+    close();
+    button.focus({ preventScroll: true });
+  });
+  list.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const item = event.target.closest(".picker__option");
+    if (item) setActive(Number(item.dataset.index));
+  });
+
+  // Something else changed the <select> (a package button, the form being cleared).
+  select.addEventListener("change", render);
+  if (select.form) select.form.addEventListener("reset", () => setTimeout(render, 0));
+
+  // A required list left on "Choose one": the browser would point at the
+  // hidden <select>, so say it beside the button instead.
+  select.addEventListener("invalid", (event) => {
+    event.preventDefault();
+    wrap.classList.add("is-invalid");
+    button.setAttribute("aria-invalid", "true");
+    button.setAttribute("aria-describedby", note.id);
+    note.hidden = false;
+    if (select.form && select.form.querySelector(":invalid") === select) {
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: "center", behavior: "auto" });
+    }
+  });
+
+  render();
 }
 
 
@@ -1704,6 +2151,11 @@ function placeSun(scene, t) {
 const LOGO_DIP = 3; // logo units; the line in front of the sun is 3.5 to 4 thick
 const LOW_SUN_DEG = 4;
 const RIM_DEG = 1.5;
+// The sunset bloom (Kelbo, 8 Dec 2026): over the last half hour before
+// sunset, --bloom (0..1) swells the sun's glow and brightens its halo,
+// strongest as it touches the line (style.css; the slow pulse that goes
+// with it is motion only).
+const BLOOM_MS = 30 * 60000;
 
 /* ---------- The sky's numbers ----------
    placeSun and friends hand style.css a couple of dozen numbers (--sun-x,
@@ -1720,6 +2172,7 @@ const SKY_VAR_USERS = {
   "--sun-low": ".horizon__sun",
   "--sun-show": ".horizon__sun",
   "--sun-flat": ".horizon__sun",
+  "--bloom": ".horizon__sun",
   "--glint-sun": ".horizon__glint--sun",
   "--eclipse": ".horizon__moon",
   "--moon-x": ".horizon__moon, .horizon__glint--moon",
@@ -1774,6 +2227,13 @@ function placeLowSun(scene, t, alt, day) {
   scene.classList.toggle("horizon--low-sun", flat > 0);
   const setting = day.set && t <= day.set && t > (day.rise || 0) + (day.set - (day.rise || 0)) / 2;
   scene.classList.toggle("horizon--rim", Boolean(setting) && alt < RIM_DEG && alt > -1.2);
+  // The bloom eases in (smoothstep) and holds while the sun sinks out of
+  // sight; --sun-show fades it away with the glow after that.
+  const toSet = day.set ? day.set - t : Infinity;
+  const k = toSet > BLOOM_MS ? 0 : toSet > 0 ? 1 - toSet / BLOOM_MS : toSet > -BLOOM_MS / 3 ? 1 : 0;
+  const bloom = k * k * (3 - 2 * k);
+  skyVar(scene, "--bloom", bloom.toFixed(3));
+  scene.classList.toggle("horizon--bloom", bloom > 0);
 }
 
 /* ---------- The stars ----------
@@ -2725,7 +3185,7 @@ function setUpMeteors(scene, timeNow) {
   function launch(t, shower) {
     const w = sky.clientWidth, h = sky.clientHeight;
     if (!w || !h) return;
-    const small = h < 140; // the short page-head skies
+    const small = !!scene.closest(".page-head"); // the short page-head skies
     // Start somewhere in the upper part of the sky
     const x = w * (0.08 + 0.84 * Math.random());
     const y = h * (0.06 + 0.5 * Math.random());
@@ -4222,7 +4682,10 @@ function paintWeather(scene, t) {
   // The cloud layer spans the whole screen, so wide screens get more.
   const wide = Math.max(1, Math.min(2.5, innerWidth / 600));
   const count = cloud < 15 ? 0 : Math.round(Math.min(6, Math.round(cloud / 17)) * wide);
-  const size = scene.closest(".page-head") ? 0.6 : 1; // smaller on the short page-head skies
+  // Smaller on the page-head skies, grown with the page-head art (--hz in
+  // style.css), never past the home sky's size
+  const hz = parseFloat(getComputedStyle(scene).getPropertyValue("--hz")) || 1;
+  const size = scene.closest(".page-head") ? Math.min(1, 0.6 * hz) : 1;
   const clouds = [];
   for (let i = 0; i < count; i++) {
     const c = el("i", "cloud");
@@ -6586,6 +7049,14 @@ function readJSON(key) {
   }
 }
 
+// A saved list (the days visited, the pages opened, the games played).
+// Anything else found under that name, such as a number, counts as an
+// empty list, so one spoiled value can't stop the page being built.
+function readList(key) {
+  const value = readJSON(key);
+  return Array.isArray(value) ? value : [];
+}
+
 function writeJSON(key, value) {
   try {
     if (value === null) localStorage.removeItem(key);
@@ -6881,7 +7352,7 @@ const BADGES = [
   { id: "solstice", name: "Solstice", hint: "Visit on the longest or shortest day of the year" },
   { id: "long-night", name: "Long Night", hint: "Visit after sunset on the shortest day of the year, when the lanterns are lit" },
   { id: "regular", name: "Regular", hint: "Visit on 3 different days" },
-  { id: "explorer", name: "Explorer", hint: "Open Games, Trading, All and About" },
+  { id: "explorer", name: "Explorer", hint: "Open Games, Trading, Other and About" },
   { id: "wishmaker", name: "Wishmaker", hint: "Tap a shooting star on a dark night" },
   { id: "insider", name: "Insider", hint: "Read the devlog" },
   { id: "trainspotter", name: "Trainspotter", hint: "Tap the freight train as it rolls through" },
@@ -6913,12 +7384,13 @@ const DAYS_KEY = "kelbo.days";         // the last few days visited, "2026-10-24
 const PAGES_KEY = "kelbo.pages";       // which section pages were opened
 const GAME_COUNT_KEY = "kelbo.gameCount"; // how many games there are, for Completionist
 // Tools is hidden for now (November 2026), so Explorer doesn't need it.
-const EXPLORER_PAGES = ["games.html", "trading.html", "projects.html", "about.html"];
+// The All page went in December 2026; Other took its place here.
+const EXPLORER_PAGES = ["games.html", "trading.html", "other.html", "about.html"];
 
 // Note a game as played (from Play it or Play here).
 function notePlayed(title) {
   if (!title) return;
-  const played = readJSON(PLAYED_KEY) || [];
+  const played = readList(PLAYED_KEY);
   if (!played.includes(title)) writeJSON(PLAYED_KEY, played.concat(title));
   checkBadges();
   keepStorage();
@@ -6941,10 +7413,10 @@ async function keepStorage() {
 // Is each badge earned right now? Sun badges use the real time (never a
 // ?at= preview) and the sky the visitor is looking at (YXE).
 function badgeChecks() {
-  const played = (readJSON(PLAYED_KEY) || []).length;
+  const played = readList(PLAYED_KEY).length;
   const games = Number(readJSON(GAME_COUNT_KEY)) || 0;
-  const days = (readJSON(DAYS_KEY) || []).length;
-  const pages = readJSON(PAGES_KEY) || [];
+  const days = readList(DAYS_KEY).length;
+  const pages = readList(PAGES_KEY);
   const spotted = readJSON(SPOTTED_KEY) || {};
   const real = !new URLSearchParams(location.search).get("at");
   const now = new Date();
@@ -7076,6 +7548,46 @@ async function setUpLongNightChip() {
   setInterval(update, 60000);
 }
 
+/* ---- Supporter thanks (Kelbo, 8 Dec 2026) -------------------------------
+   A small "thank you" line in the footer of every page, shown only to a
+   Supporter on their own phone. The account page leaves a note in
+   localStorage ("kelbo.supporter": the kind of support and when it runs
+   out) each time they open it, and forgets it when they sign out, so no
+   page has to ask the account Worker. Nobody else ever sees it.
+   ------------------------------------------------------------------------ */
+function setUpSupporterMark() {
+  let note = null;
+  try { note = JSON.parse(localStorage.getItem("kelbo.supporter")); } catch (e) { note = null; }
+  if (!note || !["once", "monthly", "gifted"].includes(note.kind)) return;
+  if (note.until !== null && !(Number(note.until) > Date.now())) {
+    try { localStorage.removeItem("kelbo.supporter"); } catch (e) {}
+    return;
+  }
+  const spot = document.querySelector(".site-footer .wrap");
+  if (!spot || spot.querySelector(".supporter-mark")) return;
+  const line = document.createElement("p");
+  line.className = "supporter-mark";
+  // A small crown that slowly fades through the Longlight colours (Kelbo,
+  // 8 Dec 2026), drawn as SVG so the colour can change; it holds still for
+  // anyone who asks for less motion.
+  const NS = "http://www.w3.org/2000/svg";
+  const crown = document.createElementNS(NS, "svg");
+  crown.setAttribute("class", "supporter-mark__crown");
+  crown.setAttribute("viewBox", "0 0 24 24");
+  crown.setAttribute("aria-hidden", "true");
+  crown.setAttribute("focusable", "false");
+  const shape = document.createElementNS(NS, "path");
+  shape.setAttribute("d", "M3 7.5l4.6 4.1L12 4l4.4 7.6L21 7.5 19.4 17H4.6zM4.6 18.6h14.8V20H4.6z");
+  crown.append(shape);
+  const link = document.createElement("a");
+  link.href = "account.html";
+  link.textContent = "Thanks for being a Longlight Supporter";
+  line.append(crown, " ", link);
+  // Above the copyright line, so floating buttons at the foot of the
+  // screen never cover it.
+  spot.insertBefore(line, spot.querySelector(":scope > p"));
+}
+
 // The "Passport" chip in the home page's ticker: how many games on the site
 // this phone has a Passport stamp from (kelbo.passport.stamps, kept by
 // passport/passport.js). Hidden until there's at least one, and nothing is
@@ -7108,12 +7620,12 @@ async function setUpPassportChip(projects) {
 
 // Once per page: note today and this page, then check.
 function setUpBadges() {
-  const days = readJSON(DAYS_KEY) || [];
+  const days = readList(DAYS_KEY);
   const p = localParts(new Date());
   const today = `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
   if (!days.includes(today)) writeJSON(DAYS_KEY, days.concat(today).slice(-10));
   const page = location.pathname.split("/").pop() || "index.html";
-  const pages = readJSON(PAGES_KEY) || [];
+  const pages = readList(PAGES_KEY);
   if (!pages.includes(page) && (EXPLORER_PAGES.includes(page) || page === "devlog.html")) {
     writeJSON(PAGES_KEY, pages.concat(page));
   }
@@ -7566,7 +8078,10 @@ function setUpSpotlight(projects) {
 
   const page = card.querySelector("[data-spotlight-page]");
   page.href = gamePage(title);
-  page.setAttribute("aria-label", "Featured game: " + title + ". About this game");
+  // No aria-label: a screen reader reads what the card shows ("Featured,
+  // <title>, <version>, Lately: ...") plus a hidden ". About this game" in
+  // index.html, so the spoken name always matches the visible words.
+  page.removeAttribute("aria-label");
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;
   play.setAttribute("aria-label", "Play it: " + title);
@@ -7582,6 +8097,54 @@ function setUpSpotlight(projects) {
       el("span", "hero__play-short", short ? "Play " + short : "Play")
     );
   }
+}
+
+// The pick: a small card beside the spotlight for the first listed game
+// with a "pick" label in projects.json (Kelbo's "GF's pick", 5 Dec 2026).
+// Hidden games are already gone from the list, so a hidden pick keeps the
+// card away and it appears by itself once the game is listed. The spotlight
+// game itself is skipped (its own card is already there).
+function setUpPick(projects) {
+  const card = document.querySelector("[data-pick]");
+  const band = document.querySelector("[data-spotlight-band]");
+  if (!card) return;
+  const games = projects.filter((p) => isGame(p) && p.link);
+  const spot = games.find((p) => p.featured === true) || games[0];
+  const game = games.find((p) => p !== spot && pickTag(p));
+  if (!game) {
+    card.hidden = true;
+    if (band) band.classList.remove("has-pick");
+    return;
+  }
+  const title = game.title || "Untitled";
+  const label = pickTag(game).textContent;
+
+  const cover = card.querySelector("[data-pick-cover]");
+  const picture = game.image || game.art;
+  if (picture) {
+    const img = el("img");
+    setPicture(img, picture);
+    img.alt = ""; // decoration: the title is right beside it
+    img.width = 640;
+    img.height = 480;
+    img.decoding = "async";
+    cover.replaceChildren(img);
+  } else {
+    cover.replaceChildren(el("span", "project__initials", initials(title)));
+  }
+
+  card.querySelector("[data-pick-chip]").textContent = label;
+  card.querySelector("[data-pick-title]").textContent = title;
+  card.querySelector("[data-pick-line]").textContent = String(game.tagline || "").trim();
+  card.setAttribute("aria-label", label + ": " + title);
+  const page = card.querySelector("[data-pick-page]");
+  page.href = gamePage(title);
+  page.removeAttribute("aria-label"); // reads the card's own words, like the spotlight
+  const play = card.querySelector("[data-pick-link]");
+  play.href = game.link;
+  play.setAttribute("aria-label", "Play it: " + title);
+  card.hidden = false;
+  if (band) band.classList.add("has-pick");
 }
 
 // The home hero says how many games there are ("Six browser games, made in
@@ -8225,11 +8788,13 @@ async function init() {
   setUpMarketLight();
   setUpFx();
   setUpBriefAlert();
+  setUpPickers();
   setUpContactForm();
   setUpNow();
   setUpLongNightChip();
   setUpDialogs();
   setUpDevlog();
+  setUpGalleryHidden();
   setUpBadges();
   setUpCoverTilt();
   setUpCoverHop();
@@ -8239,6 +8804,7 @@ async function init() {
   setUpLogoSecret();
   setUpMooseAttack();
   setUpSound();
+  setUpSupporterMark(); // after setUpSound, which adds its switch to the footer's first line
   setUpBlueprint();
   setUpCrashTest();
 
@@ -8258,6 +8824,7 @@ async function init() {
   if (lists.length === 0) return;
 
   let projects;
+  let hiddenGames = [];
   try {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -8266,6 +8833,8 @@ async function init() {
     // "hidden": true in projects.json takes a project off the site (cards,
     // lists, its game page) without deleting its entry. Remove the line to
     // bring it back.
+    // The Workbench (setUpWorkbench) lists the hidden games for Supporters.
+    hiddenGames = projects.filter((p) => p && p.hidden && isGame(p)).map(cleanProject);
     projects = projects.filter((p) => !p.hidden).map(cleanProject);
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
@@ -8283,6 +8852,7 @@ async function init() {
 
   fillGameCount(projects);
   setUpSpotlight(projects);
+  setUpPick(projects);
   setUpStudioRow(projects);
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.
@@ -8291,11 +8861,12 @@ async function init() {
   lists.forEach((listEl) => {
     if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);
+    else if (listEl.dataset.projects === "shelf") setUpShelf(listEl, projects);
+    else if (listEl.dataset.projects === "workbench") setUpWorkbench(listEl, hiddenGames);
     else if (listEl.dataset.projects === "news") setUpNews(listEl, projects);
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);
     else if (listEl.dataset.projects === "game") setUpGame(listEl, projects);
     else if (listEl.dataset.projects === "quests") setUpQuests(listEl, projects);
-    else setUpAll(listEl, projects);
   });
 }
 

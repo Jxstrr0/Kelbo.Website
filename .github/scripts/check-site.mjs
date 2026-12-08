@@ -22,6 +22,7 @@ import { readFileSync, existsSync, readdirSync, statSync, appendFileSync } from 
 import { join, dirname, relative, extname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { inlineScriptHashes, scriptSrc } from "./csp-hashes.mjs";
+import { privacyShapes, MINE, MONEY, TRADING_FILES } from "./privacy-shapes.mjs";
 
 const ROOT = process.argv[2] || ".";
 const errors = [];
@@ -61,6 +62,18 @@ const allFiles = listAll(ROOT);
 const inGithub = (f) => relative(ROOT, f).split(/[\\/]/)[0] === ".github";
 const rel = (f) => relative(ROOT, f);
 const exists = (p) => existsSync(join(ROOT, p));
+
+// Lighter WebP twins: every JPG in assets/covers, assets/shots and
+// assets/gallery should have a ".webp" twin beside it (same name, same size,
+// about half the download). The pages fall back to the JPG when one is
+// missing, so this is only a warning. How to make them: NOTES.md, "The look
+// and covers".
+for (const f of files) {
+  const r = relative(ROOT, f).split(/[\\/]/).join("/");
+  if (!/^assets\/(covers|shots|gallery)\/[^/]+\.jpg$/i.test(r)) continue;
+  const webpTwin = r.replace(/\.jpg$/i, ".webp");
+  if (!exists(webpTwin)) warn(r, `no lighter "${webpTwin.split("/").pop()}" twin, so phones download the bigger JPG.`);
+}
 
 // ---------------------------------------------------------------------
 // 1. Every JSON file must load. One missing comma here can blank a page.
@@ -169,6 +182,20 @@ if (projects !== undefined) {
         else if (v && typeof v === "object") for (const k of Object.keys(v)) angles(v[k], Array.isArray(v) ? where : `"${k}"`);
       };
       for (const k of Object.keys(p)) if (k !== "latest") angles(p[k], `"${k}"`);
+      // "kind": a few words for the press kit's fact sheet ("an engine
+      // builder"), read into the line "We make browser games ...: a, b and c."
+      if (p.kind !== undefined && (typeof p.kind !== "string" || !/^(a|an) \S/.test(p.kind.trim()) || p.kind.length > 40)) {
+        error("projects.json", `${name}: "kind" should be a few words starting "a" or "an" (40 letters at most), like "an engine builder".`);
+      }
+      if (p.category === "Game" && !p.hidden && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
+      // "pick" is an optional short label on the card and game page.
+      if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
+        error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
+      }
+      // "workbench" is Kelbo's optional note on a hidden game's Workbench row.
+      if (p.workbench !== undefined && (typeof p.workbench !== "string" || !p.workbench.trim() || p.workbench.length > 160)) {
+        error("projects.json", `${name}: "workbench" should be a short note (160 letters at most), like "New nozzle maths; the career is still thin."`);
+      }
       // The card clip plays on the game's cover (640x480, the cover's shape).
       if (p.cardClip !== undefined) {
         if (typeof p.cardClip !== "string" || !/\.mp4$/i.test(p.cardClip)) error("projects.json", `${name}: "cardClip" should be the path of an .mp4 file.`);
@@ -396,6 +423,8 @@ if (exists("sitemap.xml")) {
   const pages = files.filter((f) => dirname(f) === ROOT && extname(f) === ".html").map(rel);
   for (const page of pages) {
     if (["404.html", "index.html", "game.html"].includes(page)) continue;
+    // A page that tells search engines to stay away (the thank-you and account pages) is left out on purpose.
+    if (/<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, page), "utf8"))) { if (sitemap.includes(page)) warn("sitemap.xml", `${page} says noindex but is in the sitemap. Pick one.`); continue; }
     if (!sitemap.includes(page)) warn("sitemap.xml", `${page} isn't in the sitemap.`);
   }
   // ...and every address the sitemap lists is a real page (game-<name>.html and the feed are made by the deploy).
@@ -449,12 +478,16 @@ for (const f of files.filter((f) => extname(f) === ".html")) {
 const attrOf = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
 const ogVersion = (html) => { const m = html.match(/<meta property="og:image" content="([^"]*)"/); return m ? m[1] : null; };
 const homeOg = exists("index.html") ? ogVersion(readFileSync(join(ROOT, "index.html"), "utf8")) : null;
+// Pages allowed their own link preview picture instead of the site's one
+// (each must still be a real file; the link check below covers that).
+// work.html: the Work with Longlight page's card for clients (8 Dec 2026).
+const OWN_PREVIEW = new Set(["work.html"]);
 for (const f of files.filter((f) => extname(f) === ".html")) {
   const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const top = dirname(f) === ROOT;
   if (top && !/<title>\s*[^<\s][^<]*<\/title>/.test(html)) error(rel(f), "This page has no <title>, so browser tabs and search results show nothing for it.");
   const og = ogVersion(html);
-  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
+  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
   if (og) { const file = og.replace(/^https:\/\/longlight\.games\//, "").split(/[?#]/)[0]; if (!/^https?:/.test(file) && !exists(file)) error(rel(f), `The link preview picture "${file}" doesn't exist.`); }
   const canon = html.match(/<link rel="canonical" href="([^"]*)"/);
   if (canon && !canon[1].startsWith("https://longlight.games/")) error(rel(f), `The canonical address is "${canon[1]}". It should start with https://longlight.games/.`);
@@ -500,47 +533,8 @@ const isText = (f) => {
 // The Web Analytics token at the foot of each page is public by design. Any
 // other 32-character id (a Cloudflare account or zone id looks like this) is not.
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
-// Fake addresses used as examples in the editing guide, and GitHub's no-reply ones.
-// The contact form's own sender address (in the Worker's code) is the one real address allowed.
-const EMAIL_OK = /@(example\.com|users\.noreply\.github\.com)$|^form@longlight\.games$/;
-// File names like "cover@2x.jpg" and "350Chev@v1.2.0.json" have an @ too. A
-// match that ends in one of these file endings is a file, not an address.
-const FILE_END = /\.(?:jpe?g|png|webp|avif|gif|svg|ico|mp4|webm|mp3|ogg|wav|woff2?|json|m?js|css|html?|md|txt|xml|webmanifest)$/i;
-const PRIVACY = [
-  // Any address, whatever it ends in (.com, .ca, .edu, .uk ...): the part
-  // before @ has 2+ characters and the ending is 2+ letters. File names
-  // with an @ in them are let through by FILE_END above.
-  { re: /(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24}\b/gi, what: "an email address", ok: (s) => EMAIL_OK.test(s) || FILE_END.test(s) },
-  // The same address in disguise: the @ and the dots spelled out in brackets, or the @ written as a code.
-  { re: /\b[a-z0-9._+-]{2,}(?:\s*[\[(]\s*at\s*[\])]\s*|&#0*64;|&#x0*40;|&commat;|%40)[a-z0-9-]+(?:(?:\.|\s*[\[(]\s*dot\s*[\])]\s*)[a-z0-9-]+)*(?:\.|\s*[\[(]\s*dot\s*[\])]\s*)[a-z]{2,24}\b/gi, what: "an email address in disguise", ok: (s) => /(?:example\.com|users\.noreply\.github\.com)$/i.test(s.replace(/\s*[\[(]\s*dot\s*[\])]\s*/gi, ".")) },
-  // Separators: space, dot, slash, or any kind of dash.
-  { re: /(?<!\d)(?:\+?1[ .\u2010-\u2015-]?)?\(?\b[2-9]\d{2}\)?[ .\/\u2010-\u2015-]\d{3}[ .\/\u2010-\u2015-]\d{4}\b(?!\d)/g, what: "a phone number" },
-  { re: /\btel:\+?[\d().\s-]{7,}|(?<![\w.])\+1[2-9]\d{9}\b/gi, what: "a phone number" },
-  // Card numbers written in fours.
-  { re: /(?<![\d.,-])\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}(?![\d.,-])/g, what: "a long number that could be an account or card number" },
-  // Not numbers inside a web address (/2026110212345), an id (user+123) or a version.
-  { re: /(?<![\w.\-/+=:])\d{9,}(?![\w.\-/+=:])/g, what: "a long number that could be an account or card number" },
-  { re: /\b(?:sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|AIza[A-Za-z0-9_-]{30,}|glpat-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})\b/g, what: "something shaped like an API key or token" },
-  { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, what: "a private key" },
-  { re: /(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/g, what: "a 32-character id (Cloudflare account and zone ids look like this)", ok: (s) => BEACON.has(s) },
-];
-// "I made $450", "we risked $200", "my 12 contracts": Kelbo's own money or
-// size, wherever it is written. (News about a company's profit is fine.)
-const MINE = [
-  { re: /\b(?:I|I've|I'm|we|my|our)\b[^.;\n$]{0,40}?(?:US|C|CA)?\$\s?\d[\d,]*(?:\.\d+)?\s?[kKmM]?\b(?=[^.;\n]{0,24}\b(?:profit|loss|gain|risk|on (?:it|this|that|the trade))\b)|\bI\s+(?:made|lost|risked|netted|earned|deposited|withdrew)\b[^.;\n$]{0,24}?(?:US|C|CA)?\$\s?\d[\d,]*(?:\.\d+)?\s?[kKmM]?\b/g, what: "a dollar amount of Kelbo's own money" },
-  { re: /\b(?:I|we)\s+(?:bought|sold|hold|held|own|have|had|added|trimmed|closed|opened)\b[^.;\n]{0,20}?\b\d+\s*(?:contracts?|shares|lots?)\b|\bmy\s+\d+\s*(?:contracts?|shares|lots?)\b/gi, what: "a number of contracts or shares" },
-];
-// The trading record: percentages only, never money or position sizes.
-// Stock price levels ("MU over $230") are fine; a dollar amount next to a
-// money word (made, lost, profit, account, risked...) is not.
-const TRADING_FILES = ["journal.json", "options.json"];
-const MONEY_WORDS = "made|lost|profit(?:s|ed)?|loss(?:es)?|gain(?:s|ed)?|risk(?:ed|ing)?|account|balance|portfolio|deposit(?:s|ed)?|withdr[a-z]+|position|size[ds]?|p&l|pnl|net|earn(?:ed|ings)?|return(?:ed|s)?|income|savings|capital|equity|bankroll";
-const MONEY = [
-  { re: new RegExp(`\\b(?:${MONEY_WORDS})\\b[^.;\\n]{0,30}?(?:US|C|CA)?\\$\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?[kKmM]?\\b`, "gi"), what: "a dollar amount of money (not a price level)" },
-  { re: new RegExp(`(?:US|C|CA)?\\$\\s?\\d[\\d,]*(?:\\.\\d+)?\\s?[kKmM]?\\s+(?:in\\s+)?(?:${MONEY_WORDS}|per\\s+trade|a\\s+(?:day|week|month|year))\\b`, "gi"), what: "a dollar amount of money (not a price level)" },
-  { re: /\b\d+\s*(?:contracts?|shares|lots?)\b/gi, what: "a number of contracts or shares" },
-  { re: /\b(?:account|portfolio|net liq(?:uidation)?)\s+(?:size|value|balance)\b/gi, what: "an account size or balance" },
-];
+// The patterns live in privacy-shapes.mjs, shared with the robots.
+const PRIVACY = privacyShapes(BEACON);
 for (const f of allFiles.filter(isText)) {
   const text = readFileSync(f, "utf8");
   // The check's own tools hold the patterns and made-up examples; they are scanned for real keys and addresses only.
@@ -604,8 +598,9 @@ if (exists("passport/registry.json")) {
     if (typeof g.accent !== "string" || !/^#[0-9A-Fa-f]{6}$/.test(g.accent)) error("passport/registry.json", `${g.id}'s accent "${g.accent}" should be a colour written as # and six letters or numbers (like "#C2621F").`);
     // The stamp key is the one storage name the Passport reads for this game.
     // It always ends "-passport" or ".passport", so the Passport can never be
-    // pointed at a game's save, and no two games share one.
-    if (typeof g.stampKey !== "string" || !/^[a-z0-9]+[-.]passport$/.test(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" should be the game's storage prefix followed by "-passport" or ".passport" (like "scr-passport").`);
+    // pointed at a game's save, and no two games share one. The prefix may
+    // have hyphens in it (Late Checkout's is "late-checkout-").
+    if (typeof g.stampKey !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*[-.]passport$/.test(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" should be the game's storage prefix followed by "-passport" or ".passport" (like "scr-passport").`);
     else if (stampKeys.has(g.stampKey)) error("passport/registry.json", `${g.id}'s stampKey "${g.stampKey}" is already used by another game.`);
     else stampKeys.add(g.stampKey);
     if (g.bridgeUrl == null) continue;
@@ -681,6 +676,114 @@ for (const f of files.filter((f) => extname(f) === ".md" && rel(f).split(/[\\/]/
   for (const m of readFileSync(f, "utf8").matchAll(/\[[^\]]+\]\((https?:\/\/[^\s)]+)\)/g)) {
     if (/[<>"'`]/.test(m[1])) { error(rel(f), "A link's address holds a <, a > or a quote mark. Web addresses write those as % codes (%3C, %3E, %22, %27); a plain one is not a real link."); break; }
   }
+}
+
+// ---------------------------------------------------------------------
+// Where the money goes. Two things on the site decide that, and both are
+// pinned here so neither can be swapped without this file changing too.
+//
+// 1. The tip link. support.html's "Leave a tip" link opens a Stripe
+//    Payment Link. Swap it for somebody else's payment page and the tips
+//    go to them, with nothing on the site looking any different. So:
+//  - support.html must hold the link, pointing at exactly TIP_LINK
+//    (nothing added on the end, and opening in the same tab);
+//  - no other file on the site (a page, a data file, text a robot wrote)
+//    may hold a link to a payment or tip page at all, Stripe's or anyone
+//    else's, or to an address dressed up to look like Stripe's;
+//  - every "Support the studio" link must go to support.html.
+//    To change the tip link on purpose, change it in support.html AND here.
+//    (Found by the Stripe security test of 7 Dec 2026: before this, a
+//    swapped link passed the check.)
+//
+// 2. The account Worker (Kelbo, 7 Dec 2026). supporter.js asks it for a
+//    Stripe Checkout page (tips of any amount, the Supporter purchase) and
+//    sends the visitor on to the address it answers with. So:
+//  - supporter.js may talk to exactly one place, PAY_API, and may send a
+//    visitor on to exactly two, both Stripe's own (PAY_LEAVE): the two
+//    are written in it as the start an address must have, nothing more;
+//  - no other web address may appear in supporter.js at all;
+//  - its on switch (LIVE) must match PAY_LIVE here, so real payments can't
+//    be switched on by a one-word change in one file;
+//  - a page that loads supporter.js must list PAY_API in its security tag,
+//    or the browser would block it;
+//  - the Worker's reference copy (.github/worker/account.js) may only
+//    name the site, the games, Stripe, the email sender and the "I'm
+//    human" check, and must send people back to the site and nowhere else.
+// ---------------------------------------------------------------------
+const TIP_LINK = "https://donate.stripe.com/aFaaEWgzV8gf99RcvZ9bO00";
+const PAY_API = "https://account.longlight.games";
+const PAY_LEAVE = ["https://checkout.stripe.com/", "https://billing.stripe.com/"];
+const PAY_LIVE = true; // live since 8 Dec 2026 (Kelbo). Flip this AND LIVE in supporter.js together, with Kelbo's yes
+// Pages that take money: Stripe's payment pages and the common tip jars.
+const PAY_HOST = /^(?:(?:donate|buy|book|pay|checkout|billing|invoice)\.stripe\.com|(?:www\.)?(?:paypal\.me|ko-fi\.com|buymeacoffee\.com|cash\.app|venmo\.com))$/;
+// "stripe" in an address that isn't Stripe's own, like
+// donate.stripe.com.example.net or donate-stripe.com.
+const fakeStripe = (host) => /(^|[.-])stripe[.-]/.test(host + ".") && !/(^|\.)stripe\.com$/.test(host);
+// Every web address in a piece of text, with or without "https:" in front.
+const ADDRESS = /(?:https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})\.?(?::\d+)?([^\s"'<>)\]\\`]*)/gi;
+for (const f of files.filter(isText)) {
+  for (const m of readFileSync(f, "utf8").matchAll(ADDRESS)) {
+    const host = m[1].toLowerCase();
+    if (!PAY_HOST.test(host) && !fakeStripe(host)) continue;
+    if (rel(f) === "support.html" && m[0] === TIP_LINK) continue; // the one real tip link
+    if (rel(f) === "supporter.js" && PAY_LEAVE.includes(m[0])) continue; // the two starts a Stripe address must have
+    error(rel(f), `Holds a link to a payment page ("${m[0].slice(0, 80)}"). The only payment link the site may carry is the tip link in support.html, and it must be exactly the address pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.`);
+  }
+}
+if (exists("support.html")) {
+  const buttons = [...readFileSync(join(ROOT, "support.html"), "utf8").matchAll(/<a\b[^>]*\bbutton--send\b[^>]*>/g)].map((m) => m[0]);
+  if (buttons.length !== 1 || !buttons[0].includes(`href="${TIP_LINK}"`)) error("support.html", "The \"Leave a tip\" link should be there once and point at exactly the tip link pinned as TIP_LINK in check-site.mjs. If the tip link really changed, change it in both places.");
+  else if (/\starget\s*=/.test(buttons[0])) error("support.html", "The \"Leave a tip\" link shouldn't open a new tab (no target=). The same tab is safer and is what the notes describe.");
+}
+for (const f of files.filter((f) => extname(f) === ".html")) {
+  for (const m of readFileSync(f, "utf8").matchAll(/<a\b([^>]*)>\s*Support the studio\s*<\/a>/gi)) {
+    if (!/\shref="support\.html"/.test(m[1])) error(rel(f), "A \"Support the studio\" link goes somewhere other than support.html. It must point at the site's own tip page.");
+  }
+}
+if (exists("supporter.js")) {
+  const js = readFileSync(join(ROOT, "supporter.js"), "utf8");
+  const set = (name) => [...js.matchAll(new RegExp(`^\\s*(?:const|let|var)\\s+${name}\\s*=\\s*([^;\\n]+);`, "gm"))].map((m) => m[1].trim());
+  const same = (got, want) => got.length === 1 && got[0] === want;
+  if (!same(set("API"), `"${PAY_API}"`)) error("supporter.js", `API should be set once, to exactly "${PAY_API}" (the account Worker, pinned as PAY_API in check-site.mjs). Anything else could send sign-ins and payments to someone else's server.`);
+  if (!same(set("CHECKOUT"), `"${PAY_LEAVE[0]}"`) || !same(set("BILLING"), `"${PAY_LEAVE[1]}"`)) error("supporter.js", `CHECKOUT and BILLING should each be set once, to exactly "${PAY_LEAVE[0]}" and "${PAY_LEAVE[1]}": the only two places a visitor may be sent to pay or manage a payment.`);
+  if (!same(set("LIVE"), String(PAY_LIVE))) error("supporter.js", `LIVE should be set once, to ${PAY_LIVE}, the same as PAY_LIVE in check-site.mjs. Switching real payments on (or off) means changing both, with Kelbo's yes.`);
+  for (const m of js.matchAll(ADDRESS)) {
+    if (m[0] === PAY_API || PAY_LEAVE.includes(m[0])) continue;
+    error("supporter.js", `Holds a web address ("${m[0].slice(0, 80)}") other than the account Worker and Stripe's two pages. This file may not name any other place.`);
+  }
+  // It may only fetch from the Worker, and only leave the site through leaveFor (which checks the address).
+  for (const m of js.matchAll(/\bfetch\s*\(\s*([^,)]*)/g)) if (m[1].trim() !== "API + path") error("supporter.js", "A fetch() goes somewhere other than API + path. This file may only talk to the account Worker.");
+  for (const m of js.matchAll(/location\.(?:assign|replace)\s*\(\s*([^)]*)\)|location(?:\.href)?\s*=[^=]\s*([^;]*)/g)) {
+    const to = (m[1] || m[2] || "").trim();
+    if (to !== "url" && to !== 'here("account.html"') error("supporter.js", `The page is sent to "${to.slice(0, 60)}". This file may only send a visitor to a checked Stripe address (leaveFor) or back to account.html.`);
+  }
+  if (/\binnerHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b|\beval\s*\(/.test(js)) error("supporter.js", "Uses innerHTML, insertAdjacentHTML, document.write or eval. This file shows an email address and words from a server, so it must only ever set plain text (textContent).");
+  for (const f of files.filter((f) => extname(f) === ".html")) {
+    const html = readFileSync(f, "utf8");
+    if (!/<script\b[^>]*\ssrc="supporter\.js"/.test(html)) continue;
+    const tag = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/) || ["", ""])[1];
+    const connect = (tag.split(";").map((x) => x.trim()).find((x) => x.startsWith("connect-src ")) || "").split(/\s+/);
+    if (!connect.includes(PAY_API)) error(rel(f), `This page loads supporter.js, but its security tag's connect-src doesn't list ${PAY_API}, so the browser would block it.`);
+  }
+}
+// Anything on the site that names an address like the account Worker's must name exactly it.
+for (const f of files.filter(isText)) {
+  for (const m of readFileSync(f, "utf8").matchAll(ADDRESS)) {
+    const host = m[1].toLowerCase();
+    if (/account/.test(host) && /longlight/.test(host) && `https://${host}` !== PAY_API) error(rel(f), `Names "${m[0].slice(0, 80)}", which looks like the account Worker's address but isn't ${PAY_API}.`);
+  }
+}
+// The Worker's reference copy (only in the repo, not in the deploy's copy of the site).
+if (exists(".github/worker/account.js")) {
+  const js = readFileSync(join(ROOT, ".github/worker/account.js"), "utf8");
+  if ((js.match(/^const SITE = "https:\/\/longlight\.games";$/gm) || []).length !== 1) error(".github/worker/account.js", "SITE should be set once, to exactly \"https://longlight.games\": it is where people are sent back to after paying, and the only site allowed to start a payment.");
+  const OK_HOST = /^(?:longlight\.games|[a-z0-9-]+\.longlight\.games|api\.stripe\.com|api\.resend\.com|challenges\.cloudflare\.com)$/;
+  for (const m of js.matchAll(ADDRESS)) {
+    const host = m[1].toLowerCase();
+    if (OK_HOST.test(host) || PAY_LEAVE.includes(m[0])) continue;
+    error(".github/worker/account.js", `Names "${m[0].slice(0, 80)}". The account Worker may only name the site, the games, Stripe, the email sender and the "I'm human" check.`);
+  }
+  if (/\b[sr]k_(?:live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}/.test(js)) error(".github/worker/account.js", "Holds what looks like a Stripe key or webhook secret. Those live only in the Worker's settings in Cloudflare, never in the repo. If it is real, it must be replaced in Stripe now.");
 }
 
 // ---------------------------------------------------------------------

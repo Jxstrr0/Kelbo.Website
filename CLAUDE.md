@@ -41,9 +41,10 @@ Live at https://longlight.games/
   `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
   `about.html`, linked from "Kelbo" in the line under that headline ("...
   made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
-  every footer, and the nav
-  (Games, Trading, All, About; Tools is hidden for now). Studio pages (home, Games, Tools,
-  All) speak as Longlight; Trading, the journal and Agent Fleet stay in
+  the Other page, and the nav
+  (Games, Trading, Other, About; Tools is hidden for now, and the All page
+  went on 8 Dec 2026). Studio pages (home, Games, Tools)
+  speak as Longlight; Trading, the journal and Agent Fleet stay in
   his own first-person voice.
 
 ## Money and safety
@@ -104,6 +105,10 @@ alt text, file names, screenshots, logs):
   girlfriend and his dog, unnamed). Keep that wording exactly. Elsewhere
   on the site they may be mentioned, unnamed, using only details already
   written on the character sheet; never add a new detail about them.
+  The one exception Kelbo made himself (2026-12-05): Late Checkout's card
+  carries the label "GF's pick" (`pick` in `projects.json`), and the home
+  page has a small "GF's pick" card beside the spotlight (`setUpPick`).
+  Keep his wording; add nothing more about her.
 - Money: broker and bank names, account numbers, account sizes or
   balances, deposits, dollar profit or loss, number of contracts or shares,
   position sizes, income, debts, tax details. The trading pages show
@@ -180,9 +185,10 @@ keep the Co-Authored-By trailer for Claude in each message.
   links load. Keep that script first in the `<head>`.
 - The link preview image is `assets/social-preview.jpg` (1200×630, the
   Longlight sky, the sun with its glow and halo on the horizon line,
-  "Longlight Interactive", plus the four featured game covers in a 2×2
-  grid: Burn Rate, Prairie Engine Works, Scrapline, Season Ticket). Every `og:image`
-  ends `?v=22` so apps refetch it; bump it on every page when the picture
+  "Longlight Interactive", plus four game covers in a 2×2 grid: On the
+  Record, Prairie Engine Works, Scrapline, Season Ticket; On the Record
+  took Burn Rate's tile when Burn Rate was hidden, Kelbo, 8 Dec 2026). Every `og:image`
+  ends `?v=23` so apps refetch it; bump it on every page when the picture
   changes. Regenerate it if the covers change a lot. The favicon and
   home-screen icons are the logo's sun (glow, halo, sun) on an ivory line
   on a purple tile (the favicon turns slate in dark mode):
@@ -206,17 +212,25 @@ that part, and update it when how something works changes. The short map:
   four-number versions; the deploy fills `version`/`latest` from each game's
   newest GitHub Release, so don't "fix" newer live values by hand.
   `"hidden": true` takes a project off the site everywhere; Frontier Lab
-  is hidden (see below), and so are
-  Hull Down and Laminar (added 2026-11-26), Prairie Proof Works
-  (added 2026-11-28) and Wrecker (added 2026-11-30), the newest games,
-  until they're more built. Bump Stop (added hidden 2026-11-25) went on
-  the site on 2026-11-27 (Kelbo), so the site lists seven games.
+  is hidden (see below), and so is
+  Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
+  same day (Kelbo) as the home spotlight. Late Checkout (added hidden
+  2026-12-05) went on the site the same day (Kelbo), last of the listed
+  games, so the site listed nine games. On 2026-12-08 Kelbo hid Burn Rate
+  (its repo and live game stay up, with `noindex` back in its page) and
+  put Prairie Engine Works first, so PEW is the home spotlight and the site
+  lists eight games. A hidden game's gallery group drops out by itself
+  (`setUpGalleryHidden`). Kelbo lists and hides games on his private
+  "Games order" page too, whose Copy button says which to flip.
+  Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
   Funded went on the site on 2026-11-12. On 2026-11-15 Burn Rate took
   Frontier Lab's place and Frontier Lab was hidden (Kelbo), so the site
   still lists six games. Their repos and live games stay up. The Whip was
   deleted (Kelbo, 2026-11-25) and taken off the site entirely, like
   Escapement before it, and so were Outwash (Kelbo, 2026-11-26),
-  Mainline (Kelbo, 2026-11-27) and Crumple (Kelbo, 2026-11-28).
+  Mainline (Kelbo, 2026-11-27), Crumple (Kelbo, 2026-11-28),
+  Wrecker and Laminar (Kelbo, 2026-12-02), and Prairie Proof Works
+  (Kelbo, 2026-12-07).
   Screenshots are `shots` in `assets/shots/` (with `@2x` twins). Status
   names live in `STATUSES` (`main.js`), kept in step with `KNOWN_STATUS` in
   `check-site.mjs`. Notes: "Projects, cards and game pages".
@@ -235,21 +249,44 @@ that part, and update it when how something works changes. The short map:
 - **Home page:** the live sky, the ticker strip under it (Now building
   from `now.json`, Sky and Badges chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it
-  never covers the sun, Kelbo, 19 Nov 2026), Continue card, the "Pick a
+  never covers the sun, Kelbo, 19 Nov 2026), the small pick card beside it
+  (first other listed game with a `pick` label, "GF's pick"; `setUpPick`,
+  Kelbo, 5 Dec 2026), Continue card, the "Pick a
   game" grid (every game, `tagline`, filter chips),
   then the studio row (Trading desk card with the market light, the
   newest devlog post). The contact form is on `contact.html` ("Say hello"
-  in every footer; our own `contact-form` Cloudflare Worker,
+  on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
+- **Tips, Supporter and accounts:** `support.html`, `thanks.html`,
+  `account.html` and `supporter.js` talk to the account Worker
+  (`.github/worker/account.js`, live at `account.longlight.games`, with a
+  D1 database). **Switched off for visitors** (`LIVE = false` in
+  `supporter.js`, pinned by `PAY_LIVE` in `check-site.mjs`); `?pay=test`
+  shows it against Stripe's test mode. Stripe keys live only in the
+  Worker's Cloudflare secrets, pasted by Kelbo. Going live, any Cloudflare
+  change, and any perk moved behind Supporter each need Kelbo's yes; cloud
+  saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
+  after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
+  hidden games for Supporters only; only the list is locked, not the games'
+  own addresses. Notes: "Supporter and accounts".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),
-  `projects.html` ("All"), `devlog.html` (`devlog.json`), `press.html`,
+  `devlog.html` (`devlog.json`), `press.html`,
   `whats-new.html`, `about.html`, `contact.html`, `passport.html` (the
   Longlight Passport: stamps from the games, badges, a share card; spec
-  `.github/PASSPORT.md`, linked from every footer and the home ticker's
-  Passport chip); tools in `tools/<name>/`. Notes: "Pages,
+  `.github/PASSPORT.md`, linked from the Other page and the home ticker's
+  Passport chip), `other.html` ("Other" in the nav: the side directory for
+  What's new, Devlog, the feed, About, Say hello, Press kit, Gallery and
+  Passport, with a tip card on top that links to `support.html`; Kelbo,
+  7 Dec 2026. The footer now holds only Work with me, Support
+  the studio, Other pages and the Sound switch, so a new side page gets a
+  card on `other.html`, not a footer link), `work.html` ("Work with
+  Longlight", the freelance page for games, websites and web apps, with
+  its own project form and share
+  picture `assets/social-work.jpg`; Kelbo, 8 Dec 2026; card on Other plus
+  the footer's "Work with me"); tools in `tools/<name>/`. Notes: "Pages,
   sections, logo and header". The header only just fits at 360px: test
   before adding to it (narrower, or with bigger text, the menu drops to a
   second row). The logo letters are paths: never swap them for text.

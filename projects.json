@@ -2,6 +2,7 @@
   {
     "title": "Prairie Engine Works",
     "tagline": "Build an engine part by part, put it on the dyno, then go racing.",
+    "kind": "an engine builder",
     "status": "Released",
     "category": "Game",
     "summary": "Longlight's biggest game so far. Put an engine together on the test stand, fire it up and hear it run, then take it to the drag strip or a truck and tractor pull to earn cash and reputation.",
@@ -46,190 +47,71 @@
     }
   },
   {
-    "title": "Scrapline",
-    "tagline": "Build a combat robot under the weight limit and fight it in the arena.",
-    "status": "Polishing",
-    "category": "Game",
-    "summary": "A combat robot builder. Design a fighting robot under a weight limit, test it on the bench, drive it in the arena, patch it in the pit and read the post-mortem, from a plywood box in a rented corner of a machine shop to the televised Scrapline Open.",
-    "version": "0.1.12.0",
-    "latest": "A balance pass on flippers, drums, lifters and the small-class pits",
-    "link": "https://scrapline.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Scrapline",
-    "image": "assets/covers/scrapline.jpg",
-    "featured": true,
-    "clip": "assets/clips/scrapline.mp4",
-    "cardClip": "assets/clips/scrapline-card.mp4",
-    "shots": [
-      {
-        "src": "assets/shots/scrapline-1.jpg",
-        "alt": "The build sheet: a beetleweight with a vertical spinner, 19 grams under the limit"
-      },
-      {
-        "src": "assets/shots/scrapline-2.jpg",
-        "alt": "The bench, where seven tests prove a robot before it fights"
-      },
-      {
-        "src": "assets/shots/scrapline-3.jpg",
-        "alt": "A fight in the arena, seen from above, with both robots' damage panels"
-      },
-      {
-        "src": "assets/shots/scrapline-4.jpg",
-        "alt": "Two robots trading hits beside the pit"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap Career on the home screen, then Show me for a coached first fight of about five minutes on a loaner bot that leaves your workshop alone.",
-        "When it ends, tap Back to my workshop, then Start a career on the Career tab; you begin with €2,500, hand tools and a rented corner.",
-        "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
-      ],
-      "tips": [
-        "Sparring on the Fight tab is free practice, even in a career: nothing is charged and nothing is kept, so try ideas there first.",
-        "After a fight, read the post-mortem and tap its Fix it button to jump straight to the Build row that needs changing.",
-        "To keep a backup, open Settings, find Saves and tap Back up to get a code you can paste into Restore on another phone."
-      ],
-      "mistake": "Changing parts only edits a draft, and the bot you fitted is the one that goes to an event, damage and all. Tap Fit, then Fit again on the bill, before you enter."
-    }
-  },
-  {
-    "title": "Funded",
-    "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
-    "status": "Polishing",
-    "category": "Game",
-    "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
-    "version": "0.8.0.0",
-    "latest": "Three trading desks, edge cards and mandates",
-    "link": "https://funded.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Funded",
-    "image": "assets/covers/funded.jpg",
-    "featured": false,
-    "clip": "assets/clips/funded.mp4",
-    "shots": [
-      {
-        "src": "assets/shots/funded-1.jpg",
-        "alt": "A trading day: the price chart with a news line, a long position up $186, and the BUY, SELL and FLATTEN buttons"
-      },
-      {
-        "src": "assets/shots/funded-2.jpg",
-        "alt": "Pick an edge: three cards to keep for the career, Stop Discipline, Hot Hand and Coffee"
-      },
-      {
-        "src": "assets/shots/funded-3.jpg",
-        "alt": "Day 1 closed, up $200, with the balance, days counted, distance to target and the drawdown floor"
-      }
-    ],
-    "guide": {
-      "start": [
-        "On the title screen, tap Start training day, then follow the coach bubbles, tapping Next or the button they point at, like BUY or FLATTEN.",
-        "When training ends, tap Start your eval: the firm gives you $25,000 and five days to make +$1,500 without breaking a rule.",
-        "On each day card, tap Open the market, pick a size (25%, 50% or MAX), then trade with BUY, SELL and FLATTEN through the 3-minute day."
-      ],
-      "tips": [
-        "The ◆ marks on the chart's time axis show when news will land, but not which way the price will jump.",
-        "Keep an eye on the LOSS, DD and TGT meters, because losing $750 in a day or touching the drawdown floor gets you fired.",
-        "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
-      ],
-      "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
-    }
-  },
-  {
-    "title": "Burn Rate",
-    "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
+    "title": "On the Record",
+    "tagline": "Win the case, build the record, earn the corner office.",
+    "kind": "a courtroom career game",
     "status": "Released",
     "category": "Game",
-    "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
-    "version": "1.6.1.0",
-    "latest": "A Job button on the bench",
-    "link": "https://burnrate.longlight.games/",
-    "code": "https://github.com/Jxstrr0/BurnRate",
-    "image": "assets/covers/burn-rate.jpg",
-    "clip": "assets/clips/burn-rate.mp4",
-    "cardClip": "assets/clips/burn-rate-card.mp4",
+    "summary": "A courtroom career game with 118 hand-written cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
+    "version": "0.90.8.0",
+    "latest": "Voice: the last 1,215 key moments, every case voiced",
+    "link": "https://ontherecord.longlight.games/",
+    "code": "https://github.com/Jxstrr0/On-The-Record",
+    "image": "assets/covers/on-the-record.jpg",
+    "cardClip": "assets/clips/on-the-record-card.mp4",
     "featured": true,
     "shots": [
       {
-        "src": "assets/shots/burn-rate-1.jpg",
-        "alt": "The work-order board: a rocketry club wants a G motor for field day, with the impulse and burn time it needs and the pay"
+        "src": "assets/shots/on-the-record-1.jpg",
+        "alt": "Your docket: R. v. Dupuis on the desk, a mischief case in the Flats, with the judge, the Crown and four prep days"
       },
       {
-        "src": "assets/shots/burn-rate-2.jpg",
-        "alt": "The design bench: the predicted pressure and thrust curves for an M motor, its numbers, and the propellant grades to choose from"
+        "src": "assets/shots/on-the-record-2.jpg",
+        "alt": "The case board: eight leads to follow, each costing prep days, from meeting the client to canvassing for doorbell cameras"
       },
       {
-        "src": "assets/shots/burn-rate-3.jpg",
-        "alt": "An M motor firing on Stand 1 at dusk, with live pressure and thrust drawn over the predicted curves"
+        "src": "assets/shots/on-the-record-5.jpg",
+        "alt": "An objection before the answer: Hearsay, Relevance, Leading or Speculation, each costing one action, or let it go"
       },
       {
-        "src": "assets/shots/burn-rate-4.jpg",
-        "alt": "The range report: a B pass, the measured curves with a casting void marked, and why it differed from the bench"
+        "src": "assets/shots/on-the-record-6.jpg",
+        "alt": "A King's Bench jury trial: defence counsel Lorna Feist speaks under the issues board, with the opening's themes to pick from"
+      },
+      {
+        "src": "assets/shots/on-the-record-7.jpg",
+        "alt": "The Court of Appeal: Crown counsel for the respondent, and the questions the appeal turns on, each with its own meter"
+      },
+      {
+        "src": "assets/shots/on-the-record-8.jpg",
+        "alt": "Your own firm in stage 4: choose what the firm is known for, criminal defence, corporate litigation or personal injury"
+      },
+      {
+        "src": "assets/shots/on-the-record-9.jpg",
+        "alt": "Your career: every verdict framed on the office wall, with a list of wins and the keepsake each case left for the office"
+      },
+      {
+        "src": "assets/shots/on-the-record-10.jpg",
+        "alt": "Bench mode: your appointment as a judge, your old mentor talking in your new chambers"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap New career, name your startup, then tap Sign the lease to start on Stand 3 with 2 500 cr.",
-        "On Work orders, tap Take the job on A G for field day, then To the bench, and tap Got it on each coach card.",
-        "Clear the red flag with a bigger Throat diameter on the Nozzle tab, tap To the stand, pick a slot, then Clear the range and fire."
+        "On the title screen, tap Start your career and pick your chair: Defence (an articling student) or Crown (a junior Crown). You can switch until your first case starts.",
+        "On your docket, tap Open the file on Case 1, read the intake, then tap Open the case board. Every lead costs prep days, and there are more leads than days.",
+        "Tap Done investigating, pick a theory (and a motion if your notes back one), then Go to court. Choose two opening themes and play the trial one move at a time."
       ],
       "tips": [
-        "Designing on the bench is free; only a firing costs a range day, the stand's fee and the motor's materials, so tune until the flags clear.",
-        "Dawn fires cold grain and Noon fires hot grain, which changes the burn, so tap the temperature chip on the bench to predict at your slot.",
-        "If you're stuck, tap Job on the bench, then Hint: it costs 5% of the pay (at least 50 cr) and is free after 2 misses on that job."
+        "Every move costs actions, shown on its button: a question is 1, Press and Impeach are 2. Spend them on the witnesses who hurt your case most.",
+        "Impeach only opens with something you found in prep that contradicts the witness, so the leads you follow on the case board become your best moves in court.",
+        "Object only when you're sure of the ground. A sustained objection raises the judge's patience, a wrong one costs it, and patience decides how many actions you get."
       ],
-      "mistake": "Firing a motor with a red flag still costs a range day, the fee and materials, and on the first job it bursts. Fix it with a bigger throat, because a thicker wall alone makes it burn out too fast for the spec."
-    }
-  },
-  {
-    "title": "Bump Stop",
-    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
-    "status": "Released",
-    "category": "Game",
-    "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
-    "version": "1.20.0.0",
-    "latest": "Damage you can see: mud, dust, snow and dents on the trucks",
-    "link": "https://bumpstop.longlight.games/",
-    "code": "https://github.com/Jxstrr0/BumpStop",
-    "image": "assets/covers/bump-stop.jpg",
-    "cardClip": "assets/clips/bump-stop-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/bump-stop-1.jpg",
-        "alt": "The build screen: a white light 4x4 with magenta springs, the three classes to pick from and the year slider at 1985"
-      },
-      {
-        "src": "assets/shots/bump-stop-2.jpg",
-        "alt": "A run on the washboard ladder at 50 km/h, the truck close up in 3D with each corner's oil heat, travel and wear round the edges"
-      },
-      {
-        "src": "assets/shots/bump-stop-3.jpg",
-        "alt": "The rear left shock goes over the limit: damper fade on lap 9 at 80 km/h, with the slow-motion replay"
-      },
-      {
-        "src": "assets/shots/bump-stop-4.jpg",
-        "alt": "The report: damper fade on the rear left, what the crew chief says, and the oil temperature trace"
-      },
-      {
-        "src": "assets/shots/bump-stop-5.jpg",
-        "alt": "Picking a raid and a driver: Blackfly Classic, Washboard 800, Cold Start 300 or Frozen Knuckle, with four drivers to choose from"
-      }
-    ],
-    "guide": {
-      "start": [
-        "On the Career tab, tap Start a career in 1985. A first-job guide walks you through the whole loop and ticks each step off as you go.",
-        "Take the privateer's job, then on the Build tab open Tires and fit studded ones that fit their budget: the first raid runs on ice and snow.",
-        "On the Test tab, pick Washboard ladder and tap Run until it breaks, read the report, tap a fix and run it again, then Hand it over."
-      ],
-      "tips": [
-        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
-        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
-        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
-      ],
-      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+      "mistake": "Closing on a point nobody said in court. A closing argument has to be on the record, something a witness said on the stand, or it backfires and costs the judge's patience. Get it said in testimony first."
     }
   },
   {
     "title": "Season Ticket",
     "tagline": "Own a football club and change tactics while the match plays.",
+    "kind": "a soccer club owner sim",
     "status": "Released",
     "category": "Game",
     "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
@@ -278,8 +160,184 @@
     }
   },
   {
+    "title": "Scrapline",
+    "tagline": "Build a combat robot under the weight limit and fight it in the arena.",
+    "kind": "a combat-robot builder",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A combat robot builder. Design a fighting robot under a weight limit, test it on the bench, drive it in the arena, patch it in the pit and read the post-mortem, from a plywood box in a rented corner of a machine shop to the televised Scrapline Open.",
+    "version": "0.1.12.0",
+    "latest": "A balance pass on flippers, drums, lifters and the small-class pits",
+    "link": "https://scrapline.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Scrapline",
+    "image": "assets/covers/scrapline.jpg",
+    "featured": true,
+    "clip": "assets/clips/scrapline.mp4",
+    "cardClip": "assets/clips/scrapline-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/scrapline-1.jpg",
+        "alt": "The build sheet: a beetleweight with a vertical spinner, 19 grams under the limit"
+      },
+      {
+        "src": "assets/shots/scrapline-2.jpg",
+        "alt": "The bench, where seven tests prove a robot before it fights"
+      },
+      {
+        "src": "assets/shots/scrapline-3.jpg",
+        "alt": "A fight in the arena, seen from above, with both robots' damage panels"
+      },
+      {
+        "src": "assets/shots/scrapline-4.jpg",
+        "alt": "Two robots trading hits beside the pit"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap Career on the home screen, then Show me for a coached first fight of about five minutes on a loaner bot that leaves your workshop alone.",
+        "When it ends, tap Back to my workshop, then Start a career on the Career tab; you begin with €2,500, hand tools and a rented corner.",
+        "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
+      ],
+      "tips": [
+        "Sparring on the Fight tab is free practice, even in a career: nothing is charged and nothing is kept, so try ideas there first.",
+        "After a fight, read the post-mortem and tap its Fix it button to jump straight to the Build row that needs changing.",
+        "To keep a backup, open Settings, find Saves and tap Back up to get a code you can paste into Restore on another phone."
+      ],
+      "mistake": "Changing parts only edits a draft, and the bot you fitted is the one that goes to an event, damage and all. Tap Fit, then Fit again on the bill, before you enter."
+    }
+  },
+  {
+    "title": "Late Checkout",
+    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
+    "kind": "a hotel-running game",
+    "pick": "GF's pick",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
+    "link": "https://latecheckout.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Late-Checkout",
+    "image": "assets/covers/late-checkout.jpg",
+    "cardClip": "assets/clips/late-checkout-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/late-checkout-1.jpg",
+        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+      },
+      {
+        "src": "assets/shots/late-checkout-2.jpg",
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+      },
+      {
+        "src": "assets/shots/late-checkout-3.jpg",
+        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+      },
+      {
+        "src": "assets/shots/late-checkout-4.jpg",
+        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
+      },
+      {
+        "src": "assets/shots/late-checkout-5.jpg",
+        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+      }
+    ],
+    "featured": false
+  },
+  {
+    "title": "Bump Stop",
+    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
+    "kind": "a rally-truck builder",
+    "status": "Released",
+    "category": "Game",
+    "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
+    "version": "1.20.0.0",
+    "latest": "Damage you can see: mud, dust, snow and dents on the trucks",
+    "link": "https://bumpstop.longlight.games/",
+    "code": "https://github.com/Jxstrr0/BumpStop",
+    "image": "assets/covers/bump-stop.jpg",
+    "cardClip": "assets/clips/bump-stop-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/bump-stop-1.jpg",
+        "alt": "The build screen: a white light 4x4 with magenta springs, the three classes to pick from and the year slider at 1985"
+      },
+      {
+        "src": "assets/shots/bump-stop-2.jpg",
+        "alt": "A run on the washboard ladder at 50 km/h, the truck close up in 3D with each corner's oil heat, travel and wear round the edges"
+      },
+      {
+        "src": "assets/shots/bump-stop-3.jpg",
+        "alt": "The rear left shock goes over the limit: damper fade on lap 9 at 80 km/h, with the slow-motion replay"
+      },
+      {
+        "src": "assets/shots/bump-stop-4.jpg",
+        "alt": "The report: damper fade on the rear left, what the crew chief says, and the oil temperature trace"
+      },
+      {
+        "src": "assets/shots/bump-stop-5.jpg",
+        "alt": "Picking a raid and a driver: Blackfly Classic, Washboard 800, Cold Start 300 or Frozen Knuckle, with four drivers to choose from"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the Career tab, tap Start a career in 1985. A first-job guide walks you through the whole loop and ticks each step off as you go.",
+        "Take the privateer's job, then on the Build tab open Tires and fit studded ones that fit their budget: the first raid runs on ice and snow.",
+        "On the Test tab, pick Washboard ladder and tap Run until it breaks, read the report, tap a fix and run it again, then Hand it over."
+      ],
+      "tips": [
+        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
+        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
+        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
+      ],
+      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+    }
+  },
+  {
+    "title": "Funded",
+    "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
+    "kind": "a prop-firm trading challenge",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
+    "version": "0.8.0.0",
+    "latest": "Three trading desks, edge cards and mandates",
+    "link": "https://funded.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Funded",
+    "image": "assets/covers/funded.jpg",
+    "featured": false,
+    "clip": "assets/clips/funded.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/funded-1.jpg",
+        "alt": "A trading day: the price chart with a news line, a long position up $186, and the BUY, SELL and FLATTEN buttons"
+      },
+      {
+        "src": "assets/shots/funded-2.jpg",
+        "alt": "Pick an edge: three cards to keep for the career, Stop Discipline, Hot Hand and Coffee"
+      },
+      {
+        "src": "assets/shots/funded-3.jpg",
+        "alt": "Day 1 closed, up $200, with the balance, days counted, distance to target and the drawdown floor"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap Start training day, then follow the coach bubbles, tapping Next or the button they point at, like BUY or FLATTEN.",
+        "When training ends, tap Start your eval: the firm gives you $25,000 and five days to make +$1,500 without breaking a rule.",
+        "On each day card, tap Open the market, pick a size (25%, 50% or MAX), then trade with BUY, SELL and FLATTEN through the 3-minute day."
+      ],
+      "tips": [
+        "The ◆ marks on the chart's time axis show when news will land, but not which way the price will jump.",
+        "Keep an eye on the LOSS, DD and TGT meters, because losing $750 in a day or touching the drawdown floor gets you fired.",
+        "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
+      ],
+      "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
+    }
+  },
+  {
     "title": "Lombard",
     "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "kind": "a pawn-shop sim",
     "status": "Polishing",
     "category": "Game",
     "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
@@ -324,8 +382,57 @@
     }
   },
   {
+    "title": "Burn Rate",
+    "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
+    "kind": "a rocket-motor design game",
+    "hidden": true,
+    "status": "Released",
+    "category": "Game",
+    "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
+    "version": "1.6.1.0",
+    "latest": "A Job button on the bench",
+    "link": "https://burnrate.longlight.games/",
+    "code": "https://github.com/Jxstrr0/BurnRate",
+    "image": "assets/covers/burn-rate.jpg",
+    "clip": "assets/clips/burn-rate.mp4",
+    "cardClip": "assets/clips/burn-rate-card.mp4",
+    "featured": true,
+    "shots": [
+      {
+        "src": "assets/shots/burn-rate-1.jpg",
+        "alt": "The work-order board: a rocketry club wants a G motor for field day, with the impulse and burn time it needs and the pay"
+      },
+      {
+        "src": "assets/shots/burn-rate-2.jpg",
+        "alt": "The design bench: the predicted pressure and thrust curves for an M motor, its numbers, and the propellant grades to choose from"
+      },
+      {
+        "src": "assets/shots/burn-rate-3.jpg",
+        "alt": "An M motor firing on Stand 1 at dusk, with live pressure and thrust drawn over the predicted curves"
+      },
+      {
+        "src": "assets/shots/burn-rate-4.jpg",
+        "alt": "The range report: a B pass, the measured curves with a casting void marked, and why it differed from the bench"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap New career, name your startup, then tap Sign the lease to start on Stand 3 with 2 500 cr.",
+        "On Work orders, tap Take the job on A G for field day, then To the bench, and tap Got it on each coach card.",
+        "Clear the red flag with a bigger Throat diameter on the Nozzle tab, tap To the stand, pick a slot, then Clear the range and fire."
+      ],
+      "tips": [
+        "Designing on the bench is free; only a firing costs a range day, the stand's fee and the motor's materials, so tune until the flags clear.",
+        "Dawn fires cold grain and Noon fires hot grain, which changes the burn, so tap the temperature chip on the bench to predict at your slot.",
+        "If you're stuck, tap Job on the bench, then Hint: it costs 5% of the pay (at least 50 cr) and is free after 2 misses on that job."
+      ],
+      "mistake": "Firing a motor with a red flag still costs a range day, the fee and materials, and on the first job it bursts. Fix it with a bigger throat, because a thicker wall alone makes it burn out too fast for the spec."
+    }
+  },
+  {
     "title": "Frontier Lab",
     "tagline": "Found an AI lab and grow it across the world's tech capitals.",
+    "kind": "an AI-lab tycoon",
     "hidden": true,
     "status": "Polishing",
     "category": "Game",
@@ -360,6 +467,7 @@
   {
     "title": "Hull Down",
     "tagline": "Design a tank against a weight limit and send it to trial.",
+    "kind": "a tank design game",
     "hidden": true,
     "status": "Prototype",
     "category": "Game",
@@ -367,66 +475,6 @@
     "link": "https://hulldown.longlight.games/",
     "code": "https://github.com/Jxstrr0/hull-down",
     "image": "assets/covers/hull-down.jpg",
-    "featured": false
-  },
-  {
-    "title": "Laminar",
-    "tagline": "Prove a shape in the wind tunnel, then see if the tunnel was right.",
-    "hidden": true,
-    "status": "In development",
-    "category": "Game",
-    "summary": "An aerodynamics consultancy game. Shape a design in 3D, build a scale model, prove it in the wind tunnel, then find out at the real event whether your tunnel told the truth. Riders, skaters, ski jumpers, bobsleds, trucks, race cars, record cars, drones and aircraft, from 2010 to 2040.",
-    "version": "0.8.0.0",
-    "latest": "Sports in the sim, the speed skater",
-    "link": "https://laminar.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Laminar",
-    "image": "assets/covers/laminar.jpg",
-    "clip": "assets/clips/laminar.mp4",
-    "cardClip": "assets/clips/laminar-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/laminar-1.jpg",
-        "alt": "The Jobs screen: the firm's money, reputation and correlation score, a box to name the firm, and the partner's guide to the first client's job"
-      },
-      {
-        "src": "assets/shots/laminar-2.jpg",
-        "alt": "The Shape screen: a time-trial rider on a bike in 3D with teal handles to reshape, the desk estimate, comfort, frontal area and rules cards, and the position sliders"
-      },
-      {
-        "src": "assets/shots/laminar-3.jpg",
-        "alt": "The wind tunnel at speed: smoke from the wand streaming past the rider on the turntable, above the fan and yaw dials and the run's cost"
-      },
-      {
-        "src": "assets/shots/laminar-4.jpg",
-        "alt": "The wind tunnel in dark mode: the smoke rake and tufts showing the flow round the rider, above the fan and yaw dials"
-      }
-    ]
-  },
-  {
-    "title": "Prairie Proof Works",
-    "tagline": "Build a sport rifle, break it on the range, then win the season.",
-    "hidden": true,
-    "status": "Released",
-    "category": "Game",
-    "summary": "A sport rifle builder. Build a rifle part by part under a weight limit and a budget, break it on the range with a grouping test, a heat string and the proof bench, tune it, then hand it to your shooter for a season of matches against four rival shops. Paper and steel targets only, out past the grid roads.",
-    "version": "1.0.0.0",
-    "latest": "Prairie Proof Works 1.0",
-    "link": "https://proofworks.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Prairie-Proof-Works",
-    "featured": false
-  },
-  {
-    "title": "Wrecker",
-    "tagline": "Build heavy tow trucks, break them in the test yard, then work the storm calls.",
-    "hidden": true,
-    "status": "Released",
-    "category": "Game",
-    "summary": "A heavy tow truck builder. Fit out three wreckers part by part in a 3D shop, pull in the test yard until something gives, tune, then work the storm calls on the Sixty Mile: pick a call off the dispatch board, rig the recovery by tapping glowing spots (pulleys, anchors, a buried deadman, a catch line), press Pull and watch. Cars in the ditch, rollovers, a jackknifed semi and a pile-up to finish each winter. Nobody is ever hurt: the drivers are out, safe and warm.",
-    "version": "1.0.0.0",
-    "latest": "Wrecker 1.0",
-    "link": "https://wrecker.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Wrecker",
     "featured": false
   },
   {

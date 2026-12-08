@@ -183,5 +183,155 @@
     "line": "The career tour now suggests the V6, and Back up appears above Settings.",
     "title": "v1.76.144.1 - Career tour suggests the V6; Back up shows above Settings (#332)",
     "at": "2026-12-01T03:15:41.246Z"
+  },
+  "350Chev@v1.76.145.0": {
+    "line": "The page now loads faster, with about a fifth less to download.",
+    "title": "v1.76.145.0 - Ship the page without comments, a fifth less to download (#334)",
+    "at": "2026-12-02T03:41:08.398Z"
+  },
+  "Scrapline@v0.1.69.0": {
+    "line": "Scrapline now awards its stamp in the Longlight Passport.",
+    "title": "v0.1.69.0 - the Longlight Passport stamp (#128)",
+    "at": "2026-12-02T03:41:08.399Z"
+  },
+  "Funded@v0.10.1.0": {
+    "line": "Funded now sends its stamp to the Longlight Passport.",
+    "title": "v0.10.1.0 - Passport: Funded sends its stamp to the Longlight Passport (0.10.1.0)",
+    "at": "2026-12-02T03:41:08.399Z"
+  },
+  "BurnRate@v1.7.1.0": {
+    "line": "Burn Rate now awards its stamp in the Longlight Passport.",
+    "title": "v1.7.1.0 - the Longlight Passport stamp (#44)",
+    "at": "2026-12-02T03:41:08.399Z"
+  },
+  "BumpStop@v1.43.4.0": {
+    "line": "A small polish pass adds a bit more life to the game.",
+    "title": "v1.43.4.0 - Polish pack 4, a bit of life",
+    "at": "2026-12-02T03:41:08.399Z"
+  },
+  "350Chev@v1.76.156.0": {
+    "line": "The rally raid mode has been taken back out of the game.",
+    "title": "v1.76.156.0 - Take the rally raid back out (#351)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "Scrapline@v0.1.69.1": {
+    "line": "Saving with a backup code no longer locks up the game.",
+    "title": "v0.1.69.1 - a backup code can no longer lock the game when it saves (#130)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BurnRate@v1.7.1.1": {
+    "line": "Pasting a code can no longer fill your motor list or freeze a report.",
+    "title": "v1.7.1.1 - a pasted code can't fill your motor list or freeze a report (#46)",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BumpStop@v1.43.5.0": {
+    "line": "Save codes can no longer stall the game.",
+    "title": "v1.43.5.0 - Save codes can't stall the game, and a page policy",
+    "at": "2026-12-03T08:21:34.445Z"
+  },
+  "BumpStop@v1.43.5.1": {
+    "line": "Behind-the-scenes upkeep only, so the game plays exactly as it did before.",
+    "title": "v1.43.5.1 - Tools: a build tool updated, nothing changes in play",
+    "at": "2026-12-04T21:14:55.522Z"
+  },
+  "On-The-Record@v0.99.12.1": {
+    "line": "Some characters with clashing names now have new names, and fixed lines were re-recorded.",
+    "title": "v0.99.12.1: Rename clashing names and re-record fixed lines (0.99.12.1) (#168)",
+    "at": "2026-12-06T08:19:21.902Z"
+  },
+  "Late-Checkout@v1.32.0.0": {
+    "line": "Take a road trip between hotels on The Coast Road, with a new full-screen world map.",
+    "title": "v1.32.0.0 - The Coast Road: a full-screen world map and a road trip between hotels (1.32.0.0)",
+    "at": "2026-12-06T08:19:21.902Z"
+  },
+  "On-The-Record@v0.99.13.0": {
+    "line": "The difficulty 3 cases have been rebalanced.",
+    "title": "v0.99.13.0: Balance pass on the difficulty 3 cases (0.99.13.0) (#169)",
+    "at": "2026-12-06T20:58:42.086Z"
+  },
+  "Late-Checkout@v1.40.0.0": {
+    "line": "Cedar Hollow and the Snowglass are now open for you to explore.",
+    "title": "v1.40.0.0 - Open Cedar Hollow and the Snowglass to players (1.40.0.0)",
+    "at": "2026-12-06T20:58:42.087Z"
+  },
+  "On-The-Record@v1.0.0.0": {
+    "line": "On the Record is out of early work and ready to play.",
+    "title": "v1.0.0.0: On the Record 1.0 (1.0.0.0) (#172)",
+    "at": "2026-12-07T09:06:30.325Z"
+  },
+  "Late-Checkout@v1.42.0.0": {
+    "line": "Chapter 2, the River Road, is now open to play.",
+    "title": "v1.42.0.0 - Open Chapter 2, the River Road (1.42.0.0)",
+    "at": "2026-12-07T09:06:30.326Z"
+  },
+  "350Chev@v1.76.161.0": {
+    "line": "Supporters get new paints, a garage banner, a sheet and a photo stamp.",
+    "title": "v1.76.161.0 - Supporter: paints, garage banner, sheet and photo stamp (#361)",
+    "at": "2026-12-08T12:57:12.093Z"
+  },
+  "On-The-Record@v1.2.0.0": {
+    "line": "Supporters get a certificate, a nameplate, lilac menus and a badge.",
+    "title": "v1.2.0.0: Supporter: certificate, nameplate, lilac menus and a badge (1.2.0.0) (#177)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Scrapline@v0.1.71.0": {
+    "line": "Supporters get a Sun emblem, Gold and Chrome looks, and an arena thank-you board.",
+    "title": "v0.1.71.0 - Supporter perks: Sun emblem, Gold and Chrome, arena thank-you board (#138)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Late-Checkout@v1.43.0.0": {
+    "line": "Supporters get Bo's bandana, a Longlight cardigan and a lobby plaque.",
+    "title": "v1.43.0.0 - Supporter perks: Bo's bandana, Longlight cardigan, lobby plaque (1.43.0.0)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "BumpStop@v1.45.0.0": {
+    "line": "Supporters get a Longlight livery, a sticker, highlighters and a badge.",
+    "title": "v1.45.0.0 - Supporter: Longlight livery, sticker, highlighters and badge",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "Funded@v0.12.0.0": {
+    "line": "Supporters get a Longlight mug, a desk plaque and a title badge.",
+    "title": "v0.12.0.0 - Supporter perks: Longlight mug, desk plaque and title badge (0.12.0.0)",
+    "at": "2026-12-08T12:57:12.094Z"
+  },
+  "350Chev@v1.76.163.0": {
+    "line": "A new start screen: Continue where you left off, with Saves, Settings and Help close by.",
+    "title": "v1.76.163.0 - Home: the shared start screen, on every launch (#363)",
+    "at": "2026-12-08T15:08:42Z"
+  },
+  "On-The-Record@v1.4.0.0": {
+    "line": "A cleaner start screen, laid out like every other Longlight game.",
+    "title": "v1.4.0.0: 1.4.0.0: the shared start screen layout (#179)",
+    "at": "2026-12-08T15:16:12Z"
+  },
+  "SeasonTicket@v1.7.0.0": {
+    "line": "A cleaner title screen: one big Continue, then Saves, Settings and Help.",
+    "title": "v1.7.0.0 - Title in the shared Longlight start screen layout (#55)",
+    "at": "2026-12-08T15:08:36Z"
+  },
+  "Scrapline@v0.1.73.0": {
+    "line": "A new start screen: carry on your career, or jump into the Daily challenge.",
+    "title": "v0.1.73.0 - Home: the shared start screen, on every launch (#140)",
+    "at": "2026-12-08T15:08:36Z"
+  },
+  "Late-Checkout@v1.45.0.0": {
+    "line": "A cleaner start screen: one big Start button, with the map and the Daily right below.",
+    "title": "v1.45.0.0 - 1.45.0.0: Start screen in the shared Longlight layout",
+    "at": "2026-12-08T15:08:14Z"
+  },
+  "BumpStop@v1.47.0.0": {
+    "line": "A cleaner start screen, laid out like every other Longlight game.",
+    "title": "v1.47.0.0 - The shared start screen layout",
+    "at": "2026-12-08T15:20:01Z"
+  },
+  "Funded@v0.13.0.0": {
+    "line": "A cleaner title card: Continue shows your tier and day, with the Daily one tap away.",
+    "title": "v0.13.0.0 - 0.13.0.0: Title card in the shared Longlight start screen layout",
+    "at": "2026-12-08T15:08:23Z"
+  },
+  "Lombard@v1.9.0.0": {
+    "line": "A cleaner title screen: one big button opens the shop, with your three careers below.",
+    "title": "v1.9.0.0 - the shared start screen layout (#119)",
+    "at": "2026-12-08T15:08:33Z"
   }
 }
