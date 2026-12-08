@@ -1685,9 +1685,9 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
   (`MAIL_FROM`) through Resend when the Worker has its key
   (`RESEND_API_KEY`, free plan, Kelbo, 8 Dec 2026). Cloudflare's `EMAIL`
   send binding is only the fallback: it reaches nothing but addresses
-  verified in Cloudflare, so it is for testing. Resend's DKIM and SPF
-  records must be in the DNS before players use it (DMARC is
-  `p=reject`, so unsigned mail bounces). That sender is the second real
+  verified in Cloudflare, so it is for testing. Resend's signing records
+  must be in place before players use it, or the emails bounce. That
+  sender is the second real
   address the privacy scan allows (`EMAIL_OK`).
 - **What's kept**: the email, when the account was made, Stripe's
   reference numbers for the customer, payment and subscription, and the
