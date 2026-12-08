@@ -4430,7 +4430,7 @@ a.ticker__chip {
 .game-filters__count {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  opacity: 0.8;
+  opacity: 0.9; /* 0.8 left the count just under 4.5:1 on the purple chosen chip */
 }
 
 .project-list.project-list--grid {
@@ -4963,7 +4963,7 @@ a.ticker__chip {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #E6D8F7;
+  color: var(--ll-ivory, #FAF9F5); /* the lilac tint was 3.7:1 on the sheet's purple; ivory is 4.7:1 */
 }
 
 .sheet__stats dd {
