@@ -179,9 +179,9 @@ Paste it after the last one and change the values:
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
 bottom, so it's your own ranking (since 8 Dec 2026: On the Record,
-Prairie Engine Works, Season Ticket, Scrapline, Bump Stop, Lombard, Late
-Checkout; then the Supporter games Funded, Burn Rate and Frontier Lab, and
-the hidden Hull Down).
+Prairie Engine Works, Season Ticket, Lombard, Bump Stop, Scrapline,
+Funded, Late Checkout; then the Supporter games Hull Down, Burn Rate and
+Frontier Lab; nothing hidden).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -259,8 +259,7 @@ move the same game in the other two files too.
 - **supporters**: `true` puts a game in Level 2: off the Games page, the
   home page, the feed and the robots, and listed on the Workbench for
   Longlight Supporters instead. Its game page and Passport stamp stay.
-  Since 8 Dec 2026: Funded, Burn Rate and Frontier Lab (Bump Stop,
-  Lombard and Late Checkout went back on the Games page the same day). Delete the line to put a game back on the Games page.
+  Since the evening of 8 Dec 2026: Hull Down, Burn Rate and Frontier Lab. Delete the line to put a game back on the Games page.
 - **hidden**: `true` takes a project off the site (cards, lists, the
   Workbench, its game page, the robots) but keeps its entry here. Delete
   the line to bring it back. Hull Down is hidden for now (still being
