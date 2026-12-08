@@ -220,9 +220,10 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic): everyone = On the Record, Prairie Engine Works, Season
-  Ticket, Scrapline, Bump Stop, Lombard, Late Checkout; Supporters =
-  Funded, Burn Rate, Frontier Lab; hidden = Hull Down. Each game's card on
+  real traffic). Kelbo's lineup of that evening: everyone = On the
+  Record, Prairie Engine Works, Season Ticket, Lombard, Bump Stop,
+  Scrapline, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
+  Frontier Lab; hidden = none. Each game's card on
   the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
