@@ -22,7 +22,7 @@ from their releases, then publishes the files as they are (see
 | Badges | The "Your badges" list on the home page (tap the Badges chip in the strip under the sky; it shows the "2 of 19" count): small goals like playing 3 games, visiting at sunset or catching a shooting star. Each visitor's badges are saved in their own browser only. The list is `BADGES` in `main.js` |
 | `press.html` | **Press kit**: the fact sheet, logo downloads (`assets/press/`), brand colours, and every game's cover, summary and screenshots, built from `projects.json`. Linked from the Other page |
 | `gallery.html` | **Art gallery**: pictures from the games in `assets/gallery/`, each captioned with how it was made. To add one, drop a 640-wide JPG and its `@2x` copy in that folder and copy a `<figure>` in the page. Linked from the Other page and the Games page |
-| `other.html` | **Other** (menu: Other): the side directory. A tip card on top (it opens `support.html`), then three groups of link cards: Follow along (What's new, Devlog, RSS feed), The studio (About Kelbo, Say hello, Press kit) and Extras (Gallery, Passport). To add a page to it, copy one `<li>` in the group it belongs to and change the address, the name and the line. The footer stays short on purpose: Say hello, Work with me, Support the studio, Other pages and the Sound switch |
+| `other.html` | **Other** (menu: Other): the side directory. A tip card on top (it opens `support.html`), then three groups of link cards: Follow along (What's new, Devlog, RSS feed), The studio (About Kelbo, Say hello, Press kit) and Extras (Gallery, Passport). To add a page to it, copy one `<li>` in the group it belongs to and change the address, the name and the line. The footer stays short on purpose: Work with me, Support the studio, Other pages and the Sound switch |
 | `work.html` | **Work with Longlight**: the freelance page (what I build, games to play, packages, how it works, questions, and a project form). No prices on the page (Kelbo, 8 Dec 2026): each package says "Contact me". Budget ranges are the `<option>`s in the form. Its share picture is `assets/social-work.jpg`. Linked from the Other page and "Work with me" in every footer |
 | `games.html` | The Games section: every project with `"category": "Game"` |
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
@@ -130,10 +130,11 @@ comments to find each part:
   (the names of the Trading projects and the market light fill in by
   themselves) and the newest devlog post (picked from `devlog.json`)
 
-The contact form has its own page, `contact.html`, linked as "Say hello" at
-the start of every page's footer.
+The contact form has its own page, `contact.html`, linked as "Say hello" on the Other
+page. (It was in every footer until 8 Dec 2026, when "Work with me" took its
+place so the footer still fits one row on a phone.)
 
-The tip page, `support.html` ("Support the studio", right after "Say hello"
+The tip page, `support.html` ("Support the studio", right after "Work with me"
 in every footer), has one button that opens a Stripe Payment Link. To change
 the amounts or the thank-you message, edit the link in the Stripe Dashboard;
 to swap the link, change the address in `support.html` **and** the `TIP_LINK`
@@ -966,7 +967,7 @@ and open http://localhost:8000.
 
 ## The contact form
 
-The form on the contact page (`contact.html`, "Say hello" in every footer) sends messages to
+The form on the contact page (`contact.html`, "Say hello" on the Other page) sends messages to
 Longlight's own little Cloudflare Worker at `contact.longlight.games`, which
 emails them to you with Cloudflare Email Routing (free). No outside form
 service. Your email address isn't anywhere on the site or in this repo: it

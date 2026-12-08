@@ -248,7 +248,7 @@ that part, and update it when how something works changes. The short map:
   game" grid (every game, `tagline`, filter chips),
   then the studio row (Trading desk card with the market light, the
   newest devlog post). The contact form is on `contact.html` ("Say hello"
-  in every footer; our own `contact-form` Cloudflare Worker,
+  on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
 - **Tips, Supporter and accounts:** `support.html`, `thanks.html`,
@@ -271,7 +271,7 @@ that part, and update it when how something works changes. The short map:
   Passport chip), `other.html` ("Other" in the nav: the side directory for
   What's new, Devlog, the feed, About, Say hello, Press kit, Gallery and
   Passport, with a tip card on top that links to `support.html`; Kelbo,
-  7 Dec 2026. The footer now holds only Say hello, Work with me, Support
+  7 Dec 2026. The footer now holds only Work with me, Support
   the studio, Other pages and the Sound switch, so a new side page gets a
   card on `other.html`, not a footer link), `work.html` ("Work with
   Longlight", the freelance page with its own project form and share

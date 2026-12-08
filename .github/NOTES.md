@@ -915,9 +915,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Extras (Gallery, Passport), and a line pointing at the footer's Sound
   switch. One column on a phone, two from 40rem, three from 60rem. In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
-  copyright line, then Say hello, Work with me, Support the studio, Other
-  pages and the Sound switch. A new side page gets a card on `other.html`,
-  not a footer link. (Work with me, 8 Dec 2026, was Kelbo's own pick.)
+  copyright line, then Work with me, Support the studio, Other pages and
+  the Sound switch. A new side page gets a card on `other.html`, not a
+  footer link. (8 Dec 2026: Kelbo picked "Work with me" for the footer, and
+  "Say hello" left it so the links still fit one row at 360px; Say hello
+  stays on Other. At 320px "Other pages" wraps to a second line.)
 - **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
   page. The page head is the hero (`.page-head--work`, a smaller headline
   and a Start a project button down to `#start`), then What I build
@@ -1568,8 +1570,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   section). Until then the pinned link below is the whole live page.
 - **Live since 7 Dec 2026** (Kelbo sent the live link): the button points at
   the live link (`donate.stripe.com/...`, no `test_`), the page is in
-  `sitemap.xml`, and every footer links "Support the studio" right after
-  "Say hello" (the Other page's tip card links it too). A new page copies
+  `sitemap.xml`, and every footer links "Support the studio" (after
+  "Work with me" since 8 Dec 2026; the Other page's tip card links it too). A new page copies
   that footer line. Test tips go through the
   sandbox link in Stripe instead (`donate.stripe.com/test_...`).
 - **The tip link is pinned** (Stripe security test, 7 Dec 2026). The address
@@ -1711,8 +1713,8 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the
-  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" opens every
-  footer's links). It posts to `https://contact.longlight.games/`,
+  Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" on the Other page,
+  and in every footer until 8 Dec 2026). It posts to `https://contact.longlight.games/`,
   the `contact-form` Cloudflare Worker (reference copy:
   `.github/worker/contact-form.js`, kept the same as the live one). It
   emails Kelbo through Cloudflare Email Routing (`send_email` binding
