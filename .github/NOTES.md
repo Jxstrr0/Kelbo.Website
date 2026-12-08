@@ -511,9 +511,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (sun-breathe, sun-rays, moon-float, glint-flow/sway, twinkle) is in the
   reduced-motion-safe block. `setUpSkySleep` (an IntersectionObserver)
   adds `horizon--asleep` while the sky is off screen, which pauses every
-  CSS animation in it (`animation-play-state: paused`); the WAAPI meteors
-  and the timer-driven trains, critters and geese are not paused, so one
-  can finish its trip unseen (2026-11-14, tap-speed fix). **Always-on
+  CSS animation in it (`animation-play-state: paused`). Since 8 Dec 2026
+  (speed audit) it also pauses the `element.animate()` ones running in the
+  sky (critters, meteors, trains) and plays them again when it scrolls back,
+  and the critter timer sends out nothing new while the sky is asleep. A
+  critter's own clean-up timer can still remove it while it's paused. **Always-on
   motion animates only `transform`, `opacity` (and `translate`/`scale`),
   which the graphics chip runs by itself.** Anything else (background- or
   mask-position, box-shadow, an SVG's insides) makes the page restyle and
