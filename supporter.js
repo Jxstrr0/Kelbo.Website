@@ -7,12 +7,13 @@
    address to show "signed in as", or the address of a page on Stripe to
    send the visitor to.
 
-   The switch. LIVE below is false until Kelbo says go. While it is false
-   the site behaves exactly as before: the Support page shows its one
-   "Leave a tip" link and nothing here runs. To try the new screens, open
-   a page with ?pay=test on the end (support.html?pay=test). That only
-   works while the Worker holds a Stripe TEST key, shows a "Test mode"
-   strip, and no real money can move. ?pay=off switches it back.
+   The switch. LIVE below is true since Kelbo said go (8 Dec 2026): the
+   tip form, Supporter and sign-in show for everyone, once the Worker
+   reports it holds a live Stripe key. Set it to false (and PAY_LIVE in
+   check-site.mjs) and the site goes back to the one "Leave a tip" link,
+   with nothing here running. ?pay=test shows the test screens, but only
+   while the Worker holds a Stripe TEST key ("Test mode" strip, no real
+   money). ?pay=off switches that back.
 
    Two safety rules, checked by the Site check too:
    - API is the only place this file sends anything.
@@ -24,7 +25,7 @@
   "use strict";
 
   const API = "https://account.longlight.games";
-  const LIVE = false;
+  const LIVE = true;
   const CHECKOUT = "https://checkout.stripe.com/";
   const BILLING = "https://billing.stripe.com/";
 
