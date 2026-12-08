@@ -938,7 +938,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `formBody` (`main.js`) folds the boxes marked `data-detail`
   (organization, project type, budget, timeline) into the top of the
   message as "Label: answer" lines and adds `kind=work`, which the Worker
-  turns into a "Project enquiry from ..." subject. It is the one page with
+  turns into a "Project enquiry from ..." subject. Its three drop-down
+  lists carry `data-picker`, so `setUpPickers` (`main.js`, styles under
+  "Longlight drop-down lists" in `style.css`; Kelbo, 8 Dec 2026) swaps the
+  phone's grey system menu for a Longlight panel: a button like the text
+  boxes, a rounded list with a dusk glow, the picked choice marked with a
+  half-set sun. The real `<select>` stays hidden in the form (same answer
+  sent; without JavaScript the plain styled one shows). Keyboard and
+  screen readers follow the select-only combobox pattern. Anything that
+  sets a list's value in code must fire `change` on it so the button
+  updates. Add `data-picker` to any new `<select>` on the site. It is the one page with
   its own link preview picture, `assets/social-work.jpg` (1200x630, the
   four covers on the Longlight sky; `OWN_PREVIEW` in `check-site.mjs`).
   Linked from Other ("Work together") and every footer. In `sitemap.xml`
