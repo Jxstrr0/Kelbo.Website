@@ -30,9 +30,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Games in Kelbo's order (2026-12-04): On the Record (the home
-  spotlight, the first `featured` game), Prairie Engine Works, Scrapline,
-  Bump Stop, Season Ticket, Funded, Burn Rate, Lombard; the hidden games follow. The art gallery (`gallery.html`) and the
+  first. Games in Kelbo's order (2026-12-08): Prairie Engine Works (the home
+  spotlight, the first `featured` game), On the Record, Season Ticket,
+  Scrapline, Late Checkout, Bump Stop, Funded, Lombard; the hidden games
+  follow (Burn Rate, hidden since 2026-12-08, then Frontier Lab and Hull
+  Down). A hidden game's gallery group is hidden in the browser by
+  `setUpGalleryHidden` (`main.js`), so the HTML keeps every group. The art gallery (`gallery.html`) and the
   Passport's `passport/registry.json` list their games in the same order.
   `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
   hidden ones too, top to bottom) moves them in all three files at once
@@ -40,7 +43,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   with no titles it prints the current order. Kelbo picks the order on
   his private "Games order" artifact, whose Copy button gives that list;
   refresh the artifact's built-in list when a game is added, hidden or
-  shown. Nothing sorts by progress except the
+  shown. Since 2026-12-08 the page also has a Listed / Hidden switch per
+  game; flipping one means setting `hidden` here as well as reordering. Nothing sorts by progress except the
   Projects page's filter buttons (`sortByProgress`). Adding a project should never need an HTML edit. Each project
   can carry a `version` ("1.4.0.0", no "v") and `latest` (what changed),
   shown as "v1.4.0.0 · Added night mode" under the summary; either may be

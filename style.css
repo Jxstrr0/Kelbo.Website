@@ -8313,6 +8313,9 @@ html.bp .horizon > .bp-hz {
   font-size: 1.15rem;
 }
 .gallery__game:first-of-type { margin-top: 0; }
+/* A hidden game's group (main.js setUpGalleryHidden). */
+.gallery__game[hidden],
+.gallery[hidden] { display: none; }
 .gallery {
   columns: 2 15rem;
   column-gap: 1rem;
