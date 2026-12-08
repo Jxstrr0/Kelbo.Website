@@ -6668,6 +6668,15 @@ a.quest__top:focus-visible .quest__name {
   text-decoration-color: var(--accent);
 }
 
+/* The Supporter thanks line (setUpSupporterMark in main.js): only on a
+   Supporter's own phone. Small, lilac heart, no box. */
+.site-footer .supporter-mark {
+  margin: 0 0 0.9rem;
+  font-size: 0.85rem;
+}
+.supporter-mark__heart { color: var(--ll-lilac); }
+.site-footer .supporter-mark a { text-decoration-color: var(--ll-lilac); }
+
 /* The footer's Sound switch (setUpSound in main.js): looks like the links
    beside it, with a tall enough tap area. */
 .sound-toggle {

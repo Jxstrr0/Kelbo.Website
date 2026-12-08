@@ -41,7 +41,7 @@ class FakeD1 {
 let env, net;
 const realFetch = globalThis.fetch;
 beforeEach(() => {
-  net = { calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
+  net = { subMore: {}, calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
   env = {
     DB: new FakeD1(),
     STRIPE_KEY: "rk_test_" + "madeUpForTests",
@@ -63,7 +63,7 @@ beforeEach(() => {
       if (url.pathname === "/v1/customers") return json({ id: "cus_1" });
       if (url.pathname === "/v1/checkout/sessions") return json({ id: "cs_test_1", url: net.checkoutUrl });
       if (url.pathname === "/v1/billing_portal/sessions") return json({ url: "https://billing.stripe.com/p/session/test_1" });
-      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subStatus });
+      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subStatus, ...net.subMore });
       return json({ error: { type: "invalid_request_error" } }, 404);
     }
     if (url.host === "api.resend.com") {
@@ -432,6 +432,30 @@ test("monthly: on when paid, off when Stripe says the subscription has ended", a
   net.subStatus = "canceled";
   await hook({ id: "evt_s2", type: "customer.subscription.deleted", data: { object: { id: "sub_1" } } });
   assert.equal((await me(cookie)).supporter, false);
+});
+
+test("the account page learns when monthly support renews, or ends once cancelled; games don't", async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  await hook(paidMonthly());
+  const NEXT = Date.UTC(2027, 0, 8) / 1000; // Stripe counts in seconds
+  // Newer Stripe versions keep the period's end on the subscription's item.
+  net.subMore = { items: { data: [{ current_period_end: NEXT }] }, cancel_at_period_end: false, cancel_at: null };
+  let mine = await me(cookie);
+  assert.equal(mine.monthlyRenews, NEXT);
+  assert.equal(mine.monthlyEnds, undefined);
+  // Cancelled in Stripe's page: it runs to the end of the month, then stops.
+  net.subMore = { items: { data: [{ current_period_end: NEXT }] }, cancel_at_period_end: true };
+  mine = await me(cookie);
+  assert.equal(mine.monthlyEnds, NEXT);
+  assert.equal(mine.monthlyRenews, undefined);
+  // A game only ever gets yes or no.
+  const game = await me(cookie, GAME);
+  assert.deepEqual(Object.keys(game).sort(), ["ok", "signedIn", "supporter"]);
+  // If Stripe can't be reached, the page still loads, just without a date.
+  net.stripeDown = true;
+  mine = await me(cookie);
+  assert.equal(mine.supporter, true);
+  assert.equal(mine.monthlyRenews, undefined);
 });
 
 test("an old 'ended' message can't switch off a newer subscription, or a one-time purchase", async () => {

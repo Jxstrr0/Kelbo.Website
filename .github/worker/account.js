@@ -326,7 +326,7 @@ async function whoIs(request, env) {
   const now = Date.now();
   const hash = await sha256(code);
   const row = await env.DB.prepare(
-    "SELECT u.id, u.email, u.stripe_customer, u.lifetime, u.sub_active, s.refreshed_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+    "SELECT u.id, u.email, u.stripe_customer, u.lifetime, u.sub_active, u.sub_id, s.refreshed_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
   ).bind(hash, now).first();
   if (!row) return { user: null, cookie: null };
   let cookie = null;
@@ -337,6 +337,18 @@ async function whoIs(request, env) {
   return { user: row, cookie, hash };
 }
 const isSupporter = (user) => Boolean(user && (user.lifetime === 1 || user.sub_active === 1));
+// When a subscription next renews, or ends if it has been cancelled, in
+// seconds since 1970 (Stripe's own unit). Newer Stripe versions keep the
+// period's end on the subscription's item, older ones on the subscription.
+function monthlyDates(sub) {
+  const whole = (n) => (Number.isInteger(n) && n > 0 ? n : null);
+  const item = sub && sub.items && Array.isArray(sub.items.data) ? sub.items.data[0] : null;
+  const periodEnd = whole(sub && sub.current_period_end) || whole(item && item.current_period_end);
+  const endsAt = whole(sub && sub.cancel_at) || (sub && sub.cancel_at_period_end ? periodEnd : null);
+  if (endsAt) return { monthlyEnds: endsAt };
+  if (periodEnd) return { monthlyRenews: periodEnd };
+  return {};
+}
 
 // ---------------------------------------------------------------------
 // The Worker
@@ -378,7 +390,16 @@ export default {
           // email, to show "signed in as" on the account page.
           if (!fromSite) return reply({ ok: true, signedIn: Boolean(user), supporter: isSupporter(user) }, 200, extra);
           if (!user) return reply({ ok: true, mode, signedIn: false, supporter: false });
-          return reply({ ok: true, mode, signedIn: true, supporter: isSupporter(user), email: user.email, once: user.lifetime === 1, monthly: user.sub_active === 1, billing: Boolean(user.stripe_customer) }, 200, extra);
+          const answer = { ok: true, mode, signedIn: true, supporter: isSupporter(user), email: user.email, once: user.lifetime === 1, monthly: user.sub_active === 1, billing: Boolean(user.stripe_customer) };
+          // A monthly Supporter's next date, for "Renews on" or "Ends on"
+          // on the account page. Asked of Stripe each time (only the site's
+          // account page asks), so it is never out of date. If Stripe can't
+          // be reached the page just leaves the line out.
+          if (user.sub_active === 1 && typeof user.sub_id === "string" && /^sub_[A-Za-z0-9]+$/.test(user.sub_id)) {
+            try { Object.assign(answer, monthlyDates(await stripe(env, "GET", `/subscriptions/${user.sub_id}`))); }
+            catch (err) { console.warn("Subscription dates not read:", err.message); }
+          }
+          return reply(answer, 200, extra);
         }
         if (url.pathname === "/api/config") {
           let prices = { once: null, monthly: null };

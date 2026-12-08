@@ -7402,6 +7402,38 @@ async function setUpPassportChip(projects) {
   }
 }
 
+/* ---- Supporter thanks (Kelbo, 8 Dec 2026) -------------------------------
+   A small "thank you" line in the footer of every page, shown only to a
+   Supporter on their own phone. The account page leaves a note in
+   localStorage ("kelbo.supporter": the kind of support and when it runs
+   out) each time they open it, and forgets it when they sign out, so no
+   page has to ask the account Worker. Nobody else ever sees it.
+   ------------------------------------------------------------------------ */
+function setUpSupporterMark() {
+  let note = null;
+  try { note = JSON.parse(localStorage.getItem("kelbo.supporter")); } catch (e) { note = null; }
+  if (!note || (note.kind !== "once" && note.kind !== "monthly")) return;
+  if (note.until !== null && !(Number(note.until) > Date.now())) {
+    try { localStorage.removeItem("kelbo.supporter"); } catch (e) {}
+    return;
+  }
+  const spot = document.querySelector(".site-footer .wrap");
+  if (!spot || spot.querySelector(".supporter-mark")) return;
+  const line = document.createElement("p");
+  line.className = "supporter-mark";
+  const heart = document.createElement("span");
+  heart.className = "supporter-mark__heart";
+  heart.setAttribute("aria-hidden", "true");
+  heart.textContent = "\u2665";
+  const link = document.createElement("a");
+  link.href = "account.html";
+  link.textContent = "Thanks for being a Longlight Supporter";
+  line.append(heart, " ", link);
+  // Above the copyright line, so floating buttons at the foot of the
+  // screen never cover it.
+  spot.insertBefore(line, spot.querySelector(":scope > p"));
+}
+
 // Once per page: note today and this page, then check.
 function setUpBadges() {
   const days = readList(DAYS_KEY);
@@ -8585,6 +8617,7 @@ async function init() {
   setUpLogoSecret();
   setUpMooseAttack();
   setUpSound();
+  setUpSupporterMark(); // after setUpSound, which adds its switch to the footer's first line
   setUpBlueprint();
   setUpCrashTest();
 

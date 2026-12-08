@@ -1739,6 +1739,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Supporter included, keeps Managed Payments off and shows CAD (Kelbo's
   call). Going back to test means a test key on the Worker, which turns
   the live screens off by itself.
+- **Renews on / Ends on, and the footer thanks** (Kelbo, 8 Dec 2026).
+  For a monthly Supporter, `/api/me` (site only) asks Stripe for the
+  subscription each time and adds `monthlyRenews` or `monthlyEnds`
+  (seconds; `monthlyDates` reads the period's end from the subscription
+  or its first item, and `cancel_at` / `cancel_at_period_end`). The
+  account page shows "Monthly support renews on ..." or "... is cancelled.
+  It stays on until ..., then stops." Games still get only yes or no.
+  The account page also leaves `kelbo.supporter` in localStorage (kind,
+  and `until`: none for one-time, the next date plus 3 days for monthly)
+  and clears it on sign-out, delete or a signed-out visit;
+  `setUpSupporterMark` in `main.js` reads it and adds "♥ Thanks for being
+  a Longlight Supporter" above the footer's copyright line. Only that
+  visitor's own phone ever shows it.
 - **Safari.** Because the Worker and the site sit on different servers,
   Safari may keep the sign-in cookie for only 7 days at a time (renewed on
   each visit). Games should keep the last answer from `/api/me` on the
