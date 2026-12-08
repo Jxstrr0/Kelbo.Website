@@ -1385,6 +1385,7 @@ picture {
   --sun-x: 0.12;
   --ground-height: calc(1.5rem * var(--hz));
   --cloud-reach: calc(7rem * var(--hz));
+  --jet-reach: calc(1rem * var(--hz));
 }
 
 /* On a phone the page head is shorter, so the page's own content starts
@@ -1404,6 +1405,7 @@ picture {
     --sun-size: calc(50px * var(--hz));
     --ground-height: calc(1rem * var(--hz));
     --cloud-reach: calc(5rem * var(--hz));
+    --jet-reach: calc(0.6rem * var(--hz));
   }
 
   .page-head + .section {
@@ -1423,12 +1425,14 @@ picture {
      (limb darkening), with a soft glow and no spokes or ring. --sun-low
      (main.js: 0 high, 1 near the horizon) shifts it from a white-gold
      noon sun to a deep orange one at sunrise and sunset. In wildfire
-     smoke (--smoke, 0..1) it turns a duller red and loses most of its glow. */
+     smoke (--smoke, 0..1) it turns a duller red and loses most of its glow.
+     Softened a touch the same day (Kelbo): a warmer, less white middle
+     and a fainter edge glow and corona. */
   --sun-k: calc(var(--sun-low, 0) * 100%);
   --sun-smoke: calc(var(--smoke, 0) * 55%);
-  --sun-c0: color-mix(in srgb, color-mix(in srgb, #FFF6E4, #FFD9A8 var(--sun-k)), #B8513A var(--sun-smoke));
-  --sun-c1: color-mix(in srgb, color-mix(in srgb, #FCE3B8, #F6A066 var(--sun-k)), #B8513A var(--sun-smoke));
-  --sun-c2: color-mix(in srgb, color-mix(in srgb, #F2A877, #E06A45 var(--sun-k)), #A8452F var(--sun-smoke));
+  --sun-c0: color-mix(in srgb, color-mix(in srgb, #FCE2C2, #F9C894 var(--sun-k)), #B8513A var(--sun-smoke));
+  --sun-c1: color-mix(in srgb, color-mix(in srgb, #F7CC9E, #F29A64 var(--sun-k)), #B8513A var(--sun-smoke));
+  --sun-c2: color-mix(in srgb, color-mix(in srgb, #EEA275, #DD6B47 var(--sun-k)), #A8452F var(--sun-smoke));
   --sun-c3: color-mix(in srgb, color-mix(in srgb, var(--ll-clay), #C9553A var(--sun-k)), #96402D var(--sun-smoke));
   --sun-c4: color-mix(in srgb, color-mix(in srgb, #B85E44, #A63E2B var(--sun-k)), #7E3527 var(--sun-smoke));
   --sun-glow: calc(var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0)));
@@ -1449,8 +1453,8 @@ picture {
      wide glow is ::before). The sunset bloom (--bloom from main.js, the
      last half hour before sunset) makes both bigger and brighter. */
   box-shadow:
-    0 0 calc(var(--sun-size) * 0.06) calc(var(--sun-size) * 0.02) rgba(255, 214, 170, calc(0.7 * var(--sun-glow))),
-    0 0 calc(var(--sun-size) * (0.28 + 0.14 * var(--bloom, 0))) calc(var(--sun-size) * 0.1) rgba(242, 168, 119, calc((0.45 + 0.2 * var(--bloom, 0)) * var(--sun-glow)));
+    0 0 calc(var(--sun-size) * 0.06) calc(var(--sun-size) * 0.02) rgba(255, 214, 170, calc(0.4 * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * (0.28 + 0.14 * var(--bloom, 0))) calc(var(--sun-size) * 0.1) rgba(242, 168, 119, calc((0.35 + 0.2 * var(--bloom, 0)) * var(--sun-glow)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1498,8 +1502,8 @@ picture {
   /* clear over the disc itself, so the disc's own colours show */
   background: radial-gradient(circle,
     rgba(255, 226, 190, 0) calc(var(--sun-size) * 0.47),
-    rgba(255, 226, 190, 0.36) calc(var(--sun-size) * 0.5),
-    rgba(242, 168, 119, 0.16) calc(var(--sun-size) * 0.62),
+    rgba(255, 226, 190, 0.2) calc(var(--sun-size) * 0.5),
+    rgba(242, 168, 119, 0.12) calc(var(--sun-size) * 0.64),
     rgba(242, 168, 119, 0) calc(var(--sun-size) * 0.84));
   opacity: calc(var(--sun-show, 1) * (1 - var(--smoke, 0)));
   pointer-events: none;
@@ -1959,18 +1963,22 @@ picture {
 .horizon--snow .horizon__precip::before { --tile: 120px 120px; opacity: 0.85; }
 .horizon--snow .horizon__precip::after { --tile: 190px 190px; opacity: 0.6; }
 
-/* Snow lying on the ground: a soft ivory band under the horizon line */
+/* Snow lying on the ground: a soft ivory band under the horizon line,
+   when there's snow on the ground in Saskatoon. It stops at the rails and
+   sits under the train (the train is z-index 3), kept thin and soft so it
+   reads as snow, not a second white line (Kelbo, 8 Dec 2026). */
 .horizon__snowline {
   position: absolute;
   left: 50%;
   width: 100vw;
   margin-left: -50vw;
   top: calc(var(--sky-height) + 3.5px);
-  height: 7px;
+  height: 5px;
   z-index: 2;
   display: none;
-  background: linear-gradient(to bottom, var(--ll-ivory) 40%, rgba(250, 249, 245, 0));
-  opacity: 0.85;
+  background: linear-gradient(to bottom, var(--ll-ivory), rgba(250, 249, 245, 0));
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .horizon--snowy .horizon__snowline {
@@ -2107,6 +2115,21 @@ picture {
 
 .leaf--rust {
   background: color-mix(in srgb, var(--ll-clay) 70%, var(--ll-slate));
+}
+
+/* The jet's own layer: the sky plus a strip above it (--jet-reach, the
+   gap under the page's words), so a jet has room to fly over the sun.
+   main.js picks each flight's height and heading and keeps the trail
+   clear of the sun and moon. */
+.horizon__jetway {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  top: calc(-1 * var(--jet-reach, 0.4rem));
+  height: calc(var(--sky-height) + var(--jet-reach, 0.4rem));
+  overflow: hidden;
+  pointer-events: none;
 }
 
 /* A jet high up: a tiny ivory plane, and its contrail as a row of short
@@ -2613,10 +2636,13 @@ picture {
 /* The freight train: same silhouette colour as the elevator, sitting on
    the rails, running in from one edge (main.js; motion only). The cars are
    taller than the gap between the rails and the horizon line, so the train
-   sits in front of the line (z-index 3, the line is 2) to stay whole. */
+   sits in front of the line (z-index 3, the line is 2) to stay whole.
+   will-change gives it its own layer, so Safari keeps it in front of the
+   line and the snow strip while it moves. */
 .train-path {
   position: absolute;
   z-index: 3;
+  will-change: transform;
   left: 50%;
   width: 100vw;
   margin-left: -50vw;
