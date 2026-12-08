@@ -1426,8 +1426,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   folds driven by `preArchive`/`postArchive`). The address is `#date`
   (brief), `#after` or `#after-date` (card) via `readHash`/`tabHash`.
   Everything goes on the page as text nodes; the
-  `.grade--*` pills are purple (right/held), purple outline (partly), clay
-  (wrong/broke) and dashed grey (not reached/couldn't confirm).
+  `.grade--*` pills score the gap calls: purple (right), purple outline
+  (partly), clay (wrong). Key levels aren't a score (they only say where
+  the price went), so `levelTag` draws them as square grey
+  `.grade--level` tags (Held, Broke through; dashed for not reached or
+  couldn't confirm) with `LEVEL_NOTE` as their tooltip and as a line under
+  a card's rows. `showTally` splits the score into a Calls line and a
+  "Levels (not a score)" line (Kelbo, 8 Dec 2026). Keep purple and clay
+  off the levels.
 ## The robots
 
 - Robot names (use them when talking to Kelbo): **Morning Writer** =
