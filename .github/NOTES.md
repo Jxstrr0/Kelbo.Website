@@ -1005,11 +1005,19 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   for the pages that used to crowd the footer. Plain HTML, no script of its
   own. On top a tip card (`.other-support`) whose button reads "Support the
   studio" and goes to `support.html`, never straight to the payment page
-  (the Site check allows the payment link only there). Then three groups of
-  link cards (`.other-list`, `.other-link`): Follow along (What's new,
-  Devlog, the RSS feed), The studio (About Kelbo, Say hello, Press kit) and
-  Extras (Gallery, Passport), and a line pointing at the footer's Sound
-  switch. One column on a phone, two from 40rem, three from 60rem. In
+  (the Site check allows the payment link only there). Then groups of
+  link cards (`.other-list`, `.other-link`): Work together (Work with
+  Longlight), Follow along (What's new, Devlog, the RSS feed), The studio
+  (About Kelbo, Say hello, Press kit), Supporters (the Workbench, Your
+  Supporter account) and Extras (Gallery, Passport), and a line pointing at
+  the footer's Sound switch. Each card has a small line icon on a tinted
+  tile (`.other-link__icon`, inline SVG coloured by `--secondary`), text
+  lined up at the top, and cards in a group the same height. The Supporters
+  heading has the footer's colour-cycling crown and its cards a slowly
+  moving clay/purple/lilac border (still for reduced motion). One column on
+  a phone, two from 40rem (an odd last card spans both), three from 60rem,
+  where a group of one or two carries `other-list--one` / `--two` so there
+  are no gaps (restyle: Kelbo, 8 Dec 2026). In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
   copyright line, then Work with me, Support the studio, Other pages and
   the Sound switch. A new side page gets a card on `other.html`, not a
