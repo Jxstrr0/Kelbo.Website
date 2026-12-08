@@ -41,8 +41,8 @@ Live at https://longlight.games/
   `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
   `about.html`, linked from "Kelbo" in the line under that headline ("...
   made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
-  every footer, and the nav
-  (Games, Trading, All, About; Tools is hidden for now). Studio pages (home, Games, Tools,
+  the Other page, and the nav
+  (Games, Trading, Other, About, All; Tools is hidden for now). Studio pages (home, Games, Tools,
   All) speak as Longlight; Trading, the journal and Agent Fleet stay in
   his own first-person voice.
 
@@ -257,8 +257,13 @@ that part, and update it when how something works changes. The short map:
   `projects.html` ("All"), `devlog.html` (`devlog.json`), `press.html`,
   `whats-new.html`, `about.html`, `contact.html`, `passport.html` (the
   Longlight Passport: stamps from the games, badges, a share card; spec
-  `.github/PASSPORT.md`, linked from every footer and the home ticker's
-  Passport chip); tools in `tools/<name>/`. Notes: "Pages,
+  `.github/PASSPORT.md`, linked from the Other page and the home ticker's
+  Passport chip), `other.html` ("Other" in the nav: the side directory for
+  What's new, Devlog, the feed, About, Say hello, Press kit, Gallery and
+  Passport, with a tip card on top that links to `support.html`; Kelbo,
+  7 Dec 2026. The footer now holds only Say hello, Support the studio,
+  Other pages and the Sound switch, so a new side page gets a card on
+  `other.html`, not a footer link); tools in `tools/<name>/`. Notes: "Pages,
   sections, logo and header". The header only just fits at 360px: test
   before adding to it (narrower, or with bigger text, the menu drops to a
   second row). The logo letters are paths: never swap them for text.

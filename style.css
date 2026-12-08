@@ -446,6 +446,28 @@ img {
   color: var(--sky-ink); /* full strength: faded text failed contrast */
 }
 
+/* Five links (Other joined the menu, 7 Dec 2026) need about 401px beside
+   the logo and the button. On phones between the second-row width above and
+   a little past that, the links sit closer together and a touch smaller so
+   they still fit on one row: the space each side of a link grows with the
+   screen (cqi = 1% of the header's width) until it is back to the usual
+   0.35rem. The sums, in rem: 8.9 for the gutters, logo, button and gaps,
+   10.93 for the five words at 0.8rem, and the rest spare for the stand-in
+   font, which is about 7px wider (it fits a 360px phone with 2px to spare).
+   The shortest link, All, keeps a 24px-wide tap area. */
+@container site-header (min-width: 22.21rem) and (max-width: 25.7rem) {
+  .nav {
+    gap: 0;
+  }
+
+  .nav a {
+    min-width: 1.5rem;
+    padding-inline: clamp(0.2rem, (100cqi - 20.6rem) / 10, 0.35rem);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+}
+
 .nav a:hover {
   color: var(--sky-ink);
   background: rgba(20, 20, 19, 0.14);
@@ -5504,6 +5526,134 @@ a.quest__top:focus-visible .quest__name {
 .support-page__note {
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+/* The Other page (other.html): a side directory for the pages that used to
+   crowd the footer. A tip card on top, then short groups of link cards.
+   One column on a phone, two or three across once there's room. */
+.other-support {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.other-support p {
+  margin: 0;
+}
+
+.other-support__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.other-support__note,
+.other-page__note {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* A group heading: smaller than a full section heading, with room above */
+.other-page h2.other-group {
+  margin-top: 2.75rem;
+  font-size: clamp(1.4rem, 5vw, 1.75rem);
+}
+
+.other-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  height: 100%;
+  min-height: 4.5rem;
+  box-sizing: border-box;
+  padding: 0.9rem 2.75rem 0.95rem 1.15rem; /* room on the right for the arrow */
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms;
+}
+
+/* The arrow on the right says "this opens a page" without a word */
+.other-link::after {
+  content: "\2192";
+  position: absolute;
+  right: 1.1rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.other-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .other-link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--secondary);
+  }
+}
+
+.other-link__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.other-link__line {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.other-page__note {
+  margin: 1.25rem 0 0;
+}
+
+@media (min-width: 40rem) {
+  .other-support {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 1.6rem 1.75rem;
+  }
+
+  .other-support__action {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .other-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .other-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Filters (projects page, journal) ---------- */
