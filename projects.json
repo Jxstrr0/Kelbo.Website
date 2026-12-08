@@ -217,6 +217,28 @@
     "link": "https://latecheckout.longlight.games/",
     "code": "https://github.com/Jxstrr0/Late-Checkout",
     "image": "assets/covers/late-checkout.jpg",
+    "shots": [
+      {
+        "src": "assets/shots/late-checkout-1.jpg",
+        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+      },
+      {
+        "src": "assets/shots/late-checkout-2.jpg",
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+      },
+      {
+        "src": "assets/shots/late-checkout-3.jpg",
+        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+      },
+      {
+        "src": "assets/shots/late-checkout-4.jpg",
+        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
+      },
+      {
+        "src": "assets/shots/late-checkout-5.jpg",
+        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+      }
+    ],
     "featured": false
   },
   {
