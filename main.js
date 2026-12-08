@@ -4944,8 +4944,11 @@ function paintWeather(scene, t) {
     const c = el("i", "cloud");
     const slow = 140 + Math.random() * 120; // seconds to cross
     c.style.setProperty("--h", `${((14 + Math.random() * 18) * size).toFixed(0)}px`);
-    // measured down from the top of the sky (the layer starts --cloud-reach above it)
-    c.style.top = `calc(var(--cloud-reach) + var(--sky-height) * ${(0.04 + Math.random() * 0.5).toFixed(2)})`;
+    // measured down from the top of the sky (the layer starts --cloud-reach above it).
+    // They ride high, in the top third or so (Kelbo raised the cloud line,
+    // 8 Dec 2026), and on a page head a little above the sky's top edge.
+    const high = scene.closest(".page-head") ? -0.12 : 0;
+    c.style.top = `calc(var(--cloud-reach) + var(--sky-height) * ${(high + Math.random() * 0.36).toFixed(2)})`;
     c.style.setProperty("--x", `${((i + Math.random() * 0.6) / count * 100).toFixed(0)}%`); // where it sits with motion off
     c.style.animationDuration = `${slow.toFixed(0)}s`;
     c.style.animationDelay = `${(-slow * ((i + 0.5) / count)).toFixed(0)}s`; // already partway across
@@ -5186,20 +5189,67 @@ function setUpCritters(scene, timeNow) {
   // A jet crossing high up. Its contrail is a row of short dashes, each
   // appearing as the jet passes and fading (and spreading) over
   // contrailLinger(), so the trail is short on a warm, dry day and
-  // stretches right across the sky on a cold, damp one.
+  // stretches right across the sky on a cold, damp one. It flies in its
+  // own layer (.horizon__jetway), which reaches a little above the sky
+  // into the gap under the page's words, so it has room to pass over the
+  // sun. Each flight picks a height and a gentle climb or descent, and
+  // keeps the trail clear of the sun and the moon (Kelbo, 8 Dec 2026).
   let jetFlying = false;
+  function jetway() {
+    if (!scene.jetway) {
+      scene.jetway = el("div", "horizon__jetway");
+      box.before(scene.jetway);
+    }
+    return scene.jetway;
+  }
+  // The sun's and moon's discs, in the jetway's own pixels, a little
+  // larger than drawn so the trail keeps clear of the bright edge
+  function jetAvoid(way) {
+    const at = way.getBoundingClientRect();
+    const out = [];
+    for (const sel of [".horizon__sun", ".horizon__moon"]) {
+      const node = scene.querySelector(sel);
+      if (!node) continue;
+      const r = node.getBoundingClientRect();
+      const css = getComputedStyle(node);
+      if (!r.width || css.display === "none" || css.visibility === "hidden" || parseFloat(css.opacity) < 0.1) continue;
+      const pad = 4 + r.width * 0.04;
+      out.push({ l: r.left - at.left - pad, r: r.right - at.left + pad, t: r.top - at.top - pad, b: r.bottom - at.top + pad });
+    }
+    return out;
+  }
   function jet() {
-    const w = box.clientWidth, h = box.clientHeight;
+    const way = jetway();
+    const w = way.clientWidth, h = way.clientHeight;
     if (!w || !h) return;
-    jetFlying = true;
-    const small = h < 140;
     const len = w + 80;
+    const mid = len / 2 - 40; // the path turns about its middle
+    const avoid = jetAvoid(way);
+    // Up to 40 tries at a height (from just inside the top to a little
+    // over halfway down) and a heading (up to 9 degrees either way); the
+    // first whose straight line misses every disc wins. If none does,
+    // there's no jet this time.
+    let top = -1, deg = 0;
+    for (let i = 0; i < 40 && top < 0; i++) {
+      const y = 7 + Math.random() * (h * 0.55 - 7);
+      const d = (Math.random() - 0.5) * 18;
+      const k = Math.tan((d * Math.PI) / 180);
+      const lineY = (x) => y + k * (x - mid);
+      const clear = avoid.every((a) => {
+        const y1 = lineY(a.l), y2 = lineY(a.r);
+        return Math.max(y1, y2) < a.t || Math.min(y1, y2) > a.b;
+      });
+      // the whole visible stretch stays inside the layer
+      if (clear && Math.min(lineY(0), lineY(w)) > 4 && Math.max(lineY(0), lineY(w)) < h - 4) { top = y; deg = d; }
+    }
+    if (top < 0) return;
+    jetFlying = true;
     const left = Math.random() < 0.5; // flying toward the left, or the right
     const path = el("div", "jet-path"); // turned to the jet's heading, and flipped when it flies left
-    path.style.top = `${(h * (0.08 + Math.random() * 0.28)).toFixed(0)}px`;
+    path.style.top = `${top.toFixed(0)}px`;
     path.style.width = `${len}px`;
-    path.style.transform = `rotate(${((Math.random() - 0.5) * 12).toFixed(1)}deg)${left ? " scaleX(-1)" : ""}`;
-    const dur = (small ? 14000 : 22000) + Math.random() * 8000;
+    path.style.transform = `rotate(${deg.toFixed(1)}deg)${left ? " scaleX(-1)" : ""}`;
+    const dur = 10000 + w * 8 + Math.random() * 6000; // about 13 s across a phone, 20 s across a laptop
     const linger = contrailLinger();
     const step = 8; // px between dashes (each is twice as long, so they overlap)
     for (let x = 0; x < len; x += step) {
@@ -5215,7 +5265,7 @@ function setUpCritters(scene, timeNow) {
     const plane = svgNode("svg", { class: "jet", viewBox: "0 0 12 10" });
     plane.append(svgNode("path", { d: "M0 5H12M7.5 5L4.5 0.5M7.5 5L4.5 9.5M1.6 5L0.4 2.8M1.6 5L0.4 7.2" }));
     path.append(plane);
-    box.append(path);
+    way.append(path);
     plane.animate([{ translate: "0 0" }, { translate: `${len}px 0` }], { duration: dur, easing: "linear" }).onfinish = () => {
       plane.remove();
       jetFlying = false;
@@ -5239,6 +5289,9 @@ function setUpCritters(scene, timeNow) {
       d += `M${x} 9V3.5H${x + 12}V9Z`;
       x += 13;
     }
+    // A low frame under the whole train, so the cars and wheels read as one
+    // solid line over December's snow strip (no white band through it)
+    d += `M0 9.9V8.4H${x - 1}V9.9Z`;
     const wheels = [];
     for (let wx = 3; wx < x; wx += 6.5) wheels.push(svgNode("circle", { cx: wx, cy: 10, r: 1.2 }));
     const len = x;

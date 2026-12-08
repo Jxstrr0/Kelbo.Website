@@ -218,7 +218,20 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   (`--sun-flat`). No spokes and no halo ring any more: `::after` is a soft
   corona (clear over the disc, shimmering on breezy days), `::before` the
   wide glow with a hole over the disc's middle so the glow can't muddy it.
-  The logo's ray (`.horizon__ray`) stays.
+  The logo's ray (`.horizon__ray`) stays. Softened the same day (Kelbo):
+  a warmer, less white middle, and a fainter edge, glow and corona.
+- Clouds, the jet and the snow strip (Kelbo, 8 Dec 2026): clouds ride in
+  the top third of the sky (on a page head from a little above its top
+  edge). The jet flies in its own layer, `.horizon__jetway`: the sky plus
+  `--jet-reach` above it (the gap under the page head's words; 1rem x
+  `--hz`, 0.6rem on a phone, 0.4rem elsewhere). `jet()` tries up to 40
+  heights and headings (up to 9 degrees) and flies the first whose line
+  misses the sun's and moon's discs (`jetAvoid`); if none does, no jet
+  that time. The white line under the sky is the logo's horizon line
+  (ivory in the light theme) plus `.horizon__snowline` when there's snow
+  on the ground; the snow strip is now 5px and 0.55 opacity, ending at
+  the rails, and the train has a solid frame under its cars so the strip
+  never shows through it (it stays z-index 3, with `will-change`).
 - Elevator lights and farm detail (Kelbo, 8 Dec 2026): the December
   bulbs (`.xmas`, each with `--i`, its place on the string) are animated
   day and night in the motion block: a slow wave of brightness chases
