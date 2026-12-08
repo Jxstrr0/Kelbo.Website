@@ -117,7 +117,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   game into `_site` (`.github/scripts/make-game-pages.mjs`, after
   `sync-releases.mjs`), a copy of `game.html` with that game's title,
   summary, cover (640×480) and address in the `<head>` and `data-game` on
-  the box, and adds them to the deployed `sitemap.xml`. They never exist
+  the box, plus a schema.org `VideoGame` block (`application/ld+json`:
+  name, summary, cover, free, plays in a browser, genre from `kind`,
+  version; 8 Dec 2026, speed audit) for search engines, and adds them to
+  the deployed `sitemap.xml`. `index.html` carries the studio's own
+  `Organization` and `WebSite` block. JSON blocks never run, so the CSP
+  needs no fingerprint for them. They never exist
   in the repo, so test them with a `_site` copy; the Site check makes them
   too. `404.html` sends a missing `game-<slug>.html` to `game.html?g=`. Cards
   link to it ("About this game →"). It shows the cover, status, summary,
