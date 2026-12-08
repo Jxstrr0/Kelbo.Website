@@ -261,9 +261,12 @@ that part, and update it when how something works changes. The short map:
   Passport chip), `other.html` ("Other" in the nav: the side directory for
   What's new, Devlog, the feed, About, Say hello, Press kit, Gallery and
   Passport, with a tip card on top that links to `support.html`; Kelbo,
-  7 Dec 2026. The footer now holds only Say hello, Support the studio,
-  Other pages and the Sound switch, so a new side page gets a card on
-  `other.html`, not a footer link); tools in `tools/<name>/`. Notes: "Pages,
+  7 Dec 2026. The footer now holds only Say hello, Work with me, Support
+  the studio, Other pages and the Sound switch, so a new side page gets a
+  card on `other.html`, not a footer link), `work.html` ("Work with
+  Longlight", the freelance page with its own project form and share
+  picture `assets/social-work.jpg`; Kelbo, 8 Dec 2026; card on Other plus
+  the footer's "Work with me"); tools in `tools/<name>/`. Notes: "Pages,
   sections, logo and header". The header only just fits at 360px: test
   before adding to it (narrower, or with bigger text, the menu drops to a
   second row). The logo letters are paths: never swap them for text.

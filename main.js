@@ -1301,6 +1301,27 @@ function setUpAll(listEl, projects) {
 // Contact form on the home page. Sends the message to the contact Worker in the
 // background so the visitor stays on the page, then says whether it worked.
 // Without JavaScript the form still posts normally.
+// What the contact form sends. The Say hello form goes as it is. The
+// project form on work.html (data-contact-kind="work") has extra boxes
+// (organization, project type, budget, timeline, each marked data-detail
+// with its label): those are folded into the top of the message as
+// "Label: answer" lines, so the Worker only ever reads name, email and
+// message, and kind=work tells it to title the email "Project enquiry".
+function formBody(form) {
+  const data = new FormData(form);
+  if (form.dataset.contactKind !== "work") return data;
+  const lines = [];
+  form.querySelectorAll("[data-detail]").forEach((box) => {
+    const answer = String(box.value || "").trim();
+    if (answer) lines.push(box.dataset.detail + ": " + answer);
+    data.delete(box.name);
+  });
+  const message = String(data.get("message") || "").trim();
+  data.set("message", lines.length ? lines.join("\n") + "\n\n" + message : message);
+  data.set("kind", "work");
+  return data;
+}
+
 function setUpContactForm() {
   const form = document.querySelector("[data-contact-form]");
   if (!form) return;
@@ -1326,6 +1347,18 @@ function setUpContactForm() {
   const status = form.querySelector("[data-contact-status]");
   const button = form.querySelector('button[type="submit"]');
 
+  // The Work with Longlight page (work.html): each package's "Start a
+  // project" button picks that package in the form's Project type list.
+  // The plain #start link still scrolls down to the form.
+  document.querySelectorAll("a[data-project-type]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const list = form.querySelector('select[name="project_type"]');
+      if (!list) return;
+      const want = link.dataset.projectType;
+      if ([...list.options].some((o) => o.value === want)) list.value = want;
+    });
+  });
+
   function say(text, kind) {
     status.textContent = text;
     status.className = "contact-form__status" + (kind ? " is-" + kind : "");
@@ -1346,7 +1379,7 @@ function setUpContactForm() {
       const response = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new FormData(form),
+        body: formBody(form),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {

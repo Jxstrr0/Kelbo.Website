@@ -460,12 +460,16 @@ for (const f of files.filter((f) => extname(f) === ".html")) {
 const attrOf = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i")); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
 const ogVersion = (html) => { const m = html.match(/<meta property="og:image" content="([^"]*)"/); return m ? m[1] : null; };
 const homeOg = exists("index.html") ? ogVersion(readFileSync(join(ROOT, "index.html"), "utf8")) : null;
+// Pages allowed their own link preview picture instead of the site's one
+// (each must still be a real file; the link check below covers that).
+// work.html: the Work with Longlight page's card for clients (8 Dec 2026).
+const OWN_PREVIEW = new Set(["work.html"]);
 for (const f of files.filter((f) => extname(f) === ".html")) {
   const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const top = dirname(f) === ROOT;
   if (top && !/<title>\s*[^<\s][^<]*<\/title>/.test(html)) error(rel(f), "This page has no <title>, so browser tabs and search results show nothing for it.");
   const og = ogVersion(html);
-  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
+  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
   if (og) { const file = og.replace(/^https:\/\/longlight\.games\//, "").split(/[?#]/)[0]; if (!/^https?:/.test(file) && !exists(file)) error(rel(f), `The link preview picture "${file}" doesn't exist.`); }
   const canon = html.match(/<link rel="canonical" href="([^"]*)"/);
   if (canon && !canon[1].startsWith("https://longlight.games/")) error(rel(f), `The canonical address is "${canon[1]}". It should start with https://longlight.games/.`);

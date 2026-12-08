@@ -915,9 +915,26 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Extras (Gallery, Passport), and a line pointing at the footer's Sound
   switch. One column on a phone, two from 40rem, three from 60rem. In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
-  copyright line, then Say hello, Support the studio, Other pages and the
-  Sound switch. A new side page gets a card on `other.html`, not a footer
-  link.
+  copyright line, then Say hello, Work with me, Support the studio, Other
+  pages and the Sound switch. A new side page gets a card on `other.html`,
+  not a footer link. (Work with me, 8 Dec 2026, was Kelbo's own pick.)
+- **Work with Longlight** (`work.html`, Kelbo, 8 Dec 2026): the freelance
+  page. The page head is the hero (`.page-head--work`, a smaller headline
+  and a Start a project button down to `#start`), then What I build
+  (`.work-cards`), Work you can play (`.work-shows`, four game covers with
+  a "What this shows" line and Play), Packages (`.work-packages`; prices
+  are the `From $X` lines, Canadian dollars; each button's
+  `data-project-type` picks that package in the form), How it works
+  (`.work-steps`), Questions (plain `<details>`, `.work-faq`) and the
+  project form. The form posts to the contact Worker like Say hello:
+  `formBody` (`main.js`) folds the boxes marked `data-detail`
+  (organization, project type, budget, timeline) into the top of the
+  message as "Label: answer" lines and adds `kind=work`, which the Worker
+  turns into a "Project enquiry from ..." subject. It is the one page with
+  its own link preview picture, `assets/social-work.jpg` (1200x630, the
+  four covers on the Longlight sky; `OWN_PREVIEW` in `check-site.mjs`).
+  Linked from Other ("Work together") and every footer. In `sitemap.xml`
+  and `sw.js` `CORE`.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
   Lombard, Scrapline). Lombard keeps its drawn cover until its real art
@@ -1585,6 +1602,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Kelbo's yes: code only, through the Worker's content upload, so its
   settings stayed as they were); any other method but a POST
   (or the CORS OPTIONS check) gets a plain 404.
+  A post with `kind=work` from longlight.games (the project form on
+  `work.html`, 8 Dec 2026) is titled "Project enquiry from <name>" and
+  labelled as coming from that form (`WORK_FORM`); nothing else changes.
   It only takes posts whose `Origin` is https://longlight.games or, since
   5 Dec 2026, https://ontherecord.longlight.games (On the Record's in-game
   Feedback form, Kelbo's pick; its emails' subject says "On the Record
