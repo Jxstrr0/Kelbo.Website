@@ -3726,6 +3726,42 @@ function weatherKind(code) {
   return "";
 }
 
+/* ---------- The sky feed ----------
+   Saskatoon's sky data (weather, smoke, aurora, the cloud forecast, weather
+   alerts, the space station's orbit) comes from Longlight's own sky feed,
+   a Cloudflare Worker (.github/worker/sky.js) that asks each source for
+   everyone, so a visitor's phone makes one request instead of six and
+   their address isn't sent to six other sites. Each part of its answer is
+   the source's own JSON, read by the same "pick" as before. If the feed
+   can't be reached, or a part is missing, the page asks that source itself.
+   Only for Saskatoon: "See your sky" spots ask the sources directly. */
+const SKY_FEED_URL = "https://sky.longlight.games/v1/saskatoon";
+let skyFeedLoad = null; // one request per page, shared by every part
+
+// Which part of the feed holds this source's answer, or null
+function skyFeedPart(url) {
+  if (!YXE.home) return null;
+  const u = String(url);
+  if (u.startsWith("https://api.open-meteo.com/")) return /[?&]current=/.test(u) ? "weather" : /[?&]hourly=cloud_cover/.test(u) ? "clouds" : null;
+  if (u.startsWith("https://air-quality-api.open-meteo.com/")) return "air";
+  if (u.includes("planetary_k_index_1m.json")) return "kp";
+  if (u.includes("noaa-planetary-k-index-forecast.json")) return "kpCast";
+  if (u.startsWith("https://api.weather.gc.ca/collections/weather-alerts/")) return "alerts";
+  if (u.startsWith("https://celestrak.org/")) return "iss";
+  return null;
+}
+
+// The feed's part, or undefined when it isn't there (never throws)
+async function fromSkyFeed(part) {
+  if (!skyFeedLoad) {
+    skyFeedLoad = fetch(SKY_FEED_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
+  }
+  const feed = await skyFeedLoad;
+  return feed && feed[part] != null ? feed[part] : undefined;
+}
+
 // Fetches JSON, keeping what "pick" takes from it on the phone for maxAge
 // so every page and refresh doesn't ask again.
 async function cachedFetch(key, maxAge, url, pick) {
@@ -3733,9 +3769,21 @@ async function cachedFetch(key, maxAge, url, pick) {
     const kept = JSON.parse(localStorage.getItem(key));
     if (kept && Date.now() - kept.at < maxAge) return kept.data;
   } catch (e) {}
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status}`);
-  const data = pick(await res.json());
+  let data;
+  let got = false;
+  const part = skyFeedPart(url);
+  const fed = part ? await fromSkyFeed(part) : undefined;
+  if (fed !== undefined) {
+    try {
+      data = pick(fed);
+      got = true;
+    } catch (e) {} // not the shape expected: ask the source instead
+  }
+  if (!got) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status}`);
+    data = pick(await res.json());
+  }
   try {
     localStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
   } catch (e) {}

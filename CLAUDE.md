@@ -254,8 +254,11 @@ that part, and update it when how something works changes. The short map:
 - **Live sky:** `[data-horizon]` on the home hero, page heads and the 404,
   all in `main.js` (`setUpHorizon`, `placeSun`, weather, moon, stars,
   critters, taps). Sky code reads `YXE`, never hard-coded Saskatoon. Preview
-  with `?at=`, `?weather=`, `?critter=`. Notes: "The live sky" and "Sky
-  extras".
+  with `?at=`, `?weather=`, `?critter=`. Saskatoon's sky data comes
+  through the sky feed Worker (`.github/worker/sky.js`,
+  `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
+  directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
+  feed".
 - **Home page:** the live sky, the ticker strip under it (Now building
   from `now.json`, Sky and Badges chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it

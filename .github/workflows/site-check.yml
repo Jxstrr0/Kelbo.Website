@@ -38,6 +38,10 @@ jobs:
       # node:sqlite, no packages, no network; .github/NOTES.md "Cloud saves").
       - name: Test the cloud saves Worker
         run: node --test .github/scripts/saves-worker.test.mjs
+      # The sky feed Worker's tests: every part, the cache, failures, and that
+      # it asks the same addresses as main.js (plain node:test, no packages).
+      - name: Test the sky feed Worker
+        run: node --test .github/scripts/sky-worker.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make
