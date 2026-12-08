@@ -194,6 +194,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   out; in the motion block the glow breathes deeper (`sun-bloom`) and the
   halo pulses (`sun-halo`). Every horizon, home included. Preview
   `?at=sunset`.
+- Elevator lights and farm detail (Kelbo, 8 Dec 2026): the December
+  bulbs (`.xmas`, each with `--i`, its place on the string) are animated
+  day and night in the motion block: a slow wave of brightness chases
+  along the string (`xmas-chase`) and the lilac bulbs twinkle out of step
+  (`xmas-twinkle`). The depot is drawn from `DEPOT_DRAW` and `DEPOT_DARK`
+  (eaves, capped chimney, name board, door, two windows that light after
+  dark, an open canopy on posts, a bench); `DEPOT` stays the outline its
+  shadow is cast from. The windmill is `--mill-k` (0.84, was 0.72) of
+  the elevator's height, with a second X brace, a platform, pump rod,
+  stand and footing, and a 16-blade wheel with an inner ring.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
