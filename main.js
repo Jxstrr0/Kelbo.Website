@@ -1104,6 +1104,16 @@ function setUpPress(listEl, projects) {
   const games = projects.filter(isGame);
   const count = document.querySelector("[data-press-count]");
   if (count) count.textContent = games.length + " browser game" + (games.length === 1 ? "" : "s");
+  // The fact sheet's line "We make browser games you can play on a phone:
+  // an engine builder, ..." is built here from each listed game's "kind"
+  // (its title when it has none), in projects.json order, so a game that
+  // is hidden or deleted drops out by itself.
+  const kinds = document.querySelector("[data-press-kinds]");
+  if (kinds && games.length) {
+    const words = games.map((p) => String(p.kind || "").trim() || String(p.title || "").trim()).filter(Boolean);
+    const list = words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words[words.length - 1] : words[0];
+    if (list) kinds.textContent = ": " + list + ".";
+  }
   listEl.replaceChildren();
   if (games.length === 0) {
     listEl.append(el("li", "project-list__note", "No games yet. Check back soon."));
