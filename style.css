@@ -4790,6 +4790,170 @@ a.ticker__chip {
   margin: 0;
 }
 
+/* "Under the hood" on a game page (engine in projects.json): a few real
+   numbers as tiles, then a tap-to-play live demo built from the game's own
+   code (Season Ticket's match engine, assets/demos/). The demo's own parts
+   are the .engine-demo__* rules below; it draws its pitch on a canvas. */
+.game__engine {
+  max-width: 48rem;
+}
+
+.game__engine-intro {
+  max-width: 40rem;
+}
+
+.game__engine-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game__engine-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.game__engine-stats strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--secondary);
+}
+
+.game__engine-stats span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.game__engine-demo {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.game__engine-hint {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.game__engine-notes {
+  max-width: 40rem;
+  margin: 1rem 0 0;
+  padding-left: 1.3rem;
+}
+
+.game__engine-notes li + li {
+  margin-top: 0.35rem;
+}
+
+.engine-demo__board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin-bottom: 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.6rem;
+  font-weight: 700;
+}
+
+.engine-demo__team {
+  padding-left: 0.5rem;
+  border-left: 0.3rem solid var(--kit, var(--rule));
+}
+
+.engine-demo__score {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-demo__clock {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A goal: the scoreline glows lilac for a moment (no flash with reduced motion) */
+.engine-demo__board.is-goal {
+  animation: engine-goal 2.4s var(--ease);
+}
+
+@keyframes engine-goal {
+  0%, 60% { background: var(--secondary-soft); }
+  100% { background: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engine-demo__board.is-goal { animation: none; }
+}
+
+/* The pitch: 111 by 74 m with its margin, so 3:2. The canvas is placed
+   inside it by the game's own drawing code. */
+.engine-demo__pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #2f803d;
+}
+
+.engine-demo__pitch canvas {
+  position: absolute;
+}
+
+.engine-demo__stats,
+.engine-demo__meter,
+.engine-demo__race-out {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.engine-demo__meter,
+.engine-demo__race-out {
+  color: var(--muted);
+}
+
+.engine-demo__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.engine-demo__controls .button,
+.engine-demo__race .button {
+  min-height: 2.75rem;
+}
+
+.engine-demo__race {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+}
+
+.engine-demo__news {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .game__more-list {
   display: flex;
   flex-wrap: wrap;

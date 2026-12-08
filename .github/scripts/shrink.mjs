@@ -21,8 +21,9 @@
      the page's Content-Security-Policy, so they must not change).
    Every newline is kept, so line N of a live file is line N in the repo,
    and an error report's line number still points at the right line.
-   Skipped: sw.js (the offline helper, tiny) and passport/kit and
-   passport/dev (the studio kit other games copy as it is).
+   Skipped: sw.js (the offline helper, tiny), passport/kit and
+   passport/dev (the studio kit other games copy as it is), and
+   assets/demos (game demos, already squeezed by the game's own build).
 
    Then every shrunk .js file must still pass "node --check", or the
    deploy stops and the live site keeps its last good version.
@@ -153,7 +154,7 @@ function shrinkCss(src) {
   return out.join("");
 }
 
-const SKIP = (rel) => rel === "sw.js" || rel.startsWith("passport/kit/") || rel.startsWith("passport/dev/");
+const SKIP = (rel) => rel === "sw.js" || rel.startsWith("passport/kit/") || rel.startsWith("passport/dev/") || rel.startsWith("assets/demos/");
 
 function listFiles(dir) {
   const out = [];

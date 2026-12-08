@@ -704,6 +704,10 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
+  // "Under the hood": a few honest numbers about a game's own engine, and an
+  // optional live demo ("engine" in projects.json; see addEngineSection).
+  if (project.engine && typeof project.engine === "object") addEngineSection(box, project.engine, title);
+
   // A cinematic loop ("film" in projects.json, an .mp4 in assets/films/ with
   // a same-named .jpg still). It is painted art, not gameplay, and says so.
   // Like the clip, only the still downloads until play is pressed.
@@ -1010,6 +1014,72 @@ function setUpDevlogSide(posts, items, games) {
     if (!wide.matches && current !== "All") show("All");
   };
   if (wide.addEventListener) wide.addEventListener("change", onChange);
+}
+
+// On a game's page: "Under the hood", from "engine" in projects.json:
+//   { "intro": "...", "stats": [{ "value": "22", "label": "..." }],
+//     "notes": ["..."], "demo": "assets/demos/<name>.js", "demoNote": "..." }
+// Every number in it must be real (measured or from the game's own docs).
+// All text goes in with textContent. The demo is a module built from the
+// game's own code (Season Ticket: npm run engine-demo in its repo). Nothing
+// of it downloads until the visitor taps the button; then it is imported and
+// its mount(element) plays inside the card. Only a file under assets/demos/
+// is ever loaded, and the page's Content-Security-Policy allows only this
+// site's own scripts anyway.
+function addEngineSection(box, engine, title) {
+  const text = (v) => String(v || "").trim();
+  const stats = Array.isArray(engine.stats)
+    ? engine.stats.filter((s) => s && text(s.value) && text(s.label))
+    : [];
+  const notes = Array.isArray(engine.notes) ? engine.notes.map(text).filter(Boolean) : [];
+  const demo = text(engine.demo);
+  const demoOk = /^assets\/demos\/[a-z0-9-]+\.js$/.test(demo);
+  if (!text(engine.intro) && !stats.length && !notes.length && !demoOk) return;
+
+  const section = el("section", "game__engine");
+  section.id = "under-the-hood";
+  section.append(el("h2", null, "Under the hood"));
+  if (text(engine.intro)) section.append(el("p", "game__engine-intro", text(engine.intro)));
+
+  if (stats.length) {
+    const list = el("ul", "game__engine-stats");
+    stats.forEach((s) => {
+      const item = el("li");
+      item.append(el("strong", null, text(s.value)), el("span", null, text(s.label)));
+      list.append(item);
+    });
+    section.append(list);
+  }
+
+  if (demoOk) {
+    const stage = el("div", "game__engine-demo");
+    const start = el("button", "button button--play game__engine-start", "Watch a live match");
+    start.type = "button";
+    start.setAttribute("aria-label", "Watch a live match of " + title + ", played by the real engine on this page");
+    const hint = el("p", "game__engine-hint", text(engine.demoNote) || "The real engine, running on your device.");
+    stage.append(start, hint);
+    start.addEventListener("click", async () => {
+      start.disabled = true;
+      start.textContent = "Loading the engine…";
+      try {
+        const mod = await import("./" + demo);
+        stage.classList.add("is-live");
+        mod.mount(stage);
+      } catch (err) {
+        start.disabled = false;
+        start.textContent = "Watch a live match";
+        hint.textContent = "The demo couldn't load just now. Check your connection and try again.";
+      }
+    });
+    section.append(stage);
+  }
+
+  if (notes.length) {
+    const list = el("ul", "game__engine-notes");
+    notes.forEach((n) => list.append(el("li", null, n)));
+    section.append(list);
+  }
+  box.append(section);
 }
 
 // On a game's page: the devlog posts about that game, as dated links.
