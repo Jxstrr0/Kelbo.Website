@@ -1733,6 +1733,45 @@ says go. Three pieces: the Worker, the site's pages, and the Site check.
   each visit). Games should keep the last answer from `/api/me` on the
   phone so a perk doesn't flicker off.
 
+## Cloud saves (the saves Worker)
+
+Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
+game). One Worker keeps a copy of a player's backup code for every
+Longlight game but Late Checkout, which keeps its own older Worker
+(`late-checkout-saves`). Cloud saves stay free (Kelbo, 8 Dec).
+
+- **The Worker**: `.github/worker/saves.js` is the reference copy; the
+  live one is `longlight-saves` at `https://saves.longlight.games`, with
+  the D1 database `longlight-saves` (`saves-schema.sql`, binding `DB`),
+  workers.dev off. `GET` / `PUT /v1/<game>/<cloud code>`, body
+  `{ savedAt, code }`. `GAMES` in the Worker lists each game's address,
+  its backup code's start and a size limit; a request from any other
+  address is refused, and so is a copy that doesn't start right.
+- **What is stored** is the game's own backup code, the same text as its
+  Back up button. The Worker only checks its shape; each game runs a
+  restored copy through its own Restore with every save check. Rows are
+  filed under a SHA-256 hash of the game and the cloud code, so the tables
+  hold no codes. Each row keeps the copy from an earlier day as `prev`.
+- **Guards** (as Late Checkout's, pen tested 5 Dec): size limits per game,
+  30 reads and 60 writes per address per game every ten minutes, 100 new
+  codes a day per game and 400 in all, no new codes past 350 MB and no
+  writes past 450 MB (the free plan stops at 500 MB), copies untouched for
+  a year deleted, HTTPS only.
+- **In the games**: off until the player switches it on. The cloud code (16
+  letters and numbers, made on the phone) lives in the game's own
+  per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,
+  `seasonticket.cloud`, `bumpstop.cloud`, `funded.cloud`, `lombard.cloud`,
+  `hulldown.cloud`), never in a save, a backup code or a request body.
+  Games with several saves send them all in one copy, joined by `$`.
+- **Changing it**: PR here first, then (Kelbo's yes typed in words each
+  time) upload with the Cloudflare API: GET the live script, apply the
+  edit, check its sha256 against the merged file, PUT `/content` with
+  metadata `{main_module:"saves.js"}` so the binding stays. Adding a game
+  is a line in `GAMES`, the game's page policy (`connect-src` for its own
+  folder only) and a test.
+- Tests: `node --test .github/scripts/saves-worker.test.mjs` (in the Site
+  check; plain node:test and node:sqlite, no packages, no network).
+
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the

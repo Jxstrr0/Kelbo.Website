@@ -1,0 +1,257 @@
+// Longlight cloud saves: one Cloudflare Worker with one D1 database (binding
+// DB, tables in saves-schema.sql) that keeps a copy of a player's save for
+// every Longlight game but Late Checkout (which has its own, older Worker).
+// Live at https://saves.longlight.games/. Adapted from Late-Checkout
+// cloud/worker.js (8 December 2026).
+//
+//   GET  /v1/<game>/<code>   the latest copy, or 404
+//   PUT  /v1/<game>/<code>   body { savedAt, code }; stores it
+//
+// <game> is one of GAMES below. <code> is the player's cloud code: 16
+// letters and numbers (about 79 bits), made on the phone, never shown to
+// anyone else, so it cannot be guessed. Rows are filed under a SHA-256 hash
+// of the game and the code, so the tables reveal no codes.
+//
+// What is stored is the game's own backup code (SCR1:..., PEW1:... and so
+// on), the same text as its Back up button gives. The Worker only checks it
+// looks like one (the right start, safe letters, not too long): every game
+// runs it through its own Restore, with all its checks, before using it. A
+// cloud code is kept in its own key on the phone, never in a backup code, so
+// it is never sent in the body either.
+//
+// Each PUT keeps the copy from an earlier day as `prev`, so a bad overwrite
+// can be undone by hand. A copy identical to the stored one is not written
+// again. Every query is a prepared statement with bound values.
+//
+// Anyone can call this address, so it keeps itself small and busy people out
+// (the same guards as Late Checkout's, pen tested 5 December 2026):
+//   - each game has a size limit, counted in bytes;
+//   - one address gets a fair number of reads and writes every ten minutes;
+//   - only so many brand-new codes a day, per game and in all, so nobody can
+//     fill the database (a code that already has a copy is never turned away
+//     for this);
+//   - once the database passes SOFT_BYTES no new codes and no `prev` copies
+//     are taken, and past HARD_BYTES no writes at all (the free plan stops a
+//     database at 500 MB);
+//   - a copy nobody has touched for a year is deleted;
+//   - only HTTPS, and every answer says it is data, not a page.
+//
+// Deployed with the Cloudflare API, Kelbo's typed yes each time
+// (.github/NOTES.md, "Cloud saves"). Tests: .github/scripts/saves-worker.test.mjs.
+
+const KB = 1024;
+const GAMES = {
+  pew: { origin: 'https://pew.longlight.games', prefix: 'PEW1:', maxBytes: 512 * KB },
+  ontherecord: { origin: 'https://ontherecord.longlight.games', prefix: 'OTR1:', maxBytes: 256 * KB },
+  seasonticket: { origin: 'https://seasonticket.longlight.games', prefix: 'ST1:', maxBytes: 1024 * KB },
+  scrapline: { origin: 'https://scrapline.longlight.games', prefix: 'SCR1:', maxBytes: 256 * KB },
+  bumpstop: { origin: 'https://bumpstop.longlight.games', prefix: 'BMP1:', maxBytes: 512 * KB },
+  funded: { origin: 'https://funded.longlight.games', prefix: 'FND1:', maxBytes: 64 * KB },
+  lombard: { origin: 'https://lombard.longlight.games', prefix: 'LMB1.', maxBytes: 256 * KB },
+  burnrate: { origin: 'https://burnrate.longlight.games', prefix: 'BRN1:', maxBytes: 256 * KB },
+  frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
+  hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
+};
+const CODE = /^[2-9A-HJKMNP-Z]{16}$/;
+// The letters a backup code can hold: base64 and base64url, lz-string's URI
+// set, and the dots and colons the games put after their names.
+const BACKUP_CHARS = /^[A-Za-z0-9+/=_.:$-]+$/;
+const NEW_CODES_PER_GAME_PER_DAY = 100;
+const NEW_CODES_PER_DAY = 400;
+const SOFT_BYTES = 350 * 1000 * 1000;
+const HARD_BYTES = 450 * 1000 * 1000;
+const KEEP_IDLE_DAYS = 365;
+// Reads and writes one address may make in ten minutes, per game. A game
+// writes at most once every few seconds and reads only on a restore; a write
+// that is turned away is tried again by itself. Counted in this Worker's
+// memory, so it is a brake, not an exact count.
+const RATE = { GET: 30, PUT: 60, windowMs: 10 * 60 * 1000 };
+const MAX_TIME = 8.64e15; // the last moment a Date can hold
+
+const hits = new Map(); // "PUT pew 203.0.113.9" -> { from, n }
+function allowed(key, method, now) {
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.from >= RATE.windowMs) hits.delete(k);
+  if (hits.size > 20000) hits.clear();
+  let h = hits.get(key);
+  if (!h || now - h.from >= RATE.windowMs) hits.set(key, (h = { from: now, n: 0 }));
+  h.n++;
+  return h.n <= RATE[method];
+}
+
+// The database's size as D1 last reported it (meta.size_after on a write),
+// so the size guard needs no query of its own. 0 until the first write.
+let dbBytes = 0;
+function noteSize(results) {
+  for (const r of results || []) {
+    const s = r && r.meta && r.meta.size_after;
+    if (Number.isFinite(s) && s > 0) dbBytes = s;
+  }
+}
+
+// The body, or null once it runs past the limit (so a huge upload is dropped
+// part way instead of being read whole).
+async function readCapped(req, max) {
+  if (Number(req.headers.get('Content-Length')) > max) return null;
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    all.set(p, at);
+    at += p.byteLength;
+  }
+  return new TextDecoder().decode(all);
+}
+
+const isPlain = (o) => o != null && typeof o === 'object' && !Array.isArray(o);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+// The Workers runtime takes only handlers as named exports, and only
+// handlers as functions on the default one, so the tables (and the tests'
+// reset) ride inside `limits`.
+const reset = () => {
+  hits.clear();
+  dbBytes = 0;
+};
+export default {
+  limits: { GAMES, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/([A-Za-z0-9-]{16,24})$/);
+    const game = m && has(GAMES, m[1]) ? GAMES[m[1]] : null;
+    const origin = req.headers.get('Origin') || '';
+    const cors = {
+      'Access-Control-Allow-Origin': game ? game.origin : 'https://longlight.games',
+      'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+      Vary: 'Origin',
+    };
+    const headers = {
+      ...cors,
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'Strict-Transport-Security': 'max-age=31536000',
+    };
+    const reply = (body, status = 200, more = {}) =>
+      new Response(JSON.stringify(body), { status, headers: { ...headers, ...more } });
+
+    // A code sent over plain HTTP can be read on the way, so nothing is served there.
+    if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') return reply({ error: 'use https' }, 400);
+    if (!game) return reply({ error: 'not found' }, 404);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (req.method !== 'GET' && req.method !== 'PUT') return reply({ error: 'method not allowed' }, 405);
+    // A browser page on another site may not use a game's copy. (Anything
+    // that isn't a browser can leave Origin out; the code is the real key.)
+    if (origin && origin !== game.origin) return reply({ error: 'wrong site' }, 403);
+    const key = m[2].toUpperCase().replace(/-/g, '');
+    if (!CODE.test(key)) return reply({ error: 'bad code' }, 400);
+
+    const now = Date.now();
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    if (!allowed(`${req.method} ${m[1]} ${ip}`, req.method, now)) return reply({ error: 'too many requests' }, 429, { 'Retry-After': '600' });
+    const id = await sha256(`${m[1]}:${key}`);
+
+    try {
+      if (req.method === 'GET') {
+        const row = await env.DB.prepare('SELECT body FROM saves WHERE game = ?1 AND id = ?2').bind(m[1], id).first();
+        if (row) return new Response(row.body, { headers });
+        return reply({ error: 'no save for this code' }, 404);
+      }
+
+      const body = await readCapped(req, game.maxBytes + 256);
+      if (body === null) return reply({ error: 'too big' }, 413);
+      let data;
+      try {
+        data = JSON.parse(body);
+      } catch {
+        return reply({ error: 'not JSON' }, 400);
+      }
+      const code = isPlain(data) ? data.code : null;
+      const at = isPlain(data) ? data.savedAt : null;
+      if (typeof code === 'string' && code.length > game.maxBytes) return reply({ error: 'too big' }, 413);
+      if (
+        typeof code !== 'string' || !code.startsWith(game.prefix) || code.length <= game.prefix.length ||
+        !BACKUP_CHARS.test(code) ||
+        !Number.isSafeInteger(at) || at < 0 || at > MAX_TIME
+      ) {
+        return reply({ error: 'not a save for this game' }, 400);
+      }
+      if (dbBytes > HARD_BYTES) return reply({ error: 'cloud backup is full' }, 503, { 'Retry-After': '86400' });
+
+      // Only the two known fields are kept, whatever else was sent.
+      const stored = JSON.stringify({ savedAt: at, receivedAt: now, code });
+      const hash = await sha256(code);
+      const day = new Date(now).toISOString().slice(0, 10);
+      const had = await env.DB.prepare('SELECT hash, day FROM saves WHERE game = ?1 AND id = ?2').bind(m[1], id).first();
+      if (had && had.hash === hash) return reply({ ok: true, savedAt: at, unchanged: true });
+
+      const writes = [];
+      if (!had) {
+        // A brand-new code: only so many a day, per game and in all.
+        if (dbBytes > SOFT_BYTES) return reply({ error: 'cloud backup is full' }, 503, { 'Retry-After': '86400' });
+        const used = await env.DB.prepare(
+          'SELECT COALESCE(SUM(new_saves), 0) AS total, COALESCE(SUM(CASE WHEN game = ?2 THEN new_saves END), 0) AS mine FROM usage WHERE day = ?1',
+        ).bind(day, m[1]).first();
+        if (used && (used.mine >= NEW_CODES_PER_GAME_PER_DAY || used.total >= NEW_CODES_PER_DAY)) {
+          return reply({ error: 'busy, try again tomorrow' }, 429, { 'Retry-After': '3600' });
+        }
+        writes.push(
+          env.DB.prepare('INSERT INTO saves (game, id, day, saved_at, received_at, hash, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+            .bind(m[1], id, day, at, now, hash, stored),
+          env.DB.prepare('INSERT INTO usage (day, game, new_saves) VALUES (?1, ?2, 1) ON CONFLICT (day, game) DO UPDATE SET new_saves = new_saves + 1')
+            .bind(day, m[1]),
+        );
+      } else if (had.day < day && dbBytes <= SOFT_BYTES) {
+        // The first copy of a new day: yesterday's (or older) becomes prev.
+        writes.push(
+          env.DB.prepare(
+            'UPDATE saves SET prev = body, prev_day = day, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
+          ).bind(m[1], id, day, at, now, hash, stored),
+        );
+      } else {
+        writes.push(
+          env.DB.prepare('UPDATE saves SET day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2')
+            .bind(m[1], id, day, at, now, hash, stored),
+        );
+      }
+      noteSize(await env.DB.batch(writes));
+
+      // Now and then, tidy up: copies untouched for a year, and old day counts.
+      if (!had) {
+        const idle = now - KEEP_IDLE_DAYS * 864e5;
+        const cutoff = new Date(now - 30 * 864e5).toISOString().slice(0, 10);
+        const tidy = env.DB.batch([
+          env.DB.prepare('DELETE FROM saves WHERE received_at < ?1').bind(idle),
+          env.DB.prepare('DELETE FROM usage WHERE day < ?1').bind(cutoff),
+        ]).then(noteSize).catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(tidy);
+      }
+      return reply({ ok: true, savedAt: at });
+    } catch {
+      // The database said no (busy, or over the day's free use): say so
+      // plainly, and say nothing about why.
+      return reply({ error: 'try again later' }, 503, { 'Retry-After': '300' });
+    }
+  },
+};
+
+async function sha256(text) {
+  const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
