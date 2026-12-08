@@ -22,6 +22,7 @@ const CORE = [
   "./",
   "index.html",
   "games.html",
+  "workbench.html",
   "game.html",
   "trading.html",
   "tools.html",

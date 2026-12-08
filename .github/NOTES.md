@@ -1772,6 +1772,26 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   each visit). Games should keep the last answer from `/api/me` on the
   phone so a perk doesn't flicker off.
 
+
+### The Workbench (workbench.html, Kelbo, 8 Dec 2026)
+
+- Early, rough builds for Longlight Supporters: every game marked
+  `"hidden": true` in `projects.json`. Hide a game on the Games order page
+  and it moves here; list it again and it goes back to the Games page.
+- `main.js` (`setUpWorkbench`, `shelfRow(project, { rough: true })`) fills
+  the list and the locked card's blurred covers and count. Hidden games have
+  no game page, so the rows link only to Play. An optional `"workbench"` note
+  in `projects.json` (plain text, 160 letters at most, checked by the Site
+  check) shows under a game's tagline.
+- `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
+  (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
+  locked card with Become a Supporter and Sign in.
+- Only the list is locked. Each hidden game's own address still opens for
+  anyone with the link (search engines stay out with `noindex`), its code is
+  public on GitHub, and `projects.json` is public. A real lock would need a
+  gate in front of each game's address; Kelbo hasn't asked for one.
+- Linked from a quiet line at the foot of `games.html`, a card on
+  `other.html` (The studio), and the Supporter section of `support.html`.
 ## Cloud saves (the saves Worker)
 
 Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every

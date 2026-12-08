@@ -1,5 +1,6 @@
 /* ======================================================================
-   TIPS, SIGN-IN AND SUPPORTER (support.html, thanks.html, account.html)
+   TIPS, SIGN-IN AND SUPPORTER (support.html, thanks.html, account.html,
+   workbench.html)
    ----------------------------------------------------------------------
    This file talks to the account Worker (.github/worker/account.js, live
    at the address in API below). The Worker holds the Stripe key; this page
@@ -337,6 +338,29 @@
     }
   }
 
+  // ---- The Workbench (workbench.html) ----------------------------------
+  // Supporters see the list of early builds (main.js fills it); everyone
+  // else keeps the locked card. Only the yes or no from /api/me is used.
+  async function setUpWorkbench() {
+    const lock = one("[data-workbench-lock]");
+    const inside = one("[data-workbench-in]");
+    if (!lock || !inside) return;
+    const status = one("[data-workbench-status]");
+    say(status, "Checking your Supporter status…");
+    let me;
+    try { me = await ask("/api/me"); } catch (err) {
+      console.error("Couldn't read the account:", err);
+      say(status, "Couldn't check right now. Please try again in a minute.", "error");
+      return;
+    }
+    if (me.supporter) {
+      lock.hidden = true;
+      inside.hidden = false;
+      return;
+    }
+    say(status, me.signedIn ? "You're signed in, but this account isn't a Supporter yet." : "");
+  }
+
   // ---- Start -------------------------------------------------------------
   async function start() {
     let config;
@@ -358,6 +382,7 @@
     }
     setUpThanks();
     setUpAccount(config);
+    setUpWorkbench();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

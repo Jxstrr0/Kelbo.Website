@@ -1100,12 +1100,18 @@ const SHELF_GROUPS = [
   { group: "Polishing", title: "Still being polished", line: "Fully playable, and still getting work." },
   { group: "Early builds", title: "Early builds", line: "Rough and changing often." },
 ];
-function shelfRow(project) {
+// options.rough (the Workbench): a hidden game has no page of its own, so
+// the name and picture link nowhere, the pill says "Rough build", and
+// Kelbo's optional "workbench" note (plain text in projects.json) shows.
+function shelfRow(project, options) {
+  const rough = Boolean(options && options.rough);
   const title = project.title || "Untitled";
   const row = el("li", "shelf-row");
-  const pic = el("a", "shelf-row__pic");
-  pic.href = gamePage(title);
-  pic.tabIndex = -1;
+  const pic = el(rough ? "div" : "a", "shelf-row__pic");
+  if (!rough) {
+    pic.href = gamePage(title);
+    pic.tabIndex = -1;
+  }
   pic.setAttribute("aria-hidden", "true");
   if (project.image) {
     const img = el("img");
@@ -1123,15 +1129,22 @@ function shelfRow(project) {
 
   const body = el("div", "shelf-row__body");
   const heading = el("h3", "shelf-row__title");
-  const name = el("a", "", title);
-  name.href = gamePage(title);
-  heading.append(name);
+  if (rough) {
+    heading.textContent = title;
+  } else {
+    const name = el("a", "", title);
+    name.href = gamePage(title);
+    heading.append(name);
+  }
   body.append(heading);
   const line = gameTagline(project);
   if (line) body.append(el("p", "shelf-row__line", line));
+  const note = rough && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
+  if (note) body.append(el("p", "shelf-row__note", note));
   const meta = el("p", "shelf-row__meta");
-  meta.append(statusPill(findStatus(project.status)));
-  const pick = pickTag(project);
+  if (rough) meta.append(el("span", "shelf-row__rough", "Rough build"));
+  else meta.append(statusPill(findStatus(project.status)));
+  const pick = rough ? null : pickTag(project);
   if (pick) meta.append(pick);
   body.append(meta);
   row.append(body);
@@ -1166,6 +1179,44 @@ function setUpShelf(boxEl, projects) {
     part.append(list);
     boxEl.append(part);
   });
+}
+
+// The Workbench (workbench.html, Kelbo, 8 Dec 2026): the games marked
+// "hidden": true in projects.json, as rough builds for Longlight
+// Supporters. This fills the list and the locked card's blurred covers;
+// supporter.js asks the account Worker whether the visitor is a Supporter
+// and then shows the list ([data-workbench-in]) or keeps the locked card.
+// Only the list is locked: the games' own addresses stay open to anyone
+// with the link, and projects.json is public, so nothing secret goes here.
+function setUpWorkbench(listEl, hiddenGames) {
+  listEl.replaceChildren();
+  const count = document.querySelector("[data-workbench-count]");
+  const peek = document.querySelector("[data-workbench-peek]");
+  if (hiddenGames.length === 0) {
+    listEl.append(el("p", "project-list__note", "Nothing on the Workbench right now. Check back soon."));
+    if (count) count.textContent = "Early builds show up here";
+    return;
+  }
+  if (count) {
+    count.textContent =
+      hiddenGames.length === 1
+        ? "1 early build is on the Workbench"
+        : hiddenGames.length + " early builds are on the Workbench";
+  }
+  if (peek) {
+    peek.replaceChildren();
+    hiddenGames.slice(0, 4).forEach((p) => {
+      if (!p.image) return;
+      const img = el("img");
+      img.src = p.image;
+      img.alt = "";
+      img.loading = "lazy";
+      peek.append(img);
+    });
+  }
+  const list = el("ul", "shelf__list");
+  hiddenGames.forEach((p) => list.append(shelfRow(p, { rough: true })));
+  listEl.append(list);
 }
 
 // What's new page: every project that has a "version" or a "latest" line,
@@ -8727,6 +8778,7 @@ async function init() {
   if (lists.length === 0) return;
 
   let projects;
+  let hiddenGames = [];
   try {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -8735,6 +8787,8 @@ async function init() {
     // "hidden": true in projects.json takes a project off the site (cards,
     // lists, its game page) without deleting its entry. Remove the line to
     // bring it back.
+    // The Workbench (setUpWorkbench) lists the hidden games for Supporters.
+    hiddenGames = projects.filter((p) => p && p.hidden && isGame(p)).map(cleanProject);
     projects = projects.filter((p) => !p.hidden).map(cleanProject);
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
@@ -8762,6 +8816,7 @@ async function init() {
     if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);
     else if (listEl.dataset.projects === "shelf") setUpShelf(listEl, projects);
+    else if (listEl.dataset.projects === "workbench") setUpWorkbench(listEl, hiddenGames);
     else if (listEl.dataset.projects === "news") setUpNews(listEl, projects);
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);
     else if (listEl.dataset.projects === "game") setUpGame(listEl, projects);

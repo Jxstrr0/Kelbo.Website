@@ -267,7 +267,9 @@ that part, and update it when how something works changes. The short map:
   Worker's Cloudflare secrets, pasted by Kelbo. Going live, any Cloudflare
   change, and any perk moved behind Supporter each need Kelbo's yes; cloud
   saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
-  after changing the Worker. Notes: "Supporter and accounts".
+  after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
+  hidden games for Supporters only; only the list is locked, not the games'
+  own addresses. Notes: "Supporter and accounts".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),
