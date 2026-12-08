@@ -131,7 +131,10 @@
 
     <!-- The Other page (Kelbo, 7 Dec 2026): a side directory for the pages
          that used to crowd the footer. To add a page, copy one <li> in the
-         group it belongs to and change the address, the name and the line.
+         group it belongs to and change the address, the name, the line and
+         the little icon (a 24x24 line drawing; style.css colours it). A
+         group of one or two cards carries other-list--one or --two so the
+         grid has no gaps on a computer (restyle: Kelbo, 8 Dec 2026).
          The tip card links to support.html, never straight to the payment
          page: the Site check only allows the payment link there. -->
     <section class="section wrap other-page" aria-labelledby="other-support-heading">
@@ -151,8 +154,9 @@
       </div>
 
       <h2 id="other-work-heading" class="other-group">Work together</h2>
-      <ul class="other-list" aria-labelledby="other-work-heading">
+      <ul class="other-list other-list--one" aria-labelledby="other-work-heading">
         <li><a class="other-link" href="work.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 13h18"/></svg></span>
           <span class="other-link__name">Work with Longlight</span>
           <span class="other-link__line">Browser games, websites and web apps for businesses, events and brands: what I make, packages and how to start.</span>
         </a></li>
@@ -161,14 +165,17 @@
       <h2 id="other-news-heading" class="other-group">Follow along</h2>
       <ul class="other-list" aria-labelledby="other-news-heading">
         <li><a class="other-link" href="whats-new.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15v5M16 17.5h5"/></svg></span>
           <span class="other-link__name">What's new</span>
           <span class="other-link__line">Every game's newest version and its latest change.</span>
         </a></li>
         <li><a class="other-link" href="devlog.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3.5h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6z"/><path d="M6 3.5v17M10 8.5h5M10 12.5h5"/></svg></span>
           <span class="other-link__name">Devlog</span>
           <span class="other-link__line">Studio news: new games, big updates and what's being built.</span>
         </a></li>
         <li><a class="other-link" href="feed.xml">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.3"/></svg></span>
           <span class="other-link__name">RSS feed</span>
           <span class="other-link__line">The same news, for a feed reader.</span>
         </a></li>
@@ -177,38 +184,50 @@
       <h2 id="other-studio-heading" class="other-group">The studio</h2>
       <ul class="other-list" aria-labelledby="other-studio-heading">
         <li><a class="other-link" href="about.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>
           <span class="other-link__name">About Kelbo</span>
           <span class="other-link__line">The person behind Longlight Interactive.</span>
         </a></li>
-        <li><a class="other-link" href="account.html">
-          <span class="other-link__name">Your Supporter account</span>
-          <span class="other-link__line">Sign in with your email to see your Supporter status, manage monthly support or delete the account.</span>
-        </a></li>
-        <li><a class="other-link" href="workbench.html">
-          <span class="other-link__name">The Workbench</span>
-          <span class="other-link__line">More Longlight games for Supporters, beyond the ones on the Games page.</span>
-        </a></li>
         <li><a class="other-link" href="contact.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
           <span class="other-link__name">Say hello</span>
           <span class="other-link__line">Send a question, a bug report or just a hello.</span>
         </a></li>
         <li><a class="other-link" href="press.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h5v5H7zM15 8.5h2M15 12.5h2M7 16.5h10"/></svg></span>
           <span class="other-link__name">Press kit</span>
           <span class="other-link__line">Logos, covers, screenshots and facts for articles, videos and streams.</span>
         </a></li>
       </ul>
 
+      <h2 id="other-supporters-heading" class="other-group"><svg class="other-group__crown" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7.5l4.6 4.1L12 4l4.4 7.6L21 7.5 19.4 17H4.6zM4.6 18.6h14.8V20H4.6z"/></svg> Supporters</h2>
+      <ul class="other-list other-list--two other-list--supporters" aria-labelledby="other-supporters-heading">
+        <li><a class="other-link" href="workbench.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 10h18M5 10v10M19 10v10M5 16h14"/><path d="M8 10V6h4v4M14.5 10V7.5h3V10"/></svg></span>
+          <span class="other-link__name">The Workbench</span>
+          <span class="other-link__line">More Longlight games for Supporters, beyond the ones on the Games page.</span>
+        </a></li>
+        <li><a class="other-link" href="account.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10.5" r="2.2"/><path d="M5.6 16a3.5 3.5 0 0 1 6.8 0M15 9.5h3M15 13h3"/></svg></span>
+          <span class="other-link__name">Your Supporter account</span>
+          <span class="other-link__line">Sign in with your email to see your Supporter status, manage monthly support or delete the account.</span>
+        </a></li>
+      </ul>
+
       <h2 id="other-extras-heading" class="other-group">Extras</h2>
-      <ul class="other-list" aria-labelledby="other-extras-heading">
+      <ul class="other-list other-list--two" aria-labelledby="other-extras-heading">
         <li><a class="other-link" href="gallery.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5L5.5 20"/></svg></span>
           <span class="other-link__name">Gallery</span>
           <span class="other-link__line">Art from the games, each piece labelled with how it was made.</span>
         </a></li>
         <li><a class="other-link" href="passport.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.3"/><path d="M8.7 10h6.6M9 16.5h6"/></svg></span>
           <span class="other-link__name">Passport</span>
           <span class="other-link__line">Your progress across every game, kept like stamps in a passport.</span>
         </a></li>
       </ul>
+
       <p class="other-page__note">
         One more extra: the Sound switch at the bottom of every page turns
         on a short sunrise sound when you arrive.
