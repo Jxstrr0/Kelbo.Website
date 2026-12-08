@@ -6821,6 +6821,25 @@ html.bp--purple {                  /* the Longlight purple paper */
   height: 16px;
   flex: none;
 }
+/* On phones the word took the button over the spotlight card's Play
+   button on the first screen, so there it shrinks to a round icon. The
+   word stays for screen readers (and in the title). */
+@media (max-width: 640px) {
+  .bp-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .bp-toggle span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 .bp-toggle:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
