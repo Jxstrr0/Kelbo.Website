@@ -1381,7 +1381,11 @@ function setUpContactForm() {
       const list = form.querySelector('select[name="project_type"]');
       if (!list) return;
       const want = link.dataset.projectType;
-      if ([...list.options].some((o) => o.value === want)) list.value = want;
+      if ([...list.options].some((o) => o.value === want)) {
+        list.value = want;
+        // Tell the Longlight list (setUpPickers) so its button shows the new pick.
+        list.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     });
   });
 
@@ -1425,6 +1429,267 @@ function setUpContactForm() {
       if (window.turnstile) window.turnstile.reset();
     }
   });
+}
+
+/* ======================================================================
+   LONGLIGHT DROP-DOWN LISTS
+   ----------------------------------------------------------------------
+   A phone shows a plain <select> as its own grey system menu, which
+   looks nothing like the site (Kelbo, 8 Dec 2026). Any <select> marked
+   data-picker gets a Longlight list instead: a button that looks like
+   the text boxes and opens a rounded panel of choices under it (above
+   it when there's no room below), the picked one marked with a little
+   half-set sun.
+
+   The real <select> stays in the form, just hidden, so the form still
+   sends exactly the same answer and anything that reads it keeps
+   working. If this script never runs, the plain (styled) <select> shows.
+
+   It follows the "select-only combobox" pattern for screen readers and
+   keyboards: the button is the combobox, focus stays on it, and the
+   arrow keys, Home/End, Page Up/Down, typing a letter, Enter, Space,
+   Escape and Tab all work as they do in a normal list. Anything that
+   sets the <select>'s value should fire a "change" event on it so the
+   button updates (the package buttons on work.html do).
+   ====================================================================== */
+let pickerCount = 0;
+
+function setUpPickers() {
+  document.querySelectorAll("select[data-picker]").forEach(makePicker);
+}
+
+function makePicker(select) {
+  if (!select.id || select.multiple || select.dataset.pickerReady) return;
+  select.dataset.pickerReady = "1";
+  const id = "picker-" + ++pickerCount;
+  const label = document.querySelector('label[for="' + select.id + '"]');
+
+  const wrap = el("div", "picker");
+  const button = el("button", "picker__button");
+  button.type = "button";
+  button.id = id;
+  button.setAttribute("role", "combobox");
+  button.setAttribute("aria-haspopup", "listbox");
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", id + "-list");
+  const shown = el("span", "picker__value");
+  button.append(shown);
+
+  const list = el("ul", "picker__list");
+  list.id = id + "-list";
+  list.setAttribute("role", "listbox");
+  list.hidden = true;
+
+  // A short note that only shows when a required list is left on "Choose one".
+  const note = el("p", "picker__note", "Please choose one.");
+  note.id = id + "-note";
+  note.hidden = true;
+
+  if (label) {
+    if (!label.id) label.id = id + "-label";
+    label.htmlFor = id; // tapping the label opens the list, not the hidden <select>
+    button.setAttribute("aria-labelledby", label.id);
+    list.setAttribute("aria-labelledby", label.id);
+  }
+  if (select.required) button.setAttribute("aria-required", "true");
+
+  const options = [...select.options].map((option, i) => {
+    const item = el("li", "picker__option", option.textContent);
+    item.id = id + "-opt-" + i;
+    item.setAttribute("role", "option");
+    item.dataset.index = String(i);
+    if (option.value === "") item.classList.add("picker__option--empty");
+    if (option.disabled) item.setAttribute("aria-disabled", "true");
+    list.append(item);
+    return item;
+  });
+
+  // The real <select> stays in the form for sending, out of sight and out of reach.
+  select.classList.add("picker__native");
+  select.tabIndex = -1;
+  select.setAttribute("aria-hidden", "true");
+  select.after(wrap);
+  wrap.append(button, list, note);
+
+  let active = select.selectedIndex;
+  let typed = "";
+  let typedAt = 0;
+
+  // Make the button and the list match the <select>.
+  function render() {
+    const i = select.selectedIndex;
+    const option = select.options[i];
+    shown.textContent = option ? option.textContent : "";
+    button.classList.toggle("is-empty", !option || option.value === "");
+    options.forEach((item, n) => item.setAttribute("aria-selected", n === i ? "true" : "false"));
+    if (option && option.value !== "") clearProblem();
+  }
+
+  function clearProblem() {
+    wrap.classList.remove("is-invalid");
+    button.removeAttribute("aria-invalid");
+    button.removeAttribute("aria-describedby");
+    note.hidden = true;
+  }
+
+  function isOpen() {
+    return button.getAttribute("aria-expanded") === "true";
+  }
+
+  function usable(n) {
+    return n >= 0 && n < options.length && !select.options[n].disabled;
+  }
+
+  function setActive(n) {
+    if (!usable(n)) return;
+    active = n;
+    options.forEach((item, k) => item.classList.toggle("is-active", k === n));
+    button.setAttribute("aria-activedescendant", options[n].id);
+    // Keep the highlighted choice in view inside the panel (not the page).
+    const item = options[n];
+    if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
+    }
+  }
+
+  // Step from n by `by`, skipping any disabled choices, stopping at the ends.
+  function step(n, by) {
+    let k = n;
+    for (;;) {
+      const next = k + by;
+      if (next < 0 || next >= options.length) return usable(k) ? k : n;
+      k = next;
+      if (usable(k)) return k;
+    }
+  }
+
+  function open(start) {
+    if (isOpen()) return;
+    // Open upward when there isn't room below (say, near the bottom of a phone screen).
+    const box = button.getBoundingClientRect();
+    const header = document.querySelector(".site-header");
+    const roof = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0; // the sticky header covers the top
+    const below = window.innerHeight - box.bottom;
+    const above = box.top - roof;
+    wrap.classList.toggle("picker--up", below < 240 && above > below);
+    const room = Math.max(below, above) - 16;
+    list.style.maxHeight = Math.max(160, Math.min(room, 352)) + "px";
+    list.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    wrap.classList.add("is-open");
+    setActive(start === undefined ? Math.max(select.selectedIndex, 0) : start);
+    document.addEventListener("pointerdown", outside, true);
+  }
+
+  function close() {
+    if (!isOpen()) return;
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.removeAttribute("aria-activedescendant");
+    wrap.classList.remove("is-open");
+    document.removeEventListener("pointerdown", outside, true);
+  }
+
+  function choose(n) {
+    if (!usable(n)) return;
+    if (select.selectedIndex !== n) {
+      select.selectedIndex = n;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    render();
+  }
+
+  function outside(event) {
+    if (!wrap.contains(event.target)) close();
+  }
+
+  // Typing letters jumps to the next choice that starts with them.
+  function typeAhead(key) {
+    const now = Date.now();
+    typed = now - typedAt > 700 ? key : typed + key;
+    typedAt = now;
+    const from = isOpen() ? active : select.selectedIndex;
+    const order = options.map((_, k) => (from + 1 + k) % options.length);
+    if (typed.length > 1) order.unshift(from); // still typing the same word: stay if it fits
+    const hit = order.find((k) => usable(k) && select.options[k].textContent.trim().toLowerCase().startsWith(typed));
+    if (hit === undefined) return;
+    if (isOpen()) setActive(hit);
+    else choose(hit);
+  }
+
+  button.addEventListener("click", () => {
+    if (isOpen()) close();
+    else open();
+  });
+
+  button.addEventListener("keydown", (event) => {
+    const key = event.key;
+    if (!isOpen()) {
+      if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || key === " ") {
+        event.preventDefault();
+        open();
+      } else if (key === "Home" || key === "End") {
+        event.preventDefault();
+        open(key === "Home" ? step(-1, 1) : step(options.length, -1));
+      } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && key !== " ") {
+        typeAhead(key.toLowerCase());
+      }
+      return;
+    }
+    if (key === "ArrowDown") { event.preventDefault(); setActive(step(active, 1)); }
+    else if (key === "ArrowUp" && event.altKey) { event.preventDefault(); choose(active); close(); }
+    else if (key === "ArrowUp") { event.preventDefault(); setActive(step(active, -1)); }
+    else if (key === "Home") { event.preventDefault(); setActive(step(-1, 1)); }
+    else if (key === "End") { event.preventDefault(); setActive(step(options.length, -1)); }
+    else if (key === "PageDown") { event.preventDefault(); setActive(Math.min(options.length - 1, active + 10)); }
+    else if (key === "PageUp") { event.preventDefault(); setActive(Math.max(0, active - 10)); }
+    else if (key === "Enter" || key === " ") { event.preventDefault(); choose(active); close(); }
+    else if (key === "Escape") { event.preventDefault(); close(); }
+    else if (key === "Tab") { choose(active); close(); }
+    else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) typeAhead(key.toLowerCase());
+  });
+
+  button.addEventListener("blur", close);
+
+  // Keep focus on the button while a choice is tapped, so the list doesn't
+  // close before the tap lands. A drag inside the panel still scrolls it.
+  list.addEventListener("mousedown", (event) => event.preventDefault());
+  list.addEventListener("click", (event) => {
+    const item = event.target.closest(".picker__option");
+    if (!item) return;
+    const n = Number(item.dataset.index);
+    if (!usable(n)) return;
+    choose(n);
+    close();
+    button.focus({ preventScroll: true });
+  });
+  list.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    const item = event.target.closest(".picker__option");
+    if (item) setActive(Number(item.dataset.index));
+  });
+
+  // Something else changed the <select> (a package button, the form being cleared).
+  select.addEventListener("change", render);
+  if (select.form) select.form.addEventListener("reset", () => setTimeout(render, 0));
+
+  // A required list left on "Choose one": the browser would point at the
+  // hidden <select>, so say it beside the button instead.
+  select.addEventListener("invalid", (event) => {
+    event.preventDefault();
+    wrap.classList.add("is-invalid");
+    button.setAttribute("aria-invalid", "true");
+    button.setAttribute("aria-describedby", note.id);
+    note.hidden = false;
+    if (select.form && select.form.querySelector(":invalid") === select) {
+      button.focus({ preventScroll: true });
+      button.scrollIntoView({ block: "center", behavior: "auto" });
+    }
+  });
+
+  render();
 }
 
 
@@ -8382,6 +8647,7 @@ async function init() {
   setUpMarketLight();
   setUpFx();
   setUpBriefAlert();
+  setUpPickers();
   setUpContactForm();
   setUpNow();
   setUpLongNightChip();
