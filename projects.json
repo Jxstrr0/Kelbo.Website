@@ -3,6 +3,7 @@
     "title": "On the Record",
     "tagline": "Win the case, build the record, earn the corner office.",
     "kind": "a courtroom career game",
+    "genre": "Courtroom drama",
     "status": "Released",
     "category": "Game",
     "summary": "A courtroom career game with 118 hand-written cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
@@ -65,6 +66,7 @@
     "title": "Prairie Engine Works",
     "tagline": "Build an engine part by part, put it on the dyno, then go racing.",
     "kind": "an engine builder",
+    "genre": "Engine builder · Racing",
     "status": "Released",
     "category": "Game",
     "summary": "Longlight's biggest game so far. Put an engine together on the test stand, fire it up and hear it run, then take it to the drag strip or a truck and tractor pull to earn cash and reputation.",
@@ -112,6 +114,7 @@
     "title": "Season Ticket",
     "tagline": "Own a football club and change tactics while the match plays.",
     "kind": "a soccer club owner sim",
+    "genre": "Sports management",
     "status": "Released",
     "category": "Game",
     "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
@@ -192,6 +195,7 @@
     "title": "Scrapline",
     "tagline": "Build a combat robot under the weight limit and fight it in the arena.",
     "kind": "a combat-robot builder",
+    "genre": "Robot combat",
     "status": "Polishing",
     "category": "Game",
     "summary": "A combat robot builder. Design a fighting robot under a weight limit, test it on the bench, drive it in the arena, patch it in the pit and read the post-mortem, from a plywood box in a rented corner of a machine shop to the televised Scrapline Open.",
@@ -239,6 +243,7 @@
     "title": "Bump Stop",
     "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
     "kind": "a rally-truck builder",
+    "genre": "Rally · Vehicle builder",
     "status": "Released",
     "category": "Game",
     "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
@@ -289,6 +294,7 @@
     "title": "Lombard",
     "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
     "kind": "a pawn-shop sim",
+    "genre": "Shop sim",
     "status": "Polishing",
     "category": "Game",
     "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
@@ -333,9 +339,47 @@
     }
   },
   {
+    "title": "Late Checkout",
+    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
+    "kind": "a hotel-running game",
+    "genre": "Hotel management",
+    "pick": "GF's pick",
+    "status": "Polishing",
+    "category": "Game",
+    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
+    "link": "https://latecheckout.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Late-Checkout",
+    "image": "assets/covers/late-checkout.jpg",
+    "cardClip": "assets/clips/late-checkout-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/late-checkout-1.jpg",
+        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+      },
+      {
+        "src": "assets/shots/late-checkout-2.jpg",
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+      },
+      {
+        "src": "assets/shots/late-checkout-3.jpg",
+        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+      },
+      {
+        "src": "assets/shots/late-checkout-4.jpg",
+        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
+      },
+      {
+        "src": "assets/shots/late-checkout-5.jpg",
+        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+      }
+    ],
+    "featured": false
+  },
+  {
     "title": "Funded",
     "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
     "kind": "a prop-firm trading challenge",
+    "genre": "Trading sim",
     "status": "Polishing",
     "category": "Game",
     "supporters": true,
@@ -379,6 +423,7 @@
     "title": "Burn Rate",
     "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
     "kind": "a rocket-motor design game",
+    "genre": "Engineering puzzle",
     "status": "Released",
     "category": "Game",
     "supporters": true,
@@ -424,46 +469,10 @@
     }
   },
   {
-    "title": "Late Checkout",
-    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
-    "kind": "a hotel-running game",
-    "pick": "GF's pick",
-    "status": "Polishing",
-    "category": "Game",
-    "supporters": true,
-    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale, who cashed out and bought the run-down Starlite Motel on impulse: room the guests, haul their bags, answer their requests and turn the rooms over before patience runs out. Every shift is built from rules, across five hotels on the Tamarack Coast, with renovations, a Daily Shift and an endless mode.",
-    "link": "https://latecheckout.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Late-Checkout",
-    "image": "assets/covers/late-checkout.jpg",
-    "cardClip": "assets/clips/late-checkout-card.mp4",
-    "shots": [
-      {
-        "src": "assets/shots/late-checkout-1.jpg",
-        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
-      },
-      {
-        "src": "assets/shots/late-checkout-2.jpg",
-        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
-      },
-      {
-        "src": "assets/shots/late-checkout-3.jpg",
-        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
-      },
-      {
-        "src": "assets/shots/late-checkout-4.jpg",
-        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
-      },
-      {
-        "src": "assets/shots/late-checkout-5.jpg",
-        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
-      }
-    ],
-    "featured": false
-  },
-  {
     "title": "Frontier Lab",
     "tagline": "Found an AI lab and grow it across the world's tech capitals.",
     "kind": "an AI-lab tycoon",
+    "genre": "Tycoon",
     "status": "Polishing",
     "category": "Game",
     "supporters": true,
@@ -499,6 +508,7 @@
     "title": "Hull Down",
     "tagline": "Design a tank against a weight limit and send it to trial.",
     "kind": "a tank design game",
+    "genre": "Engineering sim",
     "hidden": true,
     "status": "Prototype",
     "category": "Game",

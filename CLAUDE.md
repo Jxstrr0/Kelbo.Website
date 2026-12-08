@@ -219,10 +219,11 @@ that part, and update it when how something works changes. The short map:
   robot like a hidden game but shown on the Workbench for Supporters (its
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
-  Bump Stop and Lombard back on the Games page for their real traffic):
-  everyone = On the Record, Prairie Engine Works, Season Ticket,
-  Scrapline, Bump Stop, Lombard; Supporters = Funded, Burn Rate, Late
-  Checkout, Frontier Lab; hidden = Hull Down. Older history: Frontier Lab
+  Bump Stop, Lombard and Late Checkout back on the Games page for their
+  real traffic): everyone = On the Record, Prairie Engine Works, Season
+  Ticket, Scrapline, Bump Stop, Lombard, Late Checkout; Supporters =
+  Funded, Burn Rate, Frontier Lab; hidden = Hull Down. Each game's card on
+  the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden

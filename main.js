@@ -1358,6 +1358,10 @@ function shelfRow(project, options) {
   const pick = pickTag(project);
   if (pick) meta.append(pick);
   body.append(meta);
+  // The genre sub-footer (Kelbo, 8 Dec 2026): a small line at the foot of
+  // the card, from "genre" in projects.json ("Robot combat").
+  const genre = typeof project.genre === "string" ? project.genre.trim().slice(0, 32) : "";
+  if (genre) body.append(el("p", "shelf-row__genre", genre));
   row.append(body);
 
   if (project.link) {
