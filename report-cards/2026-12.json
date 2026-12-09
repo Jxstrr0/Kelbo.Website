@@ -1,4 +1,86 @@
 {
+  "2026-12-09": {
+    "date": "2026-12-09",
+    "time": "2026-12-09T22:47:40.994Z",
+    "summary": "The brief called a gap down of about 2.2%, but MU opened flat and rallied about 11% to close at 739.08, above every resistance it listed.",
+    "gap": {
+      "call": "Down about 2.2%, range −4.8% to +0.4%",
+      "result": "Opened at 664.65, down 0.08% from 665.15, which counts as flat.",
+      "grade": "miss"
+    },
+    "mu": {
+      "prev_close": 665.15,
+      "open": 664.65,
+      "high": 739.76,
+      "low": 664.01,
+      "close": 739.08,
+      "open_pct": -0.08,
+      "close_pct": 11.11
+    },
+    "levels": [
+      {
+        "level": "First support $646.95–$650.70 (Nov 27 close and the 6:00 ET print)",
+        "result": "The day's low of 664.01 stayed about 2% above it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Bottom of the called range $633 (the brief's estimate)",
+        "result": "Price never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $601.25 (Nov 25 close)",
+        "result": "Price never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $653.88–$658.35 (Monday's low and Tuesday's low)",
+        "result": "MU opened above it at 664.65, never traded back to it and closed at 739.08.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next resistance $665.15 (Tuesday's close and the gap fill)",
+        "result": "MU opened just under it, crossed it early and closed far above at 739.08.",
+        "grade": "broke"
+      },
+      {
+        "level": "Just past the range $669.84–$674.75 (Nov 30 low and open)",
+        "result": "Price ran through it and closed at 739.08.",
+        "grade": "broke"
+      },
+      {
+        "level": "Far reference $678.12–$682.49 (Monday's close and Tuesday's open)",
+        "result": "Price ran through it and closed at 739.08.",
+        "grade": "broke"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology Inc. (美光科技)",
+        "url": "https://invest.cnyes.com/usstock/detail/MU"
+      },
+      {
+        "title": "MICRON TECHNOLOGY, INC. (MU) Stock, Price, News, Quotes, Forecast and Insights",
+        "url": "https://www.msn.com/en-us/money/stockdetails/mu-us-stock/fi-a1y4oc?id=a1y4oc"
+      },
+      {
+        "title": "Stock Market Today, Dec. 9: Micron Jumps as CHIPS Act Buyback Restriction Expires",
+        "url": "https://www.fool.com/coverage/stock-market-today/2026/12/09/stock-market-today-dec-9-micron-jumps-as-chips-act-buyback-restriction-expires/"
+      },
+      {
+        "title": "Micron Stock Price Today",
+        "url": "https://www.investing.com/equities/micron-tech"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      }
+    ]
+  },
   "2026-12-08": {
     "date": "2026-12-08",
     "time": "2026-12-08T22:47:23.971Z",
