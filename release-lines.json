@@ -333,5 +333,20 @@
     "line": "A cleaner title screen: one big button opens the shop, with your three careers below.",
     "title": "v1.9.0.0 - the shared start screen layout (#119)",
     "at": "2026-12-08T15:08:33Z"
+  },
+  "On-The-Record@v1.6.0.0": {
+    "line": "On the Record has a new courthouse look, with its own colours, fonts and start screen.",
+    "title": "v1.6.0.0: 1.6.0.0: the courthouse look, its own colours, fonts and start screen (#183)",
+    "at": "2026-12-09T00:58:11.563Z"
+  },
+  "350Chev@v1.76.167.0": {
+    "line": "Prairie Engine Works has its own colours and a new start screen with shop gear.",
+    "title": "v1.76.167.0 - PEW's own colours, a shop-gear start screen, no em-dashes (#367)",
+    "at": "2026-12-09T00:58:11.563Z"
+  },
+  "Scrapline@v0.1.75.0": {
+    "line": "The crowd and the stands are now filled with visible people.",
+    "title": "v0.1.75.0 - Vis: rendered people in the crowd and on the stands (#142)",
+    "at": "2026-12-09T00:58:11.563Z"
   }
 }
