@@ -577,8 +577,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `kelbo.pages`, Wishmaker from `wishCount`; earned times in
   `kelbo.badges`; `checkBadges` runs on every page, every minute, after a
   play and after a wish, and `toastBadges` shows the "Badge earned" note,
-  above the Play here frame; bottom middle on a phone, bottom right from
-  64rem so it stays off the page's words, and a tap puts it away) and the NYSE market light on the Trading tile.
+  above the Play here frame; on a phone it drops in just under the header
+  (`--toast-top`, measured from where the header ends, since it can wrap
+  to two rows; 9 Dec 2026, it had covered the About page's Backstory),
+  bottom right from 64rem, so it stays off the page's words; a tap puts it
+  away, and so does scrolling more than 40 px) and the NYSE market light on the Trading tile.
   The Trading page head has `[data-fx]` (`setUpFx`): the Bank of Canada
   Valet `FXUSDCAD` daily average (`recent=2`, so it shows the day's move),
   via `cachedFetch` (`FX_KEY`, `FX_MS` 3 h), labelled as a daily average
@@ -1019,12 +1022,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   game page and Play links, each screenshot as a link to the file).
   Linked from the Other page, in `sitemap.xml` and `sw.js` `CORE`.
 - `gallery.html` is the art gallery: plain HTML, no script. Pictures sit
-  in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`; three
+  in `assets/gallery/` (640 wide, 480 for tall ones, plus `@2x`; six
   reuse their game's cover from `assets/covers/`), grouped
   under each listed game (`.gallery`, CSS columns so tall and wide mix
   uncropped); each links to its big copy. Every caption says how the
-  picture was made (captured from the live game, or a render from the
-  game's own Blender scripts). No AI art (taken off on 2026-11-27).
+  picture was made (captured from the live game, a render from the
+  game's own Blender scripts, or for On the Record a frame from the
+  game's own 3D court view, run locally on a throwaway page). No AI art (taken off on 2026-11-27).
   Linked from the Other page and the bottom of `games.html`
   (`.games-more`), in `sitemap.xml` and `sw.js` `CORE`. Hidden games stay out.
 - `whats-new.html` is a `data-projects="news"` list: `setUpNews` in
@@ -1143,8 +1147,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Bump Stop (the rally-raid truck builder, bumpstop.longlight.games, repo
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
-  with status Released (1.0 shipped on 2026-11-26), a How to play card
-  and no tall clip yet. Its card clip (2026-11-30, Kelbo) and cover are
+  with status Released (1.0 shipped on 2026-11-26) and a How to play card.
+  Its tall clip (2026-12-09) is a Test run on the torture loop at 360×720
+  in the live game: the dampers warm lap by lap, the front left tire is
+  cut on lap 8 and the game replays it in slow motion. Recorded with
+  Playwright's fake clock (`page.clock`) stepped 50 ms a frame, 14 s at
+  20 frames a second, CRF 36; the still is frame 60. Its card clip (2026-11-30, Kelbo) and cover are
   the light 4x4 crawling through the torture loop's rock garden on lap 1,
   in photo mode: the game's own Moment slider stepped one frame at a time
   through the clip (7 s at 30 frames a second) while Turn swings gently
