@@ -348,5 +348,15 @@
     "line": "The crowd and the stands are now filled with visible people.",
     "title": "v0.1.75.0 - Vis: rendered people in the crowd and on the stands (#142)",
     "at": "2026-12-09T00:58:11.563Z"
+  },
+  "350Chev@v1.76.168.0": {
+    "line": "Banners and sponsor emblems are no longer AI-made.",
+    "title": "v1.76.168.0 - banners and sponsor emblems no longer AI-made (#368)",
+    "at": "2026-12-09T12:57:40.321Z"
+  },
+  "Scrapline@v0.1.76.1": {
+    "line": "Logos are now drawn in code instead of being made by AI.",
+    "title": "v0.1.76.1 - logos drawn in code, not by AI (#144)",
+    "at": "2026-12-09T12:57:40.321Z"
   }
 }
