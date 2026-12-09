@@ -766,8 +766,10 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
-  // The other games, as plain links
-  const others = games.filter((g) => g !== project);
+  // The other games, as plain links. Only the public ones: Level 2 games
+  // ("supporters": true) stay off this list, like every other public list,
+  // and hidden games never reach here at all.
+  const others = games.filter((g) => g !== project && !g.hidden && g.supporters !== true);
   let moreSection = null;
   if (others.length) {
     const section = el("section", "game__more");
@@ -8874,7 +8876,7 @@ function setUpCrashTest() {
     { id: "four1", w: 58, h: 80, dx: -62, dy: 56, a: -14, cls: "part--digit", html: "4" + crack("M30 8 26 30 34 40 28 62"), rests: ["bumper"] },
     { id: "zero", w: 58, h: 80, dx: -4, dy: 60, a: 7, cls: "part--digit part--dent", html: "<span>0</span>" + crack("M14 50 24 46 22 38 34 34"), rests: ["bumper"] },
     { id: "four2", w: 58, h: 80, dx: 54, dy: 52, a: 19, cls: "part--digit", html: "4", rests: ["bumper"] },
-    { id: "nav", w: 128, h: 24, dx: -14, dy: 108, a: -9, cls: "part--nav", html: "<span>Games</span><span>Trading</span><span>All</span>", rests: ["four1", "zero"] },
+    { id: "nav", w: 128, h: 24, dx: -14, dy: 108, a: -9, cls: "part--nav", html: "<span>Games</span><span>Trading</span><span>Other</span>", rests: ["four1", "zero"] },
     { id: "card", w: 78, h: 64, dx: 78, dy: 104, a: 24, cls: "part--card", html: cover, rests: ["four2"] },
     { id: "target", w: 32, h: 32, dx: -76, dy: 104, a: 0, cls: "part--target", round: true, rests: ["four1"] },
     { id: "hubcap", w: 40, h: 40, dx: -128, dy: 20, a: 0, cls: "part--hubcap", round: true, rests: [] },
