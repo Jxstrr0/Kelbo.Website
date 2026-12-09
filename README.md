@@ -25,7 +25,7 @@ from their releases, then publishes the files as they are (see
 | `work.html` | **Work with Longlight**: the freelance page for games, websites and web apps (games I make, games to play, game packages, websites and software, how it works, questions, and a project form). No prices on the page (Kelbo, 8 Dec 2026): each package says "Contact me". Budget ranges are the `<option>`s in the form. Its share picture is `assets/social-work.jpg`. Linked from the Other page and "Work with me" in every footer |
 | `games.html` | The Games section: every project with `"category": "Game"` |
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
-| `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu or on the home page, but the page still works. It used to be `ai.html`; old links to that address land here |
+| `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
 | `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
 | `now.json` | **The "Now building" strip** on the home page. Edit this to say what you're working on |

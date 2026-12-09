@@ -298,7 +298,7 @@
       const kinds = [who.gifted ? "for good" : "", who.once ? "one-time" : "", who.monthly ? "monthly" : ""].filter(Boolean).join(" and ");
       one("[data-account-supporter]", root).textContent = who.supporter
         ? "You're a Supporter (" + kinds + "). Thank you! It's switched on in every Longlight game where you're signed in."
-        : "You're not a Supporter yet. The games stay free either way.";
+        : "You're not a Supporter yet. The games on the Games page stay free either way.";
       one("[data-account-become]", root).hidden = who.supporter;
       // "Renews on 8 January 2027" or "Ends on ...", for monthly support
       // only (one-time support never ends). The date comes from Stripe.

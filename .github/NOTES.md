@@ -963,7 +963,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   roads checker goes here). `tools.html` was `ai.html` until November 2026:
   `404.html` sends `ai.html` there. Since November 2026 Tools is hidden: it
   is out of the menu, off the home page and not needed for Explorer, but
-  `tools.html` and the tools still work at their addresses.
+  `tools.html` and the tools still work at their addresses. While it has
+  no tools (December 2026) it carries `noindex` and is out of
+  `sitemap.xml`; undo both when the first tool lands.
   The home page's mode tiles (Games, Trading, All) gave way to the studio
   row in the Horizon plan's PR 5 (2026-11-19): "From the studio",
   `.studio-row` with two `.studio-card`s, side by side from 40rem.
