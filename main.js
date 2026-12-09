@@ -7845,12 +7845,27 @@ function toastBadges(fresh) {
   }
   const label = fresh.length === 1 ? "Badge earned" : `${fresh.length} badges earned`;
   toast.replaceChildren(el("strong", null, label), el("span", null, fresh.map((b) => b.name).join(", ")));
+  // On a phone it sits just under the header (style.css), which can
+  // wrap to two rows, so measure where the header ends.
+  const header = document.querySelector(".site-header");
+  const below = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  toast.style.setProperty("--toast-top", `${Math.round(below + 8)}px`);
   toast.classList.remove("is-shown");
   void toast.offsetWidth; // restart the slide-in
   toast.classList.add("is-shown");
   confetti(toast);
+  const hide = () => {
+    toast.classList.remove("is-shown");
+    window.removeEventListener("scroll", onScroll);
+  };
+  // Scrolling means you're reading on, so the note gets out of the way.
+  const startY = window.scrollY;
+  const onScroll = () => { if (Math.abs(window.scrollY - startY) > 40) hide(); };
+  window.removeEventListener("scroll", toastBadges.onScroll || onScroll);
+  toastBadges.onScroll = onScroll;
+  window.addEventListener("scroll", onScroll, { passive: true });
   clearTimeout(toastBadges.timer);
-  toastBadges.timer = setTimeout(() => toast.classList.remove("is-shown"), 4500);
+  toastBadges.timer = setTimeout(hide, 4500);
 }
 
 // A burst of confetti in the palette's colours from the badge note:

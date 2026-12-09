@@ -9219,3 +9219,26 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
     transform: translate(0, 0);
   }
 }
+
+/* On phones (Kelbo, 9 Dec 2026: at the bottom it sat over the About
+   page's Backstory) the note drops down just under the header instead,
+   over the page's title rather than its words. main.js sets --toast-top
+   from where the header ends (it can wrap to two rows), and the note
+   goes away as soon as you scroll. */
+@media (max-width: 63.99rem) {
+  .badge-toast,
+  .badge-toast.is-shown {
+    top: var(--toast-top, 4.5rem);
+    bottom: auto;
+  }
+}
+
+@media (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  .badge-toast {
+    transform: translate(-50%, -1rem);
+  }
+
+  .badge-toast.is-shown {
+    transform: translate(-50%, 0);
+  }
+}
