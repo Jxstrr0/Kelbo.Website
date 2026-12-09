@@ -52,6 +52,14 @@ const GAMES = {
   frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
   hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
 };
+// itch.io plays an uploaded web game from this one address, inside a frame on
+// the game's itch page (9 December 2026, Kelbo: cloud backup in the itch
+// copies too, so a player can move a save between itch and longlight.games).
+// It is shared by every itch game, so another itch game's page could call
+// here as well; that is no worse than a non-browser caller, and the cloud
+// code is still the real key.
+const ITCH_ORIGIN = 'https://html-classic.itch.zone';
+const okOrigin = (game, origin) => origin === game.origin || origin === ITCH_ORIGIN;
 const CODE = /^[2-9A-HJKMNP-Z]{16}$/;
 // The letters a backup code can hold: base64 and base64url, lz-string's URI
 // set, and the dots and colons the games put after their names.
@@ -126,14 +134,14 @@ const reset = () => {
   dbBytes = 0;
 };
 export default {
-  limits: { GAMES, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
+  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/([A-Za-z0-9-]{16,24})$/);
     const game = m && has(GAMES, m[1]) ? GAMES[m[1]] : null;
     const origin = req.headers.get('Origin') || '';
     const cors = {
-      'Access-Control-Allow-Origin': game ? game.origin : 'https://longlight.games',
+      'Access-Control-Allow-Origin': game ? (origin === ITCH_ORIGIN ? ITCH_ORIGIN : game.origin) : 'https://longlight.games',
       'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '86400',
@@ -158,7 +166,7 @@ export default {
     if (req.method !== 'GET' && req.method !== 'PUT') return reply({ error: 'method not allowed' }, 405);
     // A browser page on another site may not use a game's copy. (Anything
     // that isn't a browser can leave Origin out; the code is the real key.)
-    if (origin && origin !== game.origin) return reply({ error: 'wrong site' }, 403);
+    if (origin && !okOrigin(game, origin)) return reply({ error: 'wrong site' }, 403);
     const key = m[2].toUpperCase().replace(/-/g, '');
     if (!CODE.test(key)) return reply({ error: 'bad code' }, 400);
 

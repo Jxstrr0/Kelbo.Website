@@ -1987,6 +1987,13 @@ Longlight game but Late Checkout, which keeps its own older Worker
   `{ savedAt, code }`. `GAMES` in the Worker lists each game's address,
   its backup code's start and a size limit; a request from any other
   address is refused, and so is a copy that doesn't start right.
+- **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
+  `https://html-classic.itch.zone` inside a frame, so that address
+  (`ITCH_ORIGIN`) is accepted for every game as well, and gets it echoed
+  back in CORS. It is shared by all itch games; the cloud code stays the
+  real key. The games' itch copies step their Supporter check aside but
+  keep cloud backup, so a player can move a save between itch and
+  longlight.games.
 - **What is stored** is the game's own backup code, the same text as its
   Back up button. The Worker only checks its shape; each game runs a
   restored copy through its own Restore with every save check. Rows are
