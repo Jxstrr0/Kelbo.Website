@@ -456,6 +456,28 @@ function watchClip(cover, src) {
   clipObserver.observe(cover);
 }
 
+// No clip starts until the page has finished loading and the phone has a
+// quiet moment: a clip on screen at the start (the home page's spotlight)
+// would otherwise download alongside the first pictures and slow them
+// down on a phone. Once that moment comes, every watched cover is looked
+// at again, so one already on screen starts playing then.
+let clipsReady = false;
+function letClipsPlay() {
+  if (clipsReady) return;
+  clipsReady = true;
+  if (!clipObserver) return;
+  document.querySelectorAll("[data-clip]").forEach((cover) => {
+    clipObserver.unobserve(cover);
+    clipObserver.observe(cover);
+  });
+}
+if (clipObserver) {
+  const quietMoment = () =>
+    "requestIdleCallback" in window ? requestIdleCallback(letClipsPlay, { timeout: 2000 }) : setTimeout(letClipsPlay, 300);
+  if (document.readyState === "complete") quietMoment();
+  else window.addEventListener("load", quietMoment, { once: true });
+}
+
 // The Games page's tiles only play their clip when they are big tiles
 // (computer width, the same 64rem as style.css); on a phone they're small
 // thumbnails and stay still. If the window shrinks, any playing clip stops.
@@ -473,6 +495,7 @@ const onTileWidth = () => {
 if (TILE_WIDTH.addEventListener) TILE_WIDTH.addEventListener("change", onTileWidth);
 
 function playClip(cover) {
+  if (!clipsReady) return; // letClipsPlay looks again once the page has loaded
   if ("clipWide" in cover.dataset && !TILE_WIDTH.matches) return;
   let video = cover.querySelector("video");
   if (!video) {
@@ -2090,8 +2113,24 @@ function zoneMidnight(y, m, d) {
 
 // Parts of a moment in Saskatoon time: { y, m, d, h, min, weekday }.
 const partsFormats = {}; // one formatter per time zone, made once (they're slow to make)
+// The sky asks for the same minute over and over while it draws, and
+// reading the parts out is slow on a phone, so each minute's answer is
+// kept (a fresh copy is handed out, so a caller can't change the kept one).
+const partsSeen = new Map();
 function localParts(date, tz) {
   const zone = tz || YXE.tz;
+  const minute = Math.floor(+date / 60000);
+  if (!Number.isFinite(minute)) return readParts(date, zone); // a bad date: let it fail as before
+  const key = zone + "|" + minute;
+  let found = partsSeen.get(key);
+  if (!found) {
+    if (partsSeen.size > 2000) partsSeen.clear();
+    found = readParts(date, zone);
+    partsSeen.set(key, found);
+  }
+  return { ...found };
+}
+function readParts(date, zone) {
   const parts = {};
   partsFormats[zone] = partsFormats[zone] || new Intl.DateTimeFormat("en-CA", {
     timeZone: zone,
