@@ -62,6 +62,21 @@ test("a copy goes up and comes back", async () => {
   assert.equal(g.headers.get("X-Content-Type-Options"), "nosniff");
 });
 
+test("the itch.io copy of a game can back up and restore too", async () => {
+  const ITCH = "https://html-classic.itch.zone";
+  const pre = await call("OPTIONS", `/v1/pew/${CODE}`, { origin: ITCH });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("Access-Control-Allow-Origin"), ITCH);
+  assert.equal((await put(CODE, backup(), { origin: ITCH })).status, 200);
+  const g = await call("GET", `/v1/pew/${CODE}`, { origin: ITCH });
+  assert.equal(g.status, 200);
+  assert.equal(g.headers.get("Access-Control-Allow-Origin"), ITCH);
+  assert.equal((await g.json()).code, backup());
+  // the game's own address still gets its own answer, and other sites still don't get in
+  assert.equal((await call("GET", `/v1/pew/${CODE}`)).headers.get("Access-Control-Allow-Origin"), PEW);
+  assert.equal((await call("GET", `/v1/pew/${CODE}`, { origin: "https://other.itch.zone" })).status, 403);
+});
+
 test("dashes and small letters in the code are fine", async () => {
   await put("k7qf-2mxp-9wcd-ht4r", backup());
   assert.equal((await call("GET", `/v1/pew/${CODE}`)).status, 200);
