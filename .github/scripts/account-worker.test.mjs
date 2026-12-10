@@ -235,6 +235,18 @@ test("sign-in emails are limited per email address, per visitor and per day", as
   assert.ok(net.emails.length - before < 6);
 });
 
+test("strangers using up the day's sign-in emails can't lock out an existing account (red-team round, 9 Dec 2026)", async () => {
+  await signIn("owner@example.com"); // two accounts that already exist (each used one new-address email)
+  await signIn("friend@example.com");
+  env.DAILY_EMAILS = "8"; // 3 kept for existing accounts, 5 for new addresses
+  let sent = 0;
+  for (let i = 0; i < 20; i++) if ((await post("/api/login", { email: `stranger${i}@example.com` }, { ip: `10.1.0.${i}` })).status === 200) sent++;
+  assert.equal(sent, 3, "new addresses get only what is left of their share");
+  for (let i = 0; i < 2; i++) assert.equal((await post("/api/login", { email: "owner@example.com" }, { ip: `192.0.2.${i}` })).status, 200, "the account's own sign-in still goes out");
+  assert.equal((await post("/api/login", { email: "friend@example.com" }, { ip: "192.0.2.5" })).status, 200);
+  assert.equal((await post("/api/login", { email: "friend@example.com" }, { ip: "192.0.2.6" })).status, 429, "and the day's cap still holds");
+});
+
 test("if the email can't be sent, the person is told and the link is thrown away", async () => {
   net.mailDown = true;
   const res = await post("/api/login", { email: "player@example.com" });

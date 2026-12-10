@@ -450,8 +450,15 @@ export default {
         if (!(await allow(env, "login-ip", ip, HOUR, 10))) return refuse("login rate (address)", SAY.slow, 429);
         if (!(await allow(env, "login-email", email, 15 * MINUTE, 3))) return refuse("login rate (email)", SAY.slow, 429);
         // A cap on the whole day, so nobody can use the form to send a flood.
+        // Part of it is kept for people who already have an account (Kelbo
+        // included), so strangers asking for links to new addresses from
+        // many places can't lock them out for the day (red-team round, 9 Dec
+        // 2026). Both lanes together never pass the day's cap.
         const daily = Math.max(1, Math.min(1000, Number(env.DAILY_EMAILS) || 80));
-        if (!(await allow(env, "login-all", "day", DAY, daily))) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
+        const kept = Math.min(daily - 1, Math.max(0, Math.round(Number(env.KEPT_EMAILS) || daily * 0.375)));
+        const known = await env.DB.prepare("SELECT 1 AS k FROM users WHERE email = ?").bind(email).first();
+        const roomy = (known && (await allow(env, "login-known", "day", DAY, kept))) || (await allow(env, "login-new", "day", DAY, daily - kept));
+        if (!roomy) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
         const code = newCode();
         const now = Date.now();
         await env.DB.prepare("INSERT INTO login_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256(code), email, now, now + LINK_LASTS).run();

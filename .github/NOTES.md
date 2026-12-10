@@ -1825,7 +1825,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - **Brakes** (table `throttle`, keys hashed): tips 20 an hour per
   connection; sign-in emails 10 an hour per connection, 3 per 15 minutes
   per address, and `DAILY_EMAILS` in all per day (80, under the free email
-  plan's 100); code checks 30 an hour; checkouts 10 an hour per account.
+  plan's 100), of which `KEPT_EMAILS` (default 3/8, so 30) are kept for
+  addresses that already have an account, so strangers asking for links to
+  new addresses can't lock existing accounts out for the day (red-team
+  round, 9 Dec 2026); code checks 30 an hour; checkouts 10 an hour per account.
   An optional Turnstile check on the sign-in form (`TURNSTILE_SECRET` plus
   the public `TURNSTILE_SITEKEY`).
 - **The Supporter flag.** Only the webhook sets it, never the thank-you
@@ -1988,12 +1991,18 @@ Longlight game but Late Checkout, which keeps its own older Worker
   its backup code's start and a size limit; a request from any other
   address is refused, and so is a copy that doesn't start right.
 - **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
-  `https://html-classic.itch.zone` inside a frame, so that address
-  (`ITCH_ORIGIN`) is accepted for every game as well, and gets it echoed
-  back in CORS. It is shared by all itch games; the cloud code stays the
-  real key. The games' itch copies step their Supporter check aside but
-  keep cloud backup, so a player can move a save between itch and
-  longlight.games.
+  `https://html-classic.itch.zone` inside a frame. It is shared by all itch
+  games, and itch.io isn't on the Public Suffix List, so another itch game
+  can read and write the same storage. Since 10 Dec 2026 the itch copies
+  (PEW, On the Record, Season Ticket, Scrapline: `itch: true` in `GAMES`)
+  keep no cloud code and only restore, so `ITCH_ORIGIN` may `GET`, never
+  `PUT`, and only for those games.
+- **New codes a day**: 100 per game and 400 in all (counted in `usage`),
+  and 3 per address (counted in `usage` as `a:<fingerprint of day and
+  address>`, deleted after two days). Once the shared counts are used up,
+  an address that started none today still gets one, up to 1,500 in all,
+  so strangers can't use up the day and lock out a player's first backup
+  (red-team round, 9 Dec 2026).
 - **What is stored** is the game's own backup code, the same text as its
   Back up button. The Worker only checks its shape; each game runs a
   restored copy through its own Restore with every save check. Rows are
