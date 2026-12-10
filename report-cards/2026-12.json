@@ -1,4 +1,86 @@
 {
+  "2026-12-10": {
+    "date": "2026-12-10",
+    "time": "2026-12-10T22:47:31.504Z",
+    "summary": "The gap call hit (open −1.8% vs about −1.6% called), but MU then spiked to 776.73, reversed and closed at 709.77 (−3.97%), breaking first support while next support at $700–$704.68 held.",
+    "gap": {
+      "call": "Down about 1.6%, inside $700–$754",
+      "result": "MU opened at 725.61, down 1.82% from the 739.08 previous close and inside the called range.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 739.08,
+      "open": 725.61,
+      "high": 776.73,
+      "low": 705,
+      "close": 709.77,
+      "open_pct": -1.82,
+      "close_pct": -3.97
+    },
+    "levels": [
+      {
+        "level": "First support $716.90–$721.55 (this morning's pre-market lows)",
+        "result": "Price fell through the zone in the afternoon and closed at 709.77, about 7 points below its bottom.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next support $700–$704.68 (bottom of the called range and the 20-day average)",
+        "result": "The 705.00 low stopped 0.32 above the zone and the close was back up at 709.77.",
+        "grade": "held"
+      },
+      {
+        "level": "Just past the range $688.56 (Tuesday's high)",
+        "result": "The 705.00 low stayed more than 2% above it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $664.01–$665.15 (Wednesday's low and Tuesday's close)",
+        "result": "Price never came close; the low was 705.00.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $734.96–$739.76 (after-hours print, Wednesday's close and high)",
+        "result": "Price ran about 5% through it to 776.73 but closed well below at 709.77.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $749.88 (session high Robinhood shows)",
+        "result": "Price ran about 3.6% through it to 776.73, then closed far below.",
+        "grade": "held"
+      },
+      {
+        "level": "Just past the range $761.10 (the Dec 3 close)",
+        "result": "The 776.73 high poked about 2% above it and above the 774.80 Dec 3 high, but the close was far below.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology Inc (MU: NASDAQ) Stock Price & News - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ?hl=en"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price Quote & News - Moomoo",
+        "url": "https://www.moomoo.com/stock/MU-US?chain_id=Name1K9-3FXPhg.1l2c1g0&global_content=%7B%22promote_id%22%3A13764%2C%22sub_promote_id%22%3A57%2C%22f%22%3A%22www.moomoo.com%2Fstock%2FXONE-CA%22%7D"
+      },
+      {
+        "title": "Stock Market Today, Dec. 10: Why Micron Stock Fell 4% Today Despite a Massive $35 Billion Buyback",
+        "url": "https://www.fool.com/coverage/stock-market-today/2026/12/10/stock-market-today-dec-10-why-micron-stock-fell-4-today-despite-a-massive-usd35-billion-buyback/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, News & Analysis $MU",
+        "url": "https://www.marketbeat.com/stocks/NASDAQ/MU/"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Price Down 4% Following Analyst Downgrade - Watch List News",
+        "url": "https://www.watchlistnews.com/micron-technology-nasdaqmu-stock-price-down-4-following-analyst-downgrade/11339177.html"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      }
+    ]
+  },
   "2026-12-09": {
     "date": "2026-12-09",
     "time": "2026-12-09T22:47:40.994Z",
