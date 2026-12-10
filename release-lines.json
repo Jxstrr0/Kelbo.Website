@@ -358,5 +358,20 @@
     "line": "Logos are now drawn in code instead of being made by AI.",
     "title": "v0.1.76.1 - logos drawn in code, not by AI (#144)",
     "at": "2026-12-09T12:57:40.321Z"
+  },
+  "On-The-Record@v1.7.0.1": {
+    "line": "Small behind-the-scenes change to the itch.io copy of the game.",
+    "title": "v1.7.0.1: 1.7.0.1: itch copy keeps no cloud code (#186)",
+    "at": "2026-12-10T01:07:13.572Z"
+  },
+  "350Chev@v1.76.170.1": {
+    "line": "Small behind-the-scenes change to the itch.io copy of the game.",
+    "title": "v1.76.170.1 - itch copy keeps no cloud code (#371)",
+    "at": "2026-12-10T01:07:13.573Z"
+  },
+  "Scrapline@v0.1.76.3": {
+    "line": "Small behind-the-scenes change to the itch.io copy of the game.",
+    "title": "v0.1.76.3 - itch copy keeps no cloud code (#146)",
+    "at": "2026-12-10T01:07:13.573Z"
   }
 }
