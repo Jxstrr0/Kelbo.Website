@@ -29,7 +29,10 @@
 //   - one address gets a fair number of reads and writes every ten minutes;
 //   - only so many brand-new codes a day, per game and in all, so nobody can
 //     fill the database (a code that already has a copy is never turned away
-//     for this);
+//     for this), and only a few from any one address; once the shared counts
+//     are used up, an address that has made none today still gets one, up to
+//     a higher ceiling, so strangers can't lock real players out for the day
+//     (red-team round, 9 December 2026);
 //   - once the database passes SOFT_BYTES no new codes and no `prev` copies
 //     are taken, and past HARD_BYTES no writes at all (the free plan stops a
 //     database at 500 MB);
@@ -41,10 +44,10 @@
 
 const KB = 1024;
 const GAMES = {
-  pew: { origin: 'https://pew.longlight.games', prefix: 'PEW1:', maxBytes: 512 * KB },
-  ontherecord: { origin: 'https://ontherecord.longlight.games', prefix: 'OTR1:', maxBytes: 256 * KB },
-  seasonticket: { origin: 'https://seasonticket.longlight.games', prefix: 'ST1:', maxBytes: 1024 * KB },
-  scrapline: { origin: 'https://scrapline.longlight.games', prefix: 'SCR1:', maxBytes: 256 * KB },
+  pew: { origin: 'https://pew.longlight.games', prefix: 'PEW1:', maxBytes: 512 * KB, itch: true },
+  ontherecord: { origin: 'https://ontherecord.longlight.games', prefix: 'OTR1:', maxBytes: 256 * KB, itch: true },
+  seasonticket: { origin: 'https://seasonticket.longlight.games', prefix: 'ST1:', maxBytes: 1024 * KB, itch: true },
+  scrapline: { origin: 'https://scrapline.longlight.games', prefix: 'SCR1:', maxBytes: 256 * KB, itch: true },
   bumpstop: { origin: 'https://bumpstop.longlight.games', prefix: 'BMP1:', maxBytes: 512 * KB },
   funded: { origin: 'https://funded.longlight.games', prefix: 'FND1:', maxBytes: 64 * KB },
   lombard: { origin: 'https://lombard.longlight.games', prefix: 'LMB1.', maxBytes: 256 * KB },
@@ -56,16 +59,24 @@ const GAMES = {
 // the game's itch page (9 December 2026, Kelbo: cloud backup in the itch
 // copies too, so a player can move a save between itch and longlight.games).
 // It is shared by every itch game, so another itch game's page could call
-// here as well; that is no worse than a non-browser caller, and the cloud
-// code is still the real key.
+// here as well. Since 10 December 2026 the itch copies only restore (they
+// keep no cloud code: another itch game could read it), so that address may
+// read, never write, and only for the games that have an itch copy
+// (`itch: true`).
 const ITCH_ORIGIN = 'https://html-classic.itch.zone';
-const okOrigin = (game, origin) => origin === game.origin || origin === ITCH_ORIGIN;
+const okOrigin = (game, origin, method) =>
+  origin === game.origin || (origin === ITCH_ORIGIN && game.itch === true && method !== 'PUT');
 const CODE = /^[2-9A-HJKMNP-Z]{16}$/;
 // The letters a backup code can hold: base64 and base64url, lz-string's URI
 // set, and the dots and colons the games put after their names.
 const BACKUP_CHARS = /^[A-Za-z0-9+/=_.:$-]+$/;
 const NEW_CODES_PER_GAME_PER_DAY = 100;
 const NEW_CODES_PER_DAY = 400;
+// New codes one address may start in a day (counted in the usage table as
+// "a:<fingerprint of the day and the address>", kept two days), and the
+// day's ceiling for the first-timer lane past the shared counts.
+const NEW_CODES_PER_ADDRESS_PER_DAY = 3;
+const NEW_CODES_CEILING_PER_DAY = 1500;
 const SOFT_BYTES = 350 * 1000 * 1000;
 const HARD_BYTES = 450 * 1000 * 1000;
 const KEEP_IDLE_DAYS = 365;
@@ -134,15 +145,15 @@ const reset = () => {
   dbBytes = 0;
 };
 export default {
-  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
+  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, NEW_CODES_PER_ADDRESS_PER_DAY, NEW_CODES_CEILING_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/([A-Za-z0-9-]{16,24})$/);
     const game = m && has(GAMES, m[1]) ? GAMES[m[1]] : null;
     const origin = req.headers.get('Origin') || '';
     const cors = {
-      'Access-Control-Allow-Origin': game ? (origin === ITCH_ORIGIN ? ITCH_ORIGIN : game.origin) : 'https://longlight.games',
-      'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+      'Access-Control-Allow-Origin': game ? (origin === ITCH_ORIGIN && game.itch === true ? ITCH_ORIGIN : game.origin) : 'https://longlight.games',
+      'Access-Control-Allow-Methods': origin === ITCH_ORIGIN ? 'GET, OPTIONS' : 'GET, PUT, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       'Access-Control-Max-Age': '86400',
       Vary: 'Origin',
@@ -166,7 +177,7 @@ export default {
     if (req.method !== 'GET' && req.method !== 'PUT') return reply({ error: 'method not allowed' }, 405);
     // A browser page on another site may not use a game's copy. (Anything
     // that isn't a browser can leave Origin out; the code is the real key.)
-    if (origin && !okOrigin(game, origin)) return reply({ error: 'wrong site' }, 403);
+    if (origin && !okOrigin(game, origin, req.method)) return reply({ error: 'wrong site' }, 403);
     const key = m[2].toUpperCase().replace(/-/g, '');
     if (!CODE.test(key)) return reply({ error: 'bad code' }, 400);
 
@@ -213,17 +224,25 @@ export default {
       if (!had) {
         // A brand-new code: only so many a day, per game and in all.
         if (dbBytes > SOFT_BYTES) return reply({ error: 'cloud backup is full' }, 503, { 'Retry-After': '86400' });
+        // The address is kept only as a fingerprint with the day in it, for two days.
+        const addr = 'a:' + (await sha256(`${day}|${ip}`)).slice(0, 32);
         const used = await env.DB.prepare(
-          'SELECT COALESCE(SUM(new_saves), 0) AS total, COALESCE(SUM(CASE WHEN game = ?2 THEN new_saves END), 0) AS mine FROM usage WHERE day = ?1',
-        ).bind(day, m[1]).first();
+          "SELECT COALESCE(SUM(CASE WHEN game NOT LIKE 'a:%' THEN new_saves END), 0) AS total, COALESCE(SUM(CASE WHEN game = ?2 THEN new_saves END), 0) AS mine, COALESCE(SUM(CASE WHEN game = ?3 THEN new_saves END), 0) AS me FROM usage WHERE day = ?1",
+        ).bind(day, m[1], addr).first();
+        const busy = () => reply({ error: 'busy, try again tomorrow' }, 429, { 'Retry-After': '3600' });
+        if (used && used.me >= NEW_CODES_PER_ADDRESS_PER_DAY) return busy();
         if (used && (used.mine >= NEW_CODES_PER_GAME_PER_DAY || used.total >= NEW_CODES_PER_DAY)) {
-          return reply({ error: 'busy, try again tomorrow' }, 429, { 'Retry-After': '3600' });
+          // The shared counts are used up: an address that has started no code
+          // today still gets its one, up to the day's ceiling.
+          if (used.me > 0 || used.total >= NEW_CODES_CEILING_PER_DAY) return busy();
         }
         writes.push(
           env.DB.prepare('INSERT INTO saves (game, id, day, saved_at, received_at, hash, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
             .bind(m[1], id, day, at, now, hash, stored),
           env.DB.prepare('INSERT INTO usage (day, game, new_saves) VALUES (?1, ?2, 1) ON CONFLICT (day, game) DO UPDATE SET new_saves = new_saves + 1')
             .bind(day, m[1]),
+          env.DB.prepare('INSERT INTO usage (day, game, new_saves) VALUES (?1, ?2, 1) ON CONFLICT (day, game) DO UPDATE SET new_saves = new_saves + 1')
+            .bind(day, addr),
         );
       } else if (had.day < day && dbBytes <= SOFT_BYTES) {
         // The first copy of a new day: yesterday's (or older) becomes prev.
@@ -247,6 +266,7 @@ export default {
         const tidy = env.DB.batch([
           env.DB.prepare('DELETE FROM saves WHERE received_at < ?1').bind(idle),
           env.DB.prepare('DELETE FROM usage WHERE day < ?1').bind(cutoff),
+          env.DB.prepare("DELETE FROM usage WHERE game LIKE 'a:%' AND day < ?1").bind(new Date(now - 864e5).toISOString().slice(0, 10)),
         ]).then(noteSize).catch(() => {});
         if (ctx && ctx.waitUntil) ctx.waitUntil(tidy);
       }
