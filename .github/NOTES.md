@@ -2007,8 +2007,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 
 Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
 game). One Worker keeps a copy of a player's backup code for every
-Longlight game but Late Checkout, which keeps its own older Worker
-(`late-checkout-saves`). Cloud saves stay free (Kelbo, 8 Dec).
+Longlight game. Late Checkout joined on 11 Dec 2026 (Kelbo); its older
+Worker (`late-checkout-saves`, D1 `late-checkout-saves`) stays up as a
+read-only fallback in the game while players move over, and turning it
+off is a separate yes from Kelbo. Cloud saves stay free (Kelbo, 8 Dec).
 
 - **The Worker**: `.github/worker/saves.js` is the reference copy; the
   live one is `longlight-saves` at `https://saves.longlight.games`, with

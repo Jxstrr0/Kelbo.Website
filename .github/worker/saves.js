@@ -1,6 +1,8 @@
 // Longlight cloud saves: one Cloudflare Worker with one D1 database (binding
 // DB, tables in saves-schema.sql) that keeps a copy of a player's save for
-// every Longlight game but Late Checkout (which has its own, older Worker).
+// every Longlight game. Late Checkout joined on 11 December 2026 (Kelbo); its
+// older Worker (late-checkout-saves) stays up as a read-only fallback in the
+// game while players move over.
 // Live at https://saves.longlight.games/. Adapted from Late-Checkout
 // cloud/worker.js (8 December 2026).
 //
@@ -54,6 +56,7 @@ const GAMES = {
   burnrate: { origin: 'https://burnrate.longlight.games', prefix: 'BRN1:', maxBytes: 256 * KB },
   frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
   hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
+  latecheckout: { origin: 'https://latecheckout.longlight.games', prefix: 'LC2:', maxBytes: 64 * KB },
 };
 // itch.io plays an uploaded web game from this one address, inside a frame on
 // the game's itch page (9 December 2026, Kelbo: cloud backup in the itch
