@@ -373,5 +373,30 @@
     "line": "Small behind-the-scenes change to the itch.io copy of the game.",
     "title": "v0.1.76.3 - itch copy keeps no cloud code (#146)",
     "at": "2026-12-10T01:07:13.573Z"
+  },
+  "On-The-Record@v1.7.0.3": {
+    "line": "The itch.io version of the game no longer shows a Passport button.",
+    "title": "v1.7.0.3: Passport: no button on the itch copy (1.7.0.3) (#188)",
+    "at": "2026-12-11T01:06:18.471Z"
+  },
+  "350Chev@v1.76.170.3": {
+    "line": "The itch.io version of the game no longer shows a Passport button.",
+    "title": "v1.76.170.3 - no Passport button on the itch copy (#373)",
+    "at": "2026-12-11T01:06:18.472Z"
+  },
+  "BumpStop@v1.47.0.1": {
+    "line": "A damaged cloud save key can no longer stop the game from running.",
+    "title": "v1.47.0.1 - A bent cloud key can no longer stop the game",
+    "at": "2026-12-11T01:06:18.472Z"
+  },
+  "Scrapline@v0.1.76.4": {
+    "line": "Slot rows now show real numbers, and the itch.io version drops the Passport button.",
+    "title": "v0.1.76.4 - real numbers on slot rows, no Passport button on itch (#147)",
+    "at": "2026-12-11T01:06:18.472Z"
+  },
+  "Funded@v0.13.0.1": {
+    "line": "Your career record and your current run now keep only real numbers.",
+    "title": "v0.13.0.1 - 0.13.0.1: the career record and the run keep only real numbers",
+    "at": "2026-12-11T01:06:18.472Z"
   }
 }
