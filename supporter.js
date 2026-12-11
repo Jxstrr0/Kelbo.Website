@@ -207,10 +207,26 @@
 
     // Arriving from the emailed link: the one-time code is after the #.
     // Take it out of the address bar straight away, then swap it for a sign-in.
-    const code = (location.hash.match(/^#t=([A-Za-z0-9_-]{43})$/) || [])[1];
+    let code = (location.hash.match(/^#t=([A-Za-z0-9_-]{43})$/) || [])[1];
     let linkFailed = null;
+    let turnedDown = false;
     if (code) {
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      // A link signs in whoever opens it, so a stranger could ask for a link
+      // to their own address and send it to someone else, who would then be
+      // signed in to the stranger's account without noticing (red-team
+      // round, 11 Dec 2026). If this browser didn't ask for a link in the
+      // last 20 minutes, ask before using it. One tap; same browser, no ask.
+      if (!askedHere()) {
+        show("confirm");
+        const yes = await new Promise((resolve) => {
+          one("[data-account-confirm-yes]", root).addEventListener("click", () => resolve(true), { once: true });
+          one("[data-account-confirm-no]", root).addEventListener("click", () => resolve(false), { once: true });
+        });
+        if (!yes) { code = null; turnedDown = true; }
+      }
+    }
+    if (code) {
       show("working");
       try { await ask("/api/login/verify", { token: code }); }
       catch (err) { console.error("Sign-in link didn't work:", err); linkFailed = err; }
@@ -229,6 +245,7 @@
     // there is nothing to complain about. Only show the problem when it
     // actually left them signed out.
     if (linkFailed && !me.signedIn) say(status, sorry(linkFailed), "error");
+    if (turnedDown) say(status, "That link wasn't used, so nothing changed. To sign in, ask for a link of your own below.");
     if (me.signedIn) showSignedIn(me); else { if (me.ok) forgetSupporter(); showSignIn(); }
 
     function showSignIn() {
@@ -259,6 +276,7 @@
         say(formStatus, "Sending…");
         try {
           const sent = await ask("/api/login", { email, check });
+          rememberAsking();
           form.reset();
           say(formStatus, sent.message || "Check your email for the sign-in link.", "done");
         } catch (err) {
@@ -270,6 +288,17 @@
           if (widget !== null && window.turnstile) window.turnstile.reset(widget);
         }
       });
+    }
+
+    // "This browser asked for a sign-in link": only a time, kept on this
+    // phone for 20 minutes and used once. Nothing about who asked.
+    function rememberAsking() { try { localStorage.setItem("kelbo.linkAsked", String(Date.now())); } catch (e) {} }
+    function askedHere() {
+      try {
+        const at = Number(localStorage.getItem("kelbo.linkAsked"));
+        localStorage.removeItem("kelbo.linkAsked");
+        return at > 0 && Date.now() - at < 20 * 60000 && at <= Date.now();
+      } catch (e) { return false; }
     }
 
     // The small "thanks" mark in every page's footer (setUpSupporterMark

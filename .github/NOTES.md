@@ -1927,6 +1927,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   slowly fades through clay, purple and lilac (`supporter-crown` in
   `style.css`) and stays clay for reduced motion. Only that visitor's own
   phone ever shows it.
+- **A link asks first in a new browser** (red-team round, 11 Dec 2026;
+  Kelbo picked it). A sign-in link signs in whoever opens it, so a
+  stranger could ask for a link to their own address and send it to
+  someone, who would then be in the stranger's account. `supporter.js`
+  now uses the code at once only if this browser asked for a link in the
+  last 20 minutes (`kelbo.linkAsked` in localStorage: a time, used once,
+  nothing about who). Otherwise `account.html` shows "Sign in on this
+  device?" (`data-account-view="confirm"`) and waits for a tap. Site
+  only: the Worker is unchanged.
 - **Gifted Supporters** (Kelbo, 8 Dec 2026). The users table's `gifted`
   column (1 = Supporter for good) is set by hand in the D1 console, never
   by the site or Stripe: no webhook reads or writes it, so a refund, a
