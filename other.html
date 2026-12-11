@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Other · Longlight Interactive</title>
   <meta name="description" content="Everything on Longlight Interactive that isn't a game or a trade: studio news, the person behind it, the press kit, the gallery, the Passport, and a way to support the studio.">
@@ -58,6 +58,7 @@
     } catch (e) {}
   </script>
   <script src="main.js" defer></script>
+  <script src="analytics.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -183,7 +184,7 @@
       </ul>
 
       <h2 id="other-studio-heading" class="other-group">The studio</h2>
-      <ul class="other-list" aria-labelledby="other-studio-heading">
+      <ul class="other-list other-list--two" aria-labelledby="other-studio-heading">
         <li><a class="other-link" href="about.html">
           <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>
           <span class="other-link__name">About Kelbo</span>
@@ -198,6 +199,11 @@
           <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h5v5H7zM15 8.5h2M15 12.5h2M7 16.5h10"/></svg></span>
           <span class="other-link__name">Press kit</span>
           <span class="other-link__line">Logos, covers, screenshots and facts for articles, videos and streams.</span>
+        </a></li>
+        <li><a class="other-link" href="privacy.html">
+          <span class="other-link__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l7 3v5.5c0 4.3-3 7.9-7 9.5-4-1.6-7-5.2-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+          <span class="other-link__name">Privacy</span>
+          <span class="other-link__line">What the site and games collect, where it goes, and the switch to turn it off.</span>
         </a></li>
       </ul>
 
@@ -263,7 +269,7 @@
         </svg>
       </a>
       <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
-        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a></p>
+        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

@@ -21,6 +21,7 @@
 import { readFileSync, existsSync, readdirSync, statSync, appendFileSync } from "node:fs";
 import { join, dirname, relative, extname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { inlineScriptHashes, scriptSrc } from "./csp-hashes.mjs";
 import { privacyShapes, MINE, MONEY, TRADING_FILES } from "./privacy-shapes.mjs";
 
@@ -581,7 +582,28 @@ const isText = (f) => {
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
 // The patterns live in privacy-shapes.mjs, shared with the robots.
 const PRIVACY = privacyShapes(BEACON);
-for (const f of allFiles.filter(isText)) {
+// Outside libraries kept exactly as published (assets/vendor/): PostHog's
+// analytics library, its screen recorder and its licence (analytics.js,
+// Kelbo 11 Dec 2026). Minified code is full of long numbers and the licence
+// names its authors, so the privacy scan skips these files, but only while
+// each one matches the fingerprint pinned here. Any other file in
+// assets/vendor/, or a pinned one that changed, is an error: a new or
+// updated library gets its fingerprint added here on purpose (sha256 of
+// the file, the same as "sha256sum" prints).
+const VENDOR = {
+  "assets/vendor/posthog-1.458.8.js": "d6c36f0e9bab4d5de2d4f1d6b3ae440bd74088b17fcdd1656ec5d6c1dbd9b3f6",
+  "assets/vendor/posthog-recorder-1.458.8.js": "55fe67bf8dc36b5d67def3fa797da53f57229d171a1e32057483c0e4f5633ccf",
+  "assets/vendor/POSTHOG-LICENSE.txt": "d3fb92ac01f0bef4078f89aac9f20f76da3383ad45becf6204abdf5495f43f8f",
+};
+const vendored = new Set();
+for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {
+  const want = VENDOR[rel(f)];
+  const got = createHash("sha256").update(readFileSync(f)).digest("hex");
+  if (!want) error(rel(f), "This file in assets/vendor/ isn't on the VENDOR list in check-site.mjs. Outside libraries are pinned by fingerprint there, on purpose.");
+  else if (got !== want) error(rel(f), `This library changed (its fingerprint is ${got}). If you updated it on purpose, put the new fingerprint in VENDOR in check-site.mjs.`);
+  else vendored.add(f);
+}
+for (const f of allFiles.filter((f) => isText(f) && !vendored.has(f))) {
   const text = readFileSync(f, "utf8");
   // The check's own tools hold the patterns and made-up examples; they are scanned for real keys and addresses only.
   const checks = TRADING_FILES.includes(rel(f)) ? [...PRIVACY, ...MONEY, ...MINE] : inGithub(f) ? PRIVACY : [...PRIVACY, ...MINE];

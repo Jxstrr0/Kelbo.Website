@@ -118,10 +118,11 @@ alt text, file names, screenshots, logs):
   never copy from them into the repo, a page, a PR, a commit message or a
   log. Don't list on the site which accounts or tools Claude can reach.
 - Keys, tokens, passwords, recovery codes, Cloudflare account or zone IDs,
-  DNS records, device names, Wi-Fi names. (The two exceptions, both public by
+  DNS records, device names, Wi-Fi names. (The three exceptions, all public by
   design: the Web Analytics token at the foot of each page, which only
-  sends visit counts, and the Turnstile site key in the contact page's
-  form; its secret lives only in Cloudflare.)
+  sends visit counts, the Turnstile site key in the contact page's
+  form; its secret lives only in Cloudflare, and the PostHog project
+  token in `analytics.js`, which can only send events.)
 
 **Robots and logs.** The scripts may print counts, grades, costs and text
 that is already going on the site, nothing else: never a prompt that holds
@@ -286,6 +287,15 @@ that part, and update it when how something works changes. The short map:
   after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
   `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
   own addresses. Notes: "Supporter and accounts".
+- **Play analytics:** `analytics.js` (PostHog, Kelbo, 11 Dec 2026) on every
+  page, after `main.js`. Cookieless counts by default; screen recordings
+  and a stored id only after Allow on the consent bar, where Allow and No
+  thanks are the same size. The SDK is self-hosted in `assets/vendor/`,
+  pinned by fingerprint in `check-site.mjs` (`VENDOR`); the one outside
+  address is `https://us.i.posthog.com` in `connect-src`. Never send a
+  name, email, account id, save code or typed text, and keep
+  `privacy.html` true to what is sent. Analytics numbers never go in the
+  repo. Notes: "Play analytics".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),
