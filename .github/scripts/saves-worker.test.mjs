@@ -135,7 +135,7 @@ test("bad codes and unknown games are refused", async () => {
   for (const c of ["K7QF2MXP9WCDHT4", "K7QF2MXP9WCDHT40", "K7QF2MXP9WCDHT4I", "K7QF2MXP9WCDHT4R0"]) {
     assert.ok([400, 404].includes((await call("GET", `/v1/pew/${c}`)).status), c);
   }
-  assert.equal((await call("GET", `/v1/latecheckout/${CODE}`)).status, 404);
+  assert.equal((await call("GET", `/v1/nosuchgame/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v1/__proto__/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v1/constructor/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v2/pew/${CODE}`)).status, 404);
@@ -278,4 +278,19 @@ test("every game in the table has an HTTPS longlight.games origin and a prefix",
     assert.match(g.origin, /^https:\/\/[a-z]+\.longlight\.games$/, id);
     assert.ok(g.prefix.length >= 2 && g.maxBytes > 0 && g.maxBytes < 1.9e6, id);
   }
+});
+
+test("Late Checkout's LC2: backup goes up from its own address and comes back (11 Dec 2026)", async () => {
+  const LC = "https://latecheckout.longlight.games";
+  const code = "LC2:z" + "Ab9_-".repeat(4) + ".abc1234";
+  const key = "KCKT2345MCKT2345";
+  const up = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code }, origin: LC, ip: "203.0.113.77" });
+  assert.equal(up.status, 200);
+  const down = await call("GET", `/v1/latecheckout/${key}`, { origin: LC, ip: "203.0.113.77" });
+  assert.equal(down.status, 200);
+  assert.equal((await down.json()).code, code);
+  const old = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code: "LC1:" + code.slice(4) }, origin: LC, ip: "203.0.113.77" });
+  assert.equal(old.status, 400);
+  const elsewhere = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code }, ip: "203.0.113.77" });
+  assert.notEqual(elsewhere.status, 200);
 });
