@@ -577,6 +577,62 @@ async function refilter(listEl, projects, emptyMessage, isStillCurrent) {
   });
 }
 
+/* ---- Supporter games stay behind the Supporter tier (Kelbo, 11 Dec 2026) --
+   A Level 2 game ("supporters": true in projects.json) keeps its own game
+   page and its Passport page, but neither shows a way to play it until the
+   account Worker (account.longlight.games, the one place that knows) says
+   this visitor is a Longlight Supporter. Anyone else sees supporterLock:
+   "Become a Supporter" and "Sign in".
+   Honest limit: this hides the ways in on longlight.games. The game's own
+   address is still a public GitHub Pages site (and its code is public on
+   GitHub), so someone who already knows the address can open it.
+   ------------------------------------------------------------------------ */
+let supporterAnswer = null;
+// true only when the Worker says "supporter"; false when it says no, when
+// it can't be reached, or offline. One ask per page view.
+function askSupporter() {
+  if (!supporterAnswer) {
+    supporterAnswer = fetch("https://account.longlight.games/api/me", { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((me) => Boolean(me && me.ok === true && me.supporter === true))
+      .catch(() => false);
+  }
+  return supporterAnswer;
+}
+
+// The lock shown in place of Play: what it is, and the two ways in.
+function supporterLock(tag, title) {
+  const box = el(tag || "div", "supporter-lock");
+  box.append(
+    el("span", "supporter-lock__line", "A Supporter game. Longlight Supporters play " + title + " on the Workbench.")
+  );
+  const ways = el("span", "supporter-lock__ways");
+  const join = el("a", "button button--send", "Become a Supporter");
+  join.href = "support.html#supporter";
+  const sign = el("a", "button button--ghost", "Sign in");
+  sign.href = "account.html";
+  sign.setAttribute("aria-label", "Already a Supporter? Sign in");
+  ways.append(join, sign);
+  box.append(ways);
+  return box;
+}
+
+// The Play it / Play here pair on a game page.
+function addPlayButtons(links, project, title) {
+  const play = el("a", "button button--play", "Play it");
+  play.href = project.link;
+  play.setAttribute("aria-label", "Play it: " + title);
+  play.dataset.title = title;
+  play.dataset.image = project.image || "";
+  links.append(play);
+  // "Play here" opens the game inside this page (see openPlayer).
+  const here = el("button", "button button--ghost button--here", "Play here");
+  here.type = "button";
+  here.setAttribute("aria-label", "Play here: " + title + ", on this page");
+  here.addEventListener("click", () => openPlayer(project, here));
+  links.append(here);
+}
+
 // A game's own page (game.html?g=burn-rate): the cover, the story, every
 // screenshot open in a strip, the buttons, and links to the other games.
 // Everything comes from projects.json. Optional "story" in a project is a
@@ -663,19 +719,18 @@ function setUpGame(box, projects) {
   info.append(field);
 
   const links = el("p", "project__links");
-  if (project.link) {
-    const play = el("a", "button button--play", "Play it");
-    play.href = project.link;
-    play.setAttribute("aria-label", "Play it: " + title);
-    play.dataset.title = title;
-    play.dataset.image = project.image || "";
-    links.append(play);
-    // "Play here" opens the game inside this page (see openPlayer).
-    const here = el("button", "button button--ghost button--here", "Play here");
-    here.type = "button";
-    here.setAttribute("aria-label", "Play here: " + title + ", on this page");
-    here.addEventListener("click", () => openPlayer(project, here));
-    links.append(here);
+  // A Level 2 game ("supporters": true) shows a lock instead of Play until
+  // the account Worker says this visitor is a Supporter (supporterLock).
+  if (project.link && project.supporters === true) {
+    const lock = supporterLock("p", title);
+    info.append(lock);
+    askSupporter().then((yes) => {
+      if (!yes) return;
+      addPlayButtons(links, project, title);
+      lock.replaceWith(links);
+    });
+  } else if (project.link) {
+    addPlayButtons(links, project, title);
   }
   if (links.children.length) info.append(links);
   top.append(info);

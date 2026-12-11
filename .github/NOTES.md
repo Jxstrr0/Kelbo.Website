@@ -41,7 +41,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   hidden one everywhere public (the Games page, the home page, What's new,
   the feed, the Now strip, the Release Writer, the Devlog Writer, the
   gallery and the press fact sheet) but keeps its game page and its
-  Passport stamp, and shows on the Workbench. A game can't be both. A hidden game's gallery group is hidden in the browser by
+  Passport stamp (both with Play locked to Supporters, `askSupporter`), and
+  shows on the Workbench. A game can't be both. A hidden game's gallery group is hidden in the browser by
   `setUpGalleryHidden` (`main.js`), so the HTML keeps every group. The art gallery (`gallery.html`) and the
   Passport's `passport/registry.json` list their games in the same order.
   `.github/scripts/reorder-games.mjs "Title" "Title" ...` (every game,
@@ -1944,10 +1945,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
   (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
   locked card with Become a Supporter and Sign in.
-- Only the list is locked. Each Level 2 game's own address and game page
-  still open for anyone with the link, its code is
-  public on GitHub, and `projects.json` is public. A real lock would need a
-  gate in front of each game's address; Kelbo hasn't asked for one.
+- Play links are locked too (Kelbo, 11 Dec 2026, after a play-check found
+  Level 2 games opening free from the Passport): a Level 2 game's game page
+  (`setUpGame`) and its Passport page (`passport/passport.js`, `pp-lock`)
+  show "Become a Supporter" and "Sign in" in place of Play. Both ask
+  `askSupporter()` (`main.js`, one `GET /api/me` per page view, false when
+  the Worker can't be reached) and only then put Play back.
+- What stays open: each Level 2 game's own address (GitHub Pages) still
+  opens for anyone who already has it, its code is public on GitHub, and
+  `projects.json` is public. A real lock would need a gate in front of each
+  game's address (a Cloudflare Worker on its subdomain, plus moving the
+  build off a public repo); see the 11 Dec thread for the options.
 - Linked from a quiet line at the foot of `games.html`, a card on
   `other.html` (The studio), and the Supporter section of `support.html`.
 ## Sky feed (the sky Worker)
