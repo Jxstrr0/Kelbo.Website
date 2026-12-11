@@ -7867,7 +7867,7 @@ function badgeChecks() {
     "insider": pages.includes("devlog.html"),
     "parade": !!readJSON(PARADE_KEY),
     "trainspotter": !!spotted.train,
-    "aurora": real && auroraStrength(t) > 0,
+    "aurora": real && auroraStrength(now) > 0, // takes the Date, not the number: with the number it threw on every storm night
     "stock-car": !!spotted.car,
     "lightkeeper": !!readJSON(LOGO_KEY),
     "home-base": !!spotted.home,
@@ -9309,7 +9309,10 @@ async function init() {
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.
   writeJSON(GAME_COUNT_KEY, projects.filter(isGame).length);
-  checkBadges();
+  // A badge check that goes wrong must never take the game lists down with
+  // it (on 11 Dec 2026 a slip in the Aurora check emptied the home page
+  // whenever the Kp index was 4 or more, or a link carried ?kp=).
+  try { checkBadges(); } catch (err) { console.error("Badges not checked:", err); }
   lists.forEach((listEl) => {
     if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);

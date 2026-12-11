@@ -2071,7 +2071,10 @@ first, then the games one at a time.
 - **Recordings**: every input is masked (`maskAllInputs`, and the project
   setting says the same), `[data-ph-mask]` hides any other text, canvas is
   not recorded, and `account.html`, `support.html`, `thanks.html`,
-  `contact.html` and `work.html` are never recorded (`NO_REPLAY`). The
+  `contact.html` and `work.html` are never recorded (`NO_REPLAY`, which
+  also matches the same pages without `.html`, as GitHub Pages serves
+  them; the signed-in email carries `data-ph-mask` as a second guard, and
+  `beforeSend` cuts the page address inside a recording too). The
   recorder is a second self-hosted file, fetched only after Allow.
 - **What is sent**: `$pageview` and `$pageleave`, plus `game_opened {game,
   from}` (a tap on a link to a game's address), `support_tapped {from}`
