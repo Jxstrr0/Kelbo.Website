@@ -224,7 +224,10 @@ that part, and update it when how something works changes. The short map:
   real traffic). Kelbo's lineup of that evening: everyone = On the
   Record, Prairie Engine Works, Season Ticket, Lombard, Bump Stop,
   Scrapline, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab; hidden = none. Each game's card on
+  Frontier Lab; hidden = none. That evening's order also put On the
+  Record back first, so it's the home spotlight (first `featured` game)
+  and Prairie Engine Works is second; `projects.json` is the order to go
+  by. Each game's card on
   the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
@@ -232,8 +235,8 @@ that part, and update it when how something works changes. The short map:
   2026-12-05) went on the site the same day (Kelbo), last of the listed
   games, so the site listed nine games. On 2026-12-08 Kelbo hid Burn Rate
   (its repo and live game stay up, with `noindex` back in its page) and
-  put Prairie Engine Works first, so PEW is the home spotlight and the site
-  lists eight games. A hidden game's gallery group drops out by itself
+  put Prairie Engine Works first, so PEW was the home spotlight and the site
+  listed eight games (until that evening's lineup above). A hidden game's gallery group drops out by itself
   (`setUpGalleryHidden`). Kelbo lists and hides games on his private
   "Games order" page too, whose Copy button says which to flip.
   Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
