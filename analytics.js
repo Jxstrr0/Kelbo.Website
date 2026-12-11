@@ -1,112 +1,64 @@
 /* ======================================================================
-   PLAY ANALYTICS (PostHog)
+   PLAY ANALYTICS (PostHog, anonymous counts only)
    ----------------------------------------------------------------------
    Kelbo, 11 Dec 2026: "see how people actually use the site and play the
-   games". main.js loads this file on every page, once the page has
-   finished loading and the phone is idle, so it never slows the sky down.
+   games". Same day: no screen recordings, anywhere ("even seeing that
+   sketches out indie game players"). So this file only counts.
 
-   Two levels, and the visitor decides the second one:
+   What it does: sends short anonymous notes to PostHog (the studio's
+   analytics service, stored in the United States) in its cookieless mode.
+   Nothing is stored on the visitor's phone for it, no cookie, no ID.
+   PostHog's servers tell visits apart with a code made from the
+   connection that changes every day, and throw the IP address away
+   before anything is saved. The notes: which page, which game card was
+   tapped, Support taps, checkouts started. Never a name, an email, a
+   Supporter account, or anything typed into a form.
 
-   1. Anonymous counts, for everyone (no banner needed). PostHog runs in
-      cookieless mode: nothing is stored on the visitor's phone, no cookie,
-      no ID. PostHog's servers count visitors with a hash that changes every
-      day and throw the IP address away before anything is saved. What we
-      send: which page, which game card was tapped, Support taps. Never a
-      name, an email, a Supporter account, or anything typed into a form.
+   No library: each batch of notes is one small POST this file builds
+   itself (the same as Prairie Engine Works does), so what leaves the
+   phone is exactly what is written here, and the security tag only lets
+   the page *send* to one PostHog address (connect-src), never run code
+   from it. The key below is PostHog's public project key: it can only
+   send notes, not read anything.
 
-   2. Screen recordings, only after "Allow". A small bar asks once. Allow
-      turns on PostHog's session replay (a recording of the page, with
-      everything typed hidden) and lets PostHog remember this device
-      between visits. "No thanks" keeps level 1 only. The choice is kept
-      on this device (localStorage "kelbo.analytics") and can be changed
-      any time on privacy.html.
+   Switching it off: privacy.html has a button that stops the counts on
+   this device (localStorage "kelbo.analyticsOff"). Local copies and test
+   servers never send anything (LIVE_HOST).
 
-   Never recorded, even after Allow: the account, support, thanks,
-   contact and work pages (sign-in, payments and forms live there).
-
-   Switching it all off: privacy.html has a button that stops even the
-   anonymous counts on this device (localStorage "kelbo.analyticsOff").
-   Browsers that send Global Privacy Control or Do Not Track get level 1
-   only and never see the bar.
-
-   The PostHog library is a copy on this site (assets/vendor/, version
-   1.458.8, Apache 2.0 licence, POSTHOG-LICENSE.txt), not loaded from
-   PostHog, so the security tag only lets the page *send* to PostHog
-   (connect-src, one host), never run code from it. The settings PostHog
-   would normally fetch are written here too (REMOTE below), so the page
-   makes no other request. The key below is PostHog's public project
-   key: it can only send events, not read anything.
+   Before 11 Dec 2026 evening the site used posthog-js with an Allow bar
+   for recordings. clearOld() removes what that left on a phone.
    ====================================================================== */
 (() => {
   "use strict";
 
   const TOKEN = "phc_pu8YscfDveLzvjrL9YFFZUVsnMKpKj5unJZwBQKvpbAP";
-  const API = "https://us.i.posthog.com";
-  const LIB = "assets/vendor/posthog-1.458.8.js";
-  const RECORDER = "assets/vendor/posthog-recorder-1.458.8.js";
-  const CONSENT_KEY = "kelbo.analytics";     // PostHog keeps the visitor's Allow / No thanks here
+  const URL_IN = "https://us.i.posthog.com/i/v0/e/";
   const OFF_KEY = "kelbo.analyticsOff";      // "1": no analytics at all on this device
   const LIVE_HOST = "longlight.games";       // local copies and test servers never send anything
-  // Pages that are never recorded: sign-in, payments and forms.
-  // GitHub Pages also serves each page without its ".html" (/account), so
-  // the ending is optional here: both addresses are the same page.
-  const NO_REPLAY = /(^|\/)(account|support|thanks|contact|work)(\.html)?\/?$/;
+  const WAIT = 1500;                          // notes go out together 1.5 s after the first
+  const MAX = 200;                            // at most 200 notes a page, so a loop can't flood the free plan
   // The only part of an address worth keeping after "?": which game page.
   // Everything else (sign-in links, payment ids, sky previews) is cut off.
   const KEEP_PARAMS = ["g"];
-  // The settings posthog-js would otherwise download from PostHog at every
-  // page load. Written here so nothing is fetched and nothing can change
-  // without a pull request: no autocapture, no heatmaps, no surveys, no
-  // console or network capture; recordings mask every text box and never
-  // record a canvas.
-  const REMOTE = {
-    analytics: { endpoint: "/i/v0/e/" },
-    autocapture_opt_out: true,
-    autocaptureExceptions: false,
-    captureDeadClicks: false,
-    capturePerformance: false,
-    conversations: false,
-    defaultIdentifiedOnly: true,
-    elementsChainAsString: true,
-    errorTracking: { autocaptureExceptions: false, suppressionRules: [] },
-    hasFeatureFlags: false,
-    heatmaps: false,
-    logs: { captureConsoleLogs: false },
-    productTours: false,
-    sessionRecording: {
-      endpoint: "/s/",
-      recorderVersion: "v2",
-      scriptConfig: { script: "posthog-recorder" },
-      masking: { maskAllInputs: true },
-      consoleLogRecordingEnabled: false,
-      networkPayloadCapture: null,
-      recordCanvas: false,
-      canvasFps: null,
-      canvasQuality: null,
-      sampleRate: null,
-      minimumDurationMilliseconds: null,
-      linkedFlag: null,
-      eventTriggers: [],
-      urlTriggers: [],
-      urlBlocklist: [],
-      triggerMatchType: null,
-      version: 1,
-    },
-    siteApps: [],
-    supportedCompression: ["gzip", "gzip-js"],
-    surveys: false,
-  };
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} },
   };
-  // Global Privacy Control or Do Not Track: anonymous counts only, never asked.
-  const privacySignal = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1";
+
+  // What the old Allow bar and posthog-js kept: the answer and, after
+  // Allow, PostHog's stored id. Neither is used any more.
+  function clearOld() {
+    try {
+      for (const k of Object.keys(localStorage)) {
+        if (/^(__ph_opt_in_out_)?kelbo\.analytics$|^(ph_)?kelbo\.posthog/.test(k)) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
 
   // An address with only the allowed parts after "?" and nothing after "#".
   function cleanUrl(value) {
-    if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return value;
+    if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return "";
     try {
       const u = new URL(value);
       const keep = new URLSearchParams();
@@ -118,175 +70,78 @@
       return value.split(/[?#]/)[0];
     }
   }
-  // Last check before anything leaves the phone: every address in the
-  // event (current page, referrer, first page) is cleaned the same way.
-  function beforeSend(event) {
-    if (!event || store.get(OFF_KEY) === "1") return null;   // switched off on privacy.html: drop it
-    for (const bag of [event.properties, event.$set, event.$set_once]) {
-      if (!bag || typeof bag !== "object") continue;
-      for (const k of Object.keys(bag)) bag[k] = cleanUrl(bag[k]);
+
+  // Only plain facts leave: a number, true or false, or a short plain word.
+  function clean(props) {
+    const out = {};
+    if (!props || typeof props !== "object") return out;
+    for (const k of Object.keys(props)) {
+      const v = props[k];
+      if (!/^[a-z_]{1,24}$/.test(k)) continue;
+      if (typeof v === "boolean" || (typeof v === "number" && isFinite(v))) out[k] = v;
+      else if (typeof v === "string" && /^[\w .:+-]{1,40}$/.test(v)) out[k] = v;
     }
-    // A recording notes the page's address too (inside its own data, not
-    // as a property), so cut those the same way.
-    const frames = event.event === "$snapshot" && event.properties && event.properties.$snapshot_data;
-    if (Array.isArray(frames)) {
-      for (const frame of frames) {
-        const data = frame && frame.data;
-        if (!data || typeof data !== "object") continue;
-        if (typeof data.href === "string") data.href = cleanUrl(data.href);
-        if (data.payload && typeof data.payload === "object" && typeof data.payload.href === "string") data.payload.href = cleanUrl(data.payload.href);
-      }
-    }
-    if (event.properties) event.properties.site = LIVE_HOST;   // which Longlight address sent it
-    return event;
+    return out;
   }
 
-  let ph = null;          // the PostHog instance once it's loaded
-  const queue = [];       // events asked for before it loaded
-  let recorderLoading = null;
-
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
+  // The facts every note shares: where it was sent from and the kind of device.
+  let base = null;
+  function shared() {
+    if (base) return base;
+    const ua = navigator.userAgent || "";
+    const ref = cleanUrl(document.referrer);
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    let refHost = "$direct";
+    try { if (ref) refHost = new URL(ref).hostname; } catch (e) {}
+    base = {
+      distinct_id: "$posthog_cookieless",    // cookieless: PostHog makes the daily code itself
+      $cookieless_mode: true,
+      $process_person_profile: false,
+      $lib: "longlight-lite",
+      token: TOKEN,
+      $host: location.host,
+      $raw_user_agent: ua,                   // PostHog needs it to make the daily code, then drops it
+      $timezone: tz,
+      $browser_language: navigator.language || "",
+      $device_type: /iPad|Tablet/i.test(ua) ? "Tablet" : /Mobi|iPhone|iPod|Android/i.test(ua) ? "Mobile" : "Desktop",
+      $os: /iPhone|iPad|iPod/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /CrOS/.test(ua) ? "Chrome OS" : /Mac OS X/.test(ua) ? "Mac OS X" : /Linux/.test(ua) ? "Linux" : "",
+      $browser: /Edg\//.test(ua) ? "Microsoft Edge" : /Firefox\/|FxiOS/.test(ua) ? "Firefox" : /Chrome\/|CriOS/.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "",
+      $screen_width: screen.width,
+      $screen_height: screen.height,
+      $viewport_width: innerWidth,
+      $viewport_height: innerHeight,
+      $referrer: ref || "$direct",
+      $referring_domain: refHost,
+      site: LIVE_HOST,
+    };
+    return base;
   }
 
-  // Recordings: only with Allow, only on pages that may be recorded.
-  function maybeRecord() {
-    if (!ph || privacySignal() || ph.get_explicit_consent_status() !== "granted" || NO_REPLAY.test(location.pathname)) return;
-    if (!recorderLoading) recorderLoading = loadScript(RECORDER).catch(() => null);
-    recorderLoading.then(() => { try { ph.startSessionRecording(); } catch (e) {} });
+  const on = () => location.hostname === LIVE_HOST && store.get(OFF_KEY) !== "1";
+  const queue = [];
+  let sent = 0;
+  let timer = 0;
+
+  function send(beacon) {
+    clearTimeout(timer);
+    timer = 0;
+    if (!queue.length) return;
+    const body = JSON.stringify({ api_key: TOKEN, batch: queue.splice(0), sent_at: new Date().toISOString() });
+    try {
+      // The page is going away: a beacon outlives it.
+      if (beacon && navigator.sendBeacon) { navigator.sendBeacon(URL_IN, new Blob([body], { type: "text/plain" })); return; }
+      fetch(URL_IN, { method: "POST", body, headers: { "Content-Type": "text/plain" }, keepalive: true, credentials: "omit" }).catch(() => {});
+    } catch (e) {}   // offline or blocked: the notes are dropped, never kept
   }
 
   function track(name, props) {
-    if (ph) { try { ph.capture(name, props || {}); } catch (e) {} }
-    else if (queue.length < 20) queue.push([name, props]);
-  }
-
-  function start() {
-    if (ph || store.get(OFF_KEY) === "1" || location.hostname !== LIVE_HOST) return;
-    loadScript(LIB).then(() => {
-      const posthog = window.posthog;
-      if (!posthog || typeof posthog.init !== "function") return;
-      (window._POSTHOG_REMOTE_CONFIG = window._POSTHOG_REMOTE_CONFIG || {})[TOKEN] = { config: REMOTE, siteApps: [] };
-      posthog.init(TOKEN, {
-        api_host: API,
-        ui_host: "https://us.posthog.com",
-        // Cookieless until the visitor says Allow (see the top of this file).
-        cookieless_mode: "on_reject",
-        opt_out_capturing_by_default: true,
-        consent_persistence_name: CONSENT_KEY,
-        opt_out_capturing_persistence_type: "localStorage",
-        persistence: "localStorage",
-        persistence_name: "kelbo.posthog",
-        cross_subdomain_cookie: false,
-        respect_dnt: true,
-        person_profiles: "identified_only",   // we never call identify(): every visitor stays anonymous
-        // Only what we ask for: page views, leaving a page, and our own events.
-        autocapture: false,
-        capture_pageview: true,
-        capture_pageleave: true,
-        rageclick: false,
-        capture_dead_clicks: false,
-        capture_heatmaps: false,
-        capture_exceptions: false,
-        capture_performance: false,
-        disable_surveys: true,
-        disable_product_tours: true,
-        disable_conversations: true,
-        disable_web_experiments: true,
-        advanced_disable_flags: true,
-        mask_personal_data_properties: true,
-        // Never fetch and run code from PostHog: the recorder is our own copy.
-        disable_external_dependency_loading: true,
-        disable_session_recording: true,      // maybeRecord() turns it on after Allow
-        session_recording: {
-          maskAllInputs: true,
-          maskTextSelector: "[data-ph-mask]",
-          recordCrossOriginIframes: false,
-        },
-        before_send: beforeSend,
-      });
-      ph = posthog;
-      while (queue.length) { const [n, p] = queue.shift(); track(n, p); }
-      maybeRecord();
-      showBar();
-      document.dispatchEvent(new CustomEvent("ll-analytics"));
-    }).catch(() => {});
-  }
-
-  /* ---- the consent bar: two equal buttons, asked once ---- */
-  function showBar() {
-    if (!ph || ph.get_explicit_consent_status() !== "pending" || privacySignal()) return;
-    if (document.querySelector(".consent-bar")) return;
-    const bar = document.createElement("section");
-    bar.className = "consent-bar";
-    bar.setAttribute("aria-label", "Screen recordings");
-    const p = document.createElement("p");
-    p.className = "consent-bar__words";
-    p.append(
-      "Help make Longlight better? Allow anonymous screen recordings of your visits so Kelbo can see where things get confusing. Anything you type stays hidden. ",
-    );
-    const more = document.createElement("a");
-    more.href = "privacy.html";
-    more.textContent = "Privacy";
-    p.append(more);
-    const row = document.createElement("div");
-    row.className = "consent-bar__buttons";
-    const yes = document.createElement("button");
-    yes.type = "button";
-    yes.className = "button consent-bar__button";
-    yes.textContent = "Allow";
-    const no = document.createElement("button");
-    no.type = "button";
-    no.className = "button consent-bar__button";
-    no.textContent = "No thanks";
-    yes.addEventListener("click", () => { allow(); bar.remove(); });
-    no.addEventListener("click", () => { decline(); bar.remove(); });
-    row.append(yes, no);
-    bar.append(p, row);
-    document.body.append(bar);
-  }
-
-  function allow() {
-    if (privacySignal()) return;
-    store.set(OFF_KEY, null);
-    if (!ph) { start(); return; }
-    ph.opt_in_capturing();
-    maybeRecord();
-    document.dispatchEvent(new CustomEvent("ll-analytics"));
-  }
-  function decline() {
-    if (ph) {
-      try { ph.stopSessionRecording(); } catch (e) {}
-      ph.opt_out_capturing();
-    } else store.set(CONSENT_KEY, "0");
-    document.dispatchEvent(new CustomEvent("ll-analytics"));
-  }
-  // privacy.html's "Turn off all analytics": nothing is sent from now on.
-  function turnOff() {
-    decline();
-    store.set(OFF_KEY, "1");
-    try { if (ph) ph.reset(); } catch (e) {}
-    document.dispatchEvent(new CustomEvent("ll-analytics"));
-  }
-  function turnOn() {
-    store.set(OFF_KEY, null);
-    if (!ph) start();
-    document.dispatchEvent(new CustomEvent("ll-analytics"));
-  }
-  // "off", "signal" (the browser asks not to be tracked), "recording"
-  // (Allow), "anonymous" (No thanks or not asked yet).
-  function status() {
-    if (store.get(OFF_KEY) === "1") return "off";
-    if (privacySignal()) return "signal";
-    if (ph) return ph.get_explicit_consent_status() === "granted" ? "recording" : "anonymous";
-    return store.get(CONSENT_KEY) === "1" ? "recording" : "anonymous";
+    if (!on() || sent >= MAX || typeof name !== "string" || !/^\$?[a-z_]{1,32}$/.test(name)) return;
+    sent++;
+    const url = cleanUrl(location.href);
+    const p = Object.assign(clean(props), shared(), { $current_url: url, $pathname: location.pathname });
+    queue.push({ event: name, properties: p, timestamp: new Date().toISOString() });
+    if (!timer) timer = setTimeout(send, WAIT);
   }
 
   /* ---- what we count: taps on games and on Support ---- */
@@ -310,37 +165,35 @@
     if (form && form.matches("[data-tip-form]")) track("checkout_started", { kind: "tip", from: "support.html" });
   }, true);
 
-  window.LLAnalytics = { track, allow, decline, turnOff, turnOn, status };
+  // A phone often never says goodbye: send what is waiting whenever the page is put away.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") send(true); });
+  window.addEventListener("pagehide", () => { track("$pageleave"); send(true); });
 
-  /* ---- privacy.html's switches: [data-analytics-status] shows where this
-     device stands, [data-analytics="allow|decline|off|on"] buttons change it ---- */
+  // privacy.html's "Turn off all analytics": nothing is sent from now on.
+  function turnOff() { queue.length = 0; store.set(OFF_KEY, "1"); paintControls(); }
+  function turnOn() { store.set(OFF_KEY, null); paintControls(); }
+  const status = () => (store.get(OFF_KEY) === "1" ? "off" : "on");
+
+  window.LLAnalytics = { track, turnOff, turnOn, status };
+
+  /* ---- privacy.html's switch: [data-analytics-status] shows where this
+     device stands, [data-analytics="off|on"] buttons change it ---- */
   const STATUS_WORDS = {
-    recording: "Anonymous counts and screen recordings are on for this device (you chose Allow).",
-    anonymous: "Only anonymous counts are on for this device. Screen recordings are off.",
-    signal: "Your browser asks sites not to track it, so only anonymous counts are on. Screen recordings stay off.",
-    off: "All analytics are off for this device. Nothing is sent.",
+    on: "Anonymous counts are on for this device.",
+    off: "Analytics are off for this device. Nothing is sent.",
   };
   function paintControls() {
     const now = status();
     document.querySelectorAll("[data-analytics-status]").forEach((el) => { el.textContent = STATUS_WORDS[now]; });
-    document.querySelectorAll("[data-analytics]").forEach((b) => {
-      const what = b.dataset.analytics;
-      b.hidden = (what === "allow" && now !== "anonymous") || (what === "decline" && now !== "recording") ||
-        (what === "off" && now === "off") || (what === "on" && now !== "off");
-    });
+    document.querySelectorAll("[data-analytics]").forEach((b) => { b.hidden = b.dataset.analytics === now; });
   }
   document.addEventListener("click", (event) => {
     const b = event.target instanceof Element ? event.target.closest("[data-analytics]") : null;
-    if (!b) return;
-    const act = { allow, decline, off: turnOff, on: turnOn }[b.dataset.analytics];
-    if (act) { act(); document.querySelector(".consent-bar")?.remove(); paintControls(); }
+    if (b) (b.dataset.analytics === "off" ? turnOff : turnOn)();
   });
-  document.addEventListener("ll-analytics", paintControls);
+
+  clearOld();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintControls, { once: true });
   else paintControls();
-
-  // Wait for the page to finish and the phone to be idle.
-  const go = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 1500));
-  if (document.readyState === "complete") go();
-  else window.addEventListener("load", go, { once: true });
+  track("$pageview");
 })();

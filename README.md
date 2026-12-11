@@ -93,9 +93,9 @@ of what must never go on the site is the "Privacy" section of `CLAUDE.md`.
 
 **Play analytics** (December 2026): `analytics.js` sends anonymous,
 cookieless counts to PostHog (which pages get read, which game gets
-opened, taps on Support). Screen recordings only happen for visitors who
-tap Allow on the small bar, and anything typed is hidden. `privacy.html`
-tells visitors what is collected and has the switches; if you change what
+opened, taps on Support). No screen recordings (Kelbo dropped them on
+11 Dec 2026). `privacy.html` tells visitors what is collected and has the
+off switch; if you change what
 is sent, change that page too. The numbers live in PostHog, never in this
 repo.
 

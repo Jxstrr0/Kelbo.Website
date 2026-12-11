@@ -9262,56 +9262,7 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
   }
 }
 
-/* ---------- Play analytics: the consent bar and privacy.html ----------
-   analytics.js adds the bar at the foot of the screen once, when a
-   visitor hasn't chosen yet. Allow and No thanks are the same size and
-   the same weight on purpose: saying no must be as easy as saying yes. */
-.consent-bar {
-  position: fixed;
-  z-index: 60;
-  left: max(0.75rem, env(safe-area-inset-left));
-  right: max(0.75rem, env(safe-area-inset-right));
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-.consent-bar__words {
-  flex: 1 1 18rem;
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-
-.consent-bar__buttons {
-  display: flex;
-  flex: 1 1 12rem;
-  gap: 0.6rem;
-}
-
-.consent-bar__button {
-  flex: 1 1 0;
-  justify-content: center;
-  border-color: var(--ink);
-  background: transparent;
-  color: var(--ink);
-}
-
-.consent-bar__button:hover {
-  border-color: var(--secondary);
-  color: var(--secondary);
-}
-
+/* ---------- Play analytics: privacy.html's switch ---------- */
 .privacy-choice {
   max-width: 40rem;
   margin: 0 0 2rem;
@@ -9363,10 +9314,4 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 
 .privacy__text li {
   margin-bottom: 0.4rem;
-}
-
-@media print {
-  .consent-bar {
-    display: none;
-  }
 }

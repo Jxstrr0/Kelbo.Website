@@ -291,11 +291,11 @@ that part, and update it when how something works changes. The short map:
   `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
   own addresses. Notes: "Supporter and accounts".
 - **Play analytics:** `analytics.js` (PostHog, Kelbo, 11 Dec 2026) on every
-  page, after `main.js`. Cookieless counts by default; screen recordings
-  and a stored id only after Allow on the consent bar, where Allow and No
-  thanks are the same size. The SDK is self-hosted in `assets/vendor/`,
-  pinned by fingerprint in `check-site.mjs` (`VENDOR`); the one outside
-  address is `https://us.i.posthog.com` in `connect-src`. Never send a
+  page, after `main.js`. Cookieless anonymous counts only, sent as one
+  small POST the file builds itself (no SDK, no banner). **No screen
+  recordings** (Kelbo, 11 Dec 2026: they put indie players off); don't add
+  them back without asking. The one outside address is
+  `https://us.i.posthog.com` in `connect-src`. Never send a
   name, email, account id, save code or typed text, and keep
   `privacy.html` true to what is sent. Analytics numbers never go in the
   repo. Notes: "Play analytics".

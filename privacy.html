@@ -137,18 +137,16 @@
     <section class="section wrap privacy" aria-labelledby="privacy-choice-heading">
       <div class="privacy-choice">
         <h2 id="privacy-choice-heading">Your choice on this device</h2>
-        <p class="privacy-choice__now" data-analytics-status aria-live="polite">Only anonymous counts are on for this device. Screen recordings are off.</p>
+        <p class="privacy-choice__now" data-analytics-status aria-live="polite">Anonymous counts are on for this device.</p>
         <p class="privacy-choice__buttons">
-          <button class="button button--send" type="button" data-analytics="allow">Allow screen recordings</button>
-          <button class="button privacy-choice__plain" type="button" data-analytics="decline" hidden>Stop screen recordings</button>
-          <button class="button privacy-choice__plain" type="button" data-analytics="off">Turn off all analytics</button>
+          <button class="button privacy-choice__plain" type="button" data-analytics="off">Turn off analytics</button>
           <button class="button privacy-choice__plain" type="button" data-analytics="on" hidden>Turn anonymous counts back on</button>
         </p>
         <p class="privacy-choice__note">
           This choice is for this site, on this browser. Each of our games
           sends play notes from its own address and has its own On and Off
           switch, Play counts, in its Settings under Help and about. The
-          games make no screen recordings, and the copies on itch.io send
+          site and the games make no screen recordings, and the copies on itch.io send
           nothing.
         </p>
       </div>
@@ -158,7 +156,7 @@
         <ul>
           <li>You never need an account to read the site or play a game.</li>
           <li>We count visits without cookies and without knowing who you are.</li>
-          <li>Screen recordings happen only if you tap Allow, and anything you type is hidden.</li>
+          <li>No screen recordings, no tracking across sites, nothing stored on your device for analytics.</li>
           <li>We don't sell anything about you, show ads, or share it for advertising.</li>
         </ul>
 
@@ -176,8 +174,7 @@
         <p>
           These notes go to <strong>PostHog</strong>, an analytics service,
           stored on its servers in the United States. They run in
-          cookieless mode: nothing is saved on your device except your answer
-          to the Allow bar (so you aren't asked again), and PostHog
+          cookieless mode: nothing is saved on your device for it, and PostHog
           tells visits apart with a code made from your connection that
           changes every day, so no visitor can be followed from one day to
           the next. PostHog throws the IP address away before anything is
@@ -189,25 +186,17 @@
           which counts visits and page speed with no cookies.
         </p>
 
-        <h2>Screen recordings (only with Allow)</h2>
+        <h2>No screen recordings</h2>
         <p>
-          A small bar asks once whether you'll allow screen recordings.
-          If you tap Allow, PostHog records what happens on the page (taps,
-          scrolling, what appears on screen) so Kelbo can see where things
-          get confusing or break. Every text box is masked, so anything you
-          type is never recorded. Sign-in, payment and message pages are
-          never recorded at all. With Allow, PostHog also keeps a random ID
-          on your device so it can link your visits together, and works
-          out your rough location (country and city) before throwing the
-          IP address away. Tap No
-          thanks and none of that happens: you keep the anonymous counts
-          only.
+          We don't record what you do on the screen, on the site or in the
+          games. Before 11 December 2026 the site could, for visitors who
+          tapped Allow on a small bar; that bar is gone, and the old
+          recordings were deleted.
         </p>
 
         <h2>How long it's kept</h2>
         <p>
-          Screen recordings are deleted after 30 days. Anonymous counts are
-          kept for up to a year. Cloudflare's visit counts are kept as
+          Anonymous counts are kept for up to a year. Cloudflare's visit counts are kept as
           Cloudflare decides, and are never tied to a person.
         </p>
 
@@ -223,9 +212,8 @@
         <h2>Why we're allowed to</h2>
         <p>
           Anonymous counts help us fix and improve the games, and they
-          can't be traced to you. Screen recordings and the ID that comes
-          with them rely on your consent, which you can take back at any
-          time with the buttons above. We follow Canada's privacy law
+          can't be traced to you. You can still switch them off on this
+          device with the button above. We follow Canada's privacy law
           (PIPEDA), and for visitors in the European Union and the United
           Kingdom, the GDPR. Because PostHog and Cloudflare store data
           outside Canada, it may be seen by authorities in those countries
