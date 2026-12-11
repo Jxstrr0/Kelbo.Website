@@ -2036,6 +2036,69 @@ Longlight game but Late Checkout, which keeps its own older Worker
 - Tests: `node --test .github/scripts/saves-worker.test.mjs` (in the Site
   check; plain node:test and node:sqlite, no packages, no network).
 
+## Play analytics (PostHog)
+
+Kelbo, 11 Dec 2026: see how people actually play, on PostHog's free plan
+(no card on file, so it stops at the free limits and can't bill). The site
+first, then the games one at a time.
+
+- **What runs**: `analytics.js`, loaded with `defer` after `main.js` on
+  every page. It loads the self-hosted SDK (`assets/vendor/posthog-<ver>.js`,
+  the npm package's `dist/array.js`, untouched) once the page is idle, and
+  only on `longlight.games` itself (`LIVE_HOST`): a local copy, a preview or
+  the old forwarding address sends nothing.
+- **Two levels.** Everyone gets **cookieless counts**: `cookieless_mode:
+  "on_reject"` with `opt_out_capturing_by_default`, so until a visitor taps
+  Allow nothing is written to the device and PostHog tells visits apart
+  with a hash that changes daily (the project has cookieless mode on and
+  throws IP addresses away). Tapping **Allow** on the consent bar
+  (`.consent-bar`, two buttons of one size, shown once) switches on a
+  stored id (`kelbo.posthog` in localStorage, never a cookie) and **screen
+  recordings**. The choice is remembered in `kelbo.analytics`. A browser
+  that sends Global Privacy Control or Do Not Track is never asked and
+  stays on cookieless counts. `kelbo.analyticsOff` (the "Turn off all
+  analytics" button on `privacy.html`) stops every request.
+- **Recordings**: every input is masked (`maskAllInputs`, and the project
+  setting says the same), `[data-ph-mask]` hides any other text, canvas is
+  not recorded, and `account.html`, `support.html`, `thanks.html`,
+  `contact.html` and `work.html` are never recorded (`NO_REPLAY`). The
+  recorder is a second self-hosted file, fetched only after Allow.
+- **What is sent**: `$pageview` and `$pageleave`, plus `game_opened {game,
+  from}` (a tap on a link to a game's address), `support_tapped {from}`
+  and `checkout_started {kind, from}`. Every address is cut to its path
+  before it leaves (`cleanUrl`; only `?g=` on the game page is kept), so a
+  sign-in link or a save code in an address can't ride along. Autocapture,
+  heatmaps, surveys, feature flags, error and speed capture are all off.
+  Never add a name, an email, an account id, a Supporter answer, a save
+  code or typed text to an event, and never call `identify`.
+- **From other code**: `window.LLAnalytics.track(name, props)`; also
+  `allow`, `decline`, `turnOff`, `turnOn`, `status`.
+- **No outside scripts**: the SDK normally fetches its settings and the
+  recorder from PostHog's asset host. Here `disable_external_dependency_loading`
+  is on and `REMOTE` in `analytics.js` is a local copy of the project's
+  settings, so the only PostHog address in the page policy is
+  `https://us.i.posthog.com` in `connect-src`. If a project setting that
+  the recorder reads changes in PostHog, change `REMOTE` to match.
+- **Updating the SDK**: copy `dist/array.js` and
+  `dist/posthog-recorder.js` from the new npm release into `assets/vendor/`
+  under the new version's names, update `LIB` and `RECORDER` in
+  `analytics.js` and the three fingerprints in `VENDOR`
+  (`check-site.mjs`), then test Allow, No thanks and a recording at phone
+  size. The Site check fails on any file in `assets/vendor/` that isn't
+  on that list or has changed; pinned files skip the privacy scan (the
+  licence text holds PostHog's own contact address) and the deploy's
+  comment stripper (`shrink.mjs`).
+- **The token** in `analytics.js` is public by design: it can only send
+  events, never read them.
+- **`privacy.html`** says all of this in plain words (what, why, where it
+  is stored, how long, how to switch it off, PIPEDA and GDPR rights), with
+  the switches at the top. Keep it true: a new event, a new outside service
+  or a change to what is recorded needs its paragraph changed in the same
+  pull request, and the "Last updated" line moved.
+- **Numbers stay out of the repo.** Visit and play counts are read in
+  PostHog (or reported in chat); never commit them, and never query
+  visitor IPs or user agents.
+
 ## Contact form, README
 
 - The contact form lives on `contact.html` (moved off the home page in the
@@ -2121,7 +2184,8 @@ Longlight game but Late Checkout, which keeps its own older Worker
   `Content-Security-Policy` meta tag (and a referrer one) right after the
   viewport line. It lists the only places the browser may load scripts
   (the site, Cloudflare's analytics beacon and Turnstile), data (the
-  contact Worker, the analytics endpoint, and the weather, aurora, ISS and
+  contact Worker, the analytics endpoint, PostHog's US ingest address
+  for `analytics.js`, and the weather, aurora, ISS and
   exchange-rate APIs `main.js` reads) and frames (Turnstile; `game.html`
   also lists `https://*.longlight.games`, or "Play here" can't show the
   game). A new page

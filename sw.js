@@ -44,6 +44,8 @@ const CORE = [
   "thanks.html",
   "account.html",
   "other.html",
+  "privacy.html",
+  "analytics.js",
   "work.html",
   "journal.html",
   "agent-fleet.html",
