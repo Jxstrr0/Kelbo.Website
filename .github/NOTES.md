@@ -2061,63 +2061,45 @@ off is a separate yes from Kelbo. Cloud saves stay free (Kelbo, 8 Dec).
 
 Kelbo, 11 Dec 2026: see how people actually play, on PostHog's free plan
 (no card on file, so it stops at the free limits and can't bill). The site
-first, then the games one at a time.
+and every game send anonymous counts. **No screen recordings**: the site
+had them behind an Allow bar for a few hours, then Kelbo dropped them the
+same day ("even seeing that sketches out indie game players"). Don't bring
+recordings, a stored id or a consent bar back without asking him.
 
 - **What runs**: `analytics.js`, loaded with `defer` after `main.js` on
-  every page. It loads the self-hosted SDK (`assets/vendor/posthog-<ver>.js`,
-  the npm package's `dist/array.js`, untouched) once the page is idle, and
-  only on `longlight.games` itself (`LIVE_HOST`): a local copy, a preview or
-  the old forwarding address sends nothing.
-- **Two levels.** Everyone gets **cookieless counts**: `cookieless_mode:
-  "on_reject"` with `opt_out_capturing_by_default`, so until a visitor taps
-  Allow nothing is written to the device and PostHog tells visits apart
-  with a hash that changes daily (the project has cookieless mode on and
-  throws IP addresses away). Tapping **Allow** on the consent bar
-  (`.consent-bar`, two buttons of one size, shown once) switches on a
-  stored id (`kelbo.posthog` in localStorage, never a cookie) and **screen
-  recordings**. The choice is remembered in `kelbo.analytics`. A browser
-  that sends Global Privacy Control or Do Not Track is never asked and
-  stays on cookieless counts. `kelbo.analyticsOff` (the "Turn off all
-  analytics" button on `privacy.html`) stops every request.
-- **Recordings**: every input is masked (`maskAllInputs`, and the project
-  setting says the same), `[data-ph-mask]` hides any other text, canvas is
-  not recorded, and `account.html`, `support.html`, `thanks.html`,
-  `contact.html` and `work.html` are never recorded (`NO_REPLAY`, which
-  also matches the same pages without `.html`, as GitHub Pages serves
-  them; the signed-in email carries `data-ph-mask` as a second guard, and
-  `beforeSend` cuts the page address inside a recording too). The
-  recorder is a second self-hosted file, fetched only after Allow.
+  every page, and only on `longlight.games` itself (`LIVE_HOST`): a local
+  copy, a preview or the old forwarding address sends nothing. There is no
+  SDK: each batch of notes is one small `text/plain` POST to
+  `https://us.i.posthog.com/i/v0/e/` that the file builds itself (fetch
+  with `keepalive`, or `sendBeacon` when the page is put away), the same
+  way Prairie Engine Works does it.
+- **Cookieless**: every note carries `distinct_id: "$posthog_cookieless"`
+  and `$cookieless_mode: true`, so PostHog tells visits apart with a hash
+  of the day, the browser and the connection that changes daily, and the
+  project throws IP addresses away. Nothing is written to the device for
+  analytics. `kelbo.analyticsOff` (the "Turn off analytics" button on
+  `privacy.html`) is the only key, and it stops every request. `clearOld`
+  removes the keys the old posthog-js version left (`kelbo.analytics`,
+  `ph_kelbo.posthog`).
 - **What is sent**: `$pageview` and `$pageleave`, plus `game_opened {game,
   from}` (a tap on a link to a game's address), `support_tapped {from}`
-  and `checkout_started {kind, from}`. Every address is cut to its path
-  before it leaves (`cleanUrl`; only `?g=` on the game page is kept), so a
-  sign-in link or a save code in an address can't ride along. Autocapture,
-  heatmaps, surveys, feature flags, error and speed capture are all off.
-  Never add a name, an email, an account id, a Supporter answer, a save
-  code or typed text to an event, and never call `identify`.
+  and `checkout_started {kind, from}`. Each note also carries the kind of
+  device, browser, screen size, language, time zone and referrer. Every
+  address is cut to its path before it leaves (`cleanUrl`; only `?g=` on
+  the game page is kept), so a sign-in link or a save code in an address
+  can't ride along, and `clean` lets through numbers, true or false and
+  short plain words only. Never add a name, an email, an account id, a
+  Supporter answer, a save code or typed text to a note.
 - **From other code**: `window.LLAnalytics.track(name, props)`; also
-  `allow`, `decline`, `turnOff`, `turnOn`, `status`.
-- **No outside scripts**: the SDK normally fetches its settings and the
-  recorder from PostHog's asset host. Here `disable_external_dependency_loading`
-  is on and `REMOTE` in `analytics.js` is a local copy of the project's
-  settings, so the only PostHog address in the page policy is
-  `https://us.i.posthog.com` in `connect-src`. If a project setting that
-  the recorder reads changes in PostHog, change `REMOTE` to match.
-- **Updating the SDK**: copy `dist/array.js` and
-  `dist/posthog-recorder.js` from the new npm release into `assets/vendor/`
-  under the new version's names, update `LIB` and `RECORDER` in
-  `analytics.js` and the three fingerprints in `VENDOR`
-  (`check-site.mjs`), then test Allow, No thanks and a recording at phone
-  size. The Site check fails on any file in `assets/vendor/` that isn't
-  on that list or has changed; pinned files skip the privacy scan (the
-  licence text holds PostHog's own contact address) and the deploy's
-  comment stripper (`shrink.mjs`).
+  `turnOff`, `turnOn`, `status` (`"on"` or `"off"`).
+- **`assets/vendor/`** is empty now; `VENDOR` in `check-site.mjs` still
+  pins anything put there by fingerprint.
 - **The token** in `analytics.js` is public by design: it can only send
   events, never read them.
 - **`privacy.html`** says all of this in plain words (what, why, where it
   is stored, how long, how to switch it off, PIPEDA and GDPR rights), with
-  the switches at the top. Keep it true: a new event, a new outside service
-  or a change to what is recorded needs its paragraph changed in the same
+  the off switch at the top. Keep it true: a new event, a new outside
+  service or a change to what is sent needs its paragraph changed in the same
   pull request, and the "Last updated" line moved.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query

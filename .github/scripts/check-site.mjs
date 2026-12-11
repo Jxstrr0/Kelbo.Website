@@ -582,19 +582,16 @@ const isText = (f) => {
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
 // The patterns live in privacy-shapes.mjs, shared with the robots.
 const PRIVACY = privacyShapes(BEACON);
-// Outside libraries kept exactly as published (assets/vendor/): PostHog's
-// analytics library, its screen recorder and its licence (analytics.js,
-// Kelbo 11 Dec 2026). Minified code is full of long numbers and the licence
+// Outside libraries kept exactly as published (assets/vendor/). None right
+// now: PostHog's library and recorder went on 11 Dec 2026 when Kelbo
+// dropped screen recordings (analytics.js now sends its own notes).
+// Minified code is full of long numbers and a licence
 // names its authors, so the privacy scan skips these files, but only while
 // each one matches the fingerprint pinned here. Any other file in
 // assets/vendor/, or a pinned one that changed, is an error: a new or
 // updated library gets its fingerprint added here on purpose (sha256 of
 // the file, the same as "sha256sum" prints).
-const VENDOR = {
-  "assets/vendor/posthog-1.458.8.js": "d6c36f0e9bab4d5de2d4f1d6b3ae440bd74088b17fcdd1656ec5d6c1dbd9b3f6",
-  "assets/vendor/posthog-recorder-1.458.8.js": "55fe67bf8dc36b5d67def3fa797da53f57229d171a1e32057483c0e4f5633ccf",
-  "assets/vendor/POSTHOG-LICENSE.txt": "d3fb92ac01f0bef4078f89aac9f20f76da3383ad45becf6204abdf5495f43f8f",
-};
+const VENDOR = {};
 const vendored = new Set();
 for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {
   const want = VENDOR[rel(f)];
