@@ -48,7 +48,9 @@
   const OFF_KEY = "kelbo.analyticsOff";      // "1": no analytics at all on this device
   const LIVE_HOST = "longlight.games";       // local copies and test servers never send anything
   // Pages that are never recorded: sign-in, payments and forms.
-  const NO_REPLAY = /(^|\/)(account|support|thanks|contact|work)\.html$/;
+  // GitHub Pages also serves each page without its ".html" (/account), so
+  // the ending is optional here: both addresses are the same page.
+  const NO_REPLAY = /(^|\/)(account|support|thanks|contact|work)(\.html)?\/?$/;
   // The only part of an address worth keeping after "?": which game page.
   // Everything else (sign-in links, payment ids, sky previews) is cut off.
   const KEEP_PARAMS = ["g"];
@@ -123,6 +125,17 @@
     for (const bag of [event.properties, event.$set, event.$set_once]) {
       if (!bag || typeof bag !== "object") continue;
       for (const k of Object.keys(bag)) bag[k] = cleanUrl(bag[k]);
+    }
+    // A recording notes the page's address too (inside its own data, not
+    // as a property), so cut those the same way.
+    const frames = event.event === "$snapshot" && event.properties && event.properties.$snapshot_data;
+    if (Array.isArray(frames)) {
+      for (const frame of frames) {
+        const data = frame && frame.data;
+        if (!data || typeof data !== "object") continue;
+        if (typeof data.href === "string") data.href = cleanUrl(data.href);
+        if (data.payload && typeof data.payload === "object" && typeof data.payload.href === "string") data.payload.href = cleanUrl(data.payload.href);
+      }
     }
     if (event.properties) event.properties.site = LIVE_HOST;   // which Longlight address sent it
     return event;
