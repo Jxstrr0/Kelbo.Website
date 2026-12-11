@@ -9,8 +9,8 @@
     { "id": "scrapline",    "title": "Scrapline",            "stampKey": "scr-passport",          "bridgeUrl": "https://scrapline.longlight.games/passport-stamp.html", "accent": "#B5532F" },
     { "id": "funded",       "title": "Funded",               "stampKey": "funded.passport",       "bridgeUrl": "https://funded.longlight.games/passport-stamp.html", "accent": "#6D4BC4" },
     { "id": "latecheckout", "title": "Late Checkout",        "stampKey": "late-checkout-passport", "bridgeUrl": "https://latecheckout.longlight.games/passport-stamp.html", "accent": "#B0563F" },
-    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": null, "accent": "#1F3558" },
+    { "id": "hulldown",     "title": "Hull Down",            "stampKey": "hulldown.passport",     "bridgeUrl": "https://hulldown.longlight.games/passport-stamp.html", "accent": "#1F3558" },
     { "id": "burnrate",     "title": "Burn Rate",            "stampKey": "brn-passport",          "bridgeUrl": "https://burnrate.longlight.games/passport-stamp.html", "accent": "#C8341E" },
-    { "id": "frontierlab",  "title": "Frontier Lab",         "stampKey": "frontierlab.passport",  "bridgeUrl": null, "accent": "#A8842C" }
+    { "id": "frontierlab",  "title": "Frontier Lab",         "stampKey": "frontierlab.passport",  "bridgeUrl": "https://frontierlab.longlight.games/passport-stamp.html", "accent": "#A8842C" }
   ]
 }
