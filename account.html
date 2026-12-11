@@ -165,6 +165,23 @@
           <p>Signing you in…</p>
         </div>
 
+        <!-- Shown when a sign-in link is opened in a browser that didn't ask
+             for one (supporter.js): one tap, so a link someone else sent
+             can't sign a visitor in to that person's account unnoticed. -->
+        <div data-account-view="confirm" hidden>
+          <h2>Sign in on this device?</h2>
+          <p>
+            This sign-in link was opened in a browser that didn't ask for
+            it. That's normal if you asked for it on another device or in
+            another app. If someone else sent you this link, don't use it:
+            it would sign you in to their account, not yours.
+          </p>
+          <p class="pay-actions">
+            <button class="button button--send" type="button" data-account-confirm-yes>Sign in</button>
+            <button class="button button--ghost" type="button" data-account-confirm-no>Not my link</button>
+          </p>
+        </div>
+
         <div data-account-view="signin" hidden>
           <h2>Sign in</h2>
           <p>
