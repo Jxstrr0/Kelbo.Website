@@ -2027,7 +2027,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
   Claude), then Kelbo's cap set paper (12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
-  says the bound isn't a record). Covers in `assets/covers/`
+  says the bound isn't a record). In the PDF, the author's contact
+  points to `longlight.games/contact.html`, not an email (Kelbo's pick). Covers in `assets/covers/`
   (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
 
 ## Sky feed (the sky Worker)
