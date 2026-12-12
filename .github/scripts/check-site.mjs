@@ -302,13 +302,16 @@ if (lab !== undefined) {
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
       if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
       if (it.link && !/^https:\/\/[^\s<>"]+$/.test(it.link)) error("lab.json", `${name}: "link" must be a full https:// address.`);
+      if (it.file !== undefined && !/^assets\/lab\/[a-z0-9-]+\.pdf$/.test(String(it.file))) error("lab.json", `${name}: "file" must be a PDF in assets/lab/, named with small letters, numbers and dashes.`);
+      else if (it.file && !exists(it.file)) error("lab.json", `${name}: the file "${it.file}" doesn't exist.`);
       if (it.image && !exists(it.image)) error("lab.json", `${name}: the cover "${it.image}" doesn't exist.`);
       else if (it.image && !exists(labTwin(it.image))) warn("lab.json", `${name}: no sharp version "${labTwin(it.image)}" (double size) of the cover.`);
       (Array.isArray(it.shots) ? it.shots : []).forEach((s, j) => {
         if (!s || !s.src || !exists(s.src)) error("lab.json", `${name}: screenshot #${j + 1} doesn't exist.`);
         if (s && !s.alt) warn("lab.json", `${name}: screenshot #${j + 1} has no "alt" text.`);
       });
-      if (/[<>]/.test(JSON.stringify(it))) error("lab.json", `${name} holds a < or >. Write it as plain text.`);
+      // ">" alone is fine (a bound such as "Λ > 2.22"); "<" could start a tag.
+      if (/</.test(JSON.stringify(it))) error("lab.json", `${name} holds a <. Write it as plain text.`);
     });
   }
 }

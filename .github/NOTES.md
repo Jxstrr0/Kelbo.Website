@@ -2018,12 +2018,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   a page, and a dashed Soon when there is neither. `"hidden": true` takes
   an item off. Everything is written as plain text.
 - The Site check (3b) checks `lab.json`: slug, price, status, genre
-  length, https links, covers and their `@2x` twins, screenshots, no `<`
-  or `>`. `lab-item.html` is left out of the sitemap like `game.html`.
-- Lineup: Pocket Python (Kelbo's public claude.ai artifact, free), then
-  Research notes as a Soon row until Kelbo sends its details. Covers in
-  `assets/covers/` (`pocket-python`, and `lab-research`, drawn in code,
-  no AI art).
+  length, https links, covers and their `@2x` twins, screenshots, the
+  `file`, no `<` (a lone `>` is fine, for a bound). `lab-item.html` is left out of the sitemap like `game.html`.
+- `file` puts a button on the item page for a file kept on the site, a
+  PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
+  `link` opens its page from the row (Read), so the page's words come
+  first. The Site check makes sure the file is there.
+- Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
+  Claude), then Kelbo's cap set paper (12 Dec 2026, free,
+  `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
+  says the bound isn't a record). Covers in `assets/covers/`
+  (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
 
 ## Sky feed (the sky Worker)
 

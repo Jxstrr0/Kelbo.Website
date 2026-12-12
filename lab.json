@@ -21,12 +21,24 @@
     ]
   },
   {
-    "slug": "research",
-    "title": "Research notes",
+    "slug": "cap-set-bound",
+    "title": "Cap sets: Λ > 2.2296568641",
     "kind": "Research",
-    "genre": "Research",
-    "tagline": "Research I'm working on, written up so anyone can follow it. Coming soon.",
-    "status": "Concept",
-    "image": "assets/covers/lab-research.jpg"
+    "genre": "Research · Math",
+    "tagline": "Two scores instead of one in Lu's closed-walk construction lift the cap set growth bound by 7.26 × 10⁻⁶. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-cap-sets.jpg",
+    "file": "assets/lab/cap-set-two-score.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "A cap set is a collection of points, each a list of 0s, 1s and 2s, with no three on a line. How fast the biggest cap sets grow is a famous open question, measured by a constant Λ. This 11-page note shows Λ > 2.2296568641. It changes one rule in Lu's construction: which closed walks count is decided by two scores, one for each end of the window, instead of one. A short proof shows that is safe, and exact certificates, checked by three separately written checkers, carry the bound. It is not a record: the same day, two larger bounds were sent in, one of them using the same two-score idea, found on its own and posted first.",
+    "facts": "Draft, not refereed · 11 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The two-score rule and its proof, about ten lines.",
+      "Three exact certificates that take the bound from Lu's 2.2292064681 to 2.2296568641.",
+      "How it was checked: three independent checkers, hundreds of tampered certificates, and every small case worked through by brute force.",
+      "What else was tried, how it relates to the two same-day bounds, and a checklist for reviewers.",
+      "Made with Claude Code under Kelbo's direction. Nobody outside that work has checked it yet."
+    ]
   }
 ]
