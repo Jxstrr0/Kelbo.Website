@@ -7076,205 +7076,185 @@ function setUpCoverHop() {
   });
 }
 
-/* ---------- Side swipes (Kelbo, 12 Dec 2026) ----------
-   On a phone, a side swipe anywhere on the page moves along the menu:
-   swipe left for the next tab (Games, Trading, Lab, Other, About), right
-   for the one before. The home page sits before Games. A swipe that starts
-   over a filtered list (the home page's games, the Lab, the devlog, the
-   journal's options) moves that list's filter row instead. The filled pill
-   glides to its new place first, so you can see where you're going.
-   It only reads the touch, never stops it, so scrolling, taps and pinch
-   zoom work as before. Left alone: the sky (it has its own taps), anything
-   that scrolls sideways (game rows, wide tables), text boxes, open
-   pop-ups, a zoomed-in page, and a strip down each edge of the screen,
-   where iPhone Safari's own back and forward swipe lives. */
-const SWIPE_EDGE = 28;      // px kept clear at each screen edge
-const SWIPE_MIN = 60;       // px, at least (or 18% of the screen, if more)
-const SWIPE_MAX_MS = 700;   // a slow drag isn't a swipe
-const SWIPE_DIR_KEY = "kelbo.swipeDir";
+/* ---------- Hold and slide (Kelbo, 12 Dec 2026) ----------
+   On a phone, put a finger on the menu (Games, Trading, Lab, Other,
+   About) or on a filter row (the home page's games, the Lab, the devlog,
+   the journal's options), hold it a moment or just start sliding
+   sideways, and the filled pill comes with your finger. Let go over a tab
+   and that page opens; let go over a filter and the list changes. It
+   replaced a page-wide swipe the same day (Kelbo: hold and slide instead).
+   A plain tap still works as a tap, and a finger that heads up or down
+   first lets the page scroll as usual. */
+const PILL_ROWS = ".site-header .nav, .filters, .lab-filters";
+const PILL_HOLD_MS = 220;   // hold this long and the pill picks up
+const PILL_SLIDE_PX = 8;    // or slide this far sideways
+const SWIPE_DIR_KEY = "kelbo.swipeDir"; // which way the next page slides in
 
-function swipeBlocked(target) {
-  for (let node = target; node && node !== document.body; node = node.parentElement) {
-    if (node.nodeType !== 1) continue;
-    if (node.matches("input, textarea, select, [contenteditable], iframe, canvas, video, dialog, [data-horizon], [data-no-swipe], .pull-sky")) return true;
-    if (node.scrollWidth > node.clientWidth + 1) {
-      const ox = getComputedStyle(node).overflowX;
-      if (ox === "auto" || ox === "scroll") return true;
-    }
-  }
-  return false;
+function pillItems(row) {
+  const items = row.matches(".nav") ? [...row.querySelectorAll("a")] : [...row.querySelectorAll("button[aria-pressed]")];
+  return items.filter((n) => !n.hidden && n.offsetParent);
 }
 
-// The pill slides from one button or link to the next: a stand-in pill in
-// the pressed one's colour moves under the words, then `done` runs.
-// `release` takes the fill off the old one once its colour has been read.
-function glidePill(row, fromEl, toEl, release, done) {
-  if (REDUCE_MOTION || !fromEl || !toEl || !("animate" in Element.prototype)) {
-    release();
-    done();
-    return;
-  }
-  const box = row.getBoundingClientRect();
-  const a = fromEl.getBoundingClientRect();
-  const b = toEl.getBoundingClientRect();
-  const look = getComputedStyle(fromEl);
-  const glide = el("span", "pill-glide");
-  glide.setAttribute("aria-hidden", "true");
-  Object.assign(glide.style, {
-    left: a.left - box.left + "px",
-    top: a.top - box.top + "px",
-    width: a.width + "px",
-    height: a.height + "px",
-    background: look.backgroundColor,
-    borderRadius: look.borderTopLeftRadius,
+function pillPressed(row, items) {
+  return items.find((n) => n.getAttribute("aria-current") === "page" || n.getAttribute("aria-pressed") === "true") || null;
+}
+
+// The item nearest the finger, by its middle, along the row.
+function pillAt(items, x) {
+  let best = null;
+  let gap = Infinity;
+  items.forEach((n) => {
+    const r = n.getBoundingClientRect();
+    const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+    if (d < gap) { gap = d; best = n; }
   });
-  // The words change colour as the pill passes: the old one fades to its
-  // plain colour as it leaves, the new one takes the pressed colour as it
-  // arrives (both have a short colour transition).
-  release();
-  toEl.style.color = look.color;
-  toEl.classList.add("is-glide-to");
-  row.classList.add("is-gliding");
-  row.append(glide);
-  const move = glide.animate(
-    [
-      { transform: "translate(0, 0)", width: a.width + "px" },
-      { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px)`, width: b.width + "px" },
-    ],
-    { duration: 220, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" }
-  );
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    done();
-    // The real pill takes over a frame later, so nothing blinks.
-    requestAnimationFrame(() => {
-      glide.remove();
-      toEl.style.color = "";
-      toEl.classList.remove("is-glide-to");
-      row.classList.remove("is-gliding");
-    });
-  };
-  move.finished.then(finish, finish);
+  return best;
 }
 
-// A swipe past the last tab or filter: the pill leans that way and back.
-function nudgePill(node, dir) {
-  if (REDUCE_MOTION || !node || !("animate" in Element.prototype)) return;
-  node.animate(
-    [{ transform: "none" }, { transform: `translateX(${dir * 5}px)` }, { transform: "none" }],
-    { duration: 260, easing: "ease-out" }
-  );
-}
-
-function swipeTab(dir) {
-  const links = [...document.querySelectorAll(".site-header .nav a")];
-  if (!links.length) return;
-  const file = (href) => (new URL(href, location.href).pathname.split("/").pop() || "index.html");
-  const here = file(location.href);
-  const order = [null].concat(links); // null = the home page
-  let i = here === "index.html" ? 0 : links.findIndex((a) => file(a.href) === here) + 1;
-  if (i === 0 && here !== "index.html") return; // a page off the menu: no tab swipes
-  const to = i + dir;
-  const from = order[i];
-  if (to < 0 || to >= order.length) {
-    nudgePill(from, -dir);
-    return;
-  }
-  const target = order[to];
-  const href = target ? target.href : new URL("index.html", location.href).href;
-  try {
-    sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: href, at: Date.now() }));
-  } catch (e) { /* private mode: the page just fades */ }
-  const go = () => {
-    if (target) {
-      links.forEach((a) => a.removeAttribute("aria-current"));
-      target.setAttribute("aria-current", "page");
-    }
-    location.href = href;
-  };
-  if (from && target) {
-    glidePill(from.closest("ul"), from, target, () => from.removeAttribute("aria-current"), go);
-  } else {
-    go();
-  }
-}
-
-function swipeFilter(row, dir) {
-  const buttons = [...row.querySelectorAll("button[aria-pressed]")].filter((b) => !b.hidden && b.offsetParent);
-  const i = buttons.findIndex((b) => b.getAttribute("aria-pressed") === "true");
-  if (i < 0) return;
-  const to = i + dir;
-  if (to < 0 || to >= buttons.length) {
-    nudgePill(buttons[i], -dir);
-    return;
-  }
-  glidePill(row, buttons[i], buttons[to], () => buttons[i].setAttribute("aria-pressed", "false"), () => buttons[to].click());
-}
-
-// The filter row a swipe at `target` belongs to: the nearest part of the
-// page that holds both the touch and a visible filter row.
-function swipeFilterRow(target) {
-  const rows = [...document.querySelectorAll(".filters, .lab-filters")].filter(
-    (r) => !r.hidden && r.offsetParent && r.querySelectorAll("button[aria-pressed]").length > 1
-  );
-  if (!rows.length) return null;
-  for (let node = target; node && node.nodeType === 1 && !node.matches("main, body"); node = node.parentElement) {
-    const row = rows.find((r) => node.contains(r));
-    if (row) return row;
-  }
-  return null;
-}
-
-function setUpSwipes() {
+function setUpPillScrub() {
   if (!window.matchMedia("(pointer: coarse)").matches) return;
-  let start = null;
-  document.addEventListener(
-    "touchstart",
-    (e) => {
-      start = null;
-      if (e.touches.length !== 1) return;
+  const wired = new WeakSet();
+  let s = null; // the press in progress
+
+  function place() {
+    const box = s.row.getBoundingClientRect();
+    const r = s.over.getBoundingClientRect();
+    s.pill.style.left = r.left - box.left + "px";
+    s.pill.style.top = r.top - box.top + "px";
+    s.pill.style.width = r.width + "px";
+    s.pill.style.height = r.height + "px";
+  }
+
+  function over(node) {
+    if (s.over === node) return;
+    if (s.over) {
+      s.over.style.color = "";
+      s.over.classList.remove("is-glide-to");
+    }
+    s.over = node;
+    node.style.color = s.ink;
+    node.classList.add("is-glide-to");
+    place();
+    if (s.live && navigator.vibrate) {
+      try { navigator.vibrate(6); } catch (e) {}
+    }
+  }
+
+  function pickUp() {
+    if (s.live) return;
+    s.live = true;
+    clearTimeout(s.timer);
+    const look = s.pressed ? getComputedStyle(s.pressed) : null;
+    s.ink = look ? look.color : getComputedStyle(document.documentElement).getPropertyValue("--ll-purple");
+    const pill = el("span", "pill-glide is-held");
+    pill.setAttribute("aria-hidden", "true");
+    pill.style.background = look ? look.backgroundColor : getComputedStyle(document.documentElement).getPropertyValue("--ll-ivory");
+    pill.style.borderRadius = "999px";
+    s.pill = pill;
+    if (s.pressed) {
+      s.attr = s.pressed.hasAttribute("aria-current") ? "aria-current" : "aria-pressed";
+      s.was = s.pressed.getAttribute(s.attr);
+      if (s.attr === "aria-current") s.pressed.removeAttribute("aria-current");
+      else s.pressed.setAttribute("aria-pressed", "false");
+    }
+    s.row.classList.add("is-gliding");
+    s.row.append(pill);
+    s.over = null;
+    // Start under the old pick (or the finger, on a page off the menu),
+    // then slide to the finger on the next frame.
+    over(s.pressed || pillAt(s.items, s.x));
+    s.pill.getBoundingClientRect();
+    s.pill.classList.add("is-moving");
+    over(pillAt(s.items, s.lastX));
+  }
+
+  function tidy(keep) {
+    clearTimeout(s.timer);
+    if (s.live) {
+      if (s.over) {
+        s.over.style.color = "";
+        s.over.classList.remove("is-glide-to");
+      }
+      if (!keep && s.pressed) {
+        if (s.attr === "aria-current") s.pressed.setAttribute("aria-current", s.was);
+        else s.pressed.setAttribute("aria-pressed", s.was);
+      }
+      const { pill, row } = s;
+      requestAnimationFrame(() => {
+        pill.remove();
+        row.classList.remove("is-gliding");
+      });
+    }
+    s = null;
+  }
+
+  function choose() {
+    const to = s.over;
+    const from = s.pressed;
+    const row = s.row;
+    const items = s.items;
+    if (!to || to === from) {
+      tidy(false);
+      return;
+    }
+    if (row.matches(".nav")) {
+      items.forEach((a) => a.removeAttribute("aria-current"));
+      to.setAttribute("aria-current", "page");
+      const dir = items.indexOf(to) > (from ? items.indexOf(from) : -1) ? 1 : -1;
+      try {
+        sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: to.href, at: Date.now() }));
+      } catch (e) { /* private mode: the page just fades */ }
+      tidy(true);
+      location.href = to.href;
+    } else {
+      tidy(false);
+      to.click();
+    }
+  }
+
+  function wire(row) {
+    if (wired.has(row)) return;
+    wired.add(row);
+    row.addEventListener("touchmove", (e) => {
+      if (!s || s.row !== row) return;
+      if (e.touches.length !== 1) { tidy(false); return; }
       const t = e.touches[0];
-      if (t.clientX < SWIPE_EDGE || t.clientX > window.innerWidth - SWIPE_EDGE) return;
-      if (window.visualViewport && window.visualViewport.scale > 1.01) return;
-      if (document.querySelector("dialog[open]") || swipeBlocked(e.target)) return;
-      start = { x: t.clientX, y: t.clientY, at: Date.now(), target: e.target };
-    },
-    { passive: true }
-  );
-  document.addEventListener(
-    "touchmove",
-    (e) => {
-      if (start && e.touches.length !== 1) start = null; // a pinch
-    },
-    { passive: true }
-  );
-  document.addEventListener(
-    "touchend",
-    (e) => {
-      const s = start;
-      start = null;
-      if (!s || e.touches.length) return;
-      const t = e.changedTouches[0];
+      s.lastX = t.clientX;
       const dx = t.clientX - s.x;
       const dy = t.clientY - s.y;
-      if (Date.now() - s.at > SWIPE_MAX_MS) return;
-      if (Math.abs(dx) < Math.max(SWIPE_MIN, window.innerWidth * 0.18)) return;
-      if (Math.abs(dx) < Math.abs(dy) * 2) return; // mostly up or down: a scroll
-      const sel = window.getSelection && window.getSelection();
-      if (sel && !sel.isCollapsed) return; // picking text
-      const dir = dx < 0 ? 1 : -1; // finger to the left: the next one
-      const row = swipeFilterRow(s.target);
-      if (row) swipeFilter(row, dir);
-      else swipeTab(dir);
-    },
-    { passive: true }
-  );
-  document.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+      if (!s.live) {
+        if (Math.abs(dy) > PILL_SLIDE_PX && Math.abs(dy) > Math.abs(dx)) { tidy(false); return; } // a scroll
+        if (Math.abs(dx) > PILL_SLIDE_PX) pickUp();
+        else return;
+      }
+      e.preventDefault();
+      over(pillAt(s.items, t.clientX));
+    }, { passive: false });
+    row.addEventListener("touchend", (e) => {
+      if (!s || s.row !== row) return;
+      if (!s.live) { tidy(false); return; } // a tap: the link or button does its usual thing
+      e.preventDefault(); // no click as well
+      choose();
+    }, { passive: false });
+    row.addEventListener("touchcancel", () => { if (s && s.row === row) tidy(false); });
+    row.addEventListener("contextmenu", (e) => { if (s) e.preventDefault(); });
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (s) tidy(false);
+    if (e.touches.length !== 1) return;
+    const row = e.target.closest && e.target.closest(PILL_ROWS);
+    if (!row) return;
+    const items = pillItems(row);
+    if (items.length < 2) return;
+    wire(row);
+    const t = e.touches[0];
+    s = { row, items, pressed: pillPressed(row, items), x: t.clientX, y: t.clientY, lastX: t.clientX, live: false };
+    s.timer = setTimeout(() => { if (s && s.row === row) pickUp(); }, PILL_HOLD_MS);
+  }, { passive: true });
 }
 
-// Arriving from a swipe: tell the page transition which way to slide.
+// Arriving from a hold and slide: tell the page transition which way to slide.
 function setUpSwipeArrival() {
   if (REDUCE_MOTION || !("onpagereveal" in window)) return;
   window.addEventListener("pagereveal", (e) => {
@@ -9735,7 +9715,7 @@ async function init() {
   setUpBadges();
   setUpCoverTilt();
   setUpCoverHop();
-  setUpSwipes();
+  setUpPillScrub();
   setUpSwipeArrival();
   setUpScrollSun();
   setUpPullSky();
