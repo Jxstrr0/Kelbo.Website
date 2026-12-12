@@ -27,14 +27,5 @@
     "tagline": "Research I'm working on, written up so anyone can follow it. Coming soon.",
     "status": "Concept",
     "image": "assets/covers/lab-research.jpg"
-  },
-  {
-    "slug": "series",
-    "title": "Animated series",
-    "kind": "Series",
-    "genre": "Series · Animated",
-    "tagline": "An interactive animated series. Every viewer keeps their own path, and each season's big choice goes to a vote.",
-    "status": "Concept",
-    "image": "assets/covers/lab-series.jpg"
   }
 ]

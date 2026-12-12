@@ -1485,7 +1485,7 @@ function setUpShelf(boxEl, projects) {
 }
 // ---------------------------------------------------------------------
 // The Lab (lab.html and lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
-// things that aren't games (tools, research, a series), from lab.json,
+// things that aren't games (tools and research), from lab.json,
 // in its order. Same short rows as the Games page (.shelf-row), with a
 // price chip (Free, Supporter or Paid) beside the status chip, a filter
 // row once there are two or more kinds, and a page per item that has a
@@ -1610,7 +1610,7 @@ function labRow(item) {
 function labFilters(boxEl, list, items) {
   const kinds = [...new Set(items.map((i) => i.kind).filter(Boolean))];
   if (kinds.length < 2) return;
-  // "Tool" -> "Tools"; "Research" and "Series" stay as they are.
+  // "Tool" -> "Tools"; "Research" stays as it is.
   const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
   const row = el("div", "lab-filters");
   row.setAttribute("role", "group");
