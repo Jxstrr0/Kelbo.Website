@@ -1254,8 +1254,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   the same day, at his ask): on touch phones `setUpPillScrub` in main.js
   lets a finger held on the menu or a filter row (`.filters`,
   `.lab-filters`) pick up the filled pill, after 220ms still or 8px
-  sideways. The pill (`.pill-glide.is-held`) follows the finger; letting
-  go over a tab opens it, over a filter clicks it. A plain tap is a tap; a
+  sideways. The held pill (`.pill-glide.is-held`) is a glass lens (Kelbo:
+  like the new iOS glass tab bar) that follows the finger 1:1 on every
+  frame, morphs between neighbouring widths and gives like a rubber band
+  past either end; letting go springs it onto the nearest tab or filter
+  (`PILL_SPRING`, a linear() spring curve) and picks it. A plain tap is a tap; a
   finger that moves up or down first just scrolls. The rows have no
   long-press menu or text selection and `touch-action: pan-y pinch-zoom`.
   The next page slides in from the side it was picked on, through the

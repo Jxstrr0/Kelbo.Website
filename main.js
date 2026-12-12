@@ -7099,57 +7099,97 @@ function pillPressed(row, items) {
   return items.find((n) => n.getAttribute("aria-current") === "page" || n.getAttribute("aria-pressed") === "true") || null;
 }
 
-// The item nearest the finger, by its middle, along the row.
-function pillAt(items, x) {
-  let best = null;
-  let gap = Infinity;
-  items.forEach((n) => {
-    const r = n.getBoundingClientRect();
-    const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
-    if (d < gap) { gap = d; best = n; }
-  });
-  return best;
-}
+// A spring for letting go: overshoots a touch and settles, like the
+// glass tab bar on newer iPhones. Browsers without linear() easing get a
+// bouncy cubic-bezier instead.
+const PILL_SPRING = (() => {
+  try {
+    if (CSS.supports("animation-timing-function", "linear(0, 1)")) {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        pts.push((1 - Math.exp(-6.5 * t) * Math.cos(9 * t)).toFixed(4));
+      }
+      pts[pts.length - 1] = "1";
+      return "linear(" + pts.join(", ") + ")";
+    }
+  } catch (e) {}
+  return "cubic-bezier(0.34, 1.56, 0.64, 1)";
+})();
+const PILL_LIFT = 1.14; // how much bigger the held pill grows
 
 function setUpPillScrub() {
   if (!window.matchMedia("(pointer: coarse)").matches) return;
   const wired = new WeakSet();
   let s = null; // the press in progress
 
-  function place() {
+  // Where each item sits along the row, measured once when the pill lifts.
+  function measure() {
     const box = s.row.getBoundingClientRect();
-    const r = s.over.getBoundingClientRect();
-    s.pill.style.left = r.left - box.left + "px";
-    s.pill.style.top = r.top - box.top + "px";
-    s.pill.style.width = r.width + "px";
-    s.pill.style.height = r.height + "px";
+    s.box = box;
+    s.spots = s.items.map((n) => {
+      const r = n.getBoundingClientRect();
+      return { node: n, mid: r.left - box.left + r.width / 2, w: r.width, h: r.height, top: r.top - box.top };
+    });
   }
 
-  function over(node) {
-    if (s.over === node) return;
-    if (s.over) {
-      s.over.style.color = "";
-      s.over.classList.remove("is-glide-to");
+  // The pill's middle and width for a finger at x (row coordinates): it
+  // follows the finger exactly, morphs between neighbours' widths, and
+  // past either end gives a little, like a rubber band.
+  function shapeAt(x) {
+    const sp = s.spots;
+    const first = sp[0].mid;
+    const last = sp[sp.length - 1].mid;
+    let mid = x;
+    if (x < first) mid = first - (first - x) * 0.25;
+    if (x > last) mid = last + (x - last) * 0.25;
+    let i = 0;
+    while (i < sp.length - 2 && mid > sp[i + 1].mid) i++;
+    const a = sp[i];
+    const b = sp[Math.min(i + 1, sp.length - 1)];
+    const t = b === a ? 0 : Math.min(1, Math.max(0, (mid - a.mid) / (b.mid - a.mid)));
+    return { mid, w: a.w + (b.w - a.w) * t, near: t < 0.5 ? a : b };
+  }
+
+  function draw(mid, w, scale) {
+    s.pill.style.width = w + "px";
+    s.pill.style.transform = `translateX(${mid - w / 2}px) scale(${scale})`;
+  }
+
+  function frame() {
+    s.raf = 0;
+    if (!s || !s.live) return;
+    const shape = shapeAt(s.lastX - s.box.left);
+    s.near = shape.near;
+    draw(shape.mid, shape.w, PILL_LIFT);
+    if (s.lastNear !== s.near) {
+      if (s.lastNear && navigator.vibrate) {
+        try { navigator.vibrate(5); } catch (e) {}
+      }
+      s.lastNear = s.near;
     }
-    s.over = node;
-    node.style.color = s.ink;
-    node.classList.add("is-glide-to");
-    place();
-    if (s.live && navigator.vibrate) {
-      try { navigator.vibrate(6); } catch (e) {}
-    }
+  }
+
+  function follow() {
+    if (!s.raf) s.raf = requestAnimationFrame(frame);
   }
 
   function pickUp() {
     if (s.live) return;
     s.live = true;
     clearTimeout(s.timer);
+    measure();
+    const root = getComputedStyle(document.documentElement);
     const look = s.pressed ? getComputedStyle(s.pressed) : null;
-    s.ink = look ? look.color : getComputedStyle(document.documentElement).getPropertyValue("--ll-purple");
+    s.fill = look ? look.backgroundColor : root.getPropertyValue("--ll-ivory").trim();
+    s.ink = look ? look.color : root.getPropertyValue("--ll-purple").trim();
+    const start = s.spots.find((p) => p.node === s.pressed) || shapeAt(s.x - s.box.left).near;
     const pill = el("span", "pill-glide is-held");
     pill.setAttribute("aria-hidden", "true");
-    pill.style.background = look ? look.backgroundColor : getComputedStyle(document.documentElement).getPropertyValue("--ll-ivory");
+    pill.style.top = start.top + "px";
+    pill.style.height = start.h + "px";
     pill.style.borderRadius = "999px";
+    pill.style.setProperty("--pill-fill", s.fill);
     s.pill = pill;
     if (s.pressed) {
       s.attr = s.pressed.hasAttribute("aria-current") ? "aria-current" : "aria-pressed";
@@ -7159,57 +7199,95 @@ function setUpPillScrub() {
     }
     s.row.classList.add("is-gliding");
     s.row.append(pill);
-    s.over = null;
-    // Start under the old pick (or the finger, on a page off the menu),
-    // then slide to the finger on the next frame.
-    over(s.pressed || pillAt(s.items, s.x));
-    s.pill.getBoundingClientRect();
-    s.pill.classList.add("is-moving");
-    over(pillAt(s.items, s.lastX));
+    // Lift: from the old pick, solid and flat, to glass under the finger.
+    draw(start.mid, start.w, 1);
+    const to = shapeAt(s.lastX - s.box.left);
+    if (!REDUCE_MOTION && pill.animate) {
+      pill.animate(
+        [
+          { transform: `translateX(${start.mid - start.w / 2}px) scale(1)`, width: start.w + "px" },
+          { transform: `translateX(${to.mid - to.w / 2}px) scale(${PILL_LIFT})`, width: to.w + "px" },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)" }
+      );
+    }
+    s.near = to.near;
+    s.lastNear = to.near;
+    draw(to.mid, to.w, PILL_LIFT);
   }
 
   function tidy(keep) {
     clearTimeout(s.timer);
+    if (s.raf) cancelAnimationFrame(s.raf);
     if (s.live) {
-      if (s.over) {
-        s.over.style.color = "";
-        s.over.classList.remove("is-glide-to");
-      }
       if (!keep && s.pressed) {
         if (s.attr === "aria-current") s.pressed.setAttribute("aria-current", s.was);
         else s.pressed.setAttribute("aria-pressed", s.was);
       }
-      const { pill, row } = s;
-      requestAnimationFrame(() => {
-        pill.remove();
-        row.classList.remove("is-gliding");
-      });
+      s.pill.remove();
+      s.row.classList.remove("is-gliding");
     }
     s = null;
   }
 
+  // Let go: the pill springs onto the nearest tab or filter, turns solid
+  // again, and that one is picked.
   function choose() {
-    const to = s.over;
-    const from = s.pressed;
-    const row = s.row;
-    const items = s.items;
-    if (!to || to === from) {
-      tidy(false);
+    const press = s;
+    if (press.raf) cancelAnimationFrame(press.raf);
+    const shape = shapeAt(press.lastX - press.box.left);
+    s = null; // a new touch can start while this one settles
+    const spot = shape.near;
+    const to = spot.node;
+    const from = press.pressed;
+    const pill = press.pill;
+    pill.classList.remove("is-held");
+    to.style.color = press.ink;
+    to.classList.add("is-glide-to");
+    const end = () => {
+      to.style.color = "";
+      to.classList.remove("is-glide-to");
+      pill.remove();
+      press.row.classList.remove("is-gliding");
+    };
+    const pick = () => {
+      if (to === from) {
+        if (press.attr === "aria-current") from.setAttribute("aria-current", press.was);
+        else from.setAttribute("aria-pressed", press.was);
+        return;
+      }
+      if (press.row.matches(".nav")) {
+        press.items.forEach((a) => a.removeAttribute("aria-current"));
+        to.setAttribute("aria-current", "page");
+        const dir = press.items.indexOf(to) > (from ? press.items.indexOf(from) : -1) ? 1 : -1;
+        try {
+          sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: to.href, at: Date.now() }));
+        } catch (e) { /* private mode: the page just fades */ }
+        location.href = to.href;
+      } else {
+        to.click();
+      }
+    };
+    if (REDUCE_MOTION || !pill.animate) {
+      pick();
+      end();
       return;
     }
-    if (row.matches(".nav")) {
-      items.forEach((a) => a.removeAttribute("aria-current"));
-      to.setAttribute("aria-current", "page");
-      const dir = items.indexOf(to) > (from ? items.indexOf(from) : -1) ? 1 : -1;
-      try {
-        sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: to.href, at: Date.now() }));
-      } catch (e) { /* private mode: the page just fades */ }
-      tidy(true);
-      location.href = to.href;
-    } else {
-      tidy(false);
-      to.click();
-    }
+    const settle = pill.animate(
+      [
+        { transform: `translateX(${shape.mid - shape.w / 2}px) scale(${PILL_LIFT})`, width: shape.w + "px" },
+        { transform: `translateX(${spot.mid - spot.w / 2}px) scale(1)`, width: spot.w + "px" },
+      ],
+      { duration: 420, easing: PILL_SPRING, fill: "forwards" }
+    );
+    // A new page starts loading while the spring is still settling.
+    const leaving = press.row.matches(".nav") && to !== from;
+    if (leaving) setTimeout(pick, 160);
+    const done = () => {
+      if (!leaving) pick();
+      requestAnimationFrame(end);
+    };
+    settle.finished.then(done, done);
   }
 
   function wire(row) {
@@ -7220,15 +7298,15 @@ function setUpPillScrub() {
       if (e.touches.length !== 1) { tidy(false); return; }
       const t = e.touches[0];
       s.lastX = t.clientX;
-      const dx = t.clientX - s.x;
-      const dy = t.clientY - s.y;
       if (!s.live) {
+        const dx = t.clientX - s.x;
+        const dy = t.clientY - s.y;
         if (Math.abs(dy) > PILL_SLIDE_PX && Math.abs(dy) > Math.abs(dx)) { tidy(false); return; } // a scroll
         if (Math.abs(dx) > PILL_SLIDE_PX) pickUp();
         else return;
       }
       e.preventDefault();
-      over(pillAt(s.items, t.clientX));
+      follow();
     }, { passive: false });
     row.addEventListener("touchend", (e) => {
       if (!s || s.row !== row) return;
