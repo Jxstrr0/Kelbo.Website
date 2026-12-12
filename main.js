@@ -1523,6 +1523,9 @@ function cleanLabItem(item) {
     image: safeAddress(item.image),
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
+    // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
+    file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
+    fileLabel: text(item.fileLabel, 40),
     summary: text(item.summary, 1200),
     facts: text(item.facts, 160),
     insideTitle: text(item.insideTitle, 40),
@@ -1700,12 +1703,21 @@ function setUpLabItem(boxEl, items) {
   info.append(meta);
   info.append(el("p", "game__summary", item.summary));
   if (item.facts) info.append(el("p", "project__version", item.facts));
-  if (item.link) {
+  if (item.link || item.file) {
     const links = el("p", "project__links");
-    const open = el("a", "button button--play", item.linkLabel || "Open " + item.title);
-    open.href = item.link;
-    open.rel = "noopener";
-    links.append(open);
+    if (item.link) {
+      const open = el("a", "button button--play", item.linkLabel || "Open " + item.title);
+      open.href = item.link;
+      open.rel = "noopener";
+      links.append(open);
+    }
+    if (item.file) {
+      // The file (a PDF) opens in the phone's own viewer.
+      const read = el("a", "button button--play", item.fileLabel || "Read it (PDF)");
+      read.href = item.file;
+      read.type = "application/pdf";
+      links.append(read);
+    }
     info.append(links);
   }
   top.append(info);
