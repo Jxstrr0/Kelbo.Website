@@ -1250,19 +1250,17 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   and 390px with the web font and with it blocked; under 22.2rem (320px)
   the menu keeps its own second row, as before. There is no room for a
   sixth link on one row at 360px.
-- Side swipes (Kelbo, 12 Dec 2026, "anywhere on the page"): on touch
-  phones `setUpSwipes` in main.js turns a quick sideways swipe into the
-  next (swipe left) or previous menu tab, with home before Games; pages
-  off the menu get no tab swipes. A swipe that starts in the part of the
-  page holding a visible filter row (`.filters`, `.lab-filters`) moves
-  that filter instead. The pressed pill glides first (`glidePill`). It
-  never calls preventDefault. Left alone: `[data-horizon]` (the sky has
-  its own swipe), anything that scrolls sideways, form fields, open
-  dialogs, a zoomed page and 28px down each screen edge (Safari's own
-  back swipe). Arriving pages slide in the swipe's direction through the
-  view-transition types `swipe-next` / `swipe-back`
-  (`setUpSwipeArrival`, newer browsers only); reduced motion skips the
-  glide and the slide. The parked tracker doesn't load
+- Hold and slide (Kelbo, 12 Dec 2026; it replaced a page-wide side swipe
+  the same day, at his ask): on touch phones `setUpPillScrub` in main.js
+  lets a finger held on the menu or a filter row (`.filters`,
+  `.lab-filters`) pick up the filled pill, after 220ms still or 8px
+  sideways. The pill (`.pill-glide.is-held`) follows the finger; letting
+  go over a tab opens it, over a filter clicks it. A plain tap is a tap; a
+  finger that moves up or down first just scrolls. The rows have no
+  long-press menu or text selection and `touch-action: pan-y pinch-zoom`.
+  The next page slides in from the side it was picked on, through the
+  view-transition types `swipe-next` / `swipe-back` (`setUpSwipeArrival`,
+  newer browsers only); reduced motion skips the lift and the slide. The parked tracker doesn't load
   `main.js` (its names clash), so it has no ☀/☾ button or live sun.
 - When the header is cramped (20 November 2026): logo, menu and button need
   about 356px side by side. Narrower than that, or with bigger text or the

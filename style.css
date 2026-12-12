@@ -548,12 +548,32 @@ picture {
   }
 }
 
-/* Side swipes (main.js, setUpSwipes): the stand-in pill that glides from
-   the old tab or filter to the new one, under the words. */
+/* Hold and slide (main.js, setUpPillScrub): a finger held on the menu or
+   a filter row picks up the filled pill, which follows it under the
+   words. No long-press menu or text selection on these rows, and sideways
+   drags belong to the page's script (up and down still scroll). */
 .nav,
 .filters,
 .lab-filters {
   position: relative;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.pill-glide.is-held {
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px rgba(20, 20, 19, 0.28);
+}
+
+.pill-glide.is-moving {
+  transition: left 150ms var(--ease), top 150ms var(--ease), width 150ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-glide.is-held { transform: none; }
+  .pill-glide.is-moving { transition: none; }
 }
 
 .pill-glide {
@@ -8332,7 +8352,7 @@ html.bp .horizon > .bp-hz {
     from { opacity: 0; transform: translateY(8px); }
   }
 
-  /* Arriving from a side swipe (main.js, setUpSwipeArrival): the old page
+  /* Arriving from a hold and slide (main.js, setUpSwipeArrival): the old page
      slides out the way the finger went and the new one slides in. */
   html:active-view-transition-type(swipe-next)::view-transition-old(root) {
     animation: swipe-out-left 200ms ease-in both;
