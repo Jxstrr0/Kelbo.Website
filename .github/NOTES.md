@@ -1981,7 +1981,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `other.html` (The studio), and the Supporter section of `support.html`.
 ### The Lab (lab.html, Kelbo, 12 Dec 2026)
 
-- Things that aren't games (tools, research, a series), in the menu
+- Things that aren't games (tools and research), in the menu
   between Trading and Other. `lab.json` is its own list (not
   `projects.json`, so nothing in the Lab reaches the game lists, the feed
   or the robots); its order is the page's order.
@@ -1999,10 +1999,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - The Site check (3b) checks `lab.json`: slug, price, status, genre
   length, https links, covers and their `@2x` twins, screenshots, no `<`
   or `>`. `lab-item.html` is left out of the sitemap like `game.html`.
-- First lineup: Pocket Python (Kelbo's public claude.ai artifact, free),
-  then Research notes and an Animated series as Soon rows until Kelbo
-  sends their details. Covers in `assets/covers/` (`pocket-python`,
-  `lab-research`, `lab-series`; the last two drawn in code, no AI art).
+- Lineup: Pocket Python (Kelbo's public claude.ai artifact, free), then
+  Research notes as a Soon row until Kelbo sends its details. Covers in
+  `assets/covers/` (`pocket-python`, and `lab-research`, drawn in code,
+  no AI art).
 
 ## Sky feed (the sky Worker)
 
