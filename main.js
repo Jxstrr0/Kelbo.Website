@@ -7076,6 +7076,219 @@ function setUpCoverHop() {
   });
 }
 
+/* ---------- Side swipes (Kelbo, 12 Dec 2026) ----------
+   On a phone, a side swipe anywhere on the page moves along the menu:
+   swipe left for the next tab (Games, Trading, Lab, Other, About), right
+   for the one before. The home page sits before Games. A swipe that starts
+   over a filtered list (the home page's games, the Lab, the devlog, the
+   journal's options) moves that list's filter row instead. The filled pill
+   glides to its new place first, so you can see where you're going.
+   It only reads the touch, never stops it, so scrolling, taps and pinch
+   zoom work as before. Left alone: the sky (it has its own taps), anything
+   that scrolls sideways (game rows, wide tables), text boxes, open
+   pop-ups, a zoomed-in page, and a strip down each edge of the screen,
+   where iPhone Safari's own back and forward swipe lives. */
+const SWIPE_EDGE = 28;      // px kept clear at each screen edge
+const SWIPE_MIN = 60;       // px, at least (or 18% of the screen, if more)
+const SWIPE_MAX_MS = 700;   // a slow drag isn't a swipe
+const SWIPE_DIR_KEY = "kelbo.swipeDir";
+
+function swipeBlocked(target) {
+  for (let node = target; node && node !== document.body; node = node.parentElement) {
+    if (node.nodeType !== 1) continue;
+    if (node.matches("input, textarea, select, [contenteditable], iframe, canvas, video, dialog, [data-horizon], [data-no-swipe], .pull-sky")) return true;
+    if (node.scrollWidth > node.clientWidth + 1) {
+      const ox = getComputedStyle(node).overflowX;
+      if (ox === "auto" || ox === "scroll") return true;
+    }
+  }
+  return false;
+}
+
+// The pill slides from one button or link to the next: a stand-in pill in
+// the pressed one's colour moves under the words, then `done` runs.
+// `release` takes the fill off the old one once its colour has been read.
+function glidePill(row, fromEl, toEl, release, done) {
+  if (REDUCE_MOTION || !fromEl || !toEl || !("animate" in Element.prototype)) {
+    release();
+    done();
+    return;
+  }
+  const box = row.getBoundingClientRect();
+  const a = fromEl.getBoundingClientRect();
+  const b = toEl.getBoundingClientRect();
+  const look = getComputedStyle(fromEl);
+  const glide = el("span", "pill-glide");
+  glide.setAttribute("aria-hidden", "true");
+  Object.assign(glide.style, {
+    left: a.left - box.left + "px",
+    top: a.top - box.top + "px",
+    width: a.width + "px",
+    height: a.height + "px",
+    background: look.backgroundColor,
+    borderRadius: look.borderTopLeftRadius,
+  });
+  // The words change colour as the pill passes: the old one fades to its
+  // plain colour as it leaves, the new one takes the pressed colour as it
+  // arrives (both have a short colour transition).
+  release();
+  toEl.style.color = look.color;
+  toEl.classList.add("is-glide-to");
+  row.classList.add("is-gliding");
+  row.append(glide);
+  const move = glide.animate(
+    [
+      { transform: "translate(0, 0)", width: a.width + "px" },
+      { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px)`, width: b.width + "px" },
+    ],
+    { duration: 220, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" }
+  );
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    done();
+    // The real pill takes over a frame later, so nothing blinks.
+    requestAnimationFrame(() => {
+      glide.remove();
+      toEl.style.color = "";
+      toEl.classList.remove("is-glide-to");
+      row.classList.remove("is-gliding");
+    });
+  };
+  move.finished.then(finish, finish);
+}
+
+// A swipe past the last tab or filter: the pill leans that way and back.
+function nudgePill(node, dir) {
+  if (REDUCE_MOTION || !node || !("animate" in Element.prototype)) return;
+  node.animate(
+    [{ transform: "none" }, { transform: `translateX(${dir * 5}px)` }, { transform: "none" }],
+    { duration: 260, easing: "ease-out" }
+  );
+}
+
+function swipeTab(dir) {
+  const links = [...document.querySelectorAll(".site-header .nav a")];
+  if (!links.length) return;
+  const file = (href) => (new URL(href, location.href).pathname.split("/").pop() || "index.html");
+  const here = file(location.href);
+  const order = [null].concat(links); // null = the home page
+  let i = here === "index.html" ? 0 : links.findIndex((a) => file(a.href) === here) + 1;
+  if (i === 0 && here !== "index.html") return; // a page off the menu: no tab swipes
+  const to = i + dir;
+  const from = order[i];
+  if (to < 0 || to >= order.length) {
+    nudgePill(from, -dir);
+    return;
+  }
+  const target = order[to];
+  const href = target ? target.href : new URL("index.html", location.href).href;
+  try {
+    sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: href, at: Date.now() }));
+  } catch (e) { /* private mode: the page just fades */ }
+  const go = () => {
+    if (target) {
+      links.forEach((a) => a.removeAttribute("aria-current"));
+      target.setAttribute("aria-current", "page");
+    }
+    location.href = href;
+  };
+  if (from && target) {
+    glidePill(from.closest("ul"), from, target, () => from.removeAttribute("aria-current"), go);
+  } else {
+    go();
+  }
+}
+
+function swipeFilter(row, dir) {
+  const buttons = [...row.querySelectorAll("button[aria-pressed]")].filter((b) => !b.hidden && b.offsetParent);
+  const i = buttons.findIndex((b) => b.getAttribute("aria-pressed") === "true");
+  if (i < 0) return;
+  const to = i + dir;
+  if (to < 0 || to >= buttons.length) {
+    nudgePill(buttons[i], -dir);
+    return;
+  }
+  glidePill(row, buttons[i], buttons[to], () => buttons[i].setAttribute("aria-pressed", "false"), () => buttons[to].click());
+}
+
+// The filter row a swipe at `target` belongs to: the nearest part of the
+// page that holds both the touch and a visible filter row.
+function swipeFilterRow(target) {
+  const rows = [...document.querySelectorAll(".filters, .lab-filters")].filter(
+    (r) => !r.hidden && r.offsetParent && r.querySelectorAll("button[aria-pressed]").length > 1
+  );
+  if (!rows.length) return null;
+  for (let node = target; node && node.nodeType === 1 && !node.matches("main, body"); node = node.parentElement) {
+    const row = rows.find((r) => node.contains(r));
+    if (row) return row;
+  }
+  return null;
+}
+
+function setUpSwipes() {
+  if (!window.matchMedia("(pointer: coarse)").matches) return;
+  let start = null;
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      start = null;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX < SWIPE_EDGE || t.clientX > window.innerWidth - SWIPE_EDGE) return;
+      if (window.visualViewport && window.visualViewport.scale > 1.01) return;
+      if (document.querySelector("dialog[open]") || swipeBlocked(e.target)) return;
+      start = { x: t.clientX, y: t.clientY, at: Date.now(), target: e.target };
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    "touchmove",
+    (e) => {
+      if (start && e.touches.length !== 1) start = null; // a pinch
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      const s = start;
+      start = null;
+      if (!s || e.touches.length) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Date.now() - s.at > SWIPE_MAX_MS) return;
+      if (Math.abs(dx) < Math.max(SWIPE_MIN, window.innerWidth * 0.18)) return;
+      if (Math.abs(dx) < Math.abs(dy) * 2) return; // mostly up or down: a scroll
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed) return; // picking text
+      const dir = dx < 0 ? 1 : -1; // finger to the left: the next one
+      const row = swipeFilterRow(s.target);
+      if (row) swipeFilter(row, dir);
+      else swipeTab(dir);
+    },
+    { passive: true }
+  );
+  document.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+}
+
+// Arriving from a swipe: tell the page transition which way to slide.
+function setUpSwipeArrival() {
+  if (REDUCE_MOTION || !("onpagereveal" in window)) return;
+  window.addEventListener("pagereveal", (e) => {
+    let info = null;
+    try {
+      info = JSON.parse(sessionStorage.getItem(SWIPE_DIR_KEY) || "null");
+      sessionStorage.removeItem(SWIPE_DIR_KEY);
+    } catch (err) { return; }
+    if (!info || !e.viewTransition || !e.viewTransition.types) return;
+    if (Date.now() - info.at > 5000 || info.to.split("#")[0] !== location.href.split("#")[0]) return;
+    e.viewTransition.types.add(info.dir > 0 ? "swipe-next" : "swipe-back");
+  });
+}
+
 /* ---------- The pull sky (and pull-to-refresh in the home-screen app) ----------
    Adds the bit of sky that shows when you pull the page down past the top
    (styles: .pull-sky in style.css). In the app saved to an iPhone's home
@@ -9522,6 +9735,8 @@ async function init() {
   setUpBadges();
   setUpCoverTilt();
   setUpCoverHop();
+  setUpSwipes();
+  setUpSwipeArrival();
   setUpScrollSun();
   setUpPullSky();
   setUpSheet();

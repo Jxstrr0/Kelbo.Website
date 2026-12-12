@@ -457,47 +457,130 @@ picture {
   }
 }
 
+/* The menu links are slim frosted-glass pills, thinner cousins of the home
+   page's "Browse all games" button (Kelbo, 12 Dec 2026): a faint ivory
+   wash, a thin light outline and a bright top-left rim. The ring is drawn
+   with box-shadow, not a border, so it takes no width from the tight row.
+   The page you're on is a filled ivory pill with purple text (about 6:1). */
 .nav a {
+  position: relative;
   display: inline-block;
-  padding: 0.4rem 0.35rem;
+  padding: 0.22rem 0.6rem;
   border-radius: 999px;
+  background: rgba(250, 249, 245, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(250, 249, 245, 0.3),
+    inset 1px 1px 0 1px rgba(250, 249, 245, 0.12);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
   color: var(--sky-ink); /* full strength: faded text failed contrast */
+  transition: background-color 200ms var(--ease), box-shadow 200ms var(--ease), color 200ms var(--ease);
 }
 
-/* Five links (Other joined the menu, 7 Dec 2026) need about 401px beside
-   the logo and the button. On phones between the second-row width above and
-   a little past that, the links sit closer together and a touch smaller so
-   they still fit on one row: the space each side of a link grows with the
-   screen (cqi = 1% of the header's width) until it is back to the usual
-   0.35rem. The sums, in rem: 8.9 for the gutters, logo, button and gaps,
-   10.93 for the five words at 0.8rem, and the rest spare for the stand-in
-   font, which is about 7px wider (it fits a 360px phone with 2px to spare).
-   The shortest link, All, keeps a 24px-wide tap area. */
-@container site-header (min-width: 22.21rem) and (max-width: 25.7rem) {
-  .nav {
-    gap: 0;
-  }
-
-  .nav a {
-    min-width: 1.5rem;
-    padding-inline: clamp(0.2rem, (100cqi - 20.6rem) / 10, 0.35rem);
-    font-size: 0.8rem;
-    text-align: center;
-  }
+/* A taller, invisible tap area than the slim pill shows (::after is the
+   Trading link's "new brief" dot, so this uses ::before). */
+.nav a::before {
+  content: "";
+  position: absolute;
+  inset: -0.55rem -0.1rem;
 }
 
 .nav a:hover {
   color: var(--sky-ink);
-  background: rgba(20, 20, 19, 0.14);
+  background: rgba(250, 249, 245, 0.18);
+  box-shadow:
+    inset 0 0 0 1px rgba(250, 249, 245, 0.45),
+    inset 1px 1px 0 1px rgba(250, 249, 245, 0.16);
 }
 
-/* The "you are here" pill is a dark tint, not a light one: a light pill
-   made the purple behind the ivory text paler and failed contrast. */
-.nav a[aria-current="page"] {
-  background: rgba(20, 20, 19, 0.2);
+.nav a[aria-current="page"],
+.nav a[aria-current="page"]:hover {
+  background: var(--ll-ivory);
+  color: var(--ll-purple);
+  box-shadow: 0 1px 6px rgba(20, 20, 19, 0.2);
+}
+
+/* Five pills need more room than the five plain words did. On phones
+   between the second-row width above and the full-logo width, the header
+   gives the menu what it can: narrower side gutters, a slightly smaller
+   logo and ☀/☾ button, and 0.75rem text. The space inside each pill grows
+   with the screen (cqi = 1% of the header's width) from 0.25rem up to the
+   usual 0.6rem. The sums, at 360px: 336 inside the gutters, minus 46 logo,
+   34 button and 8 of gaps leaves 248; the five words take 176 in the
+   stand-in font (172 in Space Grotesk), 13 for the gaps, and the
+   rest is the pills' padding, with a few px spare. */
+@container site-header (min-width: 22.21rem) and (max-width: 39.99rem) {
+  .site-header__inner {
+    padding-inline: 0.75rem;
+  }
+
+  .wordmark .logo--compact {
+    width: 2.9rem;
+  }
+
+  .site-header .theme-toggle {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .nav {
+    gap: 0.2rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav a {
+    padding-inline: clamp(0.25rem, (100cqi - 20rem) / 10, 0.6rem);
+    font-size: 0.75rem;
+  }
+}
+
+/* On its own row (narrow phones, or big text): a touch more room. */
+@container site-header (max-width: 22.2rem) {
+  .nav {
+    gap: 0.25rem;
+  }
+
+  .nav a {
+    padding-inline: clamp(0.25rem, (100cqi - 17rem) / 10, 0.6rem);
+  }
+}
+
+/* Side swipes (main.js, setUpSwipes): the stand-in pill that glides from
+   the old tab or filter to the new one, under the words. */
+.nav,
+.filters,
+.lab-filters {
+  position: relative;
+}
+
+.pill-glide {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.is-gliding a,
+.is-gliding button {
+  position: relative;
+  z-index: 1;
+}
+
+/* While it glides, the old one's fill is gone and the stand-in carries it:
+   the old filter shows as plain glass for that moment, without its blur
+   (a blur would hide the stand-in behind it). */
+.is-gliding button {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition: color 200ms var(--ease);
+}
+
+/* The one it's heading to drops its own glass so the stand-in shows. */
+.is-gliding .is-glide-to {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* New brief: for an hour after the pre-market brief goes out, a clay dot
@@ -7221,12 +7304,12 @@ a.quest__top:focus-visible .quest__name {
   }
 
   .nav {
-    gap: 0.35rem;
+    gap: 0.45rem;
   }
 
   .nav a {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.95rem;
+    padding: 0.28rem 0.85rem;
+    font-size: 0.9rem;
   }
 
   .horizon__readout {
@@ -8248,6 +8331,29 @@ html.bp .horizon > .bp-hz {
   @keyframes page-in {
     from { opacity: 0; transform: translateY(8px); }
   }
+
+  /* Arriving from a side swipe (main.js, setUpSwipeArrival): the old page
+     slides out the way the finger went and the new one slides in. */
+  html:active-view-transition-type(swipe-next)::view-transition-old(root) {
+    animation: swipe-out-left 200ms ease-in both;
+  }
+
+  html:active-view-transition-type(swipe-next)::view-transition-new(root) {
+    animation: swipe-in-right 280ms var(--ease) both;
+  }
+
+  html:active-view-transition-type(swipe-back)::view-transition-old(root) {
+    animation: swipe-out-right 200ms ease-in both;
+  }
+
+  html:active-view-transition-type(swipe-back)::view-transition-new(root) {
+    animation: swipe-in-left 280ms var(--ease) both;
+  }
+
+  @keyframes swipe-out-left { to { opacity: 0; transform: translateX(-12%); } }
+  @keyframes swipe-out-right { to { opacity: 0; transform: translateX(12%); } }
+  @keyframes swipe-in-right { from { opacity: 0; transform: translateX(12%); } }
+  @keyframes swipe-in-left { from { opacity: 0; transform: translateX(-12%); } }
 
   /* The header and the page-head sky stay put while the page under them
      changes, so moving between pages feels like one place. If the sky is

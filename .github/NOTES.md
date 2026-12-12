@@ -1238,13 +1238,31 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   to it. Five links from 7 Dec 2026 (Kelbo: All and About swapped, Other
   added in the middle); four since 8 Dec 2026, when the All page went;
   five again from 12 Dec 2026 (Lab after Trading), measured on one row at
-  360px. At full size the five need about 401px, so from
-  22.21rem to 25.7rem of header width (356 to 411px at normal text size) a
-  second container rule sets the links closer and a touch smaller (0.8rem,
-  no gap, side padding that grows with the width in `cqi`, All kept 24px
-  wide): one row at 360px with the web font and, with 2px to spare, with
-  the stand-in font. From 412px the header is as it was. There is no room
-  for a sixth link on one row at 360px. The parked tracker doesn't load
+  360px. The links are slim frosted-glass pills (Kelbo, 12 Dec 2026:
+  thinner cousins of the home page's "Browse all games" button): a faint
+  ivory wash, a 1px light ring drawn with box-shadow (so it takes no
+  width) and a bright top-left rim; the page you're on is a filled ivory
+  pill with purple text. Each pill has a taller invisible tap area
+  (`.nav a::before`; `::after` is the Trading brief dot). From 22.21rem
+  of header width up to 40rem (356 to 640px) a container rule makes room:
+  0.75rem side gutters, a 2.9rem logo, a 2.15rem ☀/☾ button, 0.75rem text
+  and pill padding that grows with the width in `cqi`. One row at 360px
+  and 390px with the web font and with it blocked; under 22.2rem (320px)
+  the menu keeps its own second row, as before. There is no room for a
+  sixth link on one row at 360px.
+- Side swipes (Kelbo, 12 Dec 2026, "anywhere on the page"): on touch
+  phones `setUpSwipes` in main.js turns a quick sideways swipe into the
+  next (swipe left) or previous menu tab, with home before Games; pages
+  off the menu get no tab swipes. A swipe that starts in the part of the
+  page holding a visible filter row (`.filters`, `.lab-filters`) moves
+  that filter instead. The pressed pill glides first (`glidePill`). It
+  never calls preventDefault. Left alone: `[data-horizon]` (the sky has
+  its own swipe), anything that scrolls sideways, form fields, open
+  dialogs, a zoomed page and 28px down each screen edge (Safari's own
+  back swipe). Arriving pages slide in the swipe's direction through the
+  view-transition types `swipe-next` / `swipe-back`
+  (`setUpSwipeArrival`, newer browsers only); reduced motion skips the
+  glide and the slide. The parked tracker doesn't load
   `main.js` (its names clash), so it has no ☀/☾ button or live sun.
 - When the header is cramped (20 November 2026): logo, menu and button need
   about 356px side by side. Narrower than that, or with bigger text or the
