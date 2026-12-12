@@ -562,24 +562,33 @@ picture {
   touch-action: pan-y pinch-zoom;
 }
 
-.pill-glide.is-held {
-  transform: scale(1.08);
-  box-shadow: 0 4px 14px rgba(20, 20, 19, 0.28);
-}
-
-.pill-glide.is-moving {
-  transition: left 150ms var(--ease), top 150ms var(--ease), width 150ms var(--ease);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pill-glide.is-held { transform: none; }
-  .pill-glide.is-moving { transition: none; }
-}
-
+/* The pill itself. main.js moves it with transform and width on every
+   frame while a finger holds it (no transition, so it keeps up 1:1), and
+   springs it into place on letting go. --pill-fill is the pressed colour. */
 .pill-glide {
   position: absolute;
+  left: 0;
   z-index: 0;
   pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, width;
+  background-color: var(--pill-fill, var(--ll-ivory));
+  box-shadow: 0 1px 6px rgba(20, 20, 19, 0.2);
+  transition: background-color 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+/* Held: a lens of glass, like the tab bar on newer iPhones. A thin tint
+   of the pressed colour, a bright rim top-left, a soft fringe of clay and
+   lilac inside the edge, and a shadow under it as it lifts. (No blur of
+   its own: a blur inside the frosted header stops the header's working.) */
+.pill-glide.is-held {
+  background-color: color-mix(in srgb, var(--pill-fill, var(--ll-ivory)) 30%, rgba(250, 249, 245, 0.12));
+  box-shadow:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.75),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.3),
+    inset 3px 3px 6px -3px rgba(217, 119, 87, 0.45),
+    inset -3px -3px 6px -3px rgba(180, 140, 232, 0.6),
+    0 6px 18px rgba(20, 20, 19, 0.3);
 }
 
 .is-gliding a,
