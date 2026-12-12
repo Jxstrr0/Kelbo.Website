@@ -6,6 +6,7 @@
     "genre": "Tool · Learn to code",
     "tagline": "Learn Python by running real code in your browser, with a step-by-step debugger and a Claude tutor.",
     "price": "free",
+    "needs": "Claude",
     "status": "Live",
     "image": "assets/covers/pocket-python.jpg",
     "link": "https://claude.ai/artifact/81r7QfBWEZrdqqD7Ztt8wX",

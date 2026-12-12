@@ -1988,7 +1988,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - `main.js` (`setUpLab`, `cleanLabItem`, `labRow`, `setUpLabShelf`,
   `setUpLabItem`) draws the Games page's rows (`.shelf-row`) with a price
   chip (`price`: `free` clay, `supporter` purple with a crown, `paid`
-  outlined; `priceLabel` changes the words) beside the status chip, a
+  outlined; `priceLabel` changes the words) and a `needs` chip ("Needs
+  Claude", the name in clay as Pocket Python writes it; Kelbo, 12 Dec
+  2026) beside the status chip, a
   filter row once there are two or more `kind`s, and three tiles across on
   a computer. An item with a `summary` gets a page,
   `lab-item.html?p=<slug>` (cover, chips, summary, `facts`, the `link`

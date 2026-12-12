@@ -9222,6 +9222,20 @@ html.bp .horizon > .bp-hz {
 .lab-price[data-price="free"] { background: var(--accent); color: var(--on-accent); }
 .lab-price[data-price="supporter"] { background: var(--ll-purple); color: var(--ll-ivory); }
 .lab-price[data-price="paid"] { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+/* "Needs Claude": a clay outline with the name in clay, as Pocket Python
+   writes Claude's name (--accent-ink is the clay that passes contrast). */
+.lab-needs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lab-needs b { color: var(--accent-ink); font-weight: 700; }
 .lab-soon {
   flex: none;
   padding: 0.45rem 0.9rem;
