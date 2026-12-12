@@ -428,5 +428,15 @@
     "line": "Cloud backups of your saves now go to the shared Longlight saves service.",
     "title": "v1.46.0.1 - 1.46.0.1: cloud backups go to the shared Longlight saves service",
     "at": "2026-12-12T01:06:13.652Z"
+  },
+  "On-The-Record@v1.9.0.0": {
+    "line": "Play one new case each day, build a day streak and climb the daily ranks.",
+    "title": "v1.9.0.0: Case of the day: one case a day with a day streak and daily ranks (1.9.0.0) (#192)",
+    "at": "2026-12-12T12:57:32.988Z"
+  },
+  "350Chev@v1.76.172.0": {
+    "line": "You can now read the dyno curve by hand and hear the engine hold its revs.",
+    "title": "v1.76.172.0 - read the dyno curve by hand and hear the engine hold the revs (#380)",
+    "at": "2026-12-12T12:57:32.989Z"
   }
 }
