@@ -9405,6 +9405,231 @@ html.bp .horizon > .bp-hz {
   .lab-shelf .shelf__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lab-soon { align-self: flex-start; margin: 0.5rem 1rem 1rem; }
 }
+/* ---------- The Lab in sections (lab.html; Kelbo, 12 Dec 2026) ----------
+   Each section opens with a band: words on the left, a small picture drawn
+   in code on the right. Tools sit on a dark "code editor" band and show as
+   app cards; Research sits on graph paper and reads like a journal's
+   contents page, with serif titles. Both bands keep their look in light
+   and dark mode (the research paper only dims a little at night). */
+.lab-section { padding-block: 1.25rem 0.5rem; }
+.lab-section + .lab-section { padding-top: 1.75rem; }
+.lab-foot { padding-top: 0.5rem; }
+
+.lab-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 1.25rem 1.1rem 1.25rem 1.25rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+.lab-band__eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.lab-band__title { margin: 0 0 0.4rem; font-size: 1.6rem; line-height: 1.1; }
+.lab-band__line { margin: 0; font-size: 0.98rem; line-height: 1.45; }
+.lab-band__art { width: 100%; height: auto; display: block; }
+
+/* Tools: a dark editor band, the same in both themes */
+.lab-band--tools {
+  --band-ink: #FAF9F5;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(123, 63, 196, 0.55), transparent 60%),
+    radial-gradient(80% 80% at 0% 100%, rgba(217, 119, 87, 0.22), transparent 70%),
+    #17141F;
+  color: var(--band-ink);
+  box-shadow: inset 0 0 0 1px rgba(180, 140, 232, 0.25);
+}
+.lab-band--tools .lab-band__eyebrow { color: #E8967A; }
+.lab-band--tools .lab-band__line { color: #DCD3EC; }
+.lab-art__win { fill: #221D2E; stroke: rgba(180, 140, 232, 0.45); stroke-width: 1.5; }
+.lab-art__bar { fill: #2C2540; }
+.lab-art__dot { fill: #5D5373; }
+.lab-art__dot--clay { fill: #D97757; }
+.lab-art__code { fill: #6E6488; }
+.lab-art__code--clay { fill: #D97757; }
+.lab-art__code--lilac { fill: #B48CE8; }
+.lab-art__hl { fill: rgba(180, 140, 232, 0.16); }
+.lab-art__cursor { fill: #FAF9F5; }
+
+/* Research: graph paper with a double rule along the top, like a journal */
+.lab-band--research {
+  --paper: #FBF8F0;
+  --paper-grid: rgba(123, 63, 196, 0.10);
+  --paper-ink: #1F1D1A;
+  --paper-muted: #55524B;
+  background:
+    linear-gradient(var(--paper-grid) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, var(--paper-grid) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--paper);
+  color: var(--paper-ink);
+  border-top: 4px double var(--paper-ink);
+  border-radius: 0.35rem 0.35rem 1.25rem 1.25rem;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 19, 0.08);
+}
+:root[data-theme="dark"] .lab-band--research {
+  --paper: #1E1C18;
+  --paper-grid: rgba(180, 140, 232, 0.10);
+  --paper-ink: #EFE9DD;
+  --paper-muted: #BDB6A8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .lab-band--research {
+    --paper: #1E1C18;
+    --paper-grid: rgba(180, 140, 232, 0.10);
+    --paper-ink: #EFE9DD;
+    --paper-muted: #BDB6A8;
+  }
+}
+.lab-band--research .lab-band__eyebrow { color: var(--accent-ink); }
+.lab-band--research .lab-band__title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+}
+.lab-band--research .lab-band__line { color: var(--paper-muted); }
+.lab-art__axis { fill: none; stroke: var(--paper-ink); stroke-width: 1.5; opacity: 0.55; }
+.lab-art__limit { fill: none; stroke: #D97757; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.lab-art__curve { fill: none; stroke: #7B3FC4; stroke-width: 2.5; stroke-linecap: round; }
+:root[data-theme="dark"] .lab-art__curve { stroke: #B48CE8; }
+.lab-art__pt { fill: var(--paper); stroke: #7B3FC4; stroke-width: 2; }
+:root[data-theme="dark"] .lab-art__pt { stroke: #B48CE8; }
+.lab-art__pt--new { fill: #D97757; stroke: #D97757; }
+.lab-art__label { fill: var(--paper-ink); font: italic 20px Georgia, "Times New Roman", serif; }
+
+/* The app shelf: cards with a big cover */
+.lab-apps, .lab-papers { list-style: none; margin: 0; padding: 0; }
+.lab-apps { display: grid; gap: 1rem; }
+.lab-app {
+  display: grid;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.lab-app__pic { display: block; aspect-ratio: 4 / 3; background: #111; }
+.lab-app__pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lab-app__body { padding: 1rem 1.1rem 1.1rem; }
+.lab-app__genre {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lab-app__title { margin: 0 0 0.35rem; font-size: 1.35rem; line-height: 1.15; }
+.lab-app__title a { color: inherit; text-decoration: none; }
+.lab-app__title a:hover, .lab-app__title a:focus-visible { text-decoration: underline; }
+.lab-app__line { margin: 0 0 0.75rem; color: var(--muted); line-height: 1.45; }
+.lab-app__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.lab-app__actions { display: flex; align-items: center; gap: 1rem; margin: 0; }
+.lab-app__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+/* The journal list: numbered entries under a hairline, serif titles */
+.lab-papers { border-top: 1px solid var(--rule); }
+.lab-paper {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: 1.25rem 0.25rem 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.lab-paper__no {
+  margin: 0.2rem 0 0;
+  color: var(--accent-ink);
+  font: italic 1rem Georgia, "Times New Roman", serif;
+}
+.lab-paper__meta {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.lab-paper__title {
+  margin: 0 0 0.35rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 1.4rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+.lab-paper__title a { color: inherit; text-decoration: none; }
+.lab-paper__title a:hover, .lab-paper__title a:focus-visible { text-decoration: underline; }
+.lab-paper__byline { margin: 0 0 0.6rem; font-style: italic; color: var(--muted); }
+.lab-paper__abstract {
+  margin: 0 0 0.9rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--rule);
+  line-height: 1.5;
+}
+.lab-paper__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin: 0; }
+.lab-paper__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.lab-paper__link--pdf::before {
+  content: "";
+  width: 0.85em;
+  height: 1.05em;
+  margin-right: 0.4em;
+  border: 2px solid currentColor;
+  border-radius: 2px 6px 2px 2px;
+}
+.lab-more__title { font-size: 1.3rem; }
+
+/* The cursor blinks, unless the visitor asks for less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .lab-art__cursor { animation: lab-blink 1.1s steps(1) infinite; }
+  @keyframes lab-blink { 50% { opacity: 0; } }
+}
+
+@media (max-width: 22.5rem) {
+  .lab-band { grid-template-columns: minmax(0, 1fr) 5.5rem; padding: 1.1rem 0.9rem 1.1rem 1rem; }
+  .lab-band__title { font-size: 1.4rem; }
+  .lab-paper { grid-template-columns: 2.1rem minmax(0, 1fr); }
+}
+
+@media (min-width: 40rem) {
+  .lab-band { grid-template-columns: minmax(0, 1fr) 13rem; padding: 1.75rem 2rem; }
+  .lab-band__title { font-size: 2rem; }
+  .lab-band--research .lab-band__title { font-size: 2.4rem; }
+  .lab-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-paper { grid-template-columns: 4rem minmax(0, 1fr); padding-inline: 0.5rem; }
+  .lab-paper__title { font-size: 1.65rem; }
+}
+@media (min-width: 64rem) {
+  .lab-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lab-band__line, .lab-paper__abstract { max-width: 44rem; }
+}
+/* One tool on its own lies wide (cover left, words right) instead of
+   sitting alone in the first column of the grid. */
+@media (min-width: 40rem) {
+  .lab-app:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .lab-app:only-child .lab-app__pic { aspect-ratio: auto; min-height: 100%; }
+  .lab-app:only-child .lab-app__body { align-self: center; padding: 1.5rem 1.75rem; }
+}
+
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
 .shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
 

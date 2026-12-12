@@ -2004,8 +2004,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   between Trading and Other. `lab.json` is its own list (not
   `projects.json`, so nothing in the Lab reaches the game lists, the feed
   or the robots); its order is the page's order.
-- `main.js` (`setUpLab`, `cleanLabItem`, `labRow`, `setUpLabShelf`,
-  `setUpLabItem`) draws the Games page's rows (`.shelf-row`) with a price
+- Two sections (Kelbo, 12 Dec 2026), each with its own band (eyebrow,
+  title, a line, art drawn in inline SVG): **Tools** (`.lab-band--tools`,
+  dark with a code window and a blinking cursor; items as big app cards,
+  `labApp`: cover, genre, title, tagline, chips, Open and Details; a lone
+  card lies wide from 40rem) and **Research** (`.lab-band--research`,
+  graph paper, a serif title, a curve closing on a dashed limit; items as
+  a numbered journal list, `labPaper`: No. n, `facts`, serif title, byline
+  `author` (Kelbo if blank), the tagline as the abstract, Read the summary
+  and the PDF). Each list is a `data-lab="shelf"` box with `data-kind`
+  (`Tool`, `Research`); the `data-rest` box ("More from the Lab", hidden
+  until it has something) takes any other `kind` as plain shelf rows, and
+  a section with nothing in it hides itself.
+- `main.js` (`setUpLab`, `cleanLabItem`, `labRow`, `labApp`, `labPaper`,
+  `setUpLabShelf`, `setUpLabItem`) draws other kinds as the Games page's rows (`.shelf-row`) with a price
   chip (`price`: `free` clay, `supporter` purple with a crown, `paid`
   outlined; `priceLabel` changes the words) and a `needs` chip ("Needs
   Claude", the name in clay as Pocket Python writes it; Kelbo, 12 Dec
