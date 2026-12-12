@@ -42,6 +42,11 @@ jobs:
       # it asks the same addresses as main.js (plain node:test, no packages).
       - name: Test the sky feed Worker
         run: node --test .github/scripts/sky-worker.test.mjs
+      # The contact form Worker's tests: the three forms' labels, header-line
+      # tricks, bad reply-to addresses, every refusal and the daily cap, with
+      # a pretend mail service (plain node:test, no packages, nothing sent).
+      - name: Test the contact form Worker
+        run: node --test .github/scripts/contact-worker.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make

@@ -2111,7 +2111,9 @@ recordings, a stored id or a consent bar back without asking him.
   Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" on the Other page,
   and in every footer until 8 Dec 2026). It posts to `https://contact.longlight.games/`,
   the `contact-form` Cloudflare Worker (reference copy:
-  `.github/worker/contact-form.js`, kept the same as the live one). It
+  `.github/worker/contact-form.js`, kept the same as the live one;
+  tests: `node --test .github/scripts/contact-worker.test.mjs`, run by the
+  Site check, with a pretend mail service, so nothing is sent). It
   emails Kelbo through Cloudflare Email Routing (`send_email` binding
   `EMAIL`, locked to his verified address, plus a `TO` variable). His
   address lives only in those Worker settings; never put it in the site or
