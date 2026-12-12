@@ -398,5 +398,35 @@
     "line": "Your career record and your current run now keep only real numbers.",
     "title": "v0.13.0.1 - 0.13.0.1: the career record and the run keep only real numbers",
     "at": "2026-12-11T01:06:18.472Z"
+  },
+  "On-The-Record@v1.8.0.1": {
+    "line": "Visits to the game are now counted under its own analytics site.",
+    "title": "v1.8.0.1: Visits counted under the game's own Web Analytics site (1.8.0.1) (#191)",
+    "at": "2026-12-12T01:06:13.652Z"
+  },
+  "350Chev@v1.76.171.2": {
+    "line": "Added a page security policy to the game's web page.",
+    "title": "v1.76.171.2 - page security policy (#377)",
+    "at": "2026-12-12T01:06:13.652Z"
+  },
+  "BumpStop@v1.48.0.1": {
+    "line": "Visits to the game are now counted under its own analytics site.",
+    "title": "v1.48.0.1 - Visits counted under the game's own Web Analytics site",
+    "at": "2026-12-12T01:06:13.652Z"
+  },
+  "Scrapline@v0.1.77.0": {
+    "line": "The game now counts plays anonymously so we can see how many people play.",
+    "title": "v0.1.77.0 - anonymous PostHog play counts (#151)",
+    "at": "2026-12-12T01:06:13.652Z"
+  },
+  "Funded@v0.14.0.0": {
+    "line": "Plays are now counted anonymously with no cookies, and you can switch it off in Settings.",
+    "title": "v0.14.0.0 - 0.14.0.0: anonymous play counts, no cookies; switch them off in Settings",
+    "at": "2026-12-12T01:06:13.652Z"
+  },
+  "Late-Checkout@v1.46.0.1": {
+    "line": "Cloud backups of your saves now go to the shared Longlight saves service.",
+    "title": "v1.46.0.1 - 1.46.0.1: cloud backups go to the shared Longlight saves service",
+    "at": "2026-12-12T01:06:13.652Z"
   }
 }
