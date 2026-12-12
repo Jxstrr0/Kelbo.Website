@@ -1518,6 +1518,7 @@ function cleanLabItem(item) {
     tagline: text(item.tagline, 200),
     price: Object.prototype.hasOwnProperty.call(LAB_PRICES, item.price) ? item.price : "",
     priceLabel: text(item.priceLabel, 24),
+    needs: text(item.needs, 20),
     status: text(item.status, 30),
     image: safeAddress(item.image),
     link: safeAddress(item.link),
@@ -1530,6 +1531,16 @@ function cleanLabItem(item) {
       ? item.shots.map((s) => ({ src: safeAddress(s && s.src), alt: text(s && s.alt, 200) })).filter((s) => s.src)
       : [],
   };
+}
+
+// "needs": what it runs on, e.g. "Claude" for Pocket Python (Kelbo,
+// 12 Dec 2026). A chip with that name in clay, the way the tool itself
+// writes Claude's name.
+function labNeeds(item) {
+  if (!item.needs) return null;
+  const chip = el("span", "lab-needs", "Needs ");
+  chip.append(el("b", "", item.needs));
+  return chip;
 }
 
 function labPrice(item) {
@@ -1587,6 +1598,8 @@ function labRow(item) {
   const meta = el("p", "shelf-row__meta");
   const price = labPrice(item);
   if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
   if (item.status) meta.append(statusPill(findStatus(item.status)));
   body.append(meta);
   if (item.genre) body.append(el("p", "shelf-row__genre", item.genre));
@@ -1680,6 +1693,8 @@ function setUpLabItem(boxEl, items) {
   const meta = el("p", "project__meta");
   const price = labPrice(item);
   if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
   if (item.status) meta.append(statusPill(findStatus(item.status)));
   if (item.kind) meta.append(el("span", "project__category", item.kind));
   info.append(meta);

@@ -297,6 +297,7 @@ if (lab !== undefined) {
       if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
       else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
       else seen.add(it.slug);
+      if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
       if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
