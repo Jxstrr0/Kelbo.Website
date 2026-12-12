@@ -42,8 +42,8 @@ Live at https://longlight.games/
   `about.html`, linked from "Kelbo" in the line under that headline ("...
   made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
   the Other page, and the nav
-  (Games, Trading, Other, About; Tools is hidden for now, and the All page
-  went on 8 Dec 2026). Studio pages (home, Games, Tools)
+  (Games, Trading, Lab, Other, About; Tools is hidden for now, the All page
+  went on 8 Dec 2026, and Lab came in on 12 Dec 2026). Studio pages (home, Games, Tools)
   speak as Longlight; Trading, the journal and Agent Fleet stay in
   his own first-person voice.
 

@@ -9192,6 +9192,53 @@ html.bp .horizon > .bp-hz {
   .shelf-row__pic { width: 4.75rem; }
   .shelf-row__play { padding-inline: 0.75rem; }
 }
+/* The Lab (lab.html, main.js setUpLab; Kelbo, 12 Dec 2026): the Games
+   page's rows, plus a price chip (Free clay, Supporter purple with a
+   crown, Paid outlined), a filter row, and three tiles across on a
+   computer instead of four, since the Lab holds only a few things. */
+.lab-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.lab-price svg { width: 0.95em; height: 0.95em; fill: currentColor; }
+.lab-price[data-price="free"] { background: var(--accent); color: var(--on-accent); }
+.lab-price[data-price="supporter"] { background: var(--ll-purple); color: var(--ll-ivory); }
+.lab-price[data-price="paid"] { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.lab-soon {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px dashed var(--rule);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.lab-filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.25rem; }
+.lab-filter {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lab-filter[aria-pressed="true"] { background: var(--ll-purple); border-color: var(--ll-purple); color: var(--ll-ivory); }
+.lab-filter:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.shelf-row[hidden] { display: none; }
+.lab-shelf, .lab-shelf .shelf__list { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 22.5rem) { .lab-soon { padding-inline: 0.7rem; } }
+@media (min-width: 64rem) {
+  .lab-shelf .shelf__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lab-soon { align-self: flex-start; margin: 0.5rem 1rem 1rem; }
+}
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
 .shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
 
