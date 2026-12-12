@@ -37,8 +37,7 @@
       "The two-score rule and its proof, about ten lines.",
       "Three exact certificates that take the bound from Lu's 2.2292064681 to 2.2296568641.",
       "How it was checked: three independent checkers, hundreds of tampered certificates, and every small case worked through by brute force.",
-      "What else was tried, how it relates to the two same-day bounds, and a checklist for reviewers.",
-      "Made with Claude Code under Kelbo's direction. Nobody outside that work has checked it yet."
+      "What else was tried, how it relates to the two same-day bounds, and a checklist for reviewers."
     ]
   }
 ]
