@@ -1483,6 +1483,268 @@ function setUpShelf(boxEl, projects) {
   games.forEach((p) => list.append(shelfRow(p)));
   boxEl.append(list);
 }
+// ---------------------------------------------------------------------
+// The Lab (lab.html and lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
+// things that aren't games (tools, research, a series), from lab.json,
+// in its order. Same short rows as the Games page (.shelf-row), with a
+// price chip (Free, Supporter or Paid) beside the status chip, a filter
+// row once there are two or more kinds, and a page per item that has a
+// "summary". An item with no summary and no link shows "Soon" and no page.
+// Everything from lab.json goes in as plain text (el sets textContent).
+const LAB_PRICES = {
+  free: "Free",
+  supporter: "Supporter",
+  paid: "Paid",
+};
+const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
+
+function labItemPage(item) {
+  return "lab-item.html?p=" + encodeURIComponent(item.slug);
+}
+
+// One item from lab.json, tidied: addresses checked like projects.json's,
+// texts trimmed, and a slug of plain letters, numbers and dashes only.
+function cleanLabItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const slug = text(item.slug, 40);
+  if (!/^[a-z0-9-]+$/.test(slug) || item.hidden === true) return null;
+  const list = (v) => (Array.isArray(v) ? v.map((x) => text(x, 300)).filter(Boolean) : []);
+  return {
+    slug,
+    title: text(item.title, 60) || "Untitled",
+    kind: text(item.kind, 20),
+    genre: text(item.genre, 32),
+    tagline: text(item.tagline, 200),
+    price: Object.prototype.hasOwnProperty.call(LAB_PRICES, item.price) ? item.price : "",
+    priceLabel: text(item.priceLabel, 24),
+    status: text(item.status, 30),
+    image: safeAddress(item.image),
+    link: safeAddress(item.link),
+    linkLabel: text(item.linkLabel, 40),
+    summary: text(item.summary, 1200),
+    facts: text(item.facts, 160),
+    insideTitle: text(item.insideTitle, 40),
+    inside: list(item.inside),
+    shots: Array.isArray(item.shots)
+      ? item.shots.map((s) => ({ src: safeAddress(s && s.src), alt: text(s && s.alt, 200) })).filter((s) => s.src)
+      : [],
+  };
+}
+
+function labPrice(item) {
+  if (!item.price) return null;
+  const chip = el("span", "lab-price");
+  chip.dataset.price = item.price;
+  if (item.price === "supporter") {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", LAB_CROWN);
+    svg.append(path);
+    chip.append(svg);
+  }
+  chip.append(item.priceLabel || LAB_PRICES[item.price]);
+  return chip;
+}
+
+function labRow(item) {
+  const page = item.summary ? labItemPage(item) : "";
+  const row = el("li", "shelf-row");
+  row.dataset.kind = item.kind;
+  const pic = el(page ? "a" : "span", "shelf-row__pic");
+  if (page) {
+    pic.href = page;
+    pic.tabIndex = -1;
+  }
+  pic.setAttribute("aria-hidden", "true");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "";
+    img.width = 96;
+    img.height = 72;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(item.title)));
+  }
+  row.append(pic);
+
+  const body = el("div", "shelf-row__body");
+  const heading = el("h3", "shelf-row__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  if (item.tagline) body.append(el("p", "shelf-row__line", item.tagline));
+  const meta = el("p", "shelf-row__meta");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  body.append(meta);
+  if (item.genre) body.append(el("p", "shelf-row__genre", item.genre));
+  row.append(body);
+
+  if (page || item.link) {
+    // A tool opens straight away; research or anything without a link
+    // opens its own page first.
+    const go = el("a", "button button--play shelf-row__play", item.link ? "Open" : "Read");
+    go.href = item.link || page;
+    go.setAttribute("aria-label", (item.link ? "Open " : "Read about ") + item.title);
+    row.append(go);
+  } else {
+    row.append(el("span", "lab-soon", "Soon"));
+  }
+  return row;
+}
+
+// The filter row (All, Tools, Research, ...): only once the Lab holds two
+// or more kinds of thing. It hides rows; it never reloads anything.
+function labFilters(boxEl, list, items) {
+  const kinds = [...new Set(items.map((i) => i.kind).filter(Boolean))];
+  if (kinds.length < 2) return;
+  // "Tool" -> "Tools"; "Research" and "Series" stay as they are.
+  const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
+  const row = el("div", "lab-filters");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "Show");
+  const pick = (kind) => {
+    row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
+    list.querySelectorAll(".shelf-row").forEach((r) => {
+      r.hidden = kind !== "" && r.dataset.kind !== kind;
+    });
+  };
+  [["", "All"], ...kinds.map((k) => [k, plural(k)])].forEach(([kind, label]) => {
+    const b = el("button", "lab-filter", label);
+    b.type = "button";
+    b.dataset.kind = kind;
+    b.addEventListener("click", () => pick(kind));
+    row.append(b);
+  });
+  boxEl.prepend(row);
+  pick("");
+}
+
+function setUpLabShelf(boxEl, items) {
+  boxEl.replaceChildren();
+  if (items.length === 0) {
+    boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
+    return;
+  }
+  const list = el("ul", "shelf__list");
+  items.forEach((item) => list.append(labRow(item)));
+  boxEl.append(list);
+  labFilters(boxEl, list, items);
+}
+
+function setUpLabItem(boxEl, items) {
+  const wanted = new URLSearchParams(location.search).get("p") || "";
+  const item = items.find((i) => i.slug === wanted && i.summary);
+  const heading = document.querySelector("[data-lab-title]");
+  boxEl.replaceChildren();
+  if (!item) {
+    if (heading) heading.textContent = "Not found";
+    boxEl.append(el("p", "game__note", "That isn't in the Lab. It may have moved or been renamed."));
+    const back = el("a", "button button--ghost", "See the Lab");
+    back.href = "lab.html";
+    boxEl.append(back);
+    return;
+  }
+  if (heading) heading.textContent = item.title;
+  document.title = item.title + " · Longlight Interactive";
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc && item.tagline) desc.setAttribute("content", item.tagline);
+
+  const top = el("div", "game__top");
+  const cover = el("div", "project__cover game__cover");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "Cover of " + item.title;
+    img.width = 640;
+    img.height = 480;
+    cover.append(img);
+  } else {
+    cover.append(el("span", "project__initials", initials(item.title)));
+  }
+  top.append(cover);
+
+  const info = el("div", "game__info");
+  const meta = el("p", "project__meta");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  if (item.kind) meta.append(el("span", "project__category", item.kind));
+  info.append(meta);
+  info.append(el("p", "game__summary", item.summary));
+  if (item.facts) info.append(el("p", "project__version", item.facts));
+  if (item.link) {
+    const links = el("p", "project__links");
+    const open = el("a", "button button--play", item.linkLabel || "Open " + item.title);
+    open.href = item.link;
+    open.rel = "noopener";
+    links.append(open);
+    info.append(links);
+  }
+  top.append(info);
+  boxEl.append(top);
+
+  if (item.inside.length) {
+    const section = el("section", "game__guide");
+    section.append(el("h2", null, item.insideTitle || "What's inside"));
+    const ul = el("ul");
+    item.inside.forEach((line) => ul.append(el("li", null, line)));
+    section.append(ul);
+    boxEl.append(section);
+  }
+  if (item.shots.length) {
+    const section = el("section", "game__shots");
+    section.append(el("h2", null, "Screenshots"));
+    const strip = el("div", "shots__strip");
+    strip.tabIndex = 0;
+    strip.setAttribute("role", "region");
+    strip.setAttribute("aria-label", item.title + " screenshots");
+    item.shots.forEach((shot) => {
+      const img = el("img");
+      setPicture(img, shot.src);
+      img.alt = shot.alt;
+      img.loading = "lazy";
+      img.decoding = "async";
+      strip.append(img);
+    });
+    section.append(strip);
+    boxEl.append(section);
+  }
+}
+
+async function setUpLab() {
+  const boxes = document.querySelectorAll("[data-lab]");
+  if (boxes.length === 0) return;
+  let items;
+  try {
+    const response = await fetch("lab.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const raw = await response.json();
+    if (!Array.isArray(raw)) throw new Error("lab.json should be a list [ ... ]");
+    items = raw.map(cleanLabItem).filter(Boolean);
+  } catch (err) {
+    console.error("Couldn't load lab.json:", err);
+    boxes.forEach((b) => b.replaceChildren(el("p", "project-list__note", "The Lab couldn't load right now. Please try again later.")));
+    return;
+  }
+  boxes.forEach((b) => {
+    if (b.dataset.lab === "shelf") setUpLabShelf(b, items);
+    else if (b.dataset.lab === "item") setUpLabItem(b, items);
+  });
+}
+
 
 // The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
 // marked "supporters": true in projects.json, in projects.json order, for
@@ -9266,6 +9528,9 @@ async function init() {
 
   // Fade in the sections below the hero.
   document.querySelectorAll("[data-reveal]").forEach((node) => reveal(node));
+
+  // The Lab reads its own list (lab.json), not projects.json.
+  setUpLab();
 
   const lists = document.querySelectorAll("[data-projects]");
   if (lists.length === 0) return;

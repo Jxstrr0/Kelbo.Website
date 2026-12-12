@@ -280,6 +280,39 @@ if (projects !== undefined) {
 }
 
 // ---------------------------------------------------------------------
+// 3b. lab.json: the Lab (lab.html, Kelbo 12 Dec 2026). Things that aren't
+//     games, each with what main.js (setUpLab) needs to show it.
+// ---------------------------------------------------------------------
+const LAB_PRICES = ["free", "supporter", "paid"];
+const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
+const lab = json["lab.json"];
+if (lab !== undefined) {
+  if (!Array.isArray(lab)) error("lab.json", "Should be a list [ ... ] of things in the Lab.");
+  else {
+    const seen = new Set();
+    lab.forEach((it, i) => {
+      const name = it && it.title ? `"${it.title}"` : `Item #${i + 1}`;
+      if (!it || typeof it !== "object") return error("lab.json", `${name} isn't an object { ... }.`);
+      if (!it.title) error("lab.json", `${name} has no "title".`);
+      if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
+      else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
+      else seen.add(it.slug);
+      if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
+      if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
+      if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
+      if (it.link && !/^https:\/\/[^\s<>"]+$/.test(it.link)) error("lab.json", `${name}: "link" must be a full https:// address.`);
+      if (it.image && !exists(it.image)) error("lab.json", `${name}: the cover "${it.image}" doesn't exist.`);
+      else if (it.image && !exists(labTwin(it.image))) warn("lab.json", `${name}: no sharp version "${labTwin(it.image)}" (double size) of the cover.`);
+      (Array.isArray(it.shots) ? it.shots : []).forEach((s, j) => {
+        if (!s || !s.src || !exists(s.src)) error("lab.json", `${name}: screenshot #${j + 1} doesn't exist.`);
+        if (s && !s.alt) warn("lab.json", `${name}: screenshot #${j + 1} has no "alt" text.`);
+      });
+      if (/[<>]/.test(JSON.stringify(it))) error("lab.json", `${name} holds a < or >. Write it as plain text.`);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------
 // 4. now.json: the "Now building" strip. Catch it going out of date.
 // ---------------------------------------------------------------------
 const now = json["now.json"];
@@ -469,7 +502,7 @@ if (exists("sitemap.xml")) {
   const sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
   const pages = files.filter((f) => dirname(f) === ROOT && extname(f) === ".html").map(rel);
   for (const page of pages) {
-    if (["404.html", "index.html", "game.html"].includes(page)) continue;
+    if (["404.html", "index.html", "game.html", "lab-item.html"].includes(page)) continue;
     // A page that tells search engines to stay away (the thank-you and account pages) is left out on purpose.
     if (/<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, page), "utf8"))) { if (sitemap.includes(page)) warn("sitemap.xml", `${page} says noindex but is in the sitemap. Pick one.`); continue; }
     if (!sitemap.includes(page)) warn("sitemap.xml", `${page} isn't in the sitemap.`);

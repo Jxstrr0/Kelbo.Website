@@ -1233,10 +1233,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   ray. Below 40rem the header shows `.logo--compact` (sun +
   short line), from 40rem `.logo--full`; the footer always shows the full
   lockup.
-- The header (the logo as home, the nav Games, Trading, Other, About, and the ☀/☾ button) is copied in every page and only
+- The header (the logo as home, the nav Games, Trading, Lab, Other, About, and the ☀/☾ button) is copied in every page and only
   just fits at 360px, where only the compact mark shows. Test before adding
   to it. Five links from 7 Dec 2026 (Kelbo: All and About swapped, Other
-  added in the middle); four since 8 Dec 2026, when the All page went. At full size the five need about 401px, so from
+  added in the middle); four since 8 Dec 2026, when the All page went;
+  five again from 12 Dec 2026 (Lab after Trading), measured on one row at
+  360px. At full size the five need about 401px, so from
   22.21rem to 25.7rem of header width (356 to 411px at normal text size) a
   second container rule sets the links closer and a touch smaller (0.8rem,
   no gap, side padding that grows with the width in `cqi`, All kept 24px
@@ -1977,6 +1979,31 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   build off a public repo); see the 11 Dec thread for the options.
 - Linked from a quiet line at the foot of `games.html`, a card on
   `other.html` (The studio), and the Supporter section of `support.html`.
+### The Lab (lab.html, Kelbo, 12 Dec 2026)
+
+- Things that aren't games (tools, research, a series), in the menu
+  between Trading and Other. `lab.json` is its own list (not
+  `projects.json`, so nothing in the Lab reaches the game lists, the feed
+  or the robots); its order is the page's order.
+- `main.js` (`setUpLab`, `cleanLabItem`, `labRow`, `setUpLabShelf`,
+  `setUpLabItem`) draws the Games page's rows (`.shelf-row`) with a price
+  chip (`price`: `free` clay, `supporter` purple with a crown, `paid`
+  outlined; `priceLabel` changes the words) beside the status chip, a
+  filter row once there are two or more `kind`s, and three tiles across on
+  a computer. An item with a `summary` gets a page,
+  `lab-item.html?p=<slug>` (cover, chips, summary, `facts`, the `link`
+  button with `linkLabel`, an `inside` list under `insideTitle`, `shots`);
+  the row's button is Open when there is a `link`, Read when there is only
+  a page, and a dashed Soon when there is neither. `"hidden": true` takes
+  an item off. Everything is written as plain text.
+- The Site check (3b) checks `lab.json`: slug, price, status, genre
+  length, https links, covers and their `@2x` twins, screenshots, no `<`
+  or `>`. `lab-item.html` is left out of the sitemap like `game.html`.
+- First lineup: Pocket Python (Kelbo's public claude.ai artifact, free),
+  then Research notes and an Animated series as Soon rows until Kelbo
+  sends their details. Covers in `assets/covers/` (`pocket-python`,
+  `lab-research`, `lab-series`; the last two drawn in code, no AI art).
+
 ## Sky feed (the sky Worker)
 
 - Kelbo's pick from the speed audit (8 Dec 2026). `.github/worker/sky.js`,
