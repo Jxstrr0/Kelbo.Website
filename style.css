@@ -9396,6 +9396,9 @@ html.bp .horizon > .bp-hz {
 .lab-filter[aria-pressed="true"] { background: var(--ll-purple); border-color: var(--ll-purple); color: var(--ll-ivory); }
 .lab-filter:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .shelf-row[hidden] { display: none; }
+/* A long number in a title (the cap set bound) may break on a very
+   narrow phone rather than run under the button. */
+.lab-shelf .shelf-row__title { overflow-wrap: break-word; }
 .lab-shelf, .lab-shelf .shelf__list { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 22.5rem) { .lab-soon { padding-inline: 0.7rem; } }
 @media (min-width: 64rem) {

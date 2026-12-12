@@ -2025,7 +2025,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `link` opens its page from the row (Read), so the page's words come
   first. The Site check makes sure the file is there.
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
-  Claude), then Kelbo's cap set paper (12 Dec 2026, free,
+  Claude), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
   says the bound isn't a record). In the PDF, the author's contact
   points to `longlight.games/contact.html`, not an email (Kelbo's pick). Covers in `assets/covers/`
