@@ -1523,6 +1523,7 @@ function cleanLabItem(item) {
     image: safeAddress(item.image),
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
+    author: text(item.author, 40),
     // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
     file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
     fileLabel: text(item.fileLabel, 40),
@@ -1648,16 +1649,140 @@ function labFilters(boxEl, list, items) {
   pick("");
 }
 
+// One box on lab.html. A box with data-kind="Tool" or "Research" takes
+// the items of that kind and draws them its own way (the app shelf, the
+// journal list); the box marked data-rest takes every other kind, as the
+// Games page's short rows. A section with nothing in it hides itself.
 function setUpLabShelf(boxEl, items) {
+  const kinds = [...document.querySelectorAll("[data-lab='shelf'][data-kind]")].map((b) => b.dataset.kind);
+  let mine = items;
+  if (boxEl.dataset.kind) mine = items.filter((i) => i.kind === boxEl.dataset.kind);
+  else if (boxEl.hasAttribute("data-rest")) mine = items.filter((i) => !kinds.includes(i.kind));
   boxEl.replaceChildren();
-  if (items.length === 0) {
-    boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
+  const section = boxEl.closest(".lab-section");
+  if (section) section.hidden = mine.length === 0;
+  if (mine.length === 0) {
+    if (!section) boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
+    return;
+  }
+  if (boxEl.dataset.kind === "Tool") {
+    mine.forEach((item) => boxEl.append(labApp(item)));
+    return;
+  }
+  if (boxEl.dataset.kind === "Research") {
+    mine.forEach((item, n) => boxEl.append(labPaper(item, n + 1)));
     return;
   }
   const list = el("ul", "shelf__list");
-  items.forEach((item) => list.append(labRow(item)));
+  mine.forEach((item) => list.append(labRow(item)));
   boxEl.append(list);
-  labFilters(boxEl, list, items);
+  if (!boxEl.hasAttribute("data-rest")) labFilters(boxEl, list, mine);
+}
+
+// A tool on the app shelf: a big cover, the name and line, its chips, and
+// Open (straight into the tool) with Details (its Lab page) beside it.
+function labApp(item) {
+  const page = item.summary ? labItemPage(item) : "";
+  const card = el("li", "lab-app");
+  const pic = el(item.link || page ? "a" : "span", "lab-app__pic");
+  if (item.link || page) {
+    pic.href = item.link || page;
+    pic.tabIndex = -1;
+  }
+  pic.setAttribute("aria-hidden", "true");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "";
+    img.width = 640;
+    img.height = 480;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(item.title)));
+  }
+  card.append(pic);
+
+  const body = el("div", "lab-app__body");
+  if (item.genre) body.append(el("p", "lab-app__genre", item.genre));
+  const heading = el("h3", "lab-app__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  if (item.tagline) body.append(el("p", "lab-app__line", item.tagline));
+  const meta = el("p", "lab-app__chips");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  body.append(meta);
+
+  const actions = el("p", "lab-app__actions");
+  if (item.link) {
+    const open = el("a", "button button--play", "Open");
+    open.href = item.link;
+    open.rel = "noopener";
+    open.setAttribute("aria-label", "Open " + item.title);
+    actions.append(open);
+  }
+  if (page) {
+    const more = el("a", "lab-app__more", "Details");
+    more.href = page;
+    more.setAttribute("aria-label", item.title + ": details");
+    actions.append(more);
+  }
+  if (!item.link && !page) actions.append(el("span", "lab-soon", "Soon"));
+  body.append(actions);
+  card.append(body);
+  return card;
+}
+
+// A paper in the journal list: its number, a line of facts (draft or not,
+// pages, date), the title in a serif, the author, the short abstract, and
+// links to its Lab page and its PDF.
+function labPaper(item, number) {
+  const page = item.summary ? labItemPage(item) : "";
+  const entry = el("li", "lab-paper");
+  entry.append(el("p", "lab-paper__no", "No. " + number));
+  const body = el("div", "lab-paper__body");
+  if (item.facts) body.append(el("p", "lab-paper__meta", item.facts));
+  const heading = el("h3", "lab-paper__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  body.append(el("p", "lab-paper__byline", item.author || "Kelbo"));
+  if (item.tagline) body.append(el("p", "lab-paper__abstract", item.tagline));
+  const links = el("p", "lab-paper__links");
+  const price = labPrice(item);
+  if (price) links.append(price);
+  if (page) {
+    const read = el("a", "lab-paper__link", "Read the summary");
+    read.href = page;
+    links.append(read);
+  }
+  if (item.file) {
+    const pdf = el("a", "lab-paper__link lab-paper__link--pdf", "PDF");
+    pdf.href = item.file;
+    pdf.type = "application/pdf";
+    pdf.setAttribute("aria-label", item.title + " (PDF)");
+    links.append(pdf);
+  }
+  if (!page && !item.file) links.append(el("span", "lab-soon", "Soon"));
+  body.append(links);
+  entry.append(body);
+  return entry;
 }
 
 function setUpLabItem(boxEl, items) {
