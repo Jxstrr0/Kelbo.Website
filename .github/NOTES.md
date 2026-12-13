@@ -2042,6 +2042,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   says the bound isn't a record). In the PDF, the author's contact
   points to `longlight.games/contact.html`, not an email (Kelbo's pick). Covers in `assets/covers/`
   (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
+  Then Kelbo's constant-weight code paper ("A bigger constant-weight code:
+  A(31, 6, 5) ≥ 377", 13 Dec 2026, free, `assets/lab/constant-weight-31-6-5.pdf`,
+  cover `lab-constant-weight` drawn in code; its contact lines point to
+  `longlight.games/contact`, set in the paper's own Latin Modern Mono).
 
 ## Sky feed (the sky Worker)
 
