@@ -261,7 +261,9 @@ that part, and update it when how something works changes. The short map:
   `setPicture`. Notes: "The look and covers".
 - **Live sky:** `[data-horizon]` on the home hero, page heads and the 404,
   all in `main.js` (`setUpHorizon`, `placeSun`, weather, moon, stars,
-  critters, taps). Sky code reads `YXE`, never hard-coded Saskatoon. Preview
+  critters, taps; the critters, ISS maths, Blueprint mode and the
+  crash-test 404 are in `extras.js`, which `main.js` loads itself with
+  `loadExtras()`). Sky code reads `YXE`, never hard-coded Saskatoon. Preview
   with `?at=`, `?weather=`, `?critter=`. Saskatoon's sky data comes
   through the sky feed Worker (`.github/worker/sky.js`,
   `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
