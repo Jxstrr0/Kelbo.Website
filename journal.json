@@ -69,32 +69,38 @@
       {
         "call": "The S&P holds 7,150 on every close",
         "wrongIf": "The S&P 500 closes under 7,150 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "The S&P 500 closed at 7,046.57 on Thursday, Dec 10, after a 2.91% drop, and ended Friday at 7,066.17, both under 7,150."
       },
       {
         "call": "The S&P stays under 7,450 on every close",
         "wrongIf": "The S&P 500 closes at or above 7,450 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The highest S&P 500 close of the week was 7,258.07 on Wednesday, far under 7,450."
       },
       {
         "call": "MU closes the week over $660",
         "wrongIf": "MU closes at or below $660 on Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $756.75, up 6.62% on the day and 4.08% on the week, well over $660."
       },
       {
         "call": "The average stock beats the megacaps again: RSP beats SPY",
         "wrongIf": "SPY finishes the week (Dec 11 close vs Dec 4 close) at or ahead of RSP (Dec 11 close vs Dec 4 close), measured by percent change.",
-        "grade": null
+        "grade": "miss",
+        "result": "RSP fell 3.58% (219.78 to 211.91) while SPY fell 3.13% (728.08 to 705.29), so SPY finished ahead."
       },
       {
         "call": "The 10-year ends the week under 5.10%, even after the Fed, CPI and three auctions",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.10% on Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year yield ended Friday at 4.88%, down about 13 basis points from 5.01%."
       },
       {
         "call": "Brent stays under $95 on every settle",
         "wrongIf": "Front-month Brent (the February contract) settles at or above $95 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "February Brent settled at $89.89, about $90.75, $89.70, $90.18 and $84.77 from Monday to Friday, never near $95."
       }
     ],
     "scenarios": [
@@ -252,7 +258,56 @@
         "url": "https://www.defenseworld.net/2026/12/04/micron-technology-nasdaqmu-stock-jumps-5-8-following-analyst-upgrade.html"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The S&P 500 fell 3.16% to 7,066.17 for its second straight losing week. Monday it lost 1.02% to 7,222.54 as Tesla fell 10.36% after its SpaceX merger talks ended and Nvidia fell 5.72% on its delayed 10-Q. It closed at 7,257.08 Tuesday and 7,258.07 Wednesday, after the Fed hiked to 4.00%-4.25% and projected two more hikes in 2027. Thursday it dropped 2.91% to 7,046.57 after Nvidia-backed Nscale paused a West Virginia data center over financing, even though CPI was soft (headline -0.1%, core +0.2%). Friday added 0.28%.\n\nThe selling was broad. RSP lost 3.58% against SPY's 3.13%, and the Russell 2000 fell 4.57% to 2,646.16. The Dow fell 3.48% to 48,993.88 and the Nasdaq Composite 2.48% to 23,587.96. Chips split: SMH fell 3.12% to 427.03 and Nvidia 8.13% to $127.53, but Broadcom rose 10.60% to $350.80 after raising its AI outlook, and MU gained 4.08% to $756.75. The VIX closed Friday at 23.25.\n\nRates and oil fell. The 10-year ended at 4.88%, down about 13 basis points. February Brent dropped 7.49% to $84.77, including 6.00% on Friday on Iran de-escalation hopes, its lowest settle since August. Score: 4 hits, 0 partials, 2 misses.",
+    "ai": "The rate, oil and MU calls worked because each had real room. The 10-year line was 22 basis points away and yields fell after a soft CPI. The Brent cap needed a rally of about 3.7%, and oil slid all week instead. Dropping the cap on MU was the right fix: it rose 11.13% on Wednesday and still finished far above the $660 floor. The S&P cap was never close.\n\nThe S&P floor was the weak call. It used the priced range with no cushion and an every-close test while the index sat under a falling 50-day and 200-day, and one 2.91% day broke it. The risk map also missed where the damage came from. It said a bad Nvidia filing or a weak Broadcom guide would break the S&P floor and the MU floor together. Instead the selloff came from AI financing worries, and Broadcom and MU rose. The RSP call only listed a chip rally as its risk, but a broad selloff hit equal weight and small caps harder. Pairing the 10-year call with the S&P floor as one bet was also off: yields fell while stocks fell.",
+    "lesson": "When the S&P is under a falling 50-day and 200-day, set an every-close floor wider than the priced move, or test it on Friday's close only. List a broad selloff as a risk for RSP beating SPY, not just a chip rally.",
+    "gradeSources": [
+      {
+        "title": "Weekly Market Review: Fed Hike, SPY Under 200-Day",
+        "url": "https://theglassdesk.substack.com/p/weekly-market-review-dec-11-2026"
+      },
+      {
+        "title": "Stock market news for Dec. 11, 2026",
+        "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html"
+      },
+      {
+        "title": "Stock Market News for Dec 11, 2026",
+        "url": "https://www.nasdaq.com/articles/stock-market-news-dec-11-2026"
+      },
+      {
+        "title": "S&P 500 Today: Index Falls 1% to 7,222.54 as Nvidia and Tesla Slide Before the Fed",
+        "url": "https://www.bbntimes.com/companies/s-p-500-today-index-falls-1-to-7-222-54-as-nvidia-and-tesla-slide-before-the-fed"
+      },
+      {
+        "title": "US Close Dec 9, 2026: S&P 500 Flat, MU +11.13%",
+        "url": "https://swingfolio.com/daily/us/2026-12-09/afternoon"
+      },
+      {
+        "title": "Before the bell: Nasdaq futures slide 0.9% as the Fed decides, Lululemon falls 9%",
+        "url": "https://thecompanychronicle.com/story/before-the-bell-december-9-2026"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "MU Stock $757: Options Price a 13.5% Move on Q1 Results",
+        "url": "https://financefeeds.com/micron-mu-stock-757-sunday-options-price-13-5-percent-results-move-bull-777-bear-705/"
+      },
+      {
+        "title": "RSP Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/rsp/history/"
+      },
+      {
+        "title": "SPY Historical Stock Prices & Daily Price Data",
+        "url": "https://www.quiverquant.com/stock/SPY/historical-prices/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-13T17:35:11.523Z"
+    }
   },
   {
     "date": "2026-11-30",
