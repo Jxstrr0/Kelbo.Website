@@ -40,5 +40,26 @@
       "How it was checked: three independent checkers, hundreds of tampered certificates, and every small case worked through by brute force.",
       "What else was tried, how it relates to the two same-day bounds, and a checklist for reviewers."
     ]
+  },
+  {
+    "slug": "constant-weight-31-6-5",
+    "title": "A bigger constant-weight code: A(31, 6, 5) ≥ 377",
+    "author": "Kelbo",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "tagline": "377 words of length 31 and weight 5, any two sharing at most two positions: five more than Brouwer's table lists. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight.jpg",
+    "file": "assets/lab/constant-weight-31-6-5.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of 31 zeros and ones, each with exactly five ones, where no two strings have their ones in three of the same places. How many such strings can one list hold? That number is written A(31, 6, 5). Brouwer's table, the standard list of these bounds, had 372, from a code with full cyclic symmetry. This 8-page note gives a code with 377. It turns 29 of the positions round a circle and keeps the last two fixed, so 13 starting strings, each turned 29 ways, build the whole code. Every pair of the 377 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It was sent to the table on 12 December 2026 and isn't listed there yet.",
+    "facts": "Draft, not refereed · 8 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The 13 starting words and the rule that turns them into all 377.",
+      "How it was checked: all 70,876 pairs, by two methods and three separately written scripts.",
+      "How it was found: a tabu search that moves whole orbits of 29 words at a time.",
+      "How it relates to earlier work, its limits, and the full list of 377 words."
+    ]
   }
 ]
