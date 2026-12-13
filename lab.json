@@ -61,5 +61,26 @@
       "How it was found: a tabu search that moves whole orbits of 29 words at a time.",
       "How it relates to earlier work, its limits, and the full list of 377 words."
     ]
+  },
+  {
+    "slug": "constant-weight-24-10-10",
+    "title": "A bigger constant-weight code: A(24, 10, 10) ≥ 77",
+    "author": "Kelbo",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "tagline": "77 words of length 24 and weight 10, any two sharing at most five positions: one more than Brouwer's table lists. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight-24.jpg",
+    "file": "assets/lab/constant-weight-24-10-10.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of 24 zeros and ones, each with exactly ten ones, where no two strings have their ones in six of the same places. How many such strings can one list hold? That number is written A(24, 10, 10). Brouwer's table, the standard list of these bounds, had 76. This 6-page note gives a code with 77. It splits 22 of the positions into two circles of 11 that turn together and keeps the last two fixed, so 7 starting strings, each turned 11 ways, build the whole code. Every pair of the 77 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It is a small step in a wide gap: the best upper bound is 170. It was sent to the table on 12 December 2026 and isn't listed there yet.",
+    "facts": "Draft, not refereed · 6 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The 7 starting words and the rule that turns them into all 77.",
+      "How it was checked: all 2,926 pairs, by two methods and three separately written scripts.",
+      "How it was found: the same orbit-level tabu search as the A(31, 6, 5) code, from a random start.",
+      "How it relates to earlier work, its limits, and the full list of 77 words."
+    ]
   }
 ]
