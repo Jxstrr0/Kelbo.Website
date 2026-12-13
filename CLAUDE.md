@@ -156,7 +156,8 @@ keep the Co-Authored-By trailer for Claude in each message.
   the only things it changes are each game's `version` and `latest`, filled
   in from that game's newest GitHub Release (see below), the
   `game-<slug>.html` copies of `game.html` it adds (`make-game-pages.mjs`,
-  see below), and the comments in the live copy of the `.js` and `.css`
+  see below), the `lab-<slug>.html` copies of `lab-item.html`
+  (`make-lab-pages.mjs`, the Lab's own pages with Google Scholar tags), and the comments in the live copy of the `.js` and `.css`
   files, which `shrink.mjs` takes out (Kelbo, 8 Dec 2026: about 40% less
   to download; newlines kept, so line numbers match; the repo's files keep
   every comment). The scripts in
