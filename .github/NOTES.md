@@ -2286,7 +2286,9 @@ recordings, a stored id or a consent bar back without asking him.
   (`SENDS` counter named `updates`). Answers never say whether an address
   was already on the list. Worker settings: `RESEND_KEY` (secret, a Resend
   full-access key, pasted by Kelbo), `SIGNUP_SECRET` (secret, random),
-  `UPDATES_SEGMENT` (plain text, the segment id); with any missing, the box
+  `UPDATES_SEGMENT` (secret, the segment id; Resend segment "Game updates").
+  The key is saved as `resend_key` in small letters; the Worker reads either
+  spelling; with any missing, the box
   answers "not open yet". The box stays hidden until `UPDATES_LIVE` in
   `main.js` is true (`?updates=test` shows it). Turnstile's script loads
   only when someone touches the box. Kelbo sends the release emails himself
