@@ -2026,7 +2026,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   or the robots); its order is the page's order.
 - Two sections (Kelbo, 12 Dec 2026), each with its own band (eyebrow,
   title, a line, art drawn in inline SVG): **Tools** (`.lab-band--tools`,
-  dark with a code window and a blinking cursor; items as big app cards,
+  restyled 13 Dec 2026 as an app window, dark in both themes: a title bar
+  with three dots, a "tools" tab and a longlight.games/lab address pill, a
+  `// Tools` comment as the eyebrow, a small editor (`.lab-ide__pane`, three
+  lines of Python and a Run panel with a blinking cursor, hidden from
+  screen readers) and a status bar whose tool count `setUpLabShelf` writes
+  into `[data-lab-tool-count]`; it stacks on a phone, editor beside the
+  words from 40rem; items as big app cards,
   `labApp`: cover, genre, title, tagline, chips, Open and Details; a lone
   card lies wide from 40rem) and **Research** (`.lab-band--research`,
   restyled 13 Dec 2026 as the first page of a journal issue: warm paper

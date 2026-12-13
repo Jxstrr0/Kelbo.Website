@@ -1671,6 +1671,9 @@ function setUpLabShelf(boxEl, items) {
   }
   if (boxEl.dataset.kind === "Tool") {
     mine.forEach((item) => boxEl.append(labApp(item)));
+    // The status bar of the Tools band counts the tools ("1 tool live").
+    const count = section && section.querySelector("[data-lab-tool-count]");
+    if (count) count.textContent = mine.length + (mine.length === 1 ? " tool live" : " tools live");
     return;
   }
   if (boxEl.dataset.kind === "Research") {
