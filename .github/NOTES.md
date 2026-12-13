@@ -2270,6 +2270,30 @@ recordings, a stored id or a consent bar back without asking him.
   Pages can't send the header that forbids framing). The logs keep request details,
   visitor IPs included, inside Kelbo's Cloudflare account; Claude never
   queries them.
+- **Update emails** (Kelbo, 13 Dec 2026): the "Get update emails" box on
+  every game page (`game.html`, so the `game-<slug>.html` copies too;
+  `setUpUpdatesForm` in `main.js`) posts `kind=updates` and an email to the
+  contact-form Worker, with the same Turnstile pass and `botcheck` trap.
+  The Worker (`askToConfirm`) emails a confirm link through **Resend**
+  (from `updates@longlight.games`; the domain is verified in Kelbo's
+  Resend account, free plan). The link is signed (HMAC with
+  `SIGNUP_SECRET`) and lasts 7 days, so nothing is stored before it's
+  confirmed. Opening it shows a page with a "Yes, send me updates" button
+  (a GET never signs anyone up, so mail scanners can't); the button's POST
+  (`confirmUpdates`) adds the address to the Resend segment
+  `UPDATES_SEGMENT` (or switches an existing contact back on). At most 40
+  confirm emails a UTC day, counted apart from the contact form
+  (`SENDS` counter named `updates`). Answers never say whether an address
+  was already on the list. Worker settings: `RESEND_KEY` (secret, a Resend
+  full-access key, pasted by Kelbo), `SIGNUP_SECRET` (secret, random),
+  `UPDATES_SEGMENT` (plain text, the segment id); with any missing, the box
+  answers "not open yet". The box stays hidden until `UPDATES_LIVE` in
+  `main.js` is true (`?updates=test` shows it). Turnstile's script loads
+  only when someone touches the box. Kelbo sends the release emails himself
+  as Resend broadcasts to that segment (each carries Resend's unsubscribe
+  link); sending one for him needs his yes each time. `privacy.html`
+  (#updates) says what's kept. Tests: `node --test
+  .github/scripts/updates-worker.test.mjs` (run by the Site check).
 - **Cloudflare zone rules** (set in the dashboard, free plan, not in the
   repo): a WAF custom rule blocks probes for secret files and admin pages
   (`.env`, `.git`, `wp-login`, `wp-admin`, `phpmyadmin`...); Bot Fight Mode

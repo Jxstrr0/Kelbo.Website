@@ -42,6 +42,11 @@ jobs:
       # it asks the same addresses as main.js (plain node:test, no packages).
       - name: Test the sky feed Worker
         run: node --test .github/scripts/sky-worker.test.mjs
+      # The update emails in the contact form Worker: the confirm link, its
+      # signature and expiry, the Yes button, the daily cap, against a
+      # pretend Resend (plain node:test, no packages, no network).
+      - name: Test the update emails
+        run: node --test .github/scripts/updates-worker.test.mjs
       # The contact form Worker's tests: the three forms' labels, header-line
       # tricks, bad reply-to addresses, every refusal and the daily cap, with
       # a pretend mail service (plain node:test, no packages, nothing sent).

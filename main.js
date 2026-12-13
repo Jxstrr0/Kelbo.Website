@@ -2205,6 +2205,79 @@ function setUpContactForm() {
   });
 }
 
+// ---------------------------------------------------------------------
+// Update emails (game pages; Kelbo, 13 Dec 2026). The "Get update emails"
+// box posts an address to the contact form's Worker (kind=updates), which
+// emails a confirm link through Resend. UPDATES_LIVE keeps the box hidden
+// until the Worker's settings are in (RESEND_KEY, SIGNUP_SECRET,
+// UPDATES_SEGMENT); ?updates=test shows it anyway, for checking. The
+// "I'm human" check (Turnstile) is only loaded once someone touches the
+// box, so game pages don't download it for nothing.
+const UPDATES_LIVE = false;
+const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+
+function setUpUpdatesForm() {
+  const box = document.querySelector("[data-updates]");
+  const form = box && box.querySelector("[data-updates-form]");
+  if (!form) return;
+  if (!UPDATES_LIVE && new URLSearchParams(location.search).get("updates") !== "test") return;
+  // Not inside another site's frame (same reason as setUpContactForm).
+  let framed = true;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) return;
+  box.hidden = false;
+
+  const status = form.querySelector("[data-updates-status]");
+  const button = form.querySelector('button[type="submit"]');
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.className = "contact-form__status" + (kind ? " is-" + kind : "");
+  };
+
+  // Load Turnstile the first time the box is touched. It finds the
+  // .cf-turnstile box by itself once loaded.
+  let checkLoaded = false;
+  const loadCheck = () => {
+    if (checkLoaded || window.turnstile) return;
+    checkLoaded = true;
+    const tag = document.createElement("script");
+    tag.src = TURNSTILE_JS;
+    tag.async = true;
+    document.head.append(tag);
+  };
+  form.addEventListener("focusin", loadCheck);
+  form.addEventListener("pointerdown", loadCheck);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loadCheck();
+    const check = form.querySelector('[name="cf-turnstile-response"]');
+    if (!check || !check.value) {
+      say("One moment: the “I'm human” check is still running. Press Sign up once it shows a tick.", "error");
+      return;
+    }
+    button.disabled = true;
+    say("Sending…");
+    try {
+      const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: formBody(form) });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        const problem = new Error(result.message || "HTTP " + response.status);
+        problem.fromServer = Boolean(result.message);
+        throw problem;
+      }
+      form.reset();
+      say(result.message || "Almost done: check your inbox for a confirm link.", "sent");
+    } catch (err) {
+      console.error("Update sign-up didn't send:", err);
+      say(err && err.fromServer ? err.message : "That didn't send. Please try again in a minute.", "error");
+    } finally {
+      button.disabled = false;
+      if (window.turnstile) window.turnstile.reset();
+    }
+  });
+}
+
 /* ======================================================================
    LONGLIGHT DROP-DOWN LISTS
    ----------------------------------------------------------------------
@@ -8458,6 +8531,7 @@ async function init() {
   setUpBriefAlert();
   setUpPickers();
   setUpContactForm();
+  setUpUpdatesForm();
   setUpNow();
   setUpLongNightChip();
   setUpDialogs();
