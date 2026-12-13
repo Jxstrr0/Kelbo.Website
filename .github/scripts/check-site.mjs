@@ -296,6 +296,10 @@ if (lab !== undefined) {
       if (!it.title) error("lab.json", `${name} has no "title".`);
       if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
       else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
+      // lab-<slug>.html is the item's own page, so "item" would land on lab-item.html itself.
+      else if (it.slug === "item") error("lab.json", `${name}: the slug "item" is taken (lab-item.html is the Lab's page template).`);
+      // "date" (YYYY-MM-DD) is when a paper came out; search engines and Google Scholar read it.
+      if (it.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) error("lab.json", `${name}: "date" must be written like 2026-12-13, or left out.`);
       else seen.add(it.slug);
       if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
@@ -445,6 +449,9 @@ const DEPLOY_MADE = new Set(["feed.xml"]);
 // built copy the Site check's second pass reads. Each has its game's cover as its link preview
 // picture, game.html's security tag, and no place in the offline list.
 const isGameCopy = (page) => /^game-[a-z0-9-]+\.html$/.test(page);
+// lab-<slug>.html: the same for the Lab's items, copies of lab-item.html (make-lab-pages.mjs).
+// Each has its item's cover as its link preview picture and no place in the offline list.
+const isLabCopy = (page) => /^lab-[a-z0-9-]+\.html$/.test(page) && page !== "lab-item.html";
 for (const f of files.filter((f) => extname(f) === ".html")) {
   // Scripts written into the page are left out: `x.href = y` there is code, not a link.
   const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, (tag) => tag.slice(0, tag.indexOf(">") + 1) + "</script>");
@@ -511,16 +518,16 @@ if (exists("sitemap.xml")) {
     if (/<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, page), "utf8"))) { if (sitemap.includes(page)) warn("sitemap.xml", `${page} says noindex but is in the sitemap. Pick one.`); continue; }
     if (!sitemap.includes(page)) warn("sitemap.xml", `${page} isn't in the sitemap.`);
   }
-  // ...and every address the sitemap lists is a real page (game-<name>.html and the feed are made by the deploy).
+  // ...and every address the sitemap lists is a real page (game-<name>.html, lab-<name>.html and the feed are made by the deploy).
   for (const m of sitemap.matchAll(/<loc>\s*https:\/\/longlight\.games\/([^<\s]*)\s*<\/loc>/g)) {
     const page = m[1].split(/[?#]/)[0];
-    if (page && !/^game-[a-z0-9-]+\.html$/.test(page) && !DEPLOY_MADE.has(page) && !exists(page.endsWith("/") ? page + "index.html" : page)) error("sitemap.xml", `Lists "${page}", which doesn't exist.`);
+    if (page && !/^(game|lab)-[a-z0-9-]+\.html$/.test(page) && !DEPLOY_MADE.has(page) && !exists(page.endsWith("/") ? page + "index.html" : page)) error("sitemap.xml", `Lists "${page}", which doesn't exist.`);
   }
   // A new top-level page should also be saved for offline.
   if (exists("sw.js")) {
     const sw = readFileSync(join(ROOT, "sw.js"), "utf8");
     const core = (sw.match(/const CORE\s*=\s*\[([\s\S]*?)\]/) || ["", ""])[1];
-    for (const page of pages) if (page !== "404.html" && !isGameCopy(page) && !core.includes(`"${page}"`)) warn("sw.js", `${page} isn't in the offline list (CORE), so it won't open without a connection.`);
+    for (const page of pages) if (page !== "404.html" && !isGameCopy(page) && !isLabCopy(page) && !core.includes(`"${page}"`)) warn("sw.js", `${page} isn't in the offline list (CORE), so it won't open without a connection.`);
   }
 }
 if (exists("robots.txt") && /^\s*Disallow:\s*\/\s*$/im.test(readFileSync(join(ROOT, "robots.txt"), "utf8"))) error("robots.txt", `"Disallow: /" tells every search engine to stay out of the whole site.`);
@@ -571,7 +578,7 @@ for (const f of files.filter((f) => extname(f) === ".html")) {
   const top = dirname(f) === ROOT;
   if (top && !/<title>\s*[^<\s][^<]*<\/title>/.test(html)) error(rel(f), "This page has no <title>, so browser tabs and search results show nothing for it.");
   const og = ogVersion(html);
-  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
+  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !isLabCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
   if (og) { const file = og.replace(/^https:\/\/longlight\.games\//, "").split(/[?#]/)[0]; if (!/^https?:/.test(file) && !exists(file)) error(rel(f), `The link preview picture "${file}" doesn't exist.`); }
   const canon = html.match(/<link rel="canonical" href="([^"]*)"/);
   if (canon && !canon[1].startsWith("https://longlight.games/")) error(rel(f), `The canonical address is "${canon[1]}". It should start with https://longlight.games/.`);

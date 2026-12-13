@@ -2035,7 +2035,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   an item off. Everything is written as plain text.
 - The Site check (3b) checks `lab.json`: slug, price, status, genre
   length, https links, covers and their `@2x` twins, screenshots, the
-  `file`, no `<` (a lone `>` is fine, for a bound). `lab-item.html` is left out of the sitemap like `game.html`.
+  `file`, no `<` (a lone `>` is fine, for a bound), the slug `item` (taken),
+  and `date` written as YYYY-MM-DD. `lab-item.html` is left out of the sitemap like `game.html`.
+- Own pages (13 Dec 2026): the deploy's `make-lab-pages.mjs` copies
+  `lab-item.html` once per item with a page, as `lab-<slug>.html` (never in
+  the repo, like `game-<slug>.html`), with the title, tagline, cover and
+  address in the `<head>`, `data-lab-slug` on the item box, the tagline and
+  summary in the `<noscript>` box for robots without JavaScript, and adds
+  them to the sitemap. Research items also get Google Scholar's
+  `citation_` tags (title, author "Kelbo" or `author`, `date`, the PDF) and
+  a schema.org `ScholarlyArticle` block; tools get `SoftwareApplication`.
+  `labItemPage` links to `lab-<slug>.html`; `lab-item.html?p=<slug>` still
+  works, and `404.html` sends a missing `lab-<slug>.html` there (so links
+  work on a local copy too). `date` (YYYY-MM-DD) is the paper's date.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come

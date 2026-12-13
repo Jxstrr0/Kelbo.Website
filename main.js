@@ -1484,7 +1484,7 @@ function setUpShelf(boxEl, projects) {
   boxEl.append(list);
 }
 // ---------------------------------------------------------------------
-// The Lab (lab.html and lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
+// The Lab (lab.html and lab-<slug>.html / lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
 // things that aren't games (tools and research), from lab.json,
 // in its order. Same short rows as the Games page (.shelf-row), with a
 // price chip (Free, Supporter or Paid) beside the status chip, a filter
@@ -1498,8 +1498,12 @@ const LAB_PRICES = {
 };
 const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
 
+// Each item's own page is lab-<slug>.html, made by the deploy
+// (make-lab-pages.mjs) with its own link preview and search tags.
+// lab-item.html?p=<slug> still works too, and 404.html sends a
+// lab-<slug>.html that doesn't exist yet (like on a local copy) to it.
 function labItemPage(item) {
-  return "lab-item.html?p=" + encodeURIComponent(item.slug);
+  return "lab-" + item.slug + ".html";
 }
 
 // One item from lab.json, tidied: addresses checked like projects.json's,
@@ -1786,7 +1790,8 @@ function labPaper(item, number) {
 }
 
 function setUpLabItem(boxEl, items) {
-  const wanted = new URLSearchParams(location.search).get("p") || "";
+  // lab-<slug>.html says which item in data-lab-slug; lab-item.html?p=<slug> in the address.
+  const wanted = boxEl.dataset.labSlug || new URLSearchParams(location.search).get("p") || "";
   const item = items.find((i) => i.slug === wanted && i.summary);
   const heading = document.querySelector("[data-lab-title]");
   boxEl.replaceChildren();
