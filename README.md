@@ -129,9 +129,10 @@ All the words on the home page are in `index.html`. Look for these
 comments to find each part:
 
 - `<!-- 1. Hero -->`: the small "Longlight Interactive · Saskatoon, SK"
-  line, the headline ("Long games for short breaks."), the line under it
-  ("... made in Saskatoon by Kelbo", linked to your About page; the number
-  of games is filled in by itself), the two buttons, and the live sun
+  line, the headline ("Built in the long light."), the line under it
+  ("Browser games, tools and research, made in Saskatoon by Kelbo", linked
+  to your About page), the two buttons (the number of games on "Browse all
+  games" is filled in by itself), and the live sun
 - `<!-- 2. Games -->`: the "Pick a game" grid and its filter chips (filled in from `projects.json`)
 - `<!-- 3. Studio row -->`: "From the studio", two cards: the Trading desk
   (the names of the Trading projects and the market light fill in by

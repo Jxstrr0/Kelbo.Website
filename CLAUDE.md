@@ -35,12 +35,12 @@ Live at https://longlight.games/
 - **The site is branded Longlight Interactive** (his studio). Page titles,
   `og:` tags, the header lockup (LONGLIGHT / INTERACTIVE), the home hero's
   small kicker ("Longlight Interactive · Saskatoon, SK") and the footer all
-  say Longlight Interactive. The home hero's headline is the promise, "Long
-  games for short breaks." (Kelbo, 23 Nov 2026; it replaced "Deep games
-  for small screens." from the Horizon plan in
-  `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
-  `about.html`, linked from "Kelbo" in the line under that headline ("...
-  made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
+  say Longlight Interactive. The home hero's headline is "Built in the
+  long light." with "Browser games, tools and research, made in Saskatoon
+  by Kelbo." under it (Kelbo, 13 Dec 2026; it replaced "Long games for
+  short breaks.", which had replaced "Deep games for small screens." from
+  the Horizon plan in `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
+  `about.html`, linked from "Kelbo" in the line under that headline, the one place the site says "by Kelbo"),
   the Other page, and the nav
   (Games, Trading, Lab, Other, About; Tools is hidden for now, the All page
   went on 8 Dec 2026, and Lab came in on 12 Dec 2026). Studio pages (home, Games, Tools)

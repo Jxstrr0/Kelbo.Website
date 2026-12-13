@@ -9279,10 +9279,11 @@ function setUpPick(projects) {
   if (band) band.classList.add("has-pick");
 }
 
-// The home hero says how many games there are ("Six browser games, made in
-// Saskatoon by Kelbo." and "Browse all 6 games"), counted from projects.json
-// (games that aren't hidden), so it never needs editing. Without JavaScript
-// the hero keeps its plain "Browser games" and "Browse all games".
+// The home hero's button says how many games there are ("Browse all 6
+// games"), counted from projects.json (games that aren't hidden), so it
+// never needs editing. Without JavaScript it keeps "Browse all games".
+// [data-game-count-line] is filled too if a page has one; the home hero's
+// line under the headline no longer does (Kelbo, 13 Dec 2026).
 const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
   "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 function fillGameCount(projects) {
