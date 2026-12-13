@@ -881,10 +881,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 
 - The home hero (Horizon plan, `.github/HOME-HORIZON-PLAN.md`, PR 1):
   `.hero--home` scopes its styles; the `h1` is `.hero__name--promise`
-  ("Long games for short breaks."; it was "Deep games for small
-  screens." until 23 Nov 2026), the studio name is `.eyebrow__studio`
-  in the kicker, and `fillGameCount` writes the number of games into
-  `[data-game-count-line]` and `[data-game-count-button]`. On phones
+  ("Built in the long light." since 13 Dec 2026, Kelbo; before that
+  "Long games for short breaks.", and "Deep games for small screens."
+  until 23 Nov 2026), the line under it reads "Browser games, tools and
+  research, made in Saskatoon by Kelbo." (no game count, and no "Nothing
+  to install, no account to make." since some games are Supporters-only),
+  the studio name is `.eyebrow__studio` in the kicker, and
+  `fillGameCount` writes the number of games into
+  `[data-game-count-button]`. On phones
   (`max-width: 39.99rem`) the hero's sky is 140px and its ground 3.25rem
   so the games come up sooner. `404.html` shares `.hero__name` but not
   `.hero--home`.
