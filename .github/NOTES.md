@@ -2289,8 +2289,9 @@ recordings, a stored id or a consent bar back without asking him.
   `UPDATES_SEGMENT` (secret, the segment id; Resend segment "Game updates").
   The key is saved as `resend_key` in small letters; the Worker reads either
   spelling; with any missing, the box
-  answers "not open yet". The box stays hidden until `UPDATES_LIVE` in
-  `main.js` is true (`?updates=test` shows it). Turnstile's script loads
+  answers "not open yet". `UPDATES_LIVE` in `main.js` shows the box (true since 13 Dec 2026,
+  after Kelbo's test sign-up worked; false hides it, `?updates=test` still
+  shows it). Turnstile's script loads
   only when someone touches the box. Kelbo sends the release emails himself
   as Resend broadcasts to that segment (each carries Resend's unsubscribe
   link); sending one for him needs his yes each time. `privacy.html`

@@ -2213,7 +2213,7 @@ function setUpContactForm() {
 // UPDATES_SEGMENT); ?updates=test shows it anyway, for checking. The
 // "I'm human" check (Turnstile) is only loaded once someone touches the
 // box, so game pages don't download it for nothing.
-const UPDATES_LIVE = false;
+const UPDATES_LIVE = true; // on since 13 Dec 2026, after Kelbo's test sign-up worked
 const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 
 function setUpUpdatesForm() {
