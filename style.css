@@ -7260,6 +7260,22 @@ a.quest__top:focus-visible .quest__name {
   font-weight: 700;
 }
 
+/* ---------- Update emails (game pages; setUpUpdatesForm in main.js) ---------- */
+.updates {
+  border-top: 1.5px solid var(--rule);
+}
+
+.updates__line {
+  max-width: 36rem;
+  color: var(--muted);
+}
+
+.updates__fine {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 /* ---------- Footer (its logo rules are in the Logo section) ---------- */
 .site-footer {
   margin-top: 2rem;
