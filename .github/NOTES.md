@@ -2046,6 +2046,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   A(31, 6, 5) ≥ 377", 13 Dec 2026, free, `assets/lab/constant-weight-31-6-5.pdf`,
   cover `lab-constant-weight` drawn in code; its contact lines point to
   `longlight.games/contact`, set in the paper's own Latin Modern Mono).
+  Then the A(24, 10, 10) ≥ 77 paper (13 Dec 2026, free,
+  `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
+  contact lines swapped the same way).
 
 ## Sky feed (the sky Worker)
 
