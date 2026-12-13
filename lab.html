@@ -171,26 +171,43 @@
       </ul>
     </section>
 
-    <!-- Research: a journal's contents page on graph paper -->
+    <!-- Research: the first page of a journal issue. A running head over a
+         double rule, the title set in Lab Roman (the TeX typeface the papers
+         use), an abstract, a numbered figure with its caption, and a foot
+         line whose count main.js fills in (data-lab-count). The graph paper
+         shows only behind the figure. -->
     <section class="section wrap lab-section" aria-labelledby="lab-research">
       <header class="lab-band lab-band--research">
+        <p class="lab-journal__head">
+          <span>Longlight Lab</span>
+          <span>Working papers</span>
+        </p>
         <div class="lab-band__text">
-          <p class="lab-band__eyebrow">Research &middot; Working papers</p>
           <h2 id="lab-research" class="lab-band__title">Research</h2>
-          <p class="lab-band__line">Maths I'm working on, written up with every step shown so anyone can follow it and check it.</p>
+          <p class="lab-journal__sub">Combinatorics and coding theory, worked out in the open</p>
+          <p class="lab-band__line"><span class="lab-journal__abs">Abstract.</span> Maths I&rsquo;m working on, written up with every step shown so anyone can follow it and check it.</p>
         </div>
-        <!-- A bound creeping up on a limit: points on a rising curve under
-             a dashed line, drawn in code -->
-        <svg class="lab-band__art" viewBox="0 0 220 150" aria-hidden="true">
-          <path class="lab-art__axis" d="M24 128H206M24 128V16"/>
-          <path class="lab-art__limit" d="M24 38H206"/>
-          <path class="lab-art__curve" d="M30 120C60 82 92 60 130 50S190 41 204 40"/>
-          <circle class="lab-art__pt" cx="52" cy="94" r="4"/>
-          <circle class="lab-art__pt" cx="92" cy="64" r="4"/>
-          <circle class="lab-art__pt" cx="138" cy="49" r="4"/>
-          <circle class="lab-art__pt lab-art__pt--new" cx="178" cy="42.5" r="6"/>
-          <text class="lab-art__label" x="190" y="31">&Lambda;</text>
-        </svg>
+        <!-- Figure 1: a bound creeping up on a limit. Points on a rising
+             curve under a dashed line, with ticks, drawn in code -->
+        <figure class="lab-journal__fig">
+          <svg class="lab-band__art" viewBox="0 0 240 140" role="img" aria-label="A curve of lower bounds rising toward a dashed line marked Lambda">
+            <path class="lab-art__axis" d="M28 120H228M28 120V12"/>
+            <path class="lab-art__tick" d="M68 120v5M108 120v5M148 120v5M188 120v5M28 92h-5M28 64h-5M28 36h-5"/>
+            <path class="lab-art__limit" d="M28 30H228"/>
+            <path class="lab-art__curve" d="M34 112C64 76 96 56 136 45S200 34 224 32.5"/>
+            <circle class="lab-art__pt" cx="56" cy="88" r="3.5"/>
+            <circle class="lab-art__pt" cx="96" cy="60" r="3.5"/>
+            <circle class="lab-art__pt" cx="140" cy="44" r="3.5"/>
+            <circle class="lab-art__pt lab-art__pt--new" cx="186" cy="36" r="5"/>
+            <text class="lab-art__label" x="210" y="23">&Lambda;</text>
+            <text class="lab-art__label lab-art__label--axis" x="222" y="138">n</text>
+          </svg>
+          <figcaption><span>Figure 1.</span> Lower bounds closing in on a limit.</figcaption>
+        </figure>
+        <p class="lab-journal__foot">
+          <span data-lab-count>Papers</span>
+          <span>Drafts, not refereed &middot; free to read</span>
+        </p>
       </header>
       <ol class="lab-papers" data-lab="shelf" data-kind="Research">
         <li class="project-list__note is-loading">Loading the Lab&hellip;</li>

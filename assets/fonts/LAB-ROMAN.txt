@@ -1,0 +1,14 @@
+Lab Roman (lab-roman.woff2, lab-roman-italic.woff2)
+
+A cut-down copy of Latin Modern Roman 12 (regular and italic), the TeX
+typeface, made with fontTools' pyftsubset: basic Latin, Latin-1, Greek,
+dashes, quotes and a few maths signs only, saved as WOFF2. Renamed
+"Lab Roman" as the GUST Font License asks of changed copies.
+
+Original: Latin Modern, (c) B. Jackowski and J. M. Nowacki, GUST
+(https://www.gust.org.pl/projects/e-foundry/latin-modern), from CTAN's
+fonts/lm.zip. Licence: GUST Font License (GUST-FONT-LICENSE.txt beside
+this file), which is the LaTeX Project Public License 1.3c.
+
+Used for the Research section of the Lab (lab.html), so it reads like the
+papers themselves.

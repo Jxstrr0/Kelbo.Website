@@ -1675,6 +1675,9 @@ function setUpLabShelf(boxEl, items) {
   }
   if (boxEl.dataset.kind === "Research") {
     mine.forEach((item, n) => boxEl.append(labPaper(item, n + 1)));
+    // The foot of the Research band counts the papers ("3 papers").
+    const count = section && section.querySelector("[data-lab-count]");
+    if (count) count.textContent = mine.length + (mine.length === 1 ? " paper" : " papers");
     return;
   }
   const list = el("ul", "shelf__list");

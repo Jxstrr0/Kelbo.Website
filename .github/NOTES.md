@@ -173,7 +173,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   the top of `style.css`; one font, Space Grotesk 500/700, self-hosted (the
   variable woff2 files in `assets/fonts/`, `@font-face` at the top of
   `style.css`, the latin file preloaded in every page's `<head>`; no Google
-  Fonts, no other font host). Light theme =
+  Fonts, no other font host). One exception, the Lab's Research section
+  (13 Dec 2026): "Lab Roman", a cut-down, renamed Latin Modern Roman 12
+  (the TeX typeface the papers use; `assets/fonts/lab-roman*.woff2`, GUST
+  Font License, `LAB-ROMAN.txt`), so it reads like the papers. Only pages
+  that use it download it. Light theme =
   purple sky (hero, page heads, header, footer) with ivory body; dark theme
   = slate. Clay text on the purple sky is too faint, so keep clay for the
   sun, buttons and underlines there. Game covers live in `assets/covers/`
@@ -2025,8 +2029,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   dark with a code window and a blinking cursor; items as big app cards,
   `labApp`: cover, genre, title, tagline, chips, Open and Details; a lone
   card lies wide from 40rem) and **Research** (`.lab-band--research`,
-  graph paper, a serif title, a curve closing on a dashed limit; items as
-  a numbered journal list, `labPaper`: No. n, `facts`, serif title, byline
+  restyled 13 Dec 2026 as the first page of a journal issue: warm paper
+  with two sheets behind it, a running head "Longlight Lab / Working
+  papers" between a thick and a thin rule, the title, an italic subtitle
+  and an "Abstract." line in Lab Roman, Figure 1 (a curve closing on a
+  dashed limit Λ) on a patch of graph paper that fades at its edges, and a
+  foot line whose paper count `setUpLabShelf` writes into
+  `[data-lab-count]`; it stacks on a phone, figure beside the words from
+  40rem; items as
+  a numbered journal list, `labPaper`: No. n, `facts`, Lab Roman title, byline
   `author` (Kelbo if blank), the tagline as the abstract, Read the summary
   and the PDF). Each list is a `data-lab="shelf"` box with `data-kind`
   (`Tool`, `Research`); the `data-rest` box ("More from the Lab", hidden
