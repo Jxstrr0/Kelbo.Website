@@ -281,8 +281,8 @@ that part, and update it when how something works changes. The short map:
   on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
-- **Update emails:** a sign-up box on each game page (hidden until
-  `UPDATES_LIVE` in `main.js`), handled by the contact-form Worker with a
+- **Update emails:** a sign-up box on each game page (live since
+  13 Dec 2026; `UPDATES_LIVE` in `main.js` hides it), handled by the contact-form Worker with a
   confirm link and Resend (Kelbo, 13 Dec 2026). Kelbo sends the release
   emails himself as Resend broadcasts; ask before sending any. Notes:
   "Update emails".
