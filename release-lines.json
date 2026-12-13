@@ -438,5 +438,15 @@
     "line": "You can now read the dyno curve by hand and hear the engine hold its revs.",
     "title": "v1.76.172.0 - read the dyno curve by hand and hear the engine hold the revs (#380)",
     "at": "2026-12-12T12:57:32.989Z"
+  },
+  "On-The-Record@v1.9.0.1": {
+    "line": "The game's page now describes what On the Record is instead of saying it's in development.",
+    "title": "v1.9.0.1: Page description says what the game is, not \"In development\" (1.9.0.1) (#193)",
+    "at": "2026-12-13T01:08:45.945Z"
+  },
+  "350Chev@v1.76.173.0": {
+    "line": "The drag strip now offers a daily brief.",
+    "title": "v1.76.173.0 - a daily brief on the drag strip (#381)",
+    "at": "2026-12-13T01:08:45.946Z"
   }
 }
