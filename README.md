@@ -489,6 +489,12 @@ licence, `OFL.txt`, sits beside it), and the `@font-face` lines at the top
 of `style.css` set it up. Each page's `<head>` asks for the file early
 (`rel="preload"`) so the text shows in it sooner.
 
+The Lab's Research section uses a second font, "Lab Roman": a small,
+renamed copy of Latin Modern Roman, the typeface LaTeX papers are set in
+(`lab-roman.woff2` and `lab-roman-italic.woff2`, with
+`GUST-FONT-LICENSE.txt` and `LAB-ROMAN.txt` beside them). Only the Lab
+page downloads it.
+
 ### The glass look
 
 The header, cards, buttons and pop-ups are frosted glass, like the newer
