@@ -56,6 +56,7 @@ const CORE = [
   "404.html",
   "style.css",
   "main.js",
+  "extras.js",
   "supporter.js",
   "assets/press/longlight-logo-dark.svg",
   "projects.json",

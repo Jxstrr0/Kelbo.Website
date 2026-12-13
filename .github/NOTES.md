@@ -759,6 +759,18 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `?alert=warning|watch|advisory`; plain `?at=` skips all three.
 ## Saves, sound, offline, studio catalogue
 
+- **extras.js** (Kelbo, 13 Dec 2026): the ISS orbit maths (`sgp4Init`,
+  `sgp4At`), `setUpCritters`, Blueprint mode and the crash-test 404 live
+  in `extras.js`, not `main.js`, so the first load is about 18% smaller
+  (live, gzipped: main.js ~73 KB, extras.js ~17 KB). No page has a tag
+  for it: `loadExtras()` in `main.js` adds it once, next to `main.js`, and
+  returns a promise; call those functions only in its `.then` (the
+  critters in `setUpHorizon`, the ISS in `loadIss`, Blueprint and the
+  crash test in `init`). Both files are plain scripts sharing one set of
+  names, so `extras.js` uses `main.js`'s helpers freely; never declare a
+  name in both. It's in `sw.js` `CORE`. A new heavy extra that isn't
+  needed in the first second can go there the same way.
+
 - Shrinking the live copy (8 Dec 2026, Kelbo's pick from the speed audit):
   `deploy.yml` runs `.github/scripts/shrink.mjs _site` before the check.
   It takes the comments out of every `.js` and `.css` file in the live copy
