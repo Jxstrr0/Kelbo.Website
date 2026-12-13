@@ -146,7 +146,18 @@ Write this week's lessons.`;
 // Sent as a batch (half price): nobody needs the lessons until Monday's brief.
 // maxTokens 32000 (was 16000, Kelbo, 25 Nov 2026): on Fable 5.2 at effort high the Coach
 // once spent all 16,000 thinking and wrote nothing. You only pay for what it uses.
-const { text, usage } = await askClaude({ model: MODEL, system: SYSTEM, user, maxTokens: 32000, batch: { name: "coach", key: today } });
+// On Dec 13, 2026 it spent all 32,000 thinking and wrote nothing again (the
+// 28 days of briefs it reads had grown to about 107,000 tokens). So when an
+// answer comes back cut off with no words in it, it asks once more at effort
+// medium, which thinks less and leaves room to write. Same batch name, so if
+// that second ask is still waiting at the end of the run, the 5:25 pm run
+// picks it up instead of paying again.
+let { text, usage, stop } = await askClaude({ model: MODEL, system: SYSTEM, user, maxTokens: 32000, batch: { name: "coach", key: today } });
+if (stop === "max_tokens" && !text.trim()) {
+  logCost(MODEL, usage);
+  console.warn("It used every token thinking and wrote nothing. Asking once more at effort medium.");
+  ({ text, usage, stop } = await askClaude({ model: MODEL, system: SYSTEM, user, maxTokens: 32000, effort: "medium", batch: { name: "coach", key: today } }));
+}
 
 /* ---------- Check the answer ---------- */
 const answer = readJson(text, MARKER);
