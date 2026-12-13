@@ -96,6 +96,9 @@ const SELECTOR_RUN = /([\ufe00-\ufe0f\u{e0100}-\u{e01ef}])[\ufe00-\ufe0f\u{e0100
 
 export default {
   async fetch(request, env) {
+    // The Resend key was saved in Cloudflare as "resend_key" (small letters,
+    // 13 Dec 2026). Either spelling works, so nobody has to paste it again.
+    if (!env.RESEND_KEY && env.resend_key) env = { ...env, RESEND_KEY: env.resend_key };
     const origin = request.headers.get("Origin") || "";
     const allowed = SITES.includes(origin);
     const cors = allowed ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {};

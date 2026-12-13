@@ -141,3 +141,10 @@ test("confirm emails have their own daily cap, and a failed send hands its place
   for (let i = 0; i < 40; i++) assert.equal((await signUp({ email: `f${i}@example.com` })).status, 200);
   assert.equal((await signUp({ email: "late@example.com" })).status, 429);
 });
+
+test("the key also works saved as resend_key (small letters)", async () => {
+  calls = []; store.clear();
+  const r = await signUp({ email: "fan@example.com" }, { e: env({ RESEND_KEY: undefined, resend_key: "re_lower" }) });
+  assert.equal(r.status, 200);
+  assert.equal(calls[0].auth, "Bearer re_lower");
+});
