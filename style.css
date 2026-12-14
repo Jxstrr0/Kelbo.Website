@@ -10116,3 +10116,13 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 .work-steps.has-motion-line li::before {
   z-index: 2;
 }
+
+/* The home sun sinking as the hero scrolls away (motion.js, skySink):
+   --sink is set only by GSAP's ScrollTrigger, so it's 0 otherwise. A
+   margin, so the sun's own top, translate, scale and wobble are untouched;
+   the ground is drawn after the sun, so the sun goes down behind it. */
+.hero--home .horizon__sun,
+.hero--home .horizon__moon,
+.hero--home .horizon__ray {
+  margin-top: var(--sink, 0px);
+}

@@ -37,7 +37,7 @@
 
    Round two, part 3 (ScrollTrigger): a game page's cover drifts slower
    than the page, a line runs down the Work page's steps, and the home
-   page's sky sinks behind the strip as the hero scrolls away.
+   page's sun sinks behind the ground as the hero scrolls away.
    See .github/NOTES.md, "Motion". */
 
 (function () {
@@ -645,15 +645,17 @@
     });
   }
 
-  // Home page: as the hero scrolls away, the live sky drifts down more
-  // slowly than the page, so the sun seems to sink behind the strip below.
+  // Home page: as the hero scrolls away, the sun (and the moon) sink
+  // toward the horizon and behind the ground, and rise again on the way
+  // back up. They move by --sink (a margin in style.css), so the sky's own
+  // placing, wobble and spin are untouched.
   function skySink() {
     var sky = document.querySelector(".hero--home [data-horizon]");
     if (!sky || sky.dataset.motionSink) return;
     sky.dataset.motionSink = "on";
     var hero = sky.closest(".hero");
-    gsap.fromTo(sky, { y: 0 }, {
-      y: function () { return Math.round(sky.offsetHeight * 0.35); }, ease: "none",
+    gsap.fromTo(sky, { "--sink": "0px" }, {
+      "--sink": function () { return Math.round(sky.offsetHeight * 0.3) + "px"; }, ease: "none",
       scrollTrigger: { trigger: hero, start: startHere(hero), end: "bottom top", scrub: true, invalidateOnRefresh: true }
     });
   }
