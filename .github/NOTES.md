@@ -244,6 +244,18 @@ spotlight, C) page and menu transitions.
   when the phone's ticker row cuts it off, glides into view once a visit
   (`kelbo.nowPeek` in sessionStorage) and back; any touch, wheel, key or
   focus on the row stops it.
+- **Stage C, menus and pages.** GSAP can't run across a page change, so
+  moving between pages stays the browser's own page transition (fade,
+  hold-and-slide swipe, the cover hop; "view-transition" in `style.css`).
+  New there: the menu's filled pill (`.nav a[aria-current]`, named
+  `nav-pill`) glides from the old tab to the new one with a small
+  overshoot. On the page, `LLMotion.pills` (loaded by `motionPills()` in
+  `main.js` wherever a filter row is made: the home games, the Lab, the
+  devlog, the journal's options) makes a tapped filter's filled pill spring
+  over from the old choice, using hold and slide's `.pill-glide` stand-in.
+  It reads the old choice in a capture-phase click listener (before the
+  row's own handler) and glides after it; a hold and slide (row already
+  `is-gliding`) is left to move its own pill.
 
 ## The live sky (the horizon)
 
