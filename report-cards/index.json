@@ -1,16 +1,16 @@
 {
-  "latest": "2026-12-11",
-  "days": 29,
+  "latest": "2026-12-14",
+  "days": 30,
   "gap": {
-    "hit": 23,
+    "hit": 24,
     "partial": 3,
     "miss": 3,
     "unknown": 0
   },
   "levels": {
-    "held": 41,
-    "broke": 44,
-    "untested": 93,
+    "held": 45,
+    "broke": 46,
+    "untested": 95,
     "unknown": 0
   },
   "sox": {
@@ -33,7 +33,7 @@
     "2026-11"
   ],
   "counts": {
-    "2026-12": 9,
+    "2026-12": 10,
     "2026-11": 20
   }
 }

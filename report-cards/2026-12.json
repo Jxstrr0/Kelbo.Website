@@ -1,4 +1,87 @@
 {
+  "2026-12-14": {
+    "date": "2026-12-14",
+    "time": "2026-12-14T22:46:26.348Z",
+    "summary": "The gap call hit with MU opening up 1.12% at 765.26, but the stock spiked to 806.34 and reversed to close at 739.65 (down 2.26%), breaking the pivot and first support.",
+    "gap": {
+      "call": "Flat to up about 1.4%",
+      "result": "Opened at 765.26, up 1.12% from the 756.75 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 756.75,
+      "open": 765.26,
+      "high": 806.34,
+      "low": 738.27,
+      "close": 739.65,
+      "open_pct": 1.12,
+      "close_pct": -2.26
+    },
+    "levels": [
+      {
+        "level": "Pivot $756.75–$756.77 (Friday's close and the 200-session average)",
+        "result": "Graded as support because MU opened above it; price fell through and closed at 739.65, well below.",
+        "grade": "broke"
+      },
+      {
+        "level": "First support $751.27–$754.03 (pre-market low and the 4:30 ET print)",
+        "result": "Price fell through the band and closed at 739.65, below its bottom.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next support $739.08–$739.76 (Wednesday's close and high)",
+        "result": "Price dipped to 738.27 and closed at 739.65, inside the band and only just holding.",
+        "grade": "held"
+      },
+      {
+        "level": "Far support $719.56–$727.78 (Friday's low and open)",
+        "result": "The day's low of 738.27 stayed more than 0.5% above the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $764.42–$768.38 (Friday's high and the pre-market high)",
+        "result": "MU opened inside the band, ran about 5% through it to 806.34, then closed back below at 739.65.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $773.31–$776.73 (FXEmpire's first resistance and Thursday's high)",
+        "result": "Price pushed through to 806.34 but closed far below at 739.65.",
+        "grade": "held"
+      },
+      {
+        "level": "Just past the range $791.51–$792.67 (moving average flagged by TradingKey and FXEmpire)",
+        "result": "Price poked through to 806.34 but closed far below at 739.65.",
+        "grade": "held"
+      },
+      {
+        "level": "Far resistance $818.50 (Benzinga's resistance level from Friday)",
+        "result": "The day's high of 806.34 stopped about 1.5% short of it.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/?period=1d&amp=&range=6M"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price Quote & News - Moomoo",
+        "url": "https://www.moomoo.com/stock/MU-US?chain_id=Name1K9-3FXPhg.1l1pis0&global_content=%7B%22promote_id%22%3A13764%2C%22sub_promote_id%22%3A107%2C%22f%22%3A%22www.moomoo.com%2Fetfs%2FEWS-US%22%7D"
+      },
+      {
+        "title": "Micron (MU) Historical Prices - Investing.com ZA",
+        "url": "https://za.investing.com/equities/micron-tech-historical-data"
+      },
+      {
+        "title": "Stock Market Today, Dec. 14: S&P 500 Sinks 1% as Oracle Earnings Raise the Stakes for Micron and the AI Trade",
+        "url": "https://fool.com/coverage/stock-market-today/2026/12/14/stock-market-today-dec-14-s-and-p-500-sinks-1-as-oracle-earnings-raise-the-stakes-for-micron-and-the-ai-trade"
+      },
+      {
+        "title": "MU Historical Prices - Micron Technology",
+        "url": "https://chartexchange.com/symbol/nasdaq-mu/historical/"
+      }
+    ]
+  },
   "2026-12-11": {
     "date": "2026-12-11",
     "time": "2026-12-11T22:48:18.120Z",
