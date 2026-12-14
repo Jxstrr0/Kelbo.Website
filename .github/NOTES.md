@@ -279,6 +279,21 @@ spotlight, C) page and menu transitions.
   Passport, inked stamps on screen give a small thunk; ones off screen
   (the next pages of the swipe, or below) are tucked and pressed on, from
   bigger and more tilted down to their -6deg, as they come into view.
+- **Round two, scroll moments** (`LLMotion.scrollMoments`). Uses
+  ScrollTrigger, GSAP's scroll add-on (`assets/vendor/scrolltrigger-3.15.1.min.js`,
+  about 18 KB gzipped, pinned in `check-site.mjs` `VENDOR`), loaded by
+  `loadScroll()` in `main.js` after GSAP and motion.js, only on the home
+  page, game pages and Work. Every moment is scrubbed (it follows the
+  scroll both ways) and starts from where the page already is
+  (`startHere`), so nothing jumps when it switches on.
+  - Game pages (`coverDrift`): the big cover's picture grows to 1.08 and
+    drifts down 5% inside its frame as the cover scrolls away.
+  - Work (`stepsLine`): a clay line (`.motion-steps-line`, style.css) runs
+    down through the How it works numbers; each step nods as it's reached.
+  - Home (`skySink`): the sun, moon and ray sink by `--sink` (a
+    `margin-top` in style.css, up to 30% of the sky's height) as the hero
+    scrolls away, going down behind the ground. A margin, so the sun's own
+    placing, translate, wobble and the opening spin are untouched.
 
 ## The live sky (the horizon)
 
