@@ -205,6 +205,35 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   brief (dawn sky, candles rising off the horizon, clay sun), AI Trading
   Journal (notebook with results bars and a running line), Agent Fleet
   (a V of small bots over the sun). Brief sits above the journal.
+### Motion (GSAP)
+
+Kelbo, 14 Dec 2026: GSAP motion in three stages, each its own pull request
+so any one can be rolled back: A) scroll reveals on game pages, B) the home
+spotlight, C) page and menu transitions.
+
+- **The library:** `assets/vendor/gsap-3.15.1.min.js`, `dist/gsap.min.js`
+  from the npm package, unchanged (about 28 KB gzipped). Free under GSAP's
+  standard licence (https://gsap.com/standard-license): keep its notice at
+  the top. Pinned by fingerprint in `VENDOR` in `check-site.mjs`; `shrink.mjs`
+  leaves `assets/vendor/` alone. A new version gets a new file name, a new
+  `GSAP_SRC` in `main.js` and a new `VENDOR` line. No plugins yet.
+- **Loading:** `loadMotion()` in `main.js` adds the library and `motion.js`
+  next to `main.js` once the page has loaded and the phone is idle, so
+  neither touches the first paint. Never with "reduce motion" on. Neither is
+  in `sw.js` `CORE`; they are saved the first time a page loads them.
+- **The rule:** nothing is hidden before `motion.js` runs. A part already on
+  screen or scrolled past is left alone; only parts still below the screen
+  are tucked (see-through and a little low, never `visibility: hidden`, so a
+  keyboard can still tab in) and slid up as they arrive. When a move ends,
+  GSAP's inline styles come off (`clearProps`). If the files never load,
+  the page simply shows as before.
+- **Stage A, game pages** (`LLMotion.gamePage`, called at the end of
+  `setUpGame`): each section rises in, heading first, then its paragraphs,
+  video and list items one after another; screenshots slide in along their
+  strip; the "Under the hood" numbers count up (a screen reader gets the
+  final number at once). "From the devlog", added later, is picked up by a
+  MutationObserver.
+
 ## The live sky (the horizon)
 
 - Page-head size: `--hz` on `.page-head .horizon` (style.css) scales the
