@@ -23,6 +23,13 @@
    Stage B, the home page: the Featured card and the pick card build
    themselves as they scroll in (or, already on screen, catch the light
    once), and a cut-off Now building line glides into view once a visit.
+
+   Stage C: the filter pills spring across when tapped.
+
+   Round two, part 1: the side pages (About, Other, Work, Devlog, Lab,
+   Press, any <main data-motion="reveal">). Headings, paragraphs, cards
+   and list items still below the screen rise in one after another as
+   they scroll up.
    See .github/NOTES.md, "Motion". */
 
 (function () {
@@ -371,5 +378,87 @@
     });
   }
 
-  window.LLMotion = { gamePage: gamePage, home: home, pills: pills };
+  // ---------------------------------------------------------------
+  // Round two, part 1: the side pages (About, Other, Work, Devlog,
+  // Lab, Press). Any page whose <main> carries data-motion="reveal".
+  // ---------------------------------------------------------------
+
+  // What counts as one piece on a side page: headings, paragraphs, list
+  // items, FAQ rows, figures, forms and the Lab's band headers. Only the
+  // outermost match counts, so a card's own paragraphs ride with the card.
+  var PIECE = [
+    "h2:not(.visually-hidden)", "h3", "p", "li", "dl > div", "details",
+    "figure", "form", ".lab-band"
+  ].join(",");
+
+  // Parts the page already slides in with its own CSS (".reveal": the
+  // party on About, the game cards on Press) are left to it.
+  function ownReveal(node) {
+    return node.classList.contains("reveal") || Boolean(node.closest(".reveal:not(.is-in)"));
+  }
+
+  // True when a piece already counted holds this node (a paragraph added
+  // later inside a card that is already moving with the card).
+  function insideSeen(node, seen) {
+    for (var up = node.parentElement; up; up = up.parentElement) {
+      if (seen.has(up)) return true;
+      if (up.tagName === "MAIN") return false;
+    }
+    return false;
+  }
+
+  function sidePieces(root, seen) {
+    var found = [];
+    root.querySelectorAll(PIECE).forEach(function (node) {
+      if (seen.has(node) || node.closest(".page-head, noscript, [hidden]")) return;
+      if (ownReveal(node) || insideSeen(node, seen)) return;
+      for (var i = 0; i < found.length; i++) if (found[i].contains(node)) return;
+      found.push(node);
+    });
+    return found;
+  }
+
+  function pageReveals() {
+    var main = document.querySelector('main[data-motion="reveal"]');
+    if (!main || main.dataset.motionOn) return;
+    main.dataset.motionOn = "on";
+    var seen = new WeakSet();
+    // Pieces that scroll in together arrive one after another, not as a
+    // block: each frame's arrivals are gathered, then staggered.
+    var queue = [];
+    var watcher = onArrive(function (node) {
+      queue.push(node);
+      if (queue.length > 1) return;
+      requestAnimationFrame(function () {
+        var batch = queue.sort(function (a, b) {
+          return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
+        });
+        queue = [];
+        gsap.to(batch, {
+          opacity: 1, y: 0, duration: 0.65, stagger: 0.07,
+          onComplete: function () { gsap.set(batch, { clearProps: "opacity,transform" }); }
+        });
+      });
+    });
+    function take(root) {
+      sidePieces(root, seen).forEach(function (node) {
+        seen.add(node);
+        if (!belowScreen(node)) return; // on screen or scrolled past: leave it be
+        gsap.set(node, { opacity: 0, y: node.matches("h2, h3") ? 18 : 24 });
+        watcher.observe(node);
+      });
+    }
+    take(main);
+    // Devlog posts, the Lab's last shelf and the About quest log are added
+    // a moment later from their JSON files. Watch for them for a while.
+    var late = new MutationObserver(function (changes) {
+      changes.forEach(function (c) {
+        c.addedNodes.forEach(function (n) { if (n.nodeType === 1) take(n.parentNode || main); });
+      });
+    });
+    late.observe(main, { childList: true, subtree: true });
+    setTimeout(function () { late.disconnect(); }, 15000);
+  }
+
+  window.LLMotion = { gamePage: gamePage, home: home, pills: pills, pageReveals: pageReveals };
 })();
