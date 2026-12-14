@@ -640,6 +640,8 @@ const PRIVACY = privacyShapes(BEACON);
 const VENDOR = {
   // gsap@3.15.1 from npm, dist/gsap.min.js, unchanged.
   "assets/vendor/gsap-3.15.1.min.js": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+  // gsap@3.15.1 from npm, dist/ScrollTrigger.min.js, unchanged.
+  "assets/vendor/scrolltrigger-3.15.1.min.js": "b5bb360661f478f0ff6ffa11500d8ce5e2b6aaf6f7288237cdca3aac9548035a",
 };
 const vendored = new Set();
 for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {

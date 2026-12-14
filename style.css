@@ -10094,3 +10094,35 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
   background: linear-gradient(105deg, transparent 30%, rgb(250 249 245 / 0.32) 50%, transparent 70%);
   transform: translateX(-100%);
 }
+
+/* Round two of the motion (motion.js, stepsLine): the line that runs down
+   through the Work page's step numbers as they scroll past. Only there
+   once GSAP's ScrollTrigger has loaded (never with reduce motion). */
+.work-steps.has-motion-line {
+  position: relative;
+}
+
+.motion-steps-line {
+  position: absolute;
+  left: calc(2.15rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: top center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.work-steps.has-motion-line li::before {
+  z-index: 2;
+}
+
+/* The home sun sinking as the hero scrolls away (motion.js, skySink):
+   --sink is set only by GSAP's ScrollTrigger, so it's 0 otherwise. A
+   margin, so the sun's own top, translate, scale and wobble are untouched;
+   the ground is drawn after the sun, so the sun goes down behind it. */
+.hero--home .horizon__sun,
+.hero--home .horizon__moon,
+.hero--home .horizon__ray {
+  margin-top: var(--sink, 0px);
+}
