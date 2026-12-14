@@ -165,9 +165,11 @@
   --on-field-accent: var(--ll-lilac);
 }
 
-/* Twilight warming. In the 20 minutes before sunset main.js raises
-   --warm from 0 to 1, and the purple sky blends a little toward clay, so
-   anyone on the site at the right moment watches the sun go down. The
+/* Golden hour warming. As the sun drops under 7° (and after sunrise until
+   it climbs past it) main.js raises --warm from 0 to 1, and the purple
+   sky blends a little toward clay, so anyone on the site at the right
+   moment watches the light change. The dawn and dusk colours themselves
+   are .horizon__twilight. The
    pale text on the sky brightens to ivory at the same time so it stays
    easy to read. Older browsers just skip this and keep the purple. */
 @supports (color: color-mix(in srgb, red, blue)) {
@@ -1516,7 +1518,9 @@ picture {
 }
 
 :root[data-theme="dark"] .horizon__stars {
-  opacity: 1;
+  /* Faint in the bright part of twilight, out in full by 9° under
+     (main.js --star-dim) */
+  opacity: calc(1 - var(--star-dim, 0) * 0.8);
 }
 
 .page-head .horizon {
@@ -2007,13 +2011,25 @@ picture {
   overflow: hidden;
   -webkit-mask: linear-gradient(to bottom, transparent, #000 var(--cloud-reach));
   mask: linear-gradient(to bottom, transparent, #000 var(--cloud-reach));
-  opacity: 0.45;
+  opacity: 0.45; /* raised while the low sun lights them, below */
   transition: opacity 1.2s var(--ease);
   pointer-events: none;
 }
 
 :root[data-theme="dark"] .horizon__clouds {
   opacity: 0.08;
+}
+
+/* Clouds catch the low sun from below (main.js --cloud-glow, --cloud-lit
+   and --cloud-top, from twilightSky): orange and rose undersides at
+   sunset and sunrise, and for a while after the sun is down they glow
+   brighter than the sky around them before going dark. */
+.horizon__clouds {
+  opacity: calc(0.45 + var(--cloud-glow, 0) * 0.3);
+}
+
+:root[data-theme="dark"] .horizon__clouds {
+  opacity: calc(0.08 + var(--cloud-glow, 0) * 0.6);
 }
 
 .cloud {
@@ -2023,6 +2039,7 @@ picture {
   left: var(--x, 0);
   border-radius: 999px;
   background: var(--ll-ivory);
+  background: linear-gradient(to top, var(--cloud-lit, var(--ll-ivory)) 15%, var(--cloud-top, var(--ll-ivory)));
 }
 
 .cloud::before,
@@ -2031,7 +2048,8 @@ picture {
   position: absolute;
   bottom: 35%;
   border-radius: 50%;
-  background: inherit;
+  background: var(--ll-ivory);
+  background: var(--cloud-top, var(--ll-ivory));
   aspect-ratio: 1;
 }
 
@@ -2053,6 +2071,11 @@ picture {
   inset: 0;
   background: var(--ll-ivory);
   opacity: 0.45;
+}
+
+/* A low sun lights the cloud deck from underneath */
+.horizon--overcast .horizon__clouds::before {
+  background: linear-gradient(to top, var(--cloud-lit, var(--ll-ivory)), var(--cloud-top, var(--ll-ivory)) 70%);
 }
 
 /* Fog sits low, thickest at the horizon */
@@ -2541,6 +2564,26 @@ picture {
 
 :root[data-theme="dark"] .horizon__optics::before {
   background: linear-gradient(to bottom, rgba(217, 119, 87, 0), rgba(217, 119, 87, 0.28));
+}
+
+/* Living skies: the dawn and dusk colours (main.js twilightSky). A
+   full-bleed layer behind everything else in the sky, reaching up past
+   it like the clouds: a band at the horizon (--tw-h), rose or purple
+   above it (--tw-m), a violet or deep blue wash higher up (--tw-u), and
+   a bright patch over the sun (--tw-hot at --tw-x, a share of the
+   screen's width). Each colour carries its own strength, so the layer
+   is see-through all day and only shows while the sun is low. */
+.horizon__twilight {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  top: calc(-1 * var(--cloud-reach));
+  height: calc(var(--sky-height) + var(--cloud-reach));
+  background:
+    radial-gradient(ellipse 34% 62% at calc(var(--tw-x, 0.5) * 100%) 100%, var(--tw-hot, transparent), transparent),
+    linear-gradient(to top, var(--tw-h, transparent), var(--tw-m, transparent) 26%, var(--tw-u, transparent) 58%, transparent);
+  pointer-events: none;
 }
 
 /* The Belt of Venus (main.js beltStrength): just after sunset (and

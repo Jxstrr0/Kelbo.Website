@@ -2594,7 +2594,8 @@ function overHere() {
   return YXE.home ? "over Saskatoon" : "over you";
 }
 const SUNRISE_ALT = -0.833; // the sun's top edge touches the horizon (with refraction)
-const TWILIGHT_MS = 20 * 60000; // the sky starts warming 20 minutes before sunset
+const GOLDEN_DEG = 7; // the sky starts warming as the sun drops under this height (degrees)
+let lastWarm = -1; // the last --warm handed to style.css
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 
@@ -2928,6 +2929,7 @@ function placeSun(scene, t) {
   const dip = LOGO_DIP * (1 - Math.max(0, Math.min(1, y / 0.92)));
   setLogoDip(`${dip.toFixed(2)}px`);
   placeOptics(scene, t, x);
+  placeTwilight(scene, t, x);
   placeShadow(scene, t);
   placeMoon(scene, t);
   placeEclipse(scene, t);
@@ -2985,6 +2987,15 @@ const SKY_VAR_USERS = {
   "--bow-x": ".horizon__rainbow",
   "--bow-d": ".horizon__rainbow",
   "--land-shadow": ".horizon__shadow",
+  "--tw-h": ".horizon__twilight",
+  "--tw-m": ".horizon__twilight",
+  "--tw-u": ".horizon__twilight",
+  "--tw-hot": ".horizon__twilight",
+  "--tw-x": ".horizon__twilight",
+  "--cloud-lit": ".horizon__clouds",
+  "--cloud-top": ".horizon__clouds",
+  "--cloud-glow": ".horizon__clouds",
+  "--star-dim": ".horizon__stars",
 };
 
 function skyVar(scene, name, value) {
@@ -5028,6 +5039,128 @@ function placeOptics(scene, t, sunX) {
   skyVar(scene, "--bow-d", (sunAltitude(t) / 42).toFixed(3));
 }
 
+/* ---------- Living skies: dawn, dusk and the long prairie twilight ----------
+   Saskatchewan is the land of living skies, and its best colour comes
+   while the sun is low or just under the flat horizon. At 52° N the sun
+   slides down at a shallow angle, so golden hour and twilight last a long
+   time: about 40 minutes of bright twilight in December, and in June the
+   sky never gets fully dark at all (the sun only reaches about 14.5°
+   under, so a glow sits on the horizon through the night).
+   twilightSky(t) gives the colours for the sun's real height, so the
+   timing is always true to the date and place: a gold band low in the
+   sky as the sun nears the line, then orange at the horizon with rose
+   above it and violet above that once it touches, the deep orange-red
+   band and the purple light a few degrees after sunset, the blue hour
+   with a thin red line, and the last faint glow. Dawn runs the same way
+   back, a little cleaner and pinker. Snow on the ground (cold, dry air)
+   makes them pastel, rose and lavender; wildfire smoke makes them red;
+   a cloud deck mutes the sky but lights its own underside, like the
+   evenings when only the gap at the horizon glows. Colours are
+   [r, g, b, alpha] laid over the plain sky (purple by day, slate after
+   sunset). Rows: sun altitude, horizon band, middle, upper wash, the
+   bright patch over the sun. */
+const TWILIGHT_KEYS = [
+  [10, [242, 196, 107, 0], [240, 160, 120, 0], [190, 120, 200, 0], [255, 214, 140, 0]],
+  [6, [244, 190, 100, 0.26], [240, 160, 120, 0.07], [190, 120, 200, 0], [255, 210, 130, 0.3]],
+  [3, [245, 165, 80, 0.5], [236, 140, 120, 0.18], [190, 120, 200, 0.06], [255, 190, 110, 0.5]],
+  [0.5, [240, 128, 60, 0.72], [226, 118, 130, 0.32], [150, 90, 190, 0.12], [255, 165, 80, 0.7]],
+  [-1.5, [232, 104, 48, 0.82], [205, 100, 140, 0.42], [110, 70, 170, 0.24], [250, 140, 60, 0.72]],
+  [-3.5, [214, 84, 44, 0.78], [160, 80, 150, 0.45], [70, 55, 140, 0.34], [235, 115, 55, 0.55]],
+  [-6, [178, 64, 44, 0.62], [96, 60, 140, 0.4], [42, 40, 100, 0.36], [200, 90, 50, 0.35]],
+  [-9, [120, 48, 48, 0.4], [50, 44, 104, 0.3], [28, 30, 70, 0.26], [140, 64, 48, 0.16]],
+  [-12, [70, 44, 76, 0.26], [34, 34, 80, 0.16], [22, 24, 52, 0.1], [90, 50, 50, 0]],
+  // June: the sun never gets below about -14.5 here, so a faint indigo
+  // glow sits on the northern horizon all night
+  [-15, [50, 42, 92, 0.2], [28, 30, 66, 0.08], [20, 22, 46, 0], [60, 40, 50, 0]],
+  [-18, [36, 30, 60, 0], [24, 26, 56, 0], [20, 22, 46, 0], [60, 40, 50, 0]],
+];
+// What dawn, snow and smoke pull the colours toward (rgb only)
+const DAWN_TINT = [[250, 172, 112], [232, 150, 172], [150, 130, 205], [255, 196, 140]];
+const SNOW_TINT = [[240, 150, 120], [236, 160, 190], [168, 150, 214], [255, 186, 150]];
+const SMOKE_TINT = [[196, 58, 30], [150, 70, 60], [80, 60, 56], [224, 72, 32]];
+const IVORY_RGB = [250, 249, 245];
+
+function mixRgb(a, b, k) {
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k);
+}
+
+function rgba(c, alpha) {
+  const a = Math.max(0, Math.min(1, alpha == null ? c[3] : alpha));
+  return a < 0.005 ? "transparent" : `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${a.toFixed(2)})`;
+}
+
+// The twilight colours for moment t, or null when the sun is too high
+// (or too far down) to colour the sky.
+function twilightSky(t) {
+  const alt = sunAltitude(t);
+  const top = TWILIGHT_KEYS[0][0], end = TWILIGHT_KEYS[TWILIGHT_KEYS.length - 1][0];
+  if (alt >= top || alt <= end) return null;
+  let i = 0;
+  while (TWILIGHT_KEYS[i + 1][0] > alt) i++;
+  const [a0, ...c0] = TWILIGHT_KEYS[i];
+  const [a1, ...c1] = TWILIGHT_KEYS[i + 1];
+  const k = (a0 - alt) / (a0 - a1);
+  let cols = c0.map((c, n) => [...mixRgb(c, c1[n], k), c[3] + (c1[n][3] - c[3]) * k]);
+  // Morning or evening: the sun is climbing if it's higher a minute on
+  const dawn = sunAltitude(new Date(+t + 60000)) > alt;
+  const tint = (to, amt) => { cols = cols.map((c, n) => [...mixRgb(c, to[n], amt), c[3]]); };
+  if (dawn) tint(DAWN_TINT, 0.35);
+  if (snowOnGround(t)) tint(SNOW_TINT, 0.3);
+  const smoke = smokeStrength();
+  if (smoke) {
+    tint(SMOKE_TINT, 0.55 * smoke);
+    cols[0][3] = Math.min(1, cols[0][3] * (1 + 0.25 * smoke));
+    cols[3][3] = Math.min(1, cols[3][3] * (1 + 0.3 * smoke));
+  }
+  // Weather: falling rain or snow and fog wash most of it out; a full
+  // cloud deck mutes the open sky (its underside still glows, below).
+  const kind = weather ? weatherKind(weather.code) : "";
+  const veil = kind === "fog" ? 0.25 : kind ? 0.4 : weather && weather.cloud >= 85 ? 0.55 : 1;
+  const [h, m, u, hot] = cols;
+  // Clouds catch it from below most strongly with the sun from 3° up to
+  // 4° under; after that they darken into silhouettes.
+  const glow = Math.max(0, Math.min(1, (alt + 7) / 3, (6 - alt) / 3));
+  return {
+    alt,
+    h: rgba(h, h[3] * veil),
+    m: rgba(m, m[3] * veil),
+    u: rgba(u, u[3] * veil),
+    hot: rgba(hot, hot[3] * (veil < 1 ? veil * 0.8 : 1)),
+    lit: rgba(mixRgb(mixRgb(h, m, 0.3), IVORY_RGB, 0.25), 1),
+    cloudTop: rgba(mixRgb(IVORY_RGB, [128, 104, 168], Math.max(0, Math.min(1, (3 - alt) / 9))), 1),
+    glow: glow * (kind && kind !== "fog" ? 0.5 : kind === "fog" ? 0.3 : 1),
+  };
+}
+
+// Paints the twilight layer, the light on the clouds and how faint the
+// stars still are. The bright patch sits over the sun (given as a share
+// of the screen's width, since the layer runs edge to edge).
+function placeTwilight(scene, t, sunX) {
+  if (!scene.twilight) return;
+  const sky = twilightSky(t);
+  skyVar(scene, "--tw-h", sky ? sky.h : "transparent");
+  skyVar(scene, "--tw-m", sky ? sky.m : "transparent");
+  skyVar(scene, "--tw-u", sky ? sky.u : "transparent");
+  skyVar(scene, "--tw-hot", sky ? sky.hot : "transparent");
+  skyVar(scene, "--cloud-lit", sky ? sky.lit : "var(--ll-ivory)");
+  skyVar(scene, "--cloud-top", sky ? sky.cloudTop : "var(--ll-ivory)");
+  skyVar(scene, "--cloud-glow", sky ? sky.glow.toFixed(2) : "0");
+  // Stars come out as the twilight deepens: the bright ones around 5°
+  // under, all of them by about 9°.
+  const alt = sky ? sky.alt : sunAltitude(t);
+  const dim = alt >= SUNRISE_ALT || alt <= -9 ? 0 : Math.min(1, (alt + 9) / 6);
+  skyVar(scene, "--star-dim", dim.toFixed(2));
+  if (!sky) return;
+  if (!scene.twBox) {
+    const box = scene.getBoundingClientRect();
+    const sun = scene.querySelector(".horizon__sun");
+    scene.twBox = { left: box.left, w: box.width, sun: sun ? sun.offsetWidth : 0, vw: innerWidth || 1 };
+  }
+  const { left, w, sun, vw } = scene.twBox;
+  const at = left + Math.max(0, Math.min(1, sunX)) * (w - sun) + sun / 2;
+  skyVar(scene, "--tw-x", (at / vw).toFixed(3));
+}
+
 /* ---------- The grain elevator ----------
    A prairie grain elevator stands on the horizon about where the sun is
    at noon (due south). Its shadow lies on the ground and follows the
@@ -5193,7 +5326,7 @@ function setUpLand(scene) {
   ground.after(shadow, lanterns, windmill, wheel, elevator, depot, pumpkin, track, el("div", "horizon__wheat"), el("div", "horizon__stubble"), crocuses);
   skyVarsAgain(scene); // the shadow is new: give it the numbers set so far
   scene.land = null; // measured on the first paint, and again whenever the sky or window changes size
-  const remeasure = () => { scene.land = null; scene.sky = null; };
+  const remeasure = () => { scene.land = null; scene.sky = null; scene.twBox = null; };
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(scene);
   // The shadow strip is 100vw wide, so its left edge moves with the window
   // even when the (capped) sky stays the same size
@@ -5296,13 +5429,15 @@ function setUpWeather(scene) {
     if (before) sky.before(node); else sky.after(node);
     return node;
   };
+  // The dawn and dusk colours sit behind everything else in the sky
+  scene.twilight = layer("horizon__twilight", true);
   scene.aurora = layer("horizon__aurora", true);
   scene.clouds = layer("horizon__clouds");
   scene.precip = layer("horizon__precip");
   // Smoke haze, the rainbow and sun dogs, under the clouds and rain
   scene.optics = layer("horizon__optics");
   scene.optics.append(el("div", "horizon__belt"), el("div", "horizon__pillar"), el("div", "horizon__rainbow"), el("div", "horizon__sundogs"));
-  skyVarsAgain(scene); // these four are new: give them the numbers set so far
+  skyVarsAgain(scene); // these (and the twilight layer) are new: give them the numbers set so far
   scene.snowline = el("div", "horizon__snowline");
   scene.querySelector(".horizon__ground").after(scene.snowline);
   // Winter ground: frost glitter over the snow, and snow blowing along the line
@@ -6992,11 +7127,17 @@ function setUpHorizon() {
       }
     }
 
-    // Twilight warming: over the last 20 minutes before sunset, --warm
-    // climbs from 0 to 1 and style.css blends the sky toward clay.
-    const toSet = day.set ? day.set - t : Infinity;
-    const warm = isDay && toSet > 0 && toSet < TWILIGHT_MS ? 1 - toSet / TWILIGHT_MS : 0;
-    document.documentElement.style.setProperty("--warm", warm.toFixed(3));
+    // Golden hour warming: as the sun comes down through GOLDEN_DEG
+    // (and back up after sunrise) --warm climbs from 0 to 1 and style.css
+    // blends the sky toward clay. It goes by the sun's height, not the
+    // clock, so it lasts as long as the real golden hour: longer in
+    // winter, when the sun at 52° N slides along the horizon. Set only
+    // when it changes, in small steps, because it sits on the whole page.
+    const warm = isDay ? Math.round(Math.max(0, Math.min(1, 1 - alt / GOLDEN_DEG)) * 50) / 50 : 0;
+    if (warm !== lastWarm) {
+      lastWarm = warm;
+      document.documentElement.style.setProperty("--warm", warm.toFixed(2));
+    }
 
     // While the opening spin is playing, it moves the sun instead.
     if (scene && (!spinning || swiped)) placeSun(scene, t);

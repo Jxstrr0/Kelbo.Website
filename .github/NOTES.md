@@ -347,7 +347,23 @@ spotlight, C) page and menu transitions.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
-  warms the sky toward clay over the last 20 minutes before it (`--warm`).
+  warms the sky toward clay as the sun drops under 7° (`GOLDEN_DEG`, by
+  altitude, so morning and evening alike and longer in winter; `--warm`).
+  Living skies (Kelbo, 14 Dec 2026): `placeTwilight` (called from
+  `placeSun`) paints `.horizon__twilight`, a full-bleed layer of
+  horizon, middle and upper colour bands plus a hot glow over the sun
+  (`--tw-h`, `--tw-m`, `--tw-u`, `--tw-hot`, `--tw-x`), looked up by sun
+  altitude in `TWILIGHT_KEYS` (10° to -18°: gold, orange, rose, violet,
+  then indigo). It runs from golden hour through nautical twilight, so
+  a June night keeps a faint northern glow (the sun only gets to about
+  -14.5° here) and a December dusk lasts. Dawn is pinker (`DAWN_TINT`),
+  snow on the ground gives pastel skies (`SNOW_TINT`), smoke turns them
+  red (`SMOKE_TINT`), fog, falling weather and overcast veil them.
+  `twilightSky` also lights the clouds from below (`--cloud-lit`,
+  `--cloud-top`, `--cloud-glow`, on `.horizon__clouds`) and fades the
+  stars in through twilight (`--star-dim`). All of it is set only on
+  those layers (`SKY_VAR_USERS`); outside the band the colours sit at
+  transparent and the clouds go back to ivory.
   Preview any time with `?at=noon|sunrise|sunset|dusk|night` or
   `?at=2026-06-21T21:30` (years 1900 to 2200 only, `PREVIEW_FROM` and
   `PREVIEW_TO`; anything else shows the real time, since a date at the edge
