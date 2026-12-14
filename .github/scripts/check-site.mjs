@@ -21,6 +21,7 @@
 import { readFileSync, existsSync, readdirSync, statSync, appendFileSync } from "node:fs";
 import { join, dirname, relative, extname, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { inlineScriptHashes, scriptSrc } from "./csp-hashes.mjs";
 import { privacyShapes, MINE, MONEY, TRADING_FILES } from "./privacy-shapes.mjs";
 
@@ -139,6 +140,9 @@ if (projects !== undefined) {
       if (typeof p.version === "string" && p.version.trim() && !/^v?\d+(\.\d+)*$/i.test(p.version.trim())) error("projects.json", `${name}: the version may only hold numbers and dots (like "1.6.0.0").`);
       if (typeof p.version === "string" && /^v/i.test(p.version)) warn("projects.json", `${name}: write the version without the "v" ("${p.version.slice(1)}"), the site adds it.`);
       if (p.hidden !== undefined && typeof p.hidden !== "boolean") error("projects.json", `${name}: "hidden" should be true or false (no quotes).`);
+      // "supporters": true = Level 2, on the Workbench for Supporters only.
+      if (p.supporters !== undefined && typeof p.supporters !== "boolean") error("projects.json", `${name}: "supporters" should be true or false (no quotes).`);
+      if (p.supporters === true && p.hidden === true) error("projects.json", `${name}: pick one of "hidden" (off the site) and "supporters" (the Workbench), not both.`);
       if (p.featured !== undefined && typeof p.featured !== "boolean") error("projects.json", `${name}: "featured" should be true or false (no quotes).`);
       // "shortTitle": the home page's phone Play button ("Play PEW"), so keep it short
       if (p.shortTitle !== undefined && (typeof p.shortTitle !== "string" || !p.shortTitle.trim() || p.shortTitle.length > 12)) error("projects.json", `${name}: "shortTitle" should be a short name in quotes (12 letters at most).`);
@@ -187,7 +191,11 @@ if (projects !== undefined) {
       if (p.kind !== undefined && (typeof p.kind !== "string" || !/^(a|an) \S/.test(p.kind.trim()) || p.kind.length > 40)) {
         error("projects.json", `${name}: "kind" should be a few words starting "a" or "an" (40 letters at most), like "an engine builder".`);
       }
-      if (p.category === "Game" && !p.hidden && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
+      if (p.category === "Game" && !p.hidden && !p.supporters && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
+      // "genre" is an optional short line at the foot of the Games page card.
+      if (p.genre !== undefined && (typeof p.genre !== "string" || !p.genre.trim() || p.genre.length > 32)) {
+        error("projects.json", `${name}: "genre" should be a short label (32 letters at most), like "Robot combat".`);
+      }
       // "pick" is an optional short label on the card and game page.
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
@@ -227,6 +235,25 @@ if (projects !== undefined) {
           if (statSync(join(ROOT, p.clip)).size > 400 * 1024) warn("projects.json", `${name}: the clip "${p.clip}" is over 400 KB, heavy for a phone on mobile data.`);
         }
       }
+      // "engine": the Under the hood card on a game page (intro, stats, notes,
+      // and a demo module under assets/demos/ that loads only on a tap).
+      if (p.engine !== undefined) {
+        const e = p.engine;
+        const isText = (v) => typeof v === "string" && v.trim();
+        if (!e || typeof e !== "object" || Array.isArray(e)) error("projects.json", `${name}: "engine" should be an object with intro, stats, notes and demo.`);
+        else {
+          if (e.intro !== undefined && !isText(e.intro)) error("projects.json", `${name}: engine "intro" should be text.`);
+          if (e.demoNote !== undefined && !isText(e.demoNote)) error("projects.json", `${name}: engine "demoNote" should be text.`);
+          if (e.stats !== undefined && !(Array.isArray(e.stats) && e.stats.every((s) => s && isText(s.value) && isText(s.label) && s.value.length <= 12)))
+            error("projects.json", `${name}: engine "stats" should be a list of { "value": "22", "label": "..." } (values 12 characters at most).`);
+          if (e.notes !== undefined && !(Array.isArray(e.notes) && e.notes.every(isText))) error("projects.json", `${name}: engine "notes" should be a list of text.`);
+          if (e.demo !== undefined) {
+            if (typeof e.demo !== "string" || !/^assets\/demos\/[a-z0-9-]+\.js$/.test(e.demo)) error("projects.json", `${name}: engine "demo" should be a file like "assets/demos/<name>.js".`);
+            else if (!exists(e.demo)) error("projects.json", `${name}: the engine demo "${e.demo}" doesn't exist.`);
+            else if (statSync(join(ROOT, e.demo)).size > 400 * 1024) warn("projects.json", `${name}: the engine demo "${e.demo}" is over 400 KB.`);
+          }
+        }
+      }
       // "guide": the How to play card on a game page (start, tips, mistake).
       if (p.guide !== undefined) {
         const g = p.guide;
@@ -248,6 +275,47 @@ if (projects !== undefined) {
           if (s && !s.alt) warn("projects.json", `${name}: screenshot #${j + 1} has no "alt" text (screen readers read this out).`);
         });
       }
+    });
+  }
+}
+
+// ---------------------------------------------------------------------
+// 3b. lab.json: the Lab (lab.html, Kelbo 12 Dec 2026). Things that aren't
+//     games, each with what main.js (setUpLab) needs to show it.
+// ---------------------------------------------------------------------
+const LAB_PRICES = ["free", "supporter", "paid"];
+const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
+const lab = json["lab.json"];
+if (lab !== undefined) {
+  if (!Array.isArray(lab)) error("lab.json", "Should be a list [ ... ] of things in the Lab.");
+  else {
+    const seen = new Set();
+    lab.forEach((it, i) => {
+      const name = it && it.title ? `"${it.title}"` : `Item #${i + 1}`;
+      if (!it || typeof it !== "object") return error("lab.json", `${name} isn't an object { ... }.`);
+      if (!it.title) error("lab.json", `${name} has no "title".`);
+      if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
+      else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
+      // lab-<slug>.html is the item's own page, so "item" would land on lab-item.html itself.
+      else if (it.slug === "item") error("lab.json", `${name}: the slug "item" is taken (lab-item.html is the Lab's page template).`);
+      // "date" (YYYY-MM-DD) is when a paper came out; search engines and Google Scholar read it.
+      if (it.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) error("lab.json", `${name}: "date" must be written like 2026-12-13, or left out.`);
+      else seen.add(it.slug);
+      if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
+      if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
+      if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
+      if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
+      if (it.link && !/^https:\/\/[^\s<>"]+$/.test(it.link)) error("lab.json", `${name}: "link" must be a full https:// address.`);
+      if (it.file !== undefined && !/^assets\/lab\/[a-z0-9-]+\.pdf$/.test(String(it.file))) error("lab.json", `${name}: "file" must be a PDF in assets/lab/, named with small letters, numbers and dashes.`);
+      else if (it.file && !exists(it.file)) error("lab.json", `${name}: the file "${it.file}" doesn't exist.`);
+      if (it.image && !exists(it.image)) error("lab.json", `${name}: the cover "${it.image}" doesn't exist.`);
+      else if (it.image && !exists(labTwin(it.image))) warn("lab.json", `${name}: no sharp version "${labTwin(it.image)}" (double size) of the cover.`);
+      (Array.isArray(it.shots) ? it.shots : []).forEach((s, j) => {
+        if (!s || !s.src || !exists(s.src)) error("lab.json", `${name}: screenshot #${j + 1} doesn't exist.`);
+        if (s && !s.alt) warn("lab.json", `${name}: screenshot #${j + 1} has no "alt" text.`);
+      });
+      // ">" alone is fine (a bound such as "Λ > 2.22"); "<" could start a tag.
+      if (/</.test(JSON.stringify(it))) error("lab.json", `${name} holds a <. Write it as plain text.`);
     });
   }
 }
@@ -350,6 +418,26 @@ if (releaseLines === undefined) {
 }
 
 // ---------------------------------------------------------------------
+// 4e. options.json (the MU tickets): no prices on the page, only R or %
+//     (Kelbo, 8 Dec 2026). A ticket or an outside-the-rules trade that
+//     carries a price field (entry, stop, exit, the box...) is refused.
+// ---------------------------------------------------------------------
+const PRICE_FIELDS = ["entry", "stop", "exit", "risk", "boxLow", "boxHigh", "triggerClose", "price", "fill", "amount", "shares", "qty", "size"];
+const muFile = json["options.json"];
+if (muFile && typeof muFile === "object") {
+  for (const key of ["tickets", "outside"]) {
+    const list = muFile[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list)) { error("options.json", `"${key}" should be a list ([ ... ]).`); continue; }
+    list.forEach((t, i) => {
+      if (!t || typeof t !== "object") return;
+      const found = PRICE_FIELDS.filter((f) => f in t);
+      if (found.length) error("options.json", `${key} #${i + 1} (${t.date || "no date"}) has ${found.join(", ")}. Trades show only R or %, never prices, fills or sizes.`);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------
 // 5. Every local link and picture in the HTML pages must exist.
 //    (Web addresses like https://... are skipped; this only checks
 //    files inside the site.)
@@ -361,6 +449,9 @@ const DEPLOY_MADE = new Set(["feed.xml"]);
 // built copy the Site check's second pass reads. Each has its game's cover as its link preview
 // picture, game.html's security tag, and no place in the offline list.
 const isGameCopy = (page) => /^game-[a-z0-9-]+\.html$/.test(page);
+// lab-<slug>.html: the same for the Lab's items, copies of lab-item.html (make-lab-pages.mjs).
+// Each has its item's cover as its link preview picture and no place in the offline list.
+const isLabCopy = (page) => /^lab-[a-z0-9-]+\.html$/.test(page) && page !== "lab-item.html";
 for (const f of files.filter((f) => extname(f) === ".html")) {
   // Scripts written into the page are left out: `x.href = y` there is code, not a link.
   const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, (tag) => tag.slice(0, tag.indexOf(">") + 1) + "</script>");
@@ -422,21 +513,21 @@ if (exists("sitemap.xml")) {
   const sitemap = readFileSync(join(ROOT, "sitemap.xml"), "utf8");
   const pages = files.filter((f) => dirname(f) === ROOT && extname(f) === ".html").map(rel);
   for (const page of pages) {
-    if (["404.html", "index.html", "game.html"].includes(page)) continue;
+    if (["404.html", "index.html", "game.html", "lab-item.html"].includes(page)) continue;
     // A page that tells search engines to stay away (the thank-you and account pages) is left out on purpose.
     if (/<meta name="robots" content="noindex">/.test(readFileSync(join(ROOT, page), "utf8"))) { if (sitemap.includes(page)) warn("sitemap.xml", `${page} says noindex but is in the sitemap. Pick one.`); continue; }
     if (!sitemap.includes(page)) warn("sitemap.xml", `${page} isn't in the sitemap.`);
   }
-  // ...and every address the sitemap lists is a real page (game-<name>.html and the feed are made by the deploy).
+  // ...and every address the sitemap lists is a real page (game-<name>.html, lab-<name>.html and the feed are made by the deploy).
   for (const m of sitemap.matchAll(/<loc>\s*https:\/\/longlight\.games\/([^<\s]*)\s*<\/loc>/g)) {
     const page = m[1].split(/[?#]/)[0];
-    if (page && !/^game-[a-z0-9-]+\.html$/.test(page) && !DEPLOY_MADE.has(page) && !exists(page.endsWith("/") ? page + "index.html" : page)) error("sitemap.xml", `Lists "${page}", which doesn't exist.`);
+    if (page && !/^(game|lab)-[a-z0-9-]+\.html$/.test(page) && !DEPLOY_MADE.has(page) && !exists(page.endsWith("/") ? page + "index.html" : page)) error("sitemap.xml", `Lists "${page}", which doesn't exist.`);
   }
   // A new top-level page should also be saved for offline.
   if (exists("sw.js")) {
     const sw = readFileSync(join(ROOT, "sw.js"), "utf8");
     const core = (sw.match(/const CORE\s*=\s*\[([\s\S]*?)\]/) || ["", ""])[1];
-    for (const page of pages) if (page !== "404.html" && !isGameCopy(page) && !core.includes(`"${page}"`)) warn("sw.js", `${page} isn't in the offline list (CORE), so it won't open without a connection.`);
+    for (const page of pages) if (page !== "404.html" && !isGameCopy(page) && !isLabCopy(page) && !core.includes(`"${page}"`)) warn("sw.js", `${page} isn't in the offline list (CORE), so it won't open without a connection.`);
   }
 }
 if (exists("robots.txt") && /^\s*Disallow:\s*\/\s*$/im.test(readFileSync(join(ROOT, "robots.txt"), "utf8"))) error("robots.txt", `"Disallow: /" tells every search engine to stay out of the whole site.`);
@@ -487,7 +578,7 @@ for (const f of files.filter((f) => extname(f) === ".html")) {
   const top = dirname(f) === ROOT;
   if (top && !/<title>\s*[^<\s][^<]*<\/title>/.test(html)) error(rel(f), "This page has no <title>, so browser tabs and search results show nothing for it.");
   const og = ogVersion(html);
-  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
+  if (top && homeOg && og && og !== homeOg && !isGameCopy(rel(f)) && !isLabCopy(rel(f)) && !OWN_PREVIEW.has(rel(f))) error(rel(f), `The link preview picture here is "${og}", but index.html uses "${homeOg}". Every page uses the same one (bump ?v= on all of them together).`);
   if (og) { const file = og.replace(/^https:\/\/longlight\.games\//, "").split(/[?#]/)[0]; if (!/^https?:/.test(file) && !exists(file)) error(rel(f), `The link preview picture "${file}" doesn't exist.`); }
   const canon = html.match(/<link rel="canonical" href="([^"]*)"/);
   if (canon && !canon[1].startsWith("https://longlight.games/")) error(rel(f), `The canonical address is "${canon[1]}". It should start with https://longlight.games/.`);
@@ -535,7 +626,25 @@ const isText = (f) => {
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
 // The patterns live in privacy-shapes.mjs, shared with the robots.
 const PRIVACY = privacyShapes(BEACON);
-for (const f of allFiles.filter(isText)) {
+// Outside libraries kept exactly as published (assets/vendor/). None right
+// now: PostHog's library and recorder went on 11 Dec 2026 when Kelbo
+// dropped screen recordings (analytics.js now sends its own notes).
+// Minified code is full of long numbers and a licence
+// names its authors, so the privacy scan skips these files, but only while
+// each one matches the fingerprint pinned here. Any other file in
+// assets/vendor/, or a pinned one that changed, is an error: a new or
+// updated library gets its fingerprint added here on purpose (sha256 of
+// the file, the same as "sha256sum" prints).
+const VENDOR = {};
+const vendored = new Set();
+for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {
+  const want = VENDOR[rel(f)];
+  const got = createHash("sha256").update(readFileSync(f)).digest("hex");
+  if (!want) error(rel(f), "This file in assets/vendor/ isn't on the VENDOR list in check-site.mjs. Outside libraries are pinned by fingerprint there, on purpose.");
+  else if (got !== want) error(rel(f), `This library changed (its fingerprint is ${got}). If you updated it on purpose, put the new fingerprint in VENDOR in check-site.mjs.`);
+  else vendored.add(f);
+}
+for (const f of allFiles.filter((f) => isText(f) && !vendored.has(f))) {
   const text = readFileSync(f, "utf8");
   // The check's own tools hold the patterns and made-up examples; they are scanned for real keys and addresses only.
   const checks = TRADING_FILES.includes(rel(f)) ? [...PRIVACY, ...MONEY, ...MINE] : inGithub(f) ? PRIVACY : [...PRIVACY, ...MINE];

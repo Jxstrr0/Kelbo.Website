@@ -35,15 +35,15 @@ Live at https://longlight.games/
 - **The site is branded Longlight Interactive** (his studio). Page titles,
   `og:` tags, the header lockup (LONGLIGHT / INTERACTIVE), the home hero's
   small kicker ("Longlight Interactive · Saskatoon, SK") and the footer all
-  say Longlight Interactive. The home hero's headline is the promise, "Long
-  games for short breaks." (Kelbo, 23 Nov 2026; it replaced "Deep games
-  for small screens." from the Horizon plan in
-  `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
-  `about.html`, linked from "Kelbo" in the line under that headline ("...
-  made in Saskatoon by Kelbo", the one place the site says "by Kelbo"),
+  say Longlight Interactive. The home hero's headline is "Built in the
+  long light." with "Browser games, tools and research, made in Saskatoon
+  by Kelbo." under it (Kelbo, 13 Dec 2026; it replaced "Long games for
+  short breaks.", which had replaced "Deep games for small screens." from
+  the Horizon plan in `.github/HOME-HORIZON-PLAN.md`). Everything personal about Kelbo lives on
+  `about.html`, linked from "Kelbo" in the line under that headline, the one place the site says "by Kelbo"),
   the Other page, and the nav
-  (Games, Trading, Other, About; Tools is hidden for now, and the All page
-  went on 8 Dec 2026). Studio pages (home, Games, Tools)
+  (Games, Trading, Lab, Other, About; Tools is hidden for now, the All page
+  went on 8 Dec 2026, and Lab came in on 12 Dec 2026). Studio pages (home, Games, Tools)
   speak as Longlight; Trading, the journal and Agent Fleet stay in
   his own first-person voice.
 
@@ -118,10 +118,11 @@ alt text, file names, screenshots, logs):
   never copy from them into the repo, a page, a PR, a commit message or a
   log. Don't list on the site which accounts or tools Claude can reach.
 - Keys, tokens, passwords, recovery codes, Cloudflare account or zone IDs,
-  DNS records, device names, Wi-Fi names. (The two exceptions, both public by
+  DNS records, device names, Wi-Fi names. (The three exceptions, all public by
   design: the Web Analytics token at the foot of each page, which only
-  sends visit counts, and the Turnstile site key in the contact page's
-  form; its secret lives only in Cloudflare.)
+  sends visit counts, the Turnstile site key in the contact page's
+  form; its secret lives only in Cloudflare, and the PostHog project
+  token in `analytics.js`, which can only send events.)
 
 **Robots and logs.** The scripts may print counts, grades, costs and text
 that is already going on the site, nothing else: never a prompt that holds
@@ -153,9 +154,13 @@ keep the Co-Authored-By trailer for Claude in each message.
 - **Static only:** plain HTML, CSS, and vanilla JS. No frameworks, npm,
   bundlers, or build step. The deploy workflow publishes the files as-is;
   the only things it changes are each game's `version` and `latest`, filled
-  in from that game's newest GitHub Release (see below), and the
+  in from that game's newest GitHub Release (see below), the
   `game-<slug>.html` copies of `game.html` it adds (`make-game-pages.mjs`,
-  see below). The scripts in
+  see below), the `lab-<slug>.html` copies of `lab-item.html`
+  (`make-lab-pages.mjs`, the Lab's own pages with Google Scholar tags), and the comments in the live copy of the `.js` and `.css`
+  files, which `shrink.mjs` takes out (Kelbo, 8 Dec 2026: about 40% less
+  to download; newlines kept, so line numbers match; the repo's files keep
+  every comment). The scripts in
   `.github/scripts/` are plain Node with no packages; keep them that way.
 - **No secrets.** The repo is public. Never commit API keys, tokens, or
   passwords. If a tool needs a key, talk through options with Kelbo first.
@@ -211,15 +216,28 @@ that part, and update it when how something works changes. The short map:
   games first). Adding a project never needs an HTML edit. Games use
   four-number versions; the deploy fills `version`/`latest` from each game's
   newest GitHub Release, so don't "fix" newer live values by hand.
-  `"hidden": true` takes a project off the site everywhere; Frontier Lab
-  is hidden (see below), and so is
+  Three levels (Kelbo, 2026-12-08): a plain game is on the Games page for
+  everyone; `"supporters": true` is Level 2, off every public list and
+  robot like a hidden game but shown on the Workbench for Supporters (its
+  game page and Passport stamp stay); `"hidden": true` takes a project off
+  the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
+  Bump Stop, Lombard and Late Checkout back on the Games page for their
+  real traffic). Kelbo's lineup of that evening: everyone = On the
+  Record, Prairie Engine Works, Season Ticket, Lombard, Bump Stop,
+  Scrapline, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
+  Frontier Lab; hidden = none. That evening's order also put On the
+  Record back first, so it's the home spotlight (first `featured` game)
+  and Prairie Engine Works is second; `projects.json` is the order to go
+  by. Each game's card on
+  the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
+  was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
   2026-12-05) went on the site the same day (Kelbo), last of the listed
   games, so the site listed nine games. On 2026-12-08 Kelbo hid Burn Rate
   (its repo and live game stay up, with `noindex` back in its page) and
-  put Prairie Engine Works first, so PEW is the home spotlight and the site
-  lists eight games. A hidden game's gallery group drops out by itself
+  put Prairie Engine Works first, so PEW was the home spotlight and the site
+  listed eight games (until that evening's lineup above). A hidden game's gallery group drops out by itself
   (`setUpGalleryHidden`). Kelbo lists and hides games on his private
   "Games order" page too, whose Copy button says which to flip.
   Bump Stop (added hidden 2026-11-25) went on the site on 2026-11-27 (Kelbo).
@@ -243,9 +261,14 @@ that part, and update it when how something works changes. The short map:
   `setPicture`. Notes: "The look and covers".
 - **Live sky:** `[data-horizon]` on the home hero, page heads and the 404,
   all in `main.js` (`setUpHorizon`, `placeSun`, weather, moon, stars,
-  critters, taps). Sky code reads `YXE`, never hard-coded Saskatoon. Preview
-  with `?at=`, `?weather=`, `?critter=`. Notes: "The live sky" and "Sky
-  extras".
+  critters, taps; the critters, ISS maths, Blueprint mode and the
+  crash-test 404 are in `extras.js`, which `main.js` loads itself with
+  `loadExtras()`). Sky code reads `YXE`, never hard-coded Saskatoon. Preview
+  with `?at=`, `?weather=`, `?critter=`. Saskatoon's sky data comes
+  through the sky feed Worker (`.github/worker/sky.js`,
+  `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
+  directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
+  feed".
 - **Home page:** the live sky, the ticker strip under it (Now building
   from `now.json`, Sky and Badges chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it
@@ -258,6 +281,11 @@ that part, and update it when how something works changes. The short map:
   on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
+- **Update emails:** a sign-up box on each game page (live since
+  13 Dec 2026; `UPDATES_LIVE` in `main.js` hides it), handled by the contact-form Worker with a
+  confirm link and Resend (Kelbo, 13 Dec 2026). Kelbo sends the release
+  emails himself as Resend broadcasts; ask before sending any. Notes:
+  "Update emails".
 - **Tips, Supporter and accounts:** `support.html`, `thanks.html`,
   `account.html` and `supporter.js` talk to the account Worker
   (`.github/worker/account.js`, live at `account.longlight.games`, with a
@@ -268,8 +296,17 @@ that part, and update it when how something works changes. The short map:
   change, and any perk moved behind Supporter each need Kelbo's yes; cloud
   saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
   after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
-  hidden games for Supporters only; only the list is locked, not the games'
+  `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
   own addresses. Notes: "Supporter and accounts".
+- **Play analytics:** `analytics.js` (PostHog, Kelbo, 11 Dec 2026) on every
+  page, after `main.js`. Cookieless anonymous counts only, sent as one
+  small POST the file builds itself (no SDK, no banner). **No screen
+  recordings** (Kelbo, 11 Dec 2026: they put indie players off); don't add
+  them back without asking. The one outside address is
+  `https://us.i.posthog.com` in `connect-src`. Never send a
+  name, email, account id, save code or typed text, and keep
+  `privacy.html` true to what is sent. Analytics numbers never go in the
+  repo. Notes: "Play analytics".
 - **Offline:** `sw.js` precaches `CORE`; it only ever deletes `longlight-*`
   caches. Add new top-level pages to `CORE` and `sitemap.xml`.
 - **Pages:** `games.html`, `trading.html`, `tools.html` (was `ai.html`),

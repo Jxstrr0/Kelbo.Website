@@ -1301,7 +1301,7 @@ const GRADE_WORDS = {
   partial: "Partly",
   miss: "Wrong",
   held: "Held",
-  broke: "Broke",
+  broke: "Broke through",
   untested: "Not reached",
   unknown: "Couldn't confirm",
 };
@@ -1309,6 +1309,16 @@ const GRADE_WORDS = {
 function gradePill(grade) {
   const g = GRADE_WORDS[grade] ? grade : "unknown";
   return el("span", `grade grade--${g}`, GRADE_WORDS[g]);
+}
+
+// A key level's result is where the price went, not a right or wrong
+// call, so it gets a plain grey tag (grade--level) instead of a scored pill.
+const LEVEL_NOTE = "Levels show where the price went. They aren't a score.";
+function levelTag(grade, words) {
+  const g = GRADE_WORDS[grade] ? grade : "unknown";
+  const tag = el("span", `grade grade--level grade--${g}`, words || GRADE_WORDS[g]);
+  tag.title = LEVEL_NOTE;
+  return tag;
 }
 
 // 884.7 -> "$884.70"; 1.234 -> "+1.23%"
@@ -1411,7 +1421,7 @@ async function showCard(date) {
       const list = el("ul", "report-card__levels");
       levels.forEach((l) => {
         const item = el("li");
-        item.append(gradePill(l.grade), " ", el("strong", "", l.level || ""));
+        item.append(levelTag(l.grade), " ", el("strong", "", l.level || ""));
         if (l.result) item.append(" ", el("span", "", l.result));
         list.append(item);
       });
@@ -1422,6 +1432,7 @@ async function showCard(date) {
   // Cards from before November 5, 2026 have no SOX part.
   if (card.sox) tickerRows("SOX", card.sox.gap, card.sox.index, card.sox.levels, points);
   box.append(rows);
+  if (rows.querySelector(".grade--level")) box.append(el("p", "report-card__note", LEVEL_NOTE));
 
   const links = (card.sources || []).filter((s) => s && /^https:\/\//.test(s.url));
   if (links.length) {
@@ -1443,35 +1454,53 @@ async function showCard(date) {
   article.append(box);
 }
 
-// "Report card, 10 graded days: Gap call 7 right · 2 partly · 1 wrong,
-// Key levels 12 held · 6 broke." Left hidden until there's a score.
+// The score over every graded day, in two lines:
+//   Report card, 10 graded days
+//   Calls  MU gap 7 right · 2 partly · 1 wrong   SOX gap (2 days) 2 right
+//   Levels (not a score)  MU 12 held · 6 broke through
+// The gap calls are graded right or wrong. The key levels only say where
+// the price went, so they get grey tags on a line of their own. Left
+// hidden until there's a score.
 function showTally(data) {
   const line = document.querySelector("[data-report-tally]");
   if (!line || !data || !(data.days > 0)) return;
   const n = (v) => (Number.isFinite(v) ? v : 0);
-  const part = (label, items) => {
-    const group = el("span", "report-tally__group");
-    group.append(el("span", "report-tally__label", label));
-    items.filter(([, count]) => count > 0).forEach(([grade, count]) => {
-      group.append(" ", el("span", `grade grade--${grade}`, `${count} ${GRADE_WORDS[grade].toLowerCase()}`));
-    });
-    return group;
+  const group = (label, chips) => {
+    const g = el("span", "report-tally__group");
+    g.append(el("span", "report-tally__label", label));
+    chips.forEach((c) => g.append(" ", c));
+    return g;
   };
+  const row = (title, cls, note) => {
+    const r = el("span", `report-tally__row ${cls}`);
+    const head = el("span", "report-tally__kind", title);
+    if (note) head.append(" ", el("span", "report-tally__note", note));
+    r.append(head);
+    return r;
+  };
+  const calls = row("Calls", "report-tally__row--calls");
+  const levels = row("Levels", "report-tally__row--levels", "(not a score)");
+  levels.title = LEVEL_NOTE;
   // MU's totals are data.gap and data.levels; the SOX's are data.sox
   // (only the days since it was added, so it says how many).
   const ticker = (name, t, days) => {
     const gap = t.gap || {};
-    const levels = t.levels || {};
-    line.append(" ", part(`${name} gap call${days ? ` (${days} day${days === 1 ? "" : "s"})` : ""}`,
-      [["hit", n(gap.hit)], ["partial", n(gap.partial)], ["miss", n(gap.miss)]]));
-    if (n(levels.held) + n(levels.broke) > 0) {
-      line.append(" ", part(`${name} levels`, [["held", n(levels.held)], ["broke", n(levels.broke)]]));
-    }
+    const lv = t.levels || {};
+    const callChips = [["hit", n(gap.hit)], ["partial", n(gap.partial)], ["miss", n(gap.miss)]]
+      .filter(([, count]) => count > 0)
+      .map(([grade, count]) => el("span", `grade grade--${grade}`, `${count} ${GRADE_WORDS[grade].toLowerCase()}`));
+    if (callChips.length) calls.append(" ", group(`${name} gap${days ? ` (${days} day${days === 1 ? "" : "s"})` : ""}`, callChips));
+    const levelChips = [["held", n(lv.held)], ["broke", n(lv.broke)]]
+      .filter(([, count]) => count > 0)
+      .map(([grade, count]) => levelTag(grade, `${count} ${GRADE_WORDS[grade].toLowerCase()}`));
+    if (levelChips.length) levels.append(" ", group(name, levelChips));
   };
   line.textContent = "";
-  line.append(el("strong", "", `Report card, ${data.days} graded day${data.days === 1 ? "" : "s"}:`));
+  line.append(el("strong", "report-tally__title", `Report card, ${data.days} graded day${data.days === 1 ? "" : "s"}`));
   ticker("MU", data, 0);
   if (data.sox && data.sox.days > 0) ticker("SOX", data.sox, data.sox.days);
+  if (calls.childElementCount > 1) line.append(calls);
+  if (levels.childElementCount > 1) line.append(levels);
   line.hidden = false;
 }
 

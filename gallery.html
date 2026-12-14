@@ -7,7 +7,7 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-9LgghwqBu/sauqLGxZMadCSn7UhgeaaHWXAjkRPgpbA=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Art gallery · Longlight Interactive</title>
   <meta name="description" content="Art from Longlight Interactive's games: 3D scenes and Blender renders, each labelled with how it was made.">
@@ -58,6 +58,7 @@
     } catch (e) {}
   </script>
   <script src="main.js" defer></script>
+  <script src="analytics.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -88,6 +89,7 @@
         <ul class="nav">
           <li><a href="games.html">Games</a></li>
           <li><a href="trading.html">Trading</a></li>
+          <li><a href="lab.html">Lab</a></li>
           <li><a href="other.html">Other</a></li>
           <li><a href="about.html">About</a></li>
         </ul>
@@ -137,6 +139,21 @@
            a twice-as-big "@2x" copy in assets/gallery/, then copy a <figure>
            below. Say how it was made in the caption. Every picture comes from the
            games themselves (Kelbo swapped out the AI art on 27 Nov 2026). -->
+      <h3 class="gallery__game"><a href="game.html?g=on-the-record">On the Record</a></h3>
+      <div class="gallery">
+        <figure class="gallery__item">
+          <a href="assets/gallery/on-the-record-kings-bench@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/on-the-record-kings-bench.webp 1x, assets/gallery/on-the-record-kings-bench@2x.webp 2x"><img src="assets/gallery/on-the-record-kings-bench.jpg" srcset="assets/gallery/on-the-record-kings-bench.jpg 1x, assets/gallery/on-the-record-kings-bench@2x.jpg 2x" width="640" height="480" alt="A wood-panelled courtroom: the judge in a robe under the provincial crest, the jury box full, counsel standing at their tables and the public gallery watching." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>King's Bench, with a jury.</strong> In-game 3D, a jury trial from the public gallery, rendered from the game's own courtroom.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/gallery/on-the-record-appeal@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/on-the-record-appeal.webp 1x, assets/gallery/on-the-record-appeal@2x.webp 2x"><img src="assets/gallery/on-the-record-appeal.jpg" srcset="assets/gallery/on-the-record-appeal.jpg 1x, assets/gallery/on-the-record-appeal@2x.jpg 2x" width="640" height="480" alt="A courtroom with three judges on a raised bench under the provincial crest, a lectern in the well and counsel at their tables." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The Court of Appeal.</strong> In-game 3D, three justices on the bench, rendered from the game's own courtroom.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/covers/on-the-record@2x.jpg"><picture><source type="image/webp" srcset="assets/covers/on-the-record.webp 1x, assets/covers/on-the-record@2x.webp 2x"><img src="assets/covers/on-the-record.jpg" srcset="assets/covers/on-the-record.jpg 1x, assets/covers/on-the-record@2x.jpg 2x" width="640" height="480" alt="A provincial courtroom: the judge at the bench and a witness in the box while the Crown asks the questions." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>Provincial Court.</strong> In-game 3D, a witness on the stand in case 1, rendered from the game's own courtroom.</figcaption>
+        </figure>
+      </div>
       <h3 class="gallery__game"><a href="game.html?g=prairie-engine-works">Prairie Engine Works</a></h3>
       <div class="gallery">
         <figure class="gallery__item">
@@ -161,6 +178,36 @@
         <figure class="gallery__item">
           <a href="assets/gallery/season-ticket-match@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/season-ticket-match.webp 1x, assets/gallery/season-ticket-match@2x.webp 2x"><img src="assets/gallery/season-ticket-match.jpg" srcset="assets/gallery/season-ticket-match.jpg 1x, assets/gallery/season-ticket-match@2x.jpg 2x" width="640" height="621" alt="Football players near the penalty box on a rain-soaked pitch, the stands full behind them." loading="lazy" decoding="async"></picture></a>
           <figcaption><strong>Rain in the first half.</strong> In-game 3D, a live league match, captured from the live game.</figcaption>
+        </figure>
+      </div>
+      <h3 class="gallery__game"><a href="game.html?g=lombard">Lombard</a></h3>
+      <div class="gallery">
+        <figure class="gallery__item">
+          <a href="assets/gallery/lombard-counter@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/lombard-counter.webp 1x, assets/gallery/lombard-counter@2x.webp 2x"><img src="assets/gallery/lombard-counter.jpg" srcset="assets/gallery/lombard-counter.jpg 1x, assets/gallery/lombard-counter@2x.jpg 2x" width="640" height="360" alt="A pawn shop counter at night with an old cash register and a glass case." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The counter.</strong> Rendered in Blender, the shop's baked lighting.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/gallery/lombard-canal@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/lombard-canal.webp 1x, assets/gallery/lombard-canal@2x.webp 2x"><img src="assets/gallery/lombard-canal.jpg" srcset="assets/gallery/lombard-canal.jpg 1x, assets/gallery/lombard-canal@2x.jpg 2x" width="640" height="336" alt="Pastel buildings and a stone bridge along a winter canal." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The canal outside.</strong> Rendered in Blender, the street behind the shop window.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/covers/lombard@2x.jpg"><picture><source type="image/webp" srcset="assets/covers/lombard.webp 1x, assets/covers/lombard@2x.webp 2x"><img src="assets/covers/lombard.jpg" srcset="assets/covers/lombard.jpg 1x, assets/covers/lombard@2x.jpg 2x" width="640" height="480" alt="The pawn shop from behind the counter: a glass case, a plastic chair and a big window onto the canal and a stone bridge." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>Behind the counter.</strong> In-game 3D, the shop and the canal outside, captured from the live game.</figcaption>
+        </figure>
+      </div>
+      <h3 class="gallery__game"><a href="game.html?g=bump-stop">Bump Stop</a></h3>
+      <div class="gallery">
+        <figure class="gallery__item">
+          <a href="assets/gallery/bump-stop-jump@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/bump-stop-jump.webp 1x, assets/gallery/bump-stop-jump@2x.webp 2x"><img src="assets/gallery/bump-stop-jump.jpg" srcset="assets/gallery/bump-stop-jump.jpg 1x, assets/gallery/bump-stop-jump@2x.jpg 2x" width="640" height="360" alt="A white pickup with a pink stripe in the air off a dirt jump ramp, pine trees and green hills behind it." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>Off the ramp.</strong> In-game 3D, the jump ramp in photo mode, captured from the live game.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/gallery/bump-stop-xray@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/bump-stop-xray.webp 1x, assets/gallery/bump-stop-xray@2x.webp 2x"><img src="assets/gallery/bump-stop-xray.jpg" srcset="assets/gallery/bump-stop-xray.jpg 1x, assets/gallery/bump-stop-xray@2x.jpg 2x" width="640" height="360" alt="The same pickup in mid-air with its body see-through, showing the frame, axles and pink springs." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The same jump in X-ray.</strong> Photo mode with the body see-through, so the springs and dampers show. Captured from the live game.</figcaption>
+        </figure>
+        <figure class="gallery__item">
+          <a href="assets/covers/bump-stop@2x.jpg"><picture><source type="image/webp" srcset="assets/covers/bump-stop.webp 1x, assets/covers/bump-stop@2x.webp 2x"><img src="assets/covers/bump-stop.jpg" srcset="assets/covers/bump-stop.jpg 1x, assets/covers/bump-stop@2x.jpg 2x" width="640" height="480" alt="A lifted white pickup crawling over rocks on a dirt track through the pines." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The rock garden.</strong> In-game 3D, the torture loop in photo mode, captured from the live game.</figcaption>
         </figure>
       </div>
       <h3 class="gallery__game"><a href="game.html?g=scrapline">Scrapline</a></h3>
@@ -193,19 +240,19 @@
           <figcaption><strong>Fired.</strong> Rendered in Blender from the game's own scene script.</figcaption>
         </figure>
       </div>
-      <h3 class="gallery__game"><a href="game.html?g=lombard">Lombard</a></h3>
+      <h3 class="gallery__game"><a href="game.html?g=late-checkout">Late Checkout</a></h3>
       <div class="gallery">
         <figure class="gallery__item">
-          <a href="assets/gallery/lombard-counter@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/lombard-counter.webp 1x, assets/gallery/lombard-counter@2x.webp 2x"><img src="assets/gallery/lombard-counter.jpg" srcset="assets/gallery/lombard-counter.jpg 1x, assets/gallery/lombard-counter@2x.jpg 2x" width="640" height="360" alt="A pawn shop counter at night with an old cash register and a glass case." loading="lazy" decoding="async"></picture></a>
-          <figcaption><strong>The counter.</strong> Rendered in Blender, the shop's baked lighting.</figcaption>
+          <a href="assets/gallery/late-checkout-sandpiper@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/late-checkout-sandpiper.webp 1x, assets/gallery/late-checkout-sandpiper@2x.webp 2x"><img src="assets/gallery/late-checkout-sandpiper.jpg" srcset="assets/gallery/late-checkout-sandpiper.jpg 1x, assets/gallery/late-checkout-sandpiper@2x.jpg 2x" width="480" height="917" alt="A tall seaside hotel with striped awnings, beach huts on the roof and a lighthouse that carries the lift, the innkeeper at the front desk." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The Sandpiper.</strong> The boardwalk hotel during its first shift, captured from the live game.</figcaption>
         </figure>
         <figure class="gallery__item">
-          <a href="assets/gallery/lombard-canal@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/lombard-canal.webp 1x, assets/gallery/lombard-canal@2x.webp 2x"><img src="assets/gallery/lombard-canal.jpg" srcset="assets/gallery/lombard-canal.jpg 1x, assets/gallery/lombard-canal@2x.jpg 2x" width="640" height="336" alt="Pastel buildings and a stone bridge along a winter canal." loading="lazy" decoding="async"></picture></a>
-          <figcaption><strong>The canal outside.</strong> Rendered in Blender, the street behind the shop window.</figcaption>
+          <a href="assets/gallery/late-checkout-ravenmoor@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/late-checkout-ravenmoor.webp 1x, assets/gallery/late-checkout-ravenmoor@2x.webp 2x"><img src="assets/gallery/late-checkout-ravenmoor.jpg" srcset="assets/gallery/late-checkout-ravenmoor.jpg 1x, assets/gallery/late-checkout-ravenmoor@2x.jpg 2x" width="480" height="917" alt="A stone castle inn with arched doors lit by wall torches, a vaulted crypt with rooms below, and a dog asleep in the lobby." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>Ravenmoor Castle Inn.</strong> Rooms down in the crypt too, captured from the live game.</figcaption>
         </figure>
         <figure class="gallery__item">
-          <a href="assets/covers/lombard@2x.jpg"><picture><source type="image/webp" srcset="assets/covers/lombard.webp 1x, assets/covers/lombard@2x.webp 2x"><img src="assets/covers/lombard.jpg" srcset="assets/covers/lombard.jpg 1x, assets/covers/lombard@2x.jpg 2x" width="640" height="480" alt="The pawn shop from behind the counter: a glass case, a plastic chair and a big window onto the canal and a stone bridge." loading="lazy" decoding="async"></picture></a>
-          <figcaption><strong>Behind the counter.</strong> In-game 3D, the shop and the canal outside, captured from the live game.</figcaption>
+          <a href="assets/gallery/late-checkout-snowglass@2x.jpg"><picture><source type="image/webp" srcset="assets/gallery/late-checkout-snowglass.webp 1x, assets/gallery/late-checkout-snowglass@2x.webp 2x"><img src="assets/gallery/late-checkout-snowglass.jpg" srcset="assets/gallery/late-checkout-snowglass.jpg 1x, assets/gallery/late-checkout-snowglass@2x.jpg 2x" width="480" height="917" alt="A hotel carved from blue ice with a lift up the middle and ice slides down its outside walls." loading="lazy" decoding="async"></picture></a>
+          <figcaption><strong>The Snowglass.</strong> The ice hotel on the frozen bay, captured from the live game.</figcaption>
         </figure>
       </div>
       <h3 class="gallery__game"><a href="game.html?g=burn-rate">Burn Rate</a></h3>
@@ -250,7 +297,7 @@
         </svg>
       </a>
       <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
-        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a></p>
+        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

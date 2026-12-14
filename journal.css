@@ -599,6 +599,16 @@
   margin-top: 1rem;
 }
 
+/* Trades taken outside the rules, under the tickets (percent, not in the R record) */
+.options__outside {
+  margin-top: 1.25rem;
+}
+
+.options__outside-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
 /* Bar chart: one bar per trade, gains up and losses down */
 .bars {
   margin: 1rem 0 0;

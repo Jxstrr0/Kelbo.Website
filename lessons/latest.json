@@ -1,106 +1,87 @@
 {
-  "updated": "2026-12-06T17:49:12.080Z",
+  "updated": "2026-12-13T23:31:12.401Z",
   "window": {
-    "from": "2026-11-09",
-    "to": "2026-12-06"
+    "from": "2026-11-16",
+    "to": "2026-12-13"
   },
   "cards": 19,
   "lessons": [
     {
+      "text": "For MU, when your newest pre-market print is from before 8:00 ET, keep labelling it stale, keep the range about one percentage point wider on each side, and keep centring it on the print with no lean for overnight drift or for which way recent opens slipped.",
+      "evidence": {
+        "count": "16 of 19 MU gap calls hit; 10 of 19 opens landed more than 1 point from the print but 16 of 19 within 2 points, with 10 below the print and 9 above; three strai",
+        "dates": [
+          "2026-11-16",
+          "2026-11-18",
+          "2026-11-20",
+          "2026-11-23",
+          "2026-11-25",
+          "2026-11-27",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, when the latest pre-market print is within about 2.5% of the prior close, write the call line itself as flat to up (or flat to down) about so many percent instead of a single figure, and still do not lean on the last few hours of drift or on a single quote.",
+      "evidence": {
+        "count": "4 of 7 MU opens after a print within 2.5% of the prior close landed within about 1% of the prior close; the 2 of those 4 called as a single figure (about 2.4% u",
+        "dates": [
+          "2026-11-17",
+          "2026-11-18",
+          "2026-12-08",
+          "2026-12-09"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, widen the gap range beyond the usual stale-print point only on a morning when CPI, PPI or PCE is due at 8:30 ET after your newest print (about two points on each side instead of one), and add nothing extra for payrolls, jobless claims, trade or productivity data.",
+      "evidence": {
+        "count": "2 of 2 MU ranges given an extra point for non-inflation 8:30 data (12-04, 12-08) had opens within 1.8 points of the print, inside the usual width; 1 of 2 inflat",
+        "dates": [
+          "2026-11-25",
+          "2026-12-04",
+          "2026-12-08",
+          "2026-12-10"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, keep wording each support and resistance trigger around where price settles or closes, not the first trade through it, and tell the reader that pokes of two to three percent have been common before a level held and that a few have run to about five percent.",
+      "evidence": {
+        "count": "25 of 31 MU levels graded held were traded through before holding; with the 27 that broke, only 6 of 58 tested levels stopped price without a breach; 11 of the ",
+        "dates": [
+          "2026-11-17",
+          "2026-11-25",
+          "2026-11-27",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-07",
+          "2026-12-10"
+        ]
+      },
+      "status": "kept"
+    },
+    {
       "text": "For MU, when the gap call is centred about 3.5% or more from the prior close, list only one level at or beyond the prior close (the gap fill), mark it as a far reference, and use the lines you save for levels inside and just past the called range.",
       "evidence": {
-        "count": "14 of 17 MU levels at or beyond the prior close went untested on the 10 days with such levels and a gap of 3.5% or more; the 3 that were tested all came on 2026",
+        "count": "Fixed: 1 of 1 MU cards with a gap call centred 3.5% or more from the prior close since 12-04 listed a single level at the prior close, labelled far reference (1",
         "dates": [
-          "2026-11-12",
-          "2026-11-16",
-          "2026-11-19",
-          "2026-11-20",
-          "2026-11-23",
-          "2026-11-24",
-          "2026-11-25",
-          "2026-11-27",
           "2026-11-30",
-          "2026-12-04"
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11"
         ]
       },
-      "status": "new"
-    },
-    {
-      "text": "For MU, keep wording each support and resistance trigger around where price settles or closes, not the first trade through it, and tell the reader that pokes of two to three percent through a level, not just one to two, have been common before it held.",
-      "evidence": {
-        "count": "24 of 31 MU levels graded held were traded through before holding; with the 25 that broke, only 7 of 56 tested levels stopped price without a breach; since the ",
-        "dates": [
-          "2026-11-10",
-          "2026-11-12",
-          "2026-11-17",
-          "2026-11-18",
-          "2026-11-19",
-          "2026-11-20",
-          "2026-11-24",
-          "2026-11-25",
-          "2026-11-27",
-          "2026-11-30",
-          "2026-12-01",
-          "2026-12-02",
-          "2026-12-04"
-        ]
-      },
-      "status": "kept"
-    },
-    {
-      "text": "For MU, when your newest pre-market print is from before 8:00 ET, keep labelling it stale, keep the range about one percentage point wider on each side, and centre the range on the print with no lean for overnight drift or for how recent opens slipped.",
-      "evidence": {
-        "count": "13 of 14 MU gap calls hit since 2026-11-16 with the widened range (the one partial, 2026-11-23, opened about 10 points above its print); opens landed below the ",
-        "dates": [
-          "2026-11-16",
-          "2026-11-17",
-          "2026-11-18",
-          "2026-11-19",
-          "2026-11-20",
-          "2026-11-23",
-          "2026-11-24",
-          "2026-11-25",
-          "2026-11-27",
-          "2026-11-30",
-          "2026-12-01",
-          "2026-12-02",
-          "2026-12-03",
-          "2026-12-04"
-        ]
-      },
-      "status": "kept"
-    },
-    {
-      "text": "For MU, on a morning when CPI, PPI or PCE is due at 8:30 ET after your newest pre-market print, widen the gap range by about two percentage points on each side of that print instead of one, and keep the usual one point for other 8:30 data such as jobless claims or payrolls.",
-      "evidence": {
-        "count": "3 of 3 MU gap calls on inflation-release mornings either missed or landed within 0.4 points of the range edge, and 2 of those 3 opens were more than 2 points fr",
-        "dates": [
-          "2026-11-10",
-          "2026-11-12",
-          "2026-11-13",
-          "2026-11-16",
-          "2026-11-17",
-          "2026-11-18",
-          "2026-11-19",
-          "2026-11-25",
-          "2026-11-27",
-          "2026-12-03",
-          "2026-12-04"
-        ]
-      },
-      "status": "kept"
-    },
-    {
-      "text": "For MU, when the latest pre-market print is within about 1% of the prior close, call the open flat with a range reaching about 2.5% on both sides of the prior close, and do not lean either way on the last few hours of drift or on a single quote.",
-      "evidence": {
-        "count": "3 of 3 MU opens after a near-flat print moved about 2% from the prior close (+1.91%, -2.15%, -1.97%), and 2 of those 3 are the only 2 misses in 24 cards, both o",
-        "dates": [
-          "2026-11-09",
-          "2026-11-10",
-          "2026-11-13"
-        ]
-      },
-      "status": "kept"
+      "status": "retired"
     }
   ]
 }

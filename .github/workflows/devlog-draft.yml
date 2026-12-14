@@ -24,7 +24,9 @@
 # It asks Claude straight away at full price (it was a half-price batch
 # until Nov 11, 2026), so the draft is up within minutes. The 5:15 pm run
 # stops at once if today's draft already exists, so it only tries again
-# (one retry) when the morning run failed.
+# (one retry) when the morning run failed. If the draft branch exists but
+# has no pull request (GitHub refused it in the morning), the 5:15 pm run
+# opens the pull request for it, without asking Claude again.
 #
 # Needs Settings > Actions > General > "Allow GitHub Actions to create and
 # approve pull requests" switched on, or step 3 fails.
@@ -76,6 +78,27 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # The 5:15 pm try, when the morning run made today's draft branch but
+      # GitHub refused the pull request (Nov 8 to Dec 13, 2026, every week):
+      # open the pull request for that branch now, with no new call to Claude.
+      - name: Open the pull request for today's draft if it has none
+        if: steps.done.outputs.skip == 'true' && inputs.dry_run != true
+        run: |
+          branch="devlog-draft/$(TZ=America/Regina date +%F)"
+          if [ "$(gh pr list --head "$branch" --state all --json number --jq length)" != "0" ]; then
+            echo "$branch already has a pull request. Nothing to do."
+            exit 0
+          fi
+          git fetch --depth=1 origin "$branch"
+          title="$(git log -1 --format=%s FETCH_HEAD)"
+          printf 'The morning run wrote this draft but could not open the pull request, so the 5:15 pm run opened it.\n\nThe posts are at the top of devlog.json on this branch, and the new "Now building" lines are in now.json. Merge to put them on the site, or close to drop them.\n' > "$RUNNER_TEMP/devlog-retry-pr.md"
+          if ! gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/devlog-retry-pr.md"; then
+            echo "::error::GitHub didn't let this workflow open the pull request. Switch on Settings > Actions > General > Workflow permissions > \"Allow GitHub Actions to create and approve pull requests\". The draft is safe on the $branch branch; you can open it by hand at https://github.com/$GITHUB_REPOSITORY/pull/new/$branch"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Collect the week and draft posts
         id: draft
         if: steps.done.outputs.skip != 'true'
@@ -118,9 +141,12 @@ jobs:
           git add devlog.json now.json
           git commit -m "Devlog draft for the week of $WEEK"
           git push -u origin "$branch"
-          gh pr create --base main --head "$branch" \
+          if ! gh pr create --base main --head "$branch" \
             --title "Devlog draft for the week of $WEEK" \
-            --body-file "$BODY_FILE"
+            --body-file "$BODY_FILE"; then
+            echo "::error::GitHub didn't let this workflow open the pull request. Switch on Settings > Actions > General > Workflow permissions > \"Allow GitHub Actions to create and approve pull requests\". The draft is safe on the $branch branch, and the 5:15 pm run tries the pull request again. You can also open it by hand at https://github.com/$GITHUB_REPOSITORY/pull/new/$branch"
+            exit 1
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
           # The script's answers come in as plain values. They are never

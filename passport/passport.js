@@ -129,6 +129,7 @@
   var cardKey = ""; // the words it was made from
 
   var games = []; // the games on the site, in Kelbo's order
+  var supporterYes = false; // true once the account Worker says "Supporter"
   var registryIds = []; // every game the Passport knows, hidden ones too
   var namesById = {}; // id → name, hidden games too (for the toast)
   var bridges = []; // [{ id, url, origin }] for games with a bridge page
@@ -231,6 +232,7 @@
           status: String(p.status || ""),
           url: safeHttps(p.link),
           accent: safeColour(entry.accent),
+          supporters: p.supporters === true,
         };
       });
   }
@@ -305,10 +307,23 @@
       page.appendChild(statsFor(stamp));
       page.appendChild(el("p", "pp-game__line", "From version " + stamp.ver + ". Add a new stamp from the game to update it."));
     } else {
-      page.appendChild(el("p", "pp-game__line", "Play, then add your stamp from the game."));
+      var locked = game.supporters && !supporterYes;
+      if (!locked) page.appendChild(el("p", "pp-game__line", "Play, then add your stamp from the game."));
     }
 
-    if (game.url) {
+    if (game.url && game.supporters && !supporterYes) {
+      // A Level 2 game: no Play link unless the account Worker says this
+      // visitor is a Supporter (askSupporter in main.js). Its stamp stays.
+      var lock = el("div", "pp-lock");
+      lock.appendChild(el("p", "pp-lock__line", "A Supporter game. Longlight Supporters play it on the Workbench."));
+      var join = el("a", "pp-play", "Become a Supporter →");
+      join.href = "support.html#supporter";
+      lock.appendChild(join);
+      var sign = el("a", "pp-lock__sign", "Already a Supporter? Sign in");
+      sign.href = "account.html";
+      lock.appendChild(sign);
+      page.appendChild(lock);
+    } else if (game.url) {
       var play = el("a", "pp-play", "Play →");
       play.href = game.url;
       play.setAttribute("aria-label", "Play " + game.name);
@@ -816,6 +831,14 @@
       if (Check) store = loadStore();
       if (loading) loading.remove();
       render();
+      // Supporter games' Play links show only for a Supporter (main.js).
+      if (typeof askSupporter === "function" && games.some(function (g) { return g.supporters; })) {
+        askSupporter().then(function (yes) {
+          if (!yes) return;
+          supporterYes = true;
+          render();
+        });
+      }
       askBridges(); // first, so a stamp link below waits for its game's bridge
       if (pendingCode) takeStamp(pendingCode); // announces its badges once it's dealt with
       else announceBadges();

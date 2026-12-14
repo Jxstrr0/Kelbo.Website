@@ -1,7 +1,7 @@
 {
   "name": "Longlight Interactive",
   "short_name": "Longlight",
-  "description": "Deep browser games for small screens.",
+  "description": "Browser games, tools and research, made in Saskatoon.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

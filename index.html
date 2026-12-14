@@ -7,10 +7,10 @@
        places listed here, so a bad link or injected code can't pull in
        anything else. A new outside service (an API, a script) must be added
        here or it will be blocked. See .github/NOTES.md, "Security tag". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' 'sha256-oZ85gfO/aTYA0XS9TSX73mx3rm6HJhwzL5Z89F+cP/g=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-9LgghwqBu/sauqLGxZMadCSn7UhgeaaHWXAjkRPgpbA=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Longlight Interactive</title>
-  <meta name="description" content="Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.">
+  <meta name="description" content="Longlight Interactive makes browser games, tools and research in Saskatoon, Saskatchewan.">
   <!-- Link preview: the card that shows up when this page is shared in a
        text, Discord, X, etc. These links have to be full web addresses
        (not relative), because the apps that read them aren't on this site.
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Longlight Interactive">
   <meta property="og:title" content="Longlight Interactive">
-  <meta property="og:description" content="Longlight Interactive makes deep browser games for small screens, in Saskatoon, Saskatchewan.">
+  <meta property="og:description" content="Longlight Interactive makes browser games, tools and research in Saskatoon, Saskatchewan.">
   <meta property="og:url" content="https://longlight.games/">
   <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=23">
   <meta property="og:image:width" content="1200">
@@ -62,6 +62,11 @@
     document.documentElement.classList.add("js");
   </script>
   <script src="main.js" defer></script>
+  <script src="analytics.js" defer></script>
+  <!-- Facts for search engines (schema.org): the studio and its site. Data,
+       not a script: the browser never runs it, so the security tag needs no
+       fingerprint for it. -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://longlight.games/#studio","name":"Longlight Interactive","url":"https://longlight.games/","logo":"https://longlight.games/assets/icon-512.png","description":"Longlight Interactive makes browser games, tools and research in Saskatoon, Saskatchewan.","location":{"@type":"Place","name":"Saskatoon, Saskatchewan, Canada"}},{"@type":"WebSite","@id":"https://longlight.games/#site","name":"Longlight Interactive","url":"https://longlight.games/","publisher":{"@id":"https://longlight.games/#studio"},"inLanguage":"en-CA"}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -92,6 +97,7 @@
         <ul class="nav">
           <li><a href="games.html">Games</a></li>
           <li><a href="trading.html">Trading</a></li>
+          <li><a href="lab.html">Lab</a></li>
           <li><a href="other.html">Other</a></li>
           <li><a href="about.html">About</a></li>
         </ul>
@@ -118,11 +124,11 @@
         <!-- main.js shows the switches: see your own sky, and (on phones)
              let the sky follow the phone's tilt and compass -->
         <p class="eyebrow"><span class="eyebrow__studio">Longlight Interactive</span> <span class="eyebrow__dot" aria-hidden="true">&middot;</span> <span data-sky-place>Saskatoon, SK</span> <button type="button" class="eyebrow__switch" data-sky-switch hidden>See your sky</button> <button type="button" class="eyebrow__switch" data-motion-switch aria-pressed="false" hidden>Tilt sky</button></p>
-        <h1 id="hero-name" class="hero__name hero__name--promise">Long games for short breaks.</h1>
-        <!-- main.js puts the number of games in front ("Six browser games,
-             ...") once projects.json loads; without JavaScript it reads as
-             it is here. "Kelbo" is the one "by Kelbo" link on the site. -->
-        <p class="hero__line"><span data-game-count-line>Browser games</span>, made in Saskatoon by <a href="about.html">Kelbo</a>. Nothing to install, no account to make.</p>
+        <h1 id="hero-name" class="hero__name hero__name--promise">Built in the long light.</h1>
+        <!-- Kelbo's wording, 13 Dec 2026. It has no game count in it (the
+             "Browse all games" button still counts them). "Kelbo" is the
+             one "by Kelbo" link on the site. -->
+        <p class="hero__line">Browser games, tools and research, made in Saskatoon by <a href="about.html">Kelbo</a>.</p>
         <div class="hero__actions">
           <!-- main.js (setUpSpotlight) points this at the spotlight game:
                "Play Prairie Engine Works" (just "Play" on a phone, or the
@@ -324,8 +330,9 @@
         <div class="other-support__words">
           <h2 id="home-support-heading">Enjoying the games?</h2>
           <p>
-            Every Longlight game is free, with no ads. If one has given you
-            a good break, you can leave a tip to help keep the lights on.
+            Every game on the Games page is free, with no ads, and Supporters
+            get more on the Workbench. If one has given you a good break, you
+            can leave a tip to help keep the lights on.
           </p>
         </div>
         <p class="other-support__action">
@@ -363,7 +370,7 @@
         </svg>
       </a>
       <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
-        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a></p>
+        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

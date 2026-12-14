@@ -62,6 +62,25 @@ test("a copy goes up and comes back", async () => {
   assert.equal(g.headers.get("X-Content-Type-Options"), "nosniff");
 });
 
+test("the itch.io copy of a game can restore, never write (10 Dec 2026: itch copies keep no cloud code)", async () => {
+  const ITCH = "https://html-classic.itch.zone";
+  const pre = await call("OPTIONS", `/v1/pew/${CODE}`, { origin: ITCH });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get("Access-Control-Allow-Origin"), ITCH);
+  assert.equal(pre.headers.get("Access-Control-Allow-Methods"), "GET, OPTIONS");
+  assert.equal((await put(CODE, backup())).status, 200);
+  assert.equal((await put(CODE, backup(2), { origin: ITCH })).status, 403, "another itch game can't overwrite a copy");
+  const g = await call("GET", `/v1/pew/${CODE}`, { origin: ITCH });
+  assert.equal(g.status, 200);
+  assert.equal(g.headers.get("Access-Control-Allow-Origin"), ITCH);
+  assert.equal((await g.json()).code, backup());
+  // A game with no itch copy doesn't answer itch at all.
+  assert.equal((await call("GET", `/v1/funded/${CODE}`, { origin: ITCH })).status, 403);
+  // the game's own address still gets its own answer, and other sites still don't get in
+  assert.equal((await call("GET", `/v1/pew/${CODE}`)).headers.get("Access-Control-Allow-Origin"), PEW);
+  assert.equal((await call("GET", `/v1/pew/${CODE}`, { origin: "https://other.itch.zone" })).status, 403);
+});
+
 test("dashes and small letters in the code are fine", async () => {
   await put("k7qf-2mxp-9wcd-ht4r", backup());
   assert.equal((await call("GET", `/v1/pew/${CODE}`)).status, 200);
@@ -116,7 +135,7 @@ test("bad codes and unknown games are refused", async () => {
   for (const c of ["K7QF2MXP9WCDHT4", "K7QF2MXP9WCDHT40", "K7QF2MXP9WCDHT4I", "K7QF2MXP9WCDHT4R0"]) {
     assert.ok([400, 404].includes((await call("GET", `/v1/pew/${c}`)).status), c);
   }
-  assert.equal((await call("GET", `/v1/latecheckout/${CODE}`)).status, 404);
+  assert.equal((await call("GET", `/v1/nosuchgame/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v1/__proto__/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v1/constructor/${CODE}`)).status, 404);
   assert.equal((await call("GET", `/v2/pew/${CODE}`)).status, 404);
@@ -195,6 +214,35 @@ test("only so many new codes a day, per game and in all, but known codes still s
   assert.equal((await scr("ABCDEFGHJKMNPQRS")).status, 429);
 });
 
+test("one address starts only a few new codes a day, and keeps no address", async () => {
+  const codes = ["ABCDEFGHJKMNPQRS", "BCDEFGHJKMNPQRST", "CDEFGHJKMNPQRSTU", "DEFGHJKMNPQRSTUV"];
+  for (let i = 0; i < worker.limits.NEW_CODES_PER_ADDRESS_PER_DAY; i++) assert.equal((await put(codes[i], backup())).status, 200);
+  assert.equal((await put(codes[3], backup())).status, 429);
+  assert.equal((await put(codes[3], backup(), { ip: "198.51.100.7" })).status, 200, "another address still can");
+  assert.equal((await put(codes[0], backup(2))).status, 200, "a code that has a copy always saves");
+  const rows = env.DB.rows("SELECT game FROM usage").map((r) => r.game);
+  assert.ok(rows.every((g) => !g.includes("203.0.113") && !g.includes("198.51")), "only fingerprints are kept");
+});
+
+test("strangers using up the day's new codes can't lock out a player's first backup (red-team round, 9 Dec 2026)", async () => {
+  // 413 junk codes from 250 addresses, as in the round's proof.
+  let made = 0;
+  for (let a = 0; a < 250 && made < 413; a++) {
+    for (let k = 0; k < 2 && made < 413; k++, made++) {
+      const code = ("23456789ABCDEFGH" + made.toString(31).toUpperCase().replace(/[01ILO]/g, "Z")).slice(-16);
+      await put(code.replace(/[^2-9A-HJKMNP-Z]/g, "Z"), backup(), { ip: `10.0.${a >> 8}.${a & 255}` });
+    }
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  const total = env.DB.rows("SELECT SUM(new_saves) AS n FROM usage WHERE day = ? AND game NOT LIKE 'a:%'", day)[0].n;
+  assert.ok(total >= worker.limits.NEW_CODES_PER_GAME_PER_DAY, `junk filled the shared count (${total})`);
+  assert.equal((await put(CODE, backup(), { ip: "192.0.2.44" })).status, 200, "a player's first backup still goes up");
+  assert.equal((await put(CODE2, backup(), { ip: "192.0.2.44" })).status, 429, "but only one past the shared counts");
+  // Past the day's ceiling even a first-timer waits.
+  env.DB.db.prepare("INSERT INTO usage (day, game, new_saves) VALUES (?, 'funded', ?)").run(day, worker.limits.NEW_CODES_CEILING_PER_DAY);
+  assert.equal((await put("HJKMNPQRSTUVWXYZ", backup(), { ip: "192.0.2.45" })).status, 429);
+});
+
 test("a filling database stops new codes, then all writes", async () => {
   await put(CODE, backup());
   env.DB.extra = worker.limits.SOFT_BYTES;
@@ -230,4 +278,19 @@ test("every game in the table has an HTTPS longlight.games origin and a prefix",
     assert.match(g.origin, /^https:\/\/[a-z]+\.longlight\.games$/, id);
     assert.ok(g.prefix.length >= 2 && g.maxBytes > 0 && g.maxBytes < 1.9e6, id);
   }
+});
+
+test("Late Checkout's LC2: backup goes up from its own address and comes back (11 Dec 2026)", async () => {
+  const LC = "https://latecheckout.longlight.games";
+  const code = "LC2:z" + "Ab9_-".repeat(4) + ".abc1234";
+  const key = "KCKT2345MCKT2345";
+  const up = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code }, origin: LC, ip: "203.0.113.77" });
+  assert.equal(up.status, 200);
+  const down = await call("GET", `/v1/latecheckout/${key}`, { origin: LC, ip: "203.0.113.77" });
+  assert.equal(down.status, 200);
+  assert.equal((await down.json()).code, code);
+  const old = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code: "LC1:" + code.slice(4) }, origin: LC, ip: "203.0.113.77" });
+  assert.equal(old.status, 400);
+  const elsewhere = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code }, ip: "203.0.113.77" });
+  assert.notEqual(elsewhere.status, 200);
 });

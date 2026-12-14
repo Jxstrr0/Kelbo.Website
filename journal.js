@@ -44,14 +44,19 @@
      skipped    small print: days the rules skipped, and why
      earlier    small print: anything from before the rules were adopted
      ai         the AI coach's notes on the tickets ("" for none)
-     tickets    [{ date, side: "long" or "short", boxLow, boxHigh,
-                   trigger: "9:50", triggerClose, entry, stop, risk,
-                   exit, exitHow: "at the 3:30 PM time stop", r,
+     tickets    [{ date, side: "long" or "short", trigger: "9:50",
+                   exitHow: "at the 3:30 PM time stop", r,
                    vix, smh: true or false }]
-   Prices are MU's share price (New York time for the clock times).
+     outside    [{ date, until, side, result, note }]: trades taken
+                outside the rules, shown in percent and never counted
+                in the R record
+   No prices on the page (Kelbo, 8 Dec 2026): a ticket shows its side,
+   trigger time (New York time), how it closed and its result only. The
+   Site check refuses price fields (entry, stop, exit, box...) here.
    "r" is the result in R: the move from entry to exit divided by the
    risk (entry to stop), so 2.1 means +2.10R and -1 means a full stop-out.
-   Leave "exit" and "r" out while a ticket is still open.
+   Leave "r" out while a ticket is still open. An outside trade's
+   "result" is in percent, like a journal trade's.
 
    Uses el() and reveal() from main.js, which loads first.
    ========================================================================== */
@@ -255,16 +260,15 @@ function shortDay(ymd) {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-// A share price with two decimals: 731.2 -> "731.20".
-function price(n) {
+// A VIX level with two decimals: 19.4 -> "19.40".
+function level(n) {
   const value = Number(n);
   return Number.isFinite(value) ? value.toFixed(2) : "–";
 }
 
-// One ticket in the list:
+// One ticket in the list (no prices, only the result in R):
 //   MU long  [V2.9]                      +2.10R
-//   Nov 11 · box 763.05–779.49 · trigger 9:50 (close 779.99)
-//   entry 779.99, stop 763.05 (risk 16.94) · exit 815.53 at the 3:30 PM time stop
+//   Nov 11 · trigger 9:50 · closed at the 3:30 PM time stop
 //   VIX 19.46 · SMH agrees: no
 function renderTicket(ticket, symbol, system) {
   const result = ticketR(ticket);
@@ -281,16 +285,17 @@ function renderTicket(ticket, symbol, system) {
   item.append(head);
 
   const setup = [shortDay(ticket.date)];
-  if (ticket.boxLow != null) setup.push(`box ${price(ticket.boxLow)}–${price(ticket.boxHigh)}`);
-  if (ticket.trigger) setup.push(`trigger ${ticket.trigger}` + (ticket.triggerClose != null ? ` (close ${price(ticket.triggerClose)})` : ""));
+  if (ticket.trigger) setup.push(`trigger ${ticket.trigger}`);
+  // "at the 3:30 PM time stop" reads as "closed at the 3:30 PM time stop";
+  // "stopped out at 10:25" stays as it is.
+  if (result !== null && ticket.exitHow) {
+    const how = String(ticket.exitHow);
+    setup.push(/^at\b/.test(how) ? `closed ${how}` : how);
+  }
   item.append(el("p", "trade__meta", setup.join(" · ")));
 
-  const fills = [`entry ${price(ticket.entry)}, stop ${price(ticket.stop)}` + (ticket.risk != null ? ` (risk ${price(ticket.risk)})` : "")];
-  if (result !== null && ticket.exit != null) fills.push(`exit ${price(ticket.exit)}` + (ticket.exitHow ? ` ${ticket.exitHow}` : ""));
-  item.append(el("p", "trade__meta", fills.join(" · ")));
-
   const context = [];
-  if (ticket.vix != null) context.push(`VIX ${price(ticket.vix)}`);
+  if (ticket.vix != null) context.push(`VIX ${level(ticket.vix)}`);
   if (typeof ticket.smh === "boolean") context.push(`SMH agrees: ${ticket.smh ? "yes" : "no"}`);
   if (context.length) item.append(el("p", "trade__meta", context.join(" · ")));
 
@@ -427,6 +432,41 @@ function renderTicketList(tickets, symbol, system) {
   }
 }
 
+// Trades taken outside the rules: a short list under the tickets, in
+// percent, never added to the R record (they had no planned stop).
+//   MU long  [Outside the rules]          +5.2%
+//   Nov 27 to Nov 30
+//   Bought late and held over the weekend.
+function renderOutside(trades, symbol) {
+  const box = document.querySelector("[data-options-list]");
+  if (!box || !trades.length) return;
+  const sorted = trades.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const wrap = el("div", "options__outside");
+  wrap.append(el("h3", "options__outside-title", "Outside the rules"));
+  wrap.append(el("p", "record__note", "Trades that didn't follow the rules. Shown in percent and left out of the R record."));
+  const list = el("ul", "trades");
+  sorted.forEach((trade) => {
+    const result = Number(trade.result);
+    const closed = trade.result != null && Number.isFinite(result);
+    const item = el("li", "trade");
+    const head = el("p", "trade__head");
+    head.append(el("span", "trade__symbol", `${String(trade.symbol || symbol)} ${String(trade.side || "").toLowerCase()}`.trim()));
+    head.append(el("span", "trade__tag", "Outside the rules"));
+    head.append(
+      closed
+        ? el("span", `trade__result trade__result--${outcomeOf(result)}`, signedPercent(result))
+        : el("span", "trade__result trade__result--open", "Open")
+    );
+    item.append(head);
+    const when = shortDay(trade.date) + (trade.until && trade.until !== trade.date ? ` to ${shortDay(trade.until)}` : "");
+    item.append(el("p", "trade__meta", when));
+    if (trade.note) item.append(el("p", "trade__note", String(trade.note)));
+    list.append(item);
+  });
+  wrap.append(list);
+  box.append(wrap);
+}
+
 function renderOptions(options) {
   const tickets = listOf(options, "tickets");
   const symbol = String(options.symbol || "MU");
@@ -438,7 +478,7 @@ function renderOptions(options) {
   const intro = [];
   intro.push(`Every ticket my ${symbol} rules${system ? " (" + system + ")" : ""} placed` + (options.since ? ` since I adopted them on ${formatDay(options.since)}.` : "."));
   if (options.about) intro.push(`How ${system || "they"} ${system ? "works" : "work"}: ${options.about}.`);
-  intro.push("Results are in R: the move from entry to exit divided by the risk from entry to stop, scored on 5-minute bars. Prices are the share price, times are New York time.");
+  intro.push("Results are in R: the move from entry to exit divided by the risk from entry to stop, scored on 5-minute bars. Times are New York time.");
   if (options.updated) intro.push(`Updated ${formatDay(options.updated)}.`);
   document.querySelector("[data-options-intro]").textContent = intro.join(" ");
 
@@ -451,6 +491,7 @@ function renderOptions(options) {
   renderBars(tickets, symbol);
   renderTrend(tickets);
   renderTicketList(tickets, symbol, system);
+  renderOutside(listOf(options, "outside"), symbol);
 
   // Small print, then what the AI coach said (if anything)
   const coachBox = document.querySelector("[data-options-coach]");

@@ -274,6 +274,32 @@
   outline-offset: 3px;
 }
 
+/* A Supporter game's lock, in place of Play (Kelbo, 11 Dec 2026). */
+.pp-lock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pp-lock__line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pp-lock__sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.pp-lock__sign:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 /* ---- How this works ---------------------------------------------------- */
 
 .pp-how h2 {

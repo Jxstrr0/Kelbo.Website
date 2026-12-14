@@ -9,7 +9,7 @@
 // Needs ANTHROPIC_API_KEY in the environment.
 
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
-import { costNote, noTags, seenSources, noMarkup, PAGE_TOKENS } from "./claude.mjs";
+import { costNote, noTags, seenSources, noMarkup, withQuietRule, PAGE_TOKENS } from "./claude.mjs";
 import { marketHolidays } from "./market-days.mjs";
 
 const MODEL = "claude-fable-5-2"; // the same model as the brief (Opus 5.5 until Nov 24, 2026; Sonnet 5.5 before that)
@@ -165,7 +165,7 @@ async function callClaude(messages, withTools = true, attempt = 1) {
       model: MODEL,
       max_tokens: 32000,
       output_config: { effort: "high" },
-      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: withQuietRule(SYSTEM), cache_control: { type: "ephemeral" } }],
       messages,
       cache_control: { type: "ephemeral" },
       ...(withTools && { tools }),

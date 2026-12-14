@@ -1,5 +1,260 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "Forecast for the week of Dec 14",
+    "bias": "Neutral",
+    "gradeBy": "2026-12-18",
+    "summary": "I think this is a range week with two AI tests, Oracle on Monday night and Micron on Thursday night, and soft data in between. I expect the S&P to end Friday at or above 6,970 and never close at or above 7,270. For MU I want a Friday close over $670 and a better week than SMH. I also want the 10-year under 5.00% on every close and Brent under $88 on every settle.",
+    "view": "Writing this Sunday evening. Last week was the second losing week in a row. The S&P fell 3.16% to 7,066.17, the Dow 3.48% to 48,993.88, the Nasdaq 2.48% to 23,587.96 and the Russell 2000 4.57% to 2,646.16. Thursday did the damage: a 2.91% drop after Nvidia-backed Nscale paused a data center over financing, one day after the Fed hiked to 4.00%-4.25%. Only communication services rose (XLC +2.73%). Energy (XLE -6.50%), utilities (XLU -5.85%) and materials (XLB -5.19%) were worst. SMH fell 3.12% to 427.03, but Broadcom gained 10.60% and MU gained 4.08% to $756.75. The VIX ended at 23.25 and the 10-year at 4.88%. February Brent settled at $84.77 and January WTI at $77.20, both the lowest since August.\n\nThis week hinges on two AI reports. Oracle reports Monday after the close with about 15% priced, and the test is whether it needs more borrowed money to keep building. Micron reports Thursday after the close. It guided to $61.5B of revenue and $38.15 of EPS, and the Street sits near $61.8B and $38.29. The straddle at Friday's close priced 11.41%, about $672 to $845, and reads taken off Thursday's lower close say 13.5%. The next-quarter guide, a gross margin near 86% and any word on the $35.16B buyback matter more than the quarter itself. In between come PPI on Tuesday (-0.2% expected) and retail sales on Wednesday (flat expected), Fed speakers after a hawkish Friday, and hikes expected from the Bank of England, the ECB and the Bank of Japan. Friday is the quarterly options expiry. The shutdown risk is gone, because a stopgap was signed Saturday. Sunday evening S&P futures were up 0.4% to 0.5%.\n\nMy lean is neutral: a range between the Nov 25 low and the 20-day. The S&P is under its 20-day near 7,268, its 200-day near 7,374 and its falling 50-day near 7,510. It closed 29 points over the 10% correction line at 7,037. SPY options price about 2.1% through Friday, roughly 6,915 to 7,217 by my math. Last week's lesson was that an every-close floor at the edge of the priced range breaks on one bad day when the index is under falling averages. So the floor is judged on Friday's close only, at 6,970. The cap is every close under 7,270, past the top of the priced range. For MU I keep the Nov 30 lesson and set no cap. I call a Friday close over $670, just under the bottom of the straddle range, and I call MU ahead of SMH. Last week the money went to AI names that sell for cash, and MU is one of them.\n\nI checked which calls fail together. A bad Oracle night, another financing scare or a plain broad selloff beats the S&P floor and could drag the MU floor with it. A relief rally beats only the S&P cap. The two MU calls are one bet on Thursday's report, and only Friday's session prices it. A hot PPI or strong retail sales beats the 10-year call. Last week yields fell while stocks fell, so I no longer pair that call with the S&P floor. The Brent call rides on Iran news alone. Everything is judged on closes and settles.",
+    "note": "Friday Dec 11 closes and weekly moves are from The Glass Desk, Swingfolio, Current Logic and FXEmpire, with oil settles from EnergyNow (The Glass Desk shows contract closes of $84.55 and $76.97, and I used the settles). Consensus, implied moves and moving averages are from pages dated Dec 10 to 13, InsiderFinance prices MU's straddle off $758.67 and not the $756.75 close, and futures and Brent were read Sunday evening. Written by the Forecaster robot on Dec 13 from that day's web searches.",
+    "sectors": [
+      {
+        "sector": "Communication Services",
+        "etf": "XLC",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "Only sector up last week at +2.73%, helped by Meta +9.85%, but still -5.73% this year"
+      },
+      {
+        "sector": "Tech",
+        "etf": "XLK",
+        "direction": "Holding up better",
+        "trend": "down",
+        "why": "-2.95% last week, third best, after +1.21% on Friday, and still -10.49% over a month"
+      },
+      {
+        "sector": "Semis / Memory",
+        "etf": "SMH, MU",
+        "direction": "Split",
+        "trend": "down",
+        "why": "SMH -3.12% to 427.03 with Nvidia -8.13%, while MU rose 4.08% for a third weekly gain in a row"
+      },
+      {
+        "sector": "Health Care",
+        "etf": "XLV",
+        "direction": "Pulling back",
+        "trend": "up",
+        "why": "-3.19% last week but still +15.93% this year, second best after energy"
+      },
+      {
+        "sector": "Financials",
+        "etf": "XLF",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-3.79% last week, which turned it negative for the year at -0.84%"
+      },
+      {
+        "sector": "Industrials",
+        "etf": "XLI",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-4.17% last week, with Caterpillar -7.77% on Thursday's data center scare"
+      },
+      {
+        "sector": "Materials",
+        "etf": "XLB",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-5.19% last week, third worst, though still +9.94% this year"
+      },
+      {
+        "sector": "Utilities",
+        "etf": "XLU",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-5.85% last week, second worst, and now -2.06% for the year"
+      }
+    ],
+    "calls": [
+      {
+        "call": "The S&P ends the week at or above 6,970, the Nov 25 low",
+        "wrongIf": "The S&P 500 closes under 6,970 on Friday, Dec 18, 2026. Only Friday's close counts.",
+        "grade": null
+      },
+      {
+        "call": "The S&P stays under 7,270 on every close",
+        "wrongIf": "The S&P 500 closes at or above 7,270 on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
+        "grade": null
+      },
+      {
+        "call": "MU closes the week over $670, even after Thursday night's report",
+        "wrongIf": "MU closes at or below $670 on Friday, Dec 18, 2026.",
+        "grade": null
+      },
+      {
+        "call": "MU beats SMH for the week",
+        "wrongIf": "SMH finishes the week (Dec 18 close vs Dec 11 close of 427.03) at or ahead of MU (Dec 18 close vs Dec 11 close of $756.75), measured by percent change.",
+        "grade": null
+      },
+      {
+        "call": "The 10-year stays under 5.00% on every close, even after PPI, retail sales and three foreign rate decisions",
+        "wrongIf": "The 10-year Treasury yield closes at or above 5.00% on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
+        "grade": null
+      },
+      {
+        "call": "Brent stays under $88 on every settle",
+        "wrongIf": "Front-month Brent (the February contract) settles at or above $88 on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
+        "grade": null
+      }
+    ],
+    "scenarios": [
+      {
+        "odds": 45,
+        "name": "Base: range between the Nov 25 low and the 20-day",
+        "text": "Oracle and Micron bring swings but no new financing scare, and PPI and retail sales land near forecasts. The S&P ends the week between 6,970 and 7,220, MU ends it between $700 and $820, and the 10-year stays between 4.80% and 4.95%."
+      },
+      {
+        "odds": 25,
+        "name": "Bull: Oracle calms the debt fear and Micron's guide gets bought",
+        "text": "Oracle shows a growing backlog with no new borrowing, PPI comes in soft, and Micron's guide and buyback plans bring buyers in. The S&P closes the week over 7,220 and tests 7,270 to 7,300, with MU through its 200-day near $792 toward its 50-day near $819 to $826."
+      },
+      {
+        "odds": 30,
+        "name": "Bear: another financing scare or a weak Micron guide",
+        "text": "Oracle needs more outside money, a hot PPI brings back talk of a third 2027 hike, or Micron's guide points to peak memory prices. The S&P closes the week under 6,970 and tests 6,900 to 6,910, with MU back near $672 and then $654."
+      }
+    ],
+    "levels": [
+      {
+        "symbol": "SPX",
+        "resistance": "7,081 (50% level), 7,197 (8-day), 7,217 (priced top), 7,268 (20-day), 7,300 (gamma flip), 7,374 (200-day)",
+        "support": "7,037 (10% line), 7,029 (Friday's low), 7,000 (put wall), 6,970 (Nov 25 low), 6,915 (priced bottom), 6,900-6,910",
+        "tell": "A close under 7,000 puts 6,970 in play, and a Friday close under 6,970 opens 6,900 to 6,910. A close over 7,270 says the bounce has legs, and 7,300 and then 7,374 are next"
+      },
+      {
+        "symbol": "MU",
+        "resistance": "$764.42 (Friday's high), $774.80-776.73 (Dec 3 and Dec 10 highs), $791-793 (200-day), $819-826 (50-day), $845",
+        "support": "$719.56 (Friday's low), $705-710 (Thursday's low and close), $672 (priced bottom), $653.88 (Dec 7 low)",
+        "tell": "A close over $777 before the report means buyers are front-running it. After the report, over $793 puts the 200-day behind it, and under $672 means the drop beat what options priced"
+      },
+      {
+        "symbol": "ORCL",
+        "resistance": "$112.33 (top of the priced range)",
+        "support": "$83.03 (bottom of the priced range)",
+        "tell": "It reports Monday after the close with about 15% priced. A finish under $83 on Tuesday says the debt fear is spreading, and my S&P floor is at risk"
+      },
+      {
+        "symbol": "SMH",
+        "resistance": "440.79 (Dec 4 close)",
+        "support": "427.03 (Friday's close), about 413.5 (Thursday's close, by my math)",
+        "tell": "Nvidia is the drag and Lutnick testifies Thursday. A close under 413.5 erases Friday's chip bounce. My ranking call measures MU against SMH from 427.03"
+      },
+      {
+        "symbol": "VIX",
+        "resistance": "26.23 (Thursday's close), 27.95 (Friday's high)",
+        "support": "23.25 (Friday's close), about 21.7 (Dec 4 close)",
+        "tell": "December VIX options expire Wednesday morning. A close back over the three-month VIX (24.22 on Friday) means stress is building again, like Thursday"
+      },
+      {
+        "symbol": "10Y",
+        "resistance": "4.93% (Thursday's close), 5.00%, 5.01% (Dec 4 close)",
+        "support": "4.88% (Friday's close, a two-week low)",
+        "tell": "A close at or over 5.00% after PPI or retail sales means a third 2027 hike is being priced. Under 4.88% with stocks falling means fear, not relief"
+      }
+    ],
+    "schedule": [
+      {
+        "when": "Mon",
+        "what": "No big US data. White House inquiry panel on Fed Governor Cook 7:00 a.m. Sask, Musalem 7:30 a.m. 13- and 26-week bill auctions 10:30 a.m. ($95B and $82B). G20 meetings open. Anthropic's quiet period is expected to end, with first bank ratings"
+      },
+      {
+        "when": "Mon after close",
+        "what": "Oracle (about 15% priced at Friday's close, 12.6% to 17% by source; EPS $1.89 to $1.93 on $21.3B to $21.7B expected; call 4:00 p.m. Sask)"
+      },
+      {
+        "when": "Tue",
+        "what": "PPI 7:30 a.m. Sask (headline -0.2% vs +0.3%, core +0.2% vs +0.3%), Empire State (10.3 vs 7.8). Bowman 6:00 a.m. and at Senate Banking 9:00 a.m., Williams 12:15 p.m. Anthropic lock-up frees up to 303M shares"
+      },
+      {
+        "when": "Tue after close",
+        "what": "HEICO (about 7.1% priced), Nordson (5.9%)"
+      },
+      {
+        "when": "Wed",
+        "what": "Retail sales 7:30 a.m. Sask (flat vs +0.2%, ex-autos -0.1% vs +0.6%), industrial production 8:15, flash PMIs 8:45 (manufacturing 54.0 vs 53.8), NAHB 9:00. Bowman 8:00 a.m. December VIX futures and options expire. Jabil before the open (about 10.2% priced)"
+      },
+      {
+        "when": "Wed after close",
+        "what": "Lennar (about 7.4% priced)"
+      },
+      {
+        "when": "Thu",
+        "what": "Bank of England 6:00 a.m. Sask (hike priced, economists split), ECB 7:15 a.m. (hike to 2.75% expected). Claims 7:30 (190K to 195K vs 193K), housing starts, Philly Fed. Lutnick at Senate Banking 8:00 a.m. Accenture (7.7% to 10% priced), General Mills and CarMax before the open"
+      },
+      {
+        "when": "Thu after close",
+        "what": "Micron (11.41% priced at Friday's close, 8.7% to 13.5% by source; EPS about $38.29 on about $61.8B expected; call 3:30 p.m. Sask). Nike about 3:15 p.m. Sask (7.8% to 9.5% priced; two sources list it Wednesday)"
+      },
+      {
+        "when": "Fri",
+        "what": "Bank of Japan decision (hike to 1.50% expected). Final Michigan sentiment 9:00 a.m. Sask (55.8 vs 55.7). Carnival and Darden before the open. Quarterly options and index futures expiry, with S&P and Nasdaq 100 rebalances at the close"
+      },
+      {
+        "when": "Next week",
+        "what": "20-year bond reopening Dec 22, TIPS reopening Dec 23, GDP and PCE Dec 23. Next Fed decision Jan 27, with a quarter-point hike priced at 77% on Polymarket"
+      }
+    ],
+    "plan": [
+      "I don't chase Monday's open. Futures are up, but I add longs only after a close at or over 7,270.",
+      "No new chip longs Monday afternoon ahead of Oracle. I look again Tuesday after PPI at 7:30 a.m. Sask.",
+      "MU: defined-risk spreads only into Thursday night, sized for a 12% to 14% move. No short premium through the report, because the priced move is a typical size and not a cap.",
+      "I close or roll near-the-money options expiring Dec 18 by Thursday's close, unless they are a planned earnings trade.",
+      "If the S&P closes under 7,000, I cut risk. If MU closes under $705 before the report, I stand aside until Friday."
+    ],
+    "trades": [],
+    "sources": [
+      {
+        "title": "Weekly Market Review: Fed Hike, SPY Under 200-Day",
+        "url": "https://theglassdesk.substack.com/p/weekly-market-review-dec-11-2026"
+      },
+      {
+        "title": "Stock Market Weekly Recap: Sector Winners, Losers Dec 7-11",
+        "url": "https://currentlogic.substack.com/p/dispersion-brief-week-in-review-dec"
+      },
+      {
+        "title": "US Weekend Wrap 12 Dec 2026: S&P 500 -3.16%",
+        "url": "https://swingfolio.com/daily/us/2026-12-12/weekend"
+      },
+      {
+        "title": "Friday, December 11, 2026 - by Frank Cappelleri",
+        "url": "https://closinglook.substack.com/p/friday-december-11-2026"
+      },
+      {
+        "title": "Stocks close mixed: chips jump 4.2% and the Nasdaq gains 1.1%, but the Dow slips as oil sinks 6%",
+        "url": "https://thecompanychronicle.com/story/stocks-close-chips-rebound-oil-slides-dow-falls-december-11-2026"
+      },
+      {
+        "title": "Futures roll to March on Monday with the S&P 500 just 29 points above its correction line",
+        "url": "https://thecompanychronicle.com/story/week-ahead-for-futures-traders-december-13-2026"
+      },
+      {
+        "title": "The Week Ahead: Oracle, Micron Earnings and Retail Sales Test Stocks",
+        "url": "https://www.fxempire.com/forecasts/article/the-week-ahead-oracle-micron-earnings-and-retail-sales-test-stocks-1651899"
+      },
+      {
+        "title": "Sector Performance Today: The 11 Stock Market Sectors",
+        "url": "https://www.insiderfinance.io/sector-performance"
+      },
+      {
+        "title": "Earnings Expected Move This Week: Implied Moves",
+        "url": "https://www.insiderfinance.io/earnings-expected-move"
+      },
+      {
+        "title": "November PPI lands Tuesday as Polymarket prices a January Fed hike at 77%",
+        "url": "https://unusualwhales.com/news/week-ahead-november-ppi-retail-sales-fed-hike-odds-oracle-micron-2026-12-13"
+      },
+      {
+        "title": "MU Stock $757: Options Price a 13.5% Move on Q1 Results",
+        "url": "https://financefeeds.com/micron-mu-stock-757-sunday-options-price-13-5-percent-results-move-bull-777-bear-705/"
+      },
+      {
+        "title": "Micron options signal 8.7% move ahead of Dec. 17 earnings By Investing.com",
+        "url": "https://www.investing.com/news/stock-market-news/micron-options-signal-87-move-ahead-of-dec-17-earnings-93CH-5079850"
+      }
+    ],
+    "by": "forecaster"
+  },
+  {
     "date": "2026-12-07",
     "title": "Forecast for the week of Dec 7",
     "bias": "Neutral",
@@ -69,32 +324,38 @@
       {
         "call": "The S&P holds 7,150 on every close",
         "wrongIf": "The S&P 500 closes under 7,150 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "The S&P 500 closed at 7,046.57 on Thursday, Dec 10, after a 2.91% drop, and ended Friday at 7,066.17, both under 7,150."
       },
       {
         "call": "The S&P stays under 7,450 on every close",
         "wrongIf": "The S&P 500 closes at or above 7,450 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The highest S&P 500 close of the week was 7,258.07 on Wednesday, far under 7,450."
       },
       {
         "call": "MU closes the week over $660",
         "wrongIf": "MU closes at or below $660 on Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $756.75, up 6.62% on the day and 4.08% on the week, well over $660."
       },
       {
         "call": "The average stock beats the megacaps again: RSP beats SPY",
         "wrongIf": "SPY finishes the week (Dec 11 close vs Dec 4 close) at or ahead of RSP (Dec 11 close vs Dec 4 close), measured by percent change.",
-        "grade": null
+        "grade": "miss",
+        "result": "RSP fell 3.58% (219.78 to 211.91) while SPY fell 3.13% (728.08 to 705.29), so SPY finished ahead."
       },
       {
         "call": "The 10-year ends the week under 5.10%, even after the Fed, CPI and three auctions",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.10% on Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year yield ended Friday at 4.88%, down about 13 basis points from 5.01%."
       },
       {
         "call": "Brent stays under $95 on every settle",
         "wrongIf": "Front-month Brent (the February contract) settles at or above $95 on any day from Monday, Dec 7 to Friday, Dec 11, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "February Brent settled at $89.89, about $90.75, $89.70, $90.18 and $84.77 from Monday to Friday, never near $95."
       }
     ],
     "scenarios": [
@@ -252,7 +513,56 @@
         "url": "https://www.defenseworld.net/2026/12/04/micron-technology-nasdaqmu-stock-jumps-5-8-following-analyst-upgrade.html"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The S&P 500 fell 3.16% to 7,066.17 for its second straight losing week. Monday it lost 1.02% to 7,222.54 as Tesla fell 10.36% after its SpaceX merger talks ended and Nvidia fell 5.72% on its delayed 10-Q. It closed at 7,257.08 Tuesday and 7,258.07 Wednesday, after the Fed hiked to 4.00%-4.25% and projected two more hikes in 2027. Thursday it dropped 2.91% to 7,046.57 after Nvidia-backed Nscale paused a West Virginia data center over financing, even though CPI was soft (headline -0.1%, core +0.2%). Friday added 0.28%.\n\nThe selling was broad. RSP lost 3.58% against SPY's 3.13%, and the Russell 2000 fell 4.57% to 2,646.16. The Dow fell 3.48% to 48,993.88 and the Nasdaq Composite 2.48% to 23,587.96. Chips split: SMH fell 3.12% to 427.03 and Nvidia 8.13% to $127.53, but Broadcom rose 10.60% to $350.80 after raising its AI outlook, and MU gained 4.08% to $756.75. The VIX closed Friday at 23.25.\n\nRates and oil fell. The 10-year ended at 4.88%, down about 13 basis points. February Brent dropped 7.49% to $84.77, including 6.00% on Friday on Iran de-escalation hopes, its lowest settle since August. Score: 4 hits, 0 partials, 2 misses.",
+    "ai": "The rate, oil and MU calls worked because each had real room. The 10-year line was 22 basis points away and yields fell after a soft CPI. The Brent cap needed a rally of about 3.7%, and oil slid all week instead. Dropping the cap on MU was the right fix: it rose 11.13% on Wednesday and still finished far above the $660 floor. The S&P cap was never close.\n\nThe S&P floor was the weak call. It used the priced range with no cushion and an every-close test while the index sat under a falling 50-day and 200-day, and one 2.91% day broke it. The risk map also missed where the damage came from. It said a bad Nvidia filing or a weak Broadcom guide would break the S&P floor and the MU floor together. Instead the selloff came from AI financing worries, and Broadcom and MU rose. The RSP call only listed a chip rally as its risk, but a broad selloff hit equal weight and small caps harder. Pairing the 10-year call with the S&P floor as one bet was also off: yields fell while stocks fell.",
+    "lesson": "When the S&P is under a falling 50-day and 200-day, set an every-close floor wider than the priced move, or test it on Friday's close only. List a broad selloff as a risk for RSP beating SPY, not just a chip rally.",
+    "gradeSources": [
+      {
+        "title": "Weekly Market Review: Fed Hike, SPY Under 200-Day",
+        "url": "https://theglassdesk.substack.com/p/weekly-market-review-dec-11-2026"
+      },
+      {
+        "title": "Stock market news for Dec. 11, 2026",
+        "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html"
+      },
+      {
+        "title": "Stock Market News for Dec 11, 2026",
+        "url": "https://www.nasdaq.com/articles/stock-market-news-dec-11-2026"
+      },
+      {
+        "title": "S&P 500 Today: Index Falls 1% to 7,222.54 as Nvidia and Tesla Slide Before the Fed",
+        "url": "https://www.bbntimes.com/companies/s-p-500-today-index-falls-1-to-7-222-54-as-nvidia-and-tesla-slide-before-the-fed"
+      },
+      {
+        "title": "US Close Dec 9, 2026: S&P 500 Flat, MU +11.13%",
+        "url": "https://swingfolio.com/daily/us/2026-12-09/afternoon"
+      },
+      {
+        "title": "Before the bell: Nasdaq futures slide 0.9% as the Fed decides, Lululemon falls 9%",
+        "url": "https://thecompanychronicle.com/story/before-the-bell-december-9-2026"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "MU Stock $757: Options Price a 13.5% Move on Q1 Results",
+        "url": "https://financefeeds.com/micron-mu-stock-757-sunday-options-price-13-5-percent-results-move-bull-777-bear-705/"
+      },
+      {
+        "title": "RSP Historical Stock Price Data",
+        "url": "https://stockanalysis.com/etf/rsp/history/"
+      },
+      {
+        "title": "SPY Historical Stock Prices & Daily Price Data",
+        "url": "https://www.quiverquant.com/stock/SPY/historical-prices/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-13T17:35:11.523Z"
+    }
   },
   {
     "date": "2026-11-30",

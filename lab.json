@@ -1,0 +1,89 @@
+[
+  {
+    "slug": "pocket-python",
+    "title": "Pocket Python",
+    "kind": "Tool",
+    "genre": "Tool · Learn to code",
+    "tagline": "Learn Python by running real code in your browser, with a step-by-step debugger and a Claude tutor.",
+    "price": "free",
+    "needs": "Claude",
+    "status": "Live",
+    "image": "assets/covers/pocket-python.jpg",
+    "link": "https://claude.ai/artifact/81r7QfBWEZrdqqD7Ztt8wX",
+    "linkLabel": "Open Pocket Python",
+    "summary": "Learn Python by running real code in your browser. Read a short lesson, edit and run the code, then step through it line by line and watch every variable change. Graded challenges take you across 16 units, from your first print to classes and a data report, and a safety-tested Claude tutor helps when you're stuck.",
+    "facts": "16 units · English, French, Spanish, Portuguese, German, Japanese and Chinese",
+    "inside": [
+      "16 units of short lessons, each with real code you can edit and run.",
+      "Graded challenges that check your answer.",
+      "Step-through mode: run one line at a time and watch the Variables panel.",
+      "A Claude tutor for when you're stuck."
+    ]
+  },
+  {
+    "slug": "cap-set-bound",
+    "title": "A new lower bound on the cap set capacity: Λ > 2.2296568641",
+    "author": "Kelbo",
+    "date": "2026-12-12",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "tagline": "Two scores instead of one in Lu's closed-walk construction lift the cap set growth bound by 7.26 × 10⁻⁶. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-cap-sets.jpg",
+    "file": "assets/lab/cap-set-two-score.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "A cap set is a collection of points, each a list of 0s, 1s and 2s, with no three on a line. How fast the biggest cap sets grow is a famous open question, measured by a constant Λ. This 11-page note shows Λ > 2.2296568641. It changes one rule in Lu's construction: which closed walks count is decided by two scores, one for each end of the window, instead of one. A short proof shows that is safe, and exact certificates, checked by three separately written checkers, carry the bound. It is not a record: the same day, two larger bounds were sent in, one of them using the same two-score idea, found on its own and posted first.",
+    "facts": "Draft, not refereed · 11 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The two-score rule and its proof, about ten lines.",
+      "Three exact certificates that take the bound from Lu's 2.2292064681 to 2.2296568641.",
+      "How it was checked: three independent checkers, hundreds of tampered certificates, and every small case worked through by brute force.",
+      "What else was tried, how it relates to the two same-day bounds, and a checklist for reviewers."
+    ]
+  },
+  {
+    "slug": "constant-weight-31-6-5",
+    "title": "A bigger constant-weight code: A(31, 6, 5) ≥ 377",
+    "author": "Kelbo",
+    "date": "2026-12-12",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "tagline": "377 words of length 31 and weight 5, any two sharing at most two positions: five more than Brouwer's table lists. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight.jpg",
+    "file": "assets/lab/constant-weight-31-6-5.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of 31 zeros and ones, each with exactly five ones, where no two strings have their ones in three of the same places. How many such strings can one list hold? That number is written A(31, 6, 5). Brouwer's table, the standard list of these bounds, had 372, from a code with full cyclic symmetry. This 8-page note gives a code with 377. It turns 29 of the positions round a circle and keeps the last two fixed, so 13 starting strings, each turned 29 ways, build the whole code. Every pair of the 377 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It was sent to the table on 12 December 2026 and isn't listed there yet.",
+    "facts": "Draft, not refereed · 8 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The 13 starting words and the rule that turns them into all 377.",
+      "How it was checked: all 70,876 pairs, by two methods and three separately written scripts.",
+      "How it was found: a tabu search that moves whole orbits of 29 words at a time.",
+      "How it relates to earlier work, its limits, and the full list of 377 words."
+    ]
+  },
+  {
+    "slug": "constant-weight-24-10-10",
+    "title": "A bigger constant-weight code: A(24, 10, 10) ≥ 77",
+    "author": "Kelbo",
+    "date": "2026-12-12",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "tagline": "77 words of length 24 and weight 10, any two sharing at most five positions: one more than Brouwer's table lists. A draft, not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight-24.jpg",
+    "file": "assets/lab/constant-weight-24-10-10.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of 24 zeros and ones, each with exactly ten ones, where no two strings have their ones in six of the same places. How many such strings can one list hold? That number is written A(24, 10, 10). Brouwer's table, the standard list of these bounds, had 76. This 6-page note gives a code with 77. It splits 22 of the positions into two circles of 11 that turn together and keeps the last two fixed, so 7 starting strings, each turned 11 ways, build the whole code. Every pair of the 77 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It is a small step in a wide gap: the best upper bound is 170. It was sent to the table on 12 December 2026 and isn't listed there yet.",
+    "facts": "Draft, not refereed · 6 pages · 12 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The 7 starting words and the rule that turns them into all 77.",
+      "How it was checked: all 2,926 pairs, by two methods and three separately written scripts.",
+      "How it was found: the same orbit-level tabu search as the A(31, 6, 5) code, from a random start.",
+      "How it relates to earlier work, its limits, and the full list of 77 words."
+    ]
+  }
+]

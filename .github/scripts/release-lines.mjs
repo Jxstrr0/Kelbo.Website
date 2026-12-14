@@ -59,7 +59,8 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
 // when it went on the site (2026-12-05).
 const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
-const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden);
+// Level 2 games ("supporters": true) are off the public lists too.
+const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden && p.supporters !== true);
 const fresh = []; // { key, game, title, notes }
 for (const p of projects) {
   const m = (p.code || "").match(/github\.com\/([^/]+)\/([^/#?]+)/);

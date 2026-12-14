@@ -1,24 +1,17 @@
 {
-  "updated": "2026-11-25",
+  "updated": "2026-12-08",
   "since": "2026-11-09",
   "symbol": "MU",
   "system": "V2.9",
   "about": "a 5-minute close outside the morning box is the trigger, the stop is the other side of the box, and a ticket still open at 3:30 PM is closed",
   "skipped": "Not tickets (skipped by the rules): Nov 9, 10, 13 and 17 chased; Nov 23 and 25 against the box; Nov 12 and 16 no box break.",
-  "earlier": "Before adopting V2.9: the Nov 2 short was re-scored from −1.00R to +1.95R on the 5-minute bars (the box high was 892.08, not 886.25).",
+  "earlier": "Before adopting V2.9: the Nov 2 short was re-scored from −1.00R to +1.95R on the 5-minute bars (the box had been drawn from the wrong high).",
   "ai": "",
   "tickets": [
     {
       "date": "2026-11-11",
       "side": "long",
-      "boxLow": 763.05,
-      "boxHigh": 779.49,
       "trigger": "9:50",
-      "triggerClose": 779.99,
-      "entry": 779.99,
-      "stop": 763.05,
-      "risk": 16.94,
-      "exit": 815.53,
       "exitHow": "at the 3:30 PM time stop",
       "r": 2.1,
       "vix": 19.46,
@@ -27,14 +20,7 @@
     {
       "date": "2026-11-18",
       "side": "short",
-      "boxLow": 699.21,
-      "boxHigh": 722.96,
       "trigger": "9:45",
-      "triggerClose": 698.88,
-      "entry": 698.78,
-      "stop": 722.96,
-      "risk": 24.19,
-      "exit": 696.03,
       "exitHow": "at the 3:30 PM time stop",
       "r": 0.11,
       "vix": 25.46,
@@ -43,14 +29,7 @@
     {
       "date": "2026-11-19",
       "side": "long",
-      "boxLow": 731.2,
-      "boxHigh": 753.5,
       "trigger": "10:00",
-      "triggerClose": 756.6,
-      "entry": 756.96,
-      "stop": 731.2,
-      "risk": 25.76,
-      "exit": 731.2,
       "exitHow": "stopped out at 10:25",
       "r": -1.0,
       "vix": 24.56,
@@ -59,14 +38,7 @@
     {
       "date": "2026-11-20",
       "side": "short",
-      "boxLow": 625.24,
-      "boxHigh": 669.0,
       "trigger": "10:30",
-      "triggerClose": 620.06,
-      "entry": 620.14,
-      "stop": 669.0,
-      "risk": 48.86,
-      "exit": 594.44,
       "exitHow": "at the 3:30 PM time stop",
       "r": 0.53,
       "vix": 28.44,
@@ -75,18 +47,20 @@
     {
       "date": "2026-11-24",
       "side": "short",
-      "boxLow": 640.5,
-      "boxHigh": 672.07,
       "trigger": "10:15",
-      "triggerClose": 634.09,
-      "entry": 634.31,
-      "stop": 672.07,
-      "risk": 37.77,
-      "exit": 623.58,
       "exitHow": "at the 3:30 PM time stop",
       "r": 0.28,
       "vix": 26.62,
       "smh": true
+    }
+  ],
+  "outside": [
+    {
+      "date": "2026-11-27",
+      "until": "2026-11-30",
+      "side": "long",
+      "result": 5.2,
+      "note": "Bought about half an hour after the 10:35 trigger (a chase) and held over the weekend instead of closing at the time stop."
     }
   ]
 }

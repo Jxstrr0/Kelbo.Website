@@ -5,7 +5,7 @@
 
 import { readFile, readdir, writeFile, mkdir, access } from "node:fs/promises";
 import { updateIndex, BRIEFS_DIR } from "./brief-index.mjs";
-import { costNote, oneLine, noTags, hasLink, resultPages, pickSources, plainText, PAGE_TOKENS } from "./claude.mjs";
+import { costNote, oneLine, noTags, hasLink, resultPages, pickSources, plainText, withQuietRule, PAGE_TOKENS } from "./claude.mjs";
 import { request } from "node:https";
 
 const MODEL = "claude-fable-5-2"; // the top model (history: Fable 5.1 wrote the Nov 9, 2026 brief; Opus 5.5 at xhigh before that)
@@ -225,7 +225,7 @@ async function callClaude(messages, { withTools = true, maxTokens = MAX_REPLY } 
       stream: true,
       max_tokens: maxTokens,
       output_config: { effort: EFFORT },
-      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: withQuietRule(SYSTEM), cache_control: { type: "ephemeral" } }],
       messages,
       cache_control: { type: "ephemeral" },
       ...(withTools && { tools }),

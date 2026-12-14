@@ -25,7 +25,7 @@ from their releases, then publishes the files as they are (see
 | `work.html` | **Work with Longlight**: the freelance page for games, websites and web apps (games I make, games to play, game packages, websites and software, how it works, questions, and a project form). No prices on the page (Kelbo, 8 Dec 2026): each package says "Contact me". Budget ranges are the `<option>`s in the form. Its share picture is `assets/social-work.jpg`. Linked from the Other page and "Work with me" in every footer |
 | `games.html` | The Games section: every project with `"category": "Game"` |
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
-| `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu or on the home page, but the page still works. It used to be `ai.html`; old links to that address land here |
+| `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
 | `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
 | `now.json` | **The "Now building" strip** on the home page. Edit this to say what you're working on |
@@ -91,6 +91,14 @@ the pages' security tags keep to the studio's rules. It can't
 recognise a name or a story, so still read before you merge. The full list
 of what must never go on the site is the "Privacy" section of `CLAUDE.md`.
 
+**Play analytics** (December 2026): `analytics.js` sends anonymous,
+cookieless counts to PostHog (which pages get read, which game gets
+opened, taps on Support). No screen recordings (Kelbo dropped them on
+11 Dec 2026). `privacy.html` tells visitors what is collected and has the
+off switch; if you change what
+is sent, change that page too. The numbers live in PostHog, never in this
+repo.
+
 **Game versions** come from each game's own GitHub Releases. When a game
 ships, publish a release in that game's repo:
 
@@ -121,9 +129,10 @@ All the words on the home page are in `index.html`. Look for these
 comments to find each part:
 
 - `<!-- 1. Hero -->`: the small "Longlight Interactive · Saskatoon, SK"
-  line, the headline ("Long games for short breaks."), the line under it
-  ("... made in Saskatoon by Kelbo", linked to your About page; the number
-  of games is filled in by itself), the two buttons, and the live sun
+  line, the headline ("Built in the long light."), the line under it
+  ("Browser games, tools and research, made in Saskatoon by Kelbo", linked
+  to your About page), the two buttons (the number of games on "Browse all
+  games" is filled in by itself), and the live sun
 - `<!-- 2. Games -->`: the "Pick a game" grid and its filter chips (filled in from `projects.json`)
 - `<!-- 3. Studio row -->`: "From the studio", two cards: the Trading desk
   (the names of the Trading projects and the market light fill in by
@@ -178,9 +187,10 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (since 8 Dec 2026: Prairie Engine
-Works, On the Record, Season Ticket, Scrapline, Late Checkout, Bump Stop,
-Funded, Lombard; then the hidden Burn Rate, Frontier Lab and Hull Down).
+bottom, so it's your own ranking (since 8 Dec 2026: On the Record,
+Prairie Engine Works, Season Ticket, Lombard, Bump Stop, Scrapline,
+Funded, Late Checkout; then the Supporter games Hull Down, Burn Rate and
+Frontier Lab; nothing hidden).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -255,13 +265,19 @@ move the same game in the other two files too.
   (`assets/covers/my-game@2x.jpg`, 1280 × 960). Big phones like an iPhone
   16 Pro Max show that one, so the cover isn't stretched and blurry. If it's
   missing the site uses the small one and the Site check gives a warning.
-- **hidden**: `true` takes a project off the site (cards, lists, the All
-  page, its game page, the robots) but keeps its entry here. Delete the
-  line to bring it back. Frontier Lab is hidden for now,
-  and so are Hull Down (still being built) and Burn Rate (since
-  8 Dec 2026). A hidden game's pictures drop out of the Gallery by
-  themselves. Your private **Games order** page has a Listed / Hidden
-  switch for each game.
+- **supporters**: `true` puts a game in Level 2: off the Games page, the
+  home page, the feed and the robots, and listed on the Workbench for
+  Longlight Supporters instead. Its game page and Passport stamp stay.
+  Since the evening of 8 Dec 2026: Hull Down, Burn Rate and Frontier Lab. Delete the line to put a game back on the Games page.
+- **hidden**: `true` takes a project off the site (cards, lists, the
+  Workbench, its game page, the robots) but keeps its entry here. Delete
+  the line to bring it back. Hull Down is hidden for now (still being
+  built). A game can't be both hidden and supporters. Hidden and Level 2
+  games' pictures drop out of the Gallery by themselves. Your private
+  **Lineup** page has three groups: everyone, Supporters and hidden.
+- **genre**: an optional short label (32 letters at most), shown as a
+  small line at the foot of the game's card on the Games page ("Robot
+  combat").
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
   `"pick": "GF's pick"` on Late Checkout. The first listed game with one
@@ -472,6 +488,12 @@ The font file lives on the site itself, in `assets/fonts/` (its free
 licence, `OFL.txt`, sits beside it), and the `@font-face` lines at the top
 of `style.css` set it up. Each page's `<head>` asks for the file early
 (`rel="preload"`) so the text shows in it sooner.
+
+The Lab's Research section uses a second font, "Lab Roman": a small,
+renamed copy of Latin Modern Roman, the typeface LaTeX papers are set in
+(`lab-roman.woff2` and `lab-roman-italic.woff2`, with
+`GUST-FONT-LICENSE.txt` and `LAB-ROMAN.txt` beside them). Only the Lab
+page downloads it.
 
 ### The glass look
 
@@ -1084,11 +1106,12 @@ the week. You can still edit anything they wrote in `journal.json`.
 The tickets your MU rules (V2.9) placed live in `options.json` (the file
 kept its old name from when it held options trades; the 29 options trades
 from Sep 15 to Oct 30, 2026 are still in the git history). The page shows
-them newest first under **MU tickets**: each ticket's box, trigger, entry,
-stop, exit, VIX and whether SMH agreed, a bar for each ticket's result in R,
+them newest first under **MU tickets**: each ticket's side, trigger time,
+how it closed, VIX and whether SMH agreed, a bar for each ticket's result in R,
 a running total in R under the bars, and the ticket numbers in the record
 (closed tickets, win rate, total R with R per ticket under it, and
-wins–losses).
+wins–losses). **No prices** (8 Dec 2026): a ticket shows R only, and the
+Site check goes red if one carries an entry, stop, exit, box or size.
 
 To log a ticket, paste a block like this inside the `"tickets": [ ... ]`
 list (oldest first, so new ones go at the bottom), and change `"updated"`
@@ -1098,14 +1121,7 @@ at the top to today's date:
     {
       "date": "2026-11-24",
       "side": "short",
-      "boxLow": 640.50,
-      "boxHigh": 672.07,
       "trigger": "10:15",
-      "triggerClose": 634.09,
-      "entry": 634.31,
-      "stop": 672.07,
-      "risk": 37.77,
-      "exit": 623.58,
       "exitHow": "at the 3:30 PM time stop",
       "r": 0.28,
       "vix": 26.62,
@@ -1113,11 +1129,15 @@ at the top to today's date:
     },
 ```
 
-- **side** is `"long"` or `"short"`. Prices are MU's share price; times are
-  New York time.
+- **side** is `"long"` or `"short"`. Times are New York time.
 - **r** is the result in R (the move from entry to exit divided by the
-  risk): `0.28` shows as +0.28R, `-1` as −1.00R. **exitHow** is the words
-  after the exit price, like `"stopped out at 10:25"`.
+  risk): `0.28` shows as +0.28R, `-1` as −1.00R. **exitHow** is how it
+  closed, like `"stopped out at 10:25"` or `"at the 3:30 PM time stop"` (shown
+  as "closed at the 3:30 PM time stop").
+- A trade that broke the rules goes in `"outside"` instead, with its result
+  in percent (`"result": 5.2` shows as +5.2%), a `"note"` on what broke the
+  rules, and `"until"` if it was held overnight. It shows under the tickets
+  as **Outside the rules** and never counts in the R record.
 - **smh** is `true` (SMH agrees: yes) or `false` (no).
 - **Still open?** Leave out `"exit"`, `"exitHow"` and `"r"`. It shows as
   Open and isn't counted until you add them.

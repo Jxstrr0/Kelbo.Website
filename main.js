@@ -456,7 +456,47 @@ function watchClip(cover, src) {
   clipObserver.observe(cover);
 }
 
+// No clip starts until the page has finished loading and the phone has a
+// quiet moment: a clip on screen at the start (the home page's spotlight)
+// would otherwise download alongside the first pictures and slow them
+// down on a phone. Once that moment comes, every watched cover is looked
+// at again, so one already on screen starts playing then.
+let clipsReady = false;
+function letClipsPlay() {
+  if (clipsReady) return;
+  clipsReady = true;
+  if (!clipObserver) return;
+  document.querySelectorAll("[data-clip]").forEach((cover) => {
+    clipObserver.unobserve(cover);
+    clipObserver.observe(cover);
+  });
+}
+if (clipObserver) {
+  const quietMoment = () =>
+    "requestIdleCallback" in window ? requestIdleCallback(letClipsPlay, { timeout: 2000 }) : setTimeout(letClipsPlay, 300);
+  if (document.readyState === "complete") quietMoment();
+  else window.addEventListener("load", quietMoment, { once: true });
+}
+
+// The Games page's tiles only play their clip when they are big tiles
+// (computer width, the same 64rem as style.css); on a phone they're small
+// thumbnails and stay still. If the window shrinks, any playing clip stops.
+const TILE_WIDTH = window.matchMedia("(min-width: 64rem)");
+const onTileWidth = () => {
+  document.querySelectorAll("[data-clip-wide]").forEach((cover) => {
+    if (!TILE_WIDTH.matches) pauseClip(cover);
+    else if (clipObserver) {
+      // Look again, so a tile already on screen starts playing
+      clipObserver.unobserve(cover);
+      clipObserver.observe(cover);
+    }
+  });
+};
+if (TILE_WIDTH.addEventListener) TILE_WIDTH.addEventListener("change", onTileWidth);
+
 function playClip(cover) {
+  if (!clipsReady) return; // letClipsPlay looks again once the page has loaded
+  if ("clipWide" in cover.dataset && !TILE_WIDTH.matches) return;
   let video = cover.querySelector("video");
   if (!video) {
     video = el("video", "project__clip");
@@ -535,6 +575,62 @@ async function refilter(listEl, projects, emptyMessage, isStillCurrent) {
       );
     }
   });
+}
+
+/* ---- Supporter games stay behind the Supporter tier (Kelbo, 11 Dec 2026) --
+   A Level 2 game ("supporters": true in projects.json) keeps its own game
+   page and its Passport page, but neither shows a way to play it until the
+   account Worker (account.longlight.games, the one place that knows) says
+   this visitor is a Longlight Supporter. Anyone else sees supporterLock:
+   "Become a Supporter" and "Sign in".
+   Honest limit: this hides the ways in on longlight.games. The game's own
+   address is still a public GitHub Pages site (and its code is public on
+   GitHub), so someone who already knows the address can open it.
+   ------------------------------------------------------------------------ */
+let supporterAnswer = null;
+// true only when the Worker says "supporter"; false when it says no, when
+// it can't be reached, or offline. One ask per page view.
+function askSupporter() {
+  if (!supporterAnswer) {
+    supporterAnswer = fetch("https://account.longlight.games/api/me", { credentials: "include" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((me) => Boolean(me && me.ok === true && me.supporter === true))
+      .catch(() => false);
+  }
+  return supporterAnswer;
+}
+
+// The lock shown in place of Play: what it is, and the two ways in.
+function supporterLock(tag, title) {
+  const box = el(tag || "div", "supporter-lock");
+  box.append(
+    el("span", "supporter-lock__line", "A Supporter game. Longlight Supporters play " + title + " on the Workbench.")
+  );
+  const ways = el("span", "supporter-lock__ways");
+  const join = el("a", "button button--send", "Become a Supporter");
+  join.href = "support.html#supporter";
+  const sign = el("a", "button button--ghost", "Sign in");
+  sign.href = "account.html";
+  sign.setAttribute("aria-label", "Already a Supporter? Sign in");
+  ways.append(join, sign);
+  box.append(ways);
+  return box;
+}
+
+// The Play it / Play here pair on a game page.
+function addPlayButtons(links, project, title) {
+  const play = el("a", "button button--play", "Play it");
+  play.href = project.link;
+  play.setAttribute("aria-label", "Play it: " + title);
+  play.dataset.title = title;
+  play.dataset.image = project.image || "";
+  links.append(play);
+  // "Play here" opens the game inside this page (see openPlayer).
+  const here = el("button", "button button--ghost button--here", "Play here");
+  here.type = "button";
+  here.setAttribute("aria-label", "Play here: " + title + ", on this page");
+  here.addEventListener("click", () => openPlayer(project, here));
+  links.append(here);
 }
 
 // A game's own page (game.html?g=burn-rate): the cover, the story, every
@@ -623,19 +719,18 @@ function setUpGame(box, projects) {
   info.append(field);
 
   const links = el("p", "project__links");
-  if (project.link) {
-    const play = el("a", "button button--play", "Play it");
-    play.href = project.link;
-    play.setAttribute("aria-label", "Play it: " + title);
-    play.dataset.title = title;
-    play.dataset.image = project.image || "";
-    links.append(play);
-    // "Play here" opens the game inside this page (see openPlayer).
-    const here = el("button", "button button--ghost button--here", "Play here");
-    here.type = "button";
-    here.setAttribute("aria-label", "Play here: " + title + ", on this page");
-    here.addEventListener("click", () => openPlayer(project, here));
-    links.append(here);
+  // A Level 2 game ("supporters": true) shows a lock instead of Play until
+  // the account Worker says this visitor is a Supporter (supporterLock).
+  if (project.link && project.supporters === true) {
+    const lock = supporterLock("p", title);
+    info.append(lock);
+    askSupporter().then((yes) => {
+      if (!yes) return;
+      addPlayButtons(links, project, title);
+      lock.replaceWith(links);
+    });
+  } else if (project.link) {
+    addPlayButtons(links, project, title);
   }
   if (links.children.length) info.append(links);
   top.append(info);
@@ -704,6 +799,10 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
+  // "Under the hood": a few honest numbers about a game's own engine, and an
+  // optional live demo ("engine" in projects.json; see addEngineSection).
+  if (project.engine && typeof project.engine === "object") addEngineSection(box, project.engine, title);
+
   // A cinematic loop ("film" in projects.json, an .mp4 in assets/films/ with
   // a same-named .jpg still). It is painted art, not gameplay, and says so.
   // Like the clip, only the still downloads until play is pressed.
@@ -745,8 +844,10 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
-  // The other games, as plain links
-  const others = games.filter((g) => g !== project);
+  // The other games, as plain links. Only the public ones: Level 2 games
+  // ("supporters": true) stay off this list, like every other public list,
+  // and hidden games never reach here at all.
+  const others = games.filter((g) => g !== project && !g.hidden && g.supporters !== true);
   let moreSection = null;
   if (others.length) {
     const section = el("section", "game__more");
@@ -843,7 +944,8 @@ async function setUpGalleryHidden() {
     return;
   }
   if (!Array.isArray(all)) return;
-  const hiddenTitles = new Set(all.filter((p) => p && p.hidden === true).map((p) => p.title));
+  // Level 2 games ("supporters": true) are off the public pages too.
+  const hiddenTitles = new Set(all.filter((p) => p && (p.hidden === true || p.supporters === true)).map((p) => p.title));
   heads.forEach((head) => {
     if (!hiddenTitles.has(head.textContent.trim())) return;
     head.hidden = true;
@@ -862,10 +964,10 @@ async function setUpDevlog() {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (response.ok) {
       const all = (await response.json()).map(cleanProject);
-      games = all.filter((p) => isGame(p) && !p.hidden);
+      games = all.filter((p) => isGame(p) && !p.hidden && p.supporters !== true);
       // A post about a hidden game ("game" names it) stays off the page
       // until that game is un-hidden; devlog.json keeps every post.
-      hiddenTitles = new Set(all.filter((p) => p.hidden).map((p) => p.title));
+      hiddenTitles = new Set(all.filter((p) => p.hidden || p.supporters === true).map((p) => p.title));
     }
   } catch (e) {}
   posts = posts.filter((post) => !hiddenTitles.has(post.game));
@@ -874,11 +976,13 @@ async function setUpDevlog() {
     list.append(el("li", "project-list__note", "No posts yet. Check back soon."));
     return;
   }
-  posts.forEach((post) => {
+  const items = posts.map((post) => {
     const item = renderPost(post, games);
     list.append(item);
     reveal(item);
+    return item;
   });
+  setUpDevlogSide(posts, items, games);
   // Opened from a link to one post: bring it into view now that it exists.
   if (location.hash) {
     let id = location.hash.slice(1);
@@ -888,6 +992,191 @@ async function setUpDevlog() {
     const target = document.getElementById(id);
     if (target) target.scrollIntoView();
   }
+}
+
+// The side panel on devlog.html (computers only, Kelbo, 8 Dec 2026: the
+// posts sat in a narrow column with an empty right half). It stays in
+// view while you scroll and holds three things:
+//   1. "Show posts about": one button per game that has posts, plus
+//      "Studio news" for posts with no game. A tap hides the other posts.
+//   2. "By month": a link to the first shown post of each month, with how
+//      many posts that month has (it follows the game buttons).
+//   3. "Follow along": the RSS feed, What's new and the Games page.
+// style.css hides the panel below 64rem wide, and the posts all come back
+// if the window gets that narrow, so phones never see a filtered list.
+const DEVLOG_STUDIO = "Studio news";
+
+function setUpDevlogSide(posts, items, games) {
+  const side = document.querySelector("[data-devlog-side]");
+  if (!side || posts.length === 0) return;
+  const keyOf = (post) => post.game || DEVLOG_STUDIO;
+
+  // The buttons: All, Studio news (if any), then each game in Kelbo's order.
+  const count = (key) => posts.filter((post) => keyOf(post) === key).length;
+  const keys = ["All"];
+  if (count(DEVLOG_STUDIO)) keys.push(DEVLOG_STUDIO);
+  games.forEach((g) => {
+    if (count(g.title)) keys.push(g.title);
+  });
+
+  const filterHead = el("h2", "devlog-side__head", "Show posts about");
+  filterHead.id = "devlog-side-filter";
+  const filters = el("div", "filters devlog-side__filters");
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-labelledby", filterHead.id);
+  const status = el("p", "visually-hidden");
+  status.setAttribute("role", "status");
+  const monthHead = el("h2", "devlog-side__head", "By month");
+  const months = el("ul", "devlog-side__months");
+  const followHead = el("h2", "devlog-side__head", "Follow along");
+  const follow = el("ul", "devlog-side__links");
+  [
+    ["feed.xml", "RSS feed"],
+    ["whats-new.html", "What's new in every game"],
+    ["games.html", "All the games"],
+  ].forEach(([href, words]) => {
+    const link = el("a", null, words);
+    link.href = href;
+    const li = el("li");
+    li.append(link);
+    follow.append(li);
+  });
+
+  let current = "All";
+
+  // One line per month with posts shown, newest first, linking to that
+  // month's newest shown post.
+  function fillMonths() {
+    months.replaceChildren();
+    const seen = new Map();
+    posts.forEach((post, i) => {
+      if (items[i].hidden) return;
+      const month = String(post.date).slice(0, 7);
+      if (!seen.has(month)) seen.set(month, { first: items[i], date: post.date, n: 0 });
+      seen.get(month).n++;
+    });
+    seen.forEach(({ first, date, n }) => {
+      const [y, m] = String(date).split("-").map(Number);
+      const name = y && m ? new Date(y, m - 1, 1).toLocaleDateString("en-CA", { year: "numeric", month: "long" }) : date;
+      const link = el("a", null, name);
+      link.href = "#" + first.id;
+      const li = el("li");
+      li.append(link, el("span", "devlog-side__count", String(n)));
+      li.lastChild.setAttribute("aria-label", n === 1 ? "1 post" : `${n} posts`);
+      months.append(li);
+    });
+  }
+
+  function show(key) {
+    current = key;
+    let shown = 0;
+    posts.forEach((post, i) => {
+      items[i].hidden = !(key === "All" || keyOf(post) === key);
+      if (!items[i].hidden) {
+        shown++;
+        showNow(items[i]); // skip the fade-in for posts that come back
+      }
+    });
+    filters.querySelectorAll("button").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.key === key));
+    });
+    const noun = shown === 1 ? "post" : "posts";
+    status.textContent = key === "All" ? `Showing all ${shown} ${noun}.` : `Showing ${shown} ${noun} about ${key}.`;
+    fillMonths();
+  }
+
+  keys.forEach((key) => {
+    const btn = el("button");
+    btn.type = "button";
+    btn.dataset.key = key;
+    btn.setAttribute("aria-pressed", String(key === "All"));
+    btn.append(key + " ", el("span", "game-filters__count", "· " + (key === "All" ? posts.length : count(key))));
+    btn.addEventListener("click", () => {
+      if (key === current) return;
+      show(key);
+      // Back to the top of the posts, so the first one shown is in view.
+      const top = document.querySelector("[data-devlog]");
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+    });
+    filters.append(btn);
+  });
+
+  fillMonths();
+  side.append(filterHead, filters, status, monthHead, months, followHead, follow);
+  side.hidden = false;
+
+  // Narrowed to phone size (the panel goes away): show every post again.
+  const wide = window.matchMedia("(min-width: 64rem)");
+  const onChange = () => {
+    if (!wide.matches && current !== "All") show("All");
+  };
+  if (wide.addEventListener) wide.addEventListener("change", onChange);
+}
+
+// On a game's page: "Under the hood", from "engine" in projects.json:
+//   { "intro": "...", "stats": [{ "value": "22", "label": "..." }],
+//     "notes": ["..."], "demo": "assets/demos/<name>.js", "demoNote": "..." }
+// Every number in it must be real (measured or from the game's own docs).
+// All text goes in with textContent. The demo is a module built from the
+// game's own code (Season Ticket: npm run engine-demo in its repo). Nothing
+// of it downloads until the visitor taps the button; then it is imported and
+// its mount(element) plays inside the card. Only a file under assets/demos/
+// is ever loaded, and the page's Content-Security-Policy allows only this
+// site's own scripts anyway.
+function addEngineSection(box, engine, title) {
+  const text = (v) => String(v || "").trim();
+  const stats = Array.isArray(engine.stats)
+    ? engine.stats.filter((s) => s && text(s.value) && text(s.label))
+    : [];
+  const notes = Array.isArray(engine.notes) ? engine.notes.map(text).filter(Boolean) : [];
+  const demo = text(engine.demo);
+  const demoOk = /^assets\/demos\/[a-z0-9-]+\.js$/.test(demo);
+  if (!text(engine.intro) && !stats.length && !notes.length && !demoOk) return;
+
+  const section = el("section", "game__engine");
+  section.id = "under-the-hood";
+  section.append(el("h2", null, "Under the hood"));
+  if (text(engine.intro)) section.append(el("p", "game__engine-intro", text(engine.intro)));
+
+  if (stats.length) {
+    const list = el("ul", "game__engine-stats");
+    stats.forEach((s) => {
+      const item = el("li");
+      item.append(el("strong", null, text(s.value)), el("span", null, text(s.label)));
+      list.append(item);
+    });
+    section.append(list);
+  }
+
+  if (demoOk) {
+    const stage = el("div", "game__engine-demo");
+    const start = el("button", "button button--play game__engine-start", "Watch a live match");
+    start.type = "button";
+    start.setAttribute("aria-label", "Watch a live match of " + title + ", played by the real engine on this page");
+    const hint = el("p", "game__engine-hint", text(engine.demoNote) || "The real engine, running on your device.");
+    stage.append(start, hint);
+    start.addEventListener("click", async () => {
+      start.disabled = true;
+      start.textContent = "Loading the engine…";
+      try {
+        const mod = await import("./" + demo);
+        stage.classList.add("is-live");
+        mod.mount(stage);
+      } catch (err) {
+        start.disabled = false;
+        start.textContent = "Watch a live match";
+        hint.textContent = "The demo couldn't load just now. Check your connection and try again.";
+      }
+    });
+    section.append(stage);
+  }
+
+  if (notes.length) {
+    const list = el("ul", "game__engine-notes");
+    notes.forEach((n) => list.append(el("li", null, n)));
+    section.append(list);
+  }
+  box.append(section);
 }
 
 // On a game's page: the devlog posts about that game, as dated links.
@@ -1114,31 +1403,23 @@ function setUpCategory(listEl, projects) {
 }
 
 // Games page (games.html): every game as one short row (small cover, name,
-// tagline, status, Play) in groups: Ready to play, Still being polished,
-// Early builds (gameGroup above; a game with an unknown status joins the
-// last group). Inside each group the order is projects.json's, Kelbo's
-// ranking from his Games order page. A group with no games is left out.
+// tagline, status, Play) in one list, in projects.json's order: Kelbo's
+// ranking from his Games Lineup page (Kelbo, 8 Dec 2026: the Released /
+// Still being polished headings went, so the page shows his lineup top to
+// bottom; each row's status chip still says how finished the game is).
 // The name and the picture open the game's own page, where the long
 // description, screenshots, what's new and the code link live (Kelbo,
 // 8 Dec 2026: it replaced one big card per game, about eight phone
 // screens of scrolling).
-const SHELF_GROUPS = [
-  { group: "Released", title: "Ready to play", line: "Finished, and still getting updates." },
-  { group: "Polishing", title: "Still being polished", line: "Fully playable, and still getting work." },
-  { group: "Early builds", title: "Early builds", line: "Rough and changing often." },
-];
-// options.rough (the Workbench): a hidden game has no page of its own, so
-// the name and picture link nowhere, the pill says "Rough build", and
-// Kelbo's optional "workbench" note (plain text in projects.json) shows.
+// options.note (the Workbench): also show Kelbo's optional "workbench"
+// note from projects.json (plain text) under the tagline.
 function shelfRow(project, options) {
-  const rough = Boolean(options && options.rough);
+  const withNote = Boolean(options && options.note);
   const title = project.title || "Untitled";
   const row = el("li", "shelf-row");
-  const pic = el(rough ? "div" : "a", "shelf-row__pic");
-  if (!rough) {
-    pic.href = gamePage(title);
-    pic.tabIndex = -1;
-  }
+  const pic = el("a", "shelf-row__pic");
+  pic.href = gamePage(title);
+  pic.tabIndex = -1;
   pic.setAttribute("aria-hidden", "true");
   if (project.image) {
     const img = el("img");
@@ -1149,6 +1430,14 @@ function shelfRow(project, options) {
     img.loading = "lazy";
     img.decoding = "async";
     pic.append(img);
+    // On a computer, where each row is a big tile, the game's card clip
+    // plays over the cover while the tile is on screen, like the old cards
+    // (see "Moving covers"). Phones keep the small still picture, so the
+    // page stays light on mobile data.
+    if (project.cardClip) {
+      pic.dataset.clipWide = "";
+      watchClip(pic, project.cardClip);
+    }
   } else {
     pic.append(el("span", "shelf-row__initials", initials(title)));
   }
@@ -1156,24 +1445,23 @@ function shelfRow(project, options) {
 
   const body = el("div", "shelf-row__body");
   const heading = el("h3", "shelf-row__title");
-  if (rough) {
-    heading.textContent = title;
-  } else {
-    const name = el("a", "", title);
-    name.href = gamePage(title);
-    heading.append(name);
-  }
+  const name = el("a", "", title);
+  name.href = gamePage(title);
+  heading.append(name);
   body.append(heading);
   const line = gameTagline(project);
   if (line) body.append(el("p", "shelf-row__line", line));
-  const note = rough && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
+  const note = withNote && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
   if (note) body.append(el("p", "shelf-row__note", note));
   const meta = el("p", "shelf-row__meta");
-  if (rough) meta.append(el("span", "shelf-row__rough", "Rough build"));
-  else meta.append(statusPill(findStatus(project.status)));
-  const pick = rough ? null : pickTag(project);
+  meta.append(statusPill(findStatus(project.status)));
+  const pick = pickTag(project);
   if (pick) meta.append(pick);
   body.append(meta);
+  // The genre sub-footer (Kelbo, 8 Dec 2026): a small line at the foot of
+  // the card, from "genre" in projects.json ("Robot combat").
+  const genre = typeof project.genre === "string" ? project.genre.trim().slice(0, 32) : "";
+  if (genre) body.append(el("p", "shelf-row__genre", genre));
   row.append(body);
 
   if (project.link) {
@@ -1191,48 +1479,459 @@ function setUpShelf(boxEl, projects) {
     boxEl.append(el("p", "project-list__note", "No games yet."));
     return;
   }
-  const last = SHELF_GROUPS[SHELF_GROUPS.length - 1].group;
-  SHELF_GROUPS.forEach((g) => {
-    const inGroup = games.filter((p) => (gameGroup(p) || last) === g.group);
-    if (inGroup.length === 0) return;
-    const part = el("section", "shelf__group");
-    const id = "shelf-" + projectSlug(g.title);
-    const heading = el("h2", "shelf__title", g.title);
-    heading.id = id;
-    part.setAttribute("aria-labelledby", id);
-    part.append(heading, el("p", "shelf__line", g.line));
-    const list = el("ul", "shelf__list");
-    inGroup.forEach((p) => list.append(shelfRow(p)));
-    part.append(list);
-    boxEl.append(part);
+  const list = el("ul", "shelf__list");
+  games.forEach((p) => list.append(shelfRow(p)));
+  boxEl.append(list);
+}
+// ---------------------------------------------------------------------
+// The Lab (lab.html and lab-<slug>.html / lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
+// things that aren't games (tools and research), from lab.json,
+// in its order. Same short rows as the Games page (.shelf-row), with a
+// price chip (Free, Supporter or Paid) beside the status chip, a filter
+// row once there are two or more kinds, and a page per item that has a
+// "summary". An item with no summary and no link shows "Soon" and no page.
+// Everything from lab.json goes in as plain text (el sets textContent).
+const LAB_PRICES = {
+  free: "Free",
+  supporter: "Supporter",
+  paid: "Paid",
+};
+const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
+
+// Each item's own page is lab-<slug>.html, made by the deploy
+// (make-lab-pages.mjs) with its own link preview and search tags.
+// lab-item.html?p=<slug> still works too, and 404.html sends a
+// lab-<slug>.html that doesn't exist yet (like on a local copy) to it.
+function labItemPage(item) {
+  return "lab-" + item.slug + ".html";
+}
+
+// One item from lab.json, tidied: addresses checked like projects.json's,
+// texts trimmed, and a slug of plain letters, numbers and dashes only.
+function cleanLabItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const slug = text(item.slug, 40);
+  if (!/^[a-z0-9-]+$/.test(slug) || item.hidden === true) return null;
+  const list = (v) => (Array.isArray(v) ? v.map((x) => text(x, 300)).filter(Boolean) : []);
+  return {
+    slug,
+    title: text(item.title, 60) || "Untitled",
+    kind: text(item.kind, 20),
+    genre: text(item.genre, 32),
+    tagline: text(item.tagline, 200),
+    price: Object.prototype.hasOwnProperty.call(LAB_PRICES, item.price) ? item.price : "",
+    priceLabel: text(item.priceLabel, 24),
+    needs: text(item.needs, 20),
+    status: text(item.status, 30),
+    image: safeAddress(item.image),
+    link: safeAddress(item.link),
+    linkLabel: text(item.linkLabel, 40),
+    author: text(item.author, 40),
+    // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
+    file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
+    fileLabel: text(item.fileLabel, 40),
+    summary: text(item.summary, 1200),
+    facts: text(item.facts, 160),
+    insideTitle: text(item.insideTitle, 40),
+    inside: list(item.inside),
+    shots: Array.isArray(item.shots)
+      ? item.shots.map((s) => ({ src: safeAddress(s && s.src), alt: text(s && s.alt, 200) })).filter((s) => s.src)
+      : [],
+  };
+}
+
+// "needs": what it runs on, e.g. "Claude" for Pocket Python (Kelbo,
+// 12 Dec 2026). A chip with that name in clay, the way the tool itself
+// writes Claude's name.
+function labNeeds(item) {
+  if (!item.needs) return null;
+  const chip = el("span", "lab-needs", "Needs ");
+  chip.append(el("b", "", item.needs));
+  return chip;
+}
+
+function labPrice(item) {
+  if (!item.price) return null;
+  const chip = el("span", "lab-price");
+  chip.dataset.price = item.price;
+  if (item.price === "supporter") {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", LAB_CROWN);
+    svg.append(path);
+    chip.append(svg);
+  }
+  chip.append(item.priceLabel || LAB_PRICES[item.price]);
+  return chip;
+}
+
+function labRow(item) {
+  const page = item.summary ? labItemPage(item) : "";
+  const row = el("li", "shelf-row");
+  row.dataset.kind = item.kind;
+  const pic = el(page ? "a" : "span", "shelf-row__pic");
+  if (page) {
+    pic.href = page;
+    pic.tabIndex = -1;
+  }
+  pic.setAttribute("aria-hidden", "true");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "";
+    img.width = 96;
+    img.height = 72;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(item.title)));
+  }
+  row.append(pic);
+
+  const body = el("div", "shelf-row__body");
+  const heading = el("h3", "shelf-row__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  if (item.tagline) body.append(el("p", "shelf-row__line", item.tagline));
+  const meta = el("p", "shelf-row__meta");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  body.append(meta);
+  if (item.genre) body.append(el("p", "shelf-row__genre", item.genre));
+  row.append(body);
+
+  if (page || item.link) {
+    // A tool opens straight away; research or anything without a link
+    // opens its own page first.
+    const go = el("a", "button button--play shelf-row__play", item.link ? "Open" : "Read");
+    go.href = item.link || page;
+    go.setAttribute("aria-label", (item.link ? "Open " : "Read about ") + item.title);
+    row.append(go);
+  } else {
+    row.append(el("span", "lab-soon", "Soon"));
+  }
+  return row;
+}
+
+// The filter row (All, Tools, Research, ...): only once the Lab holds two
+// or more kinds of thing. It hides rows; it never reloads anything.
+function labFilters(boxEl, list, items) {
+  const kinds = [...new Set(items.map((i) => i.kind).filter(Boolean))];
+  if (kinds.length < 2) return;
+  // "Tool" -> "Tools"; "Research" stays as it is.
+  const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
+  const row = el("div", "lab-filters");
+  row.setAttribute("role", "group");
+  row.setAttribute("aria-label", "Show");
+  const pick = (kind) => {
+    row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
+    list.querySelectorAll(".shelf-row").forEach((r) => {
+      r.hidden = kind !== "" && r.dataset.kind !== kind;
+    });
+  };
+  [["", "All"], ...kinds.map((k) => [k, plural(k)])].forEach(([kind, label]) => {
+    const b = el("button", "lab-filter", label);
+    b.type = "button";
+    b.dataset.kind = kind;
+    b.addEventListener("click", () => pick(kind));
+    row.append(b);
+  });
+  boxEl.prepend(row);
+  pick("");
+}
+
+// One box on lab.html. A box with data-kind="Tool" or "Research" takes
+// the items of that kind and draws them its own way (the app shelf, the
+// journal list); the box marked data-rest takes every other kind, as the
+// Games page's short rows. A section with nothing in it hides itself.
+function setUpLabShelf(boxEl, items) {
+  const kinds = [...document.querySelectorAll("[data-lab='shelf'][data-kind]")].map((b) => b.dataset.kind);
+  let mine = items;
+  if (boxEl.dataset.kind) mine = items.filter((i) => i.kind === boxEl.dataset.kind);
+  else if (boxEl.hasAttribute("data-rest")) mine = items.filter((i) => !kinds.includes(i.kind));
+  boxEl.replaceChildren();
+  const section = boxEl.closest(".lab-section");
+  if (section) section.hidden = mine.length === 0;
+  if (mine.length === 0) {
+    if (!section) boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
+    return;
+  }
+  if (boxEl.dataset.kind === "Tool") {
+    mine.forEach((item) => boxEl.append(labApp(item)));
+    // The status bar of the Tools band counts the tools ("1 tool live").
+    const count = section && section.querySelector("[data-lab-tool-count]");
+    if (count) count.textContent = mine.length + (mine.length === 1 ? " tool live" : " tools live");
+    return;
+  }
+  if (boxEl.dataset.kind === "Research") {
+    mine.forEach((item, n) => boxEl.append(labPaper(item, n + 1)));
+    // The foot of the Research band counts the papers ("3 papers").
+    const count = section && section.querySelector("[data-lab-count]");
+    if (count) count.textContent = mine.length + (mine.length === 1 ? " paper" : " papers");
+    return;
+  }
+  const list = el("ul", "shelf__list");
+  mine.forEach((item) => list.append(labRow(item)));
+  boxEl.append(list);
+  if (!boxEl.hasAttribute("data-rest")) labFilters(boxEl, list, mine);
+}
+
+// A tool on the app shelf: a big cover, the name and line, its chips, and
+// Open (straight into the tool) with Details (its Lab page) beside it.
+function labApp(item) {
+  const page = item.summary ? labItemPage(item) : "";
+  const card = el("li", "lab-app");
+  const pic = el(item.link || page ? "a" : "span", "lab-app__pic");
+  if (item.link || page) {
+    pic.href = item.link || page;
+    pic.tabIndex = -1;
+  }
+  pic.setAttribute("aria-hidden", "true");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "";
+    img.width = 640;
+    img.height = 480;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+  } else {
+    pic.append(el("span", "shelf-row__initials", initials(item.title)));
+  }
+  card.append(pic);
+
+  const body = el("div", "lab-app__body");
+  if (item.genre) body.append(el("p", "lab-app__genre", item.genre));
+  const heading = el("h3", "lab-app__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  if (item.tagline) body.append(el("p", "lab-app__line", item.tagline));
+  const meta = el("p", "lab-app__chips");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  body.append(meta);
+
+  const actions = el("p", "lab-app__actions");
+  if (item.link) {
+    const open = el("a", "button button--play", "Open");
+    open.href = item.link;
+    open.rel = "noopener";
+    open.setAttribute("aria-label", "Open " + item.title);
+    actions.append(open);
+  }
+  if (page) {
+    const more = el("a", "lab-app__more", "Details");
+    more.href = page;
+    more.setAttribute("aria-label", item.title + ": details");
+    actions.append(more);
+  }
+  if (!item.link && !page) actions.append(el("span", "lab-soon", "Soon"));
+  body.append(actions);
+  card.append(body);
+  return card;
+}
+
+// A paper in the journal list: its number, a line of facts (draft or not,
+// pages, date), the title in a serif, the author, the short abstract, and
+// links to its Lab page and its PDF.
+function labPaper(item, number) {
+  const page = item.summary ? labItemPage(item) : "";
+  const entry = el("li", "lab-paper");
+  entry.append(el("p", "lab-paper__no", "No. " + number));
+  const body = el("div", "lab-paper__body");
+  if (item.facts) body.append(el("p", "lab-paper__meta", item.facts));
+  const heading = el("h3", "lab-paper__title");
+  if (page) {
+    const name = el("a", "", item.title);
+    name.href = page;
+    heading.append(name);
+  } else {
+    heading.textContent = item.title;
+  }
+  body.append(heading);
+  body.append(el("p", "lab-paper__byline", item.author || "Kelbo"));
+  if (item.tagline) body.append(el("p", "lab-paper__abstract", item.tagline));
+  const links = el("p", "lab-paper__links");
+  const price = labPrice(item);
+  if (price) links.append(price);
+  if (page) {
+    const read = el("a", "lab-paper__link", "Read the summary");
+    read.href = page;
+    links.append(read);
+  }
+  if (item.file) {
+    const pdf = el("a", "lab-paper__link lab-paper__link--pdf", "PDF");
+    pdf.href = item.file;
+    pdf.type = "application/pdf";
+    pdf.setAttribute("aria-label", item.title + " (PDF)");
+    links.append(pdf);
+  }
+  if (!page && !item.file) links.append(el("span", "lab-soon", "Soon"));
+  body.append(links);
+  entry.append(body);
+  return entry;
+}
+
+function setUpLabItem(boxEl, items) {
+  // lab-<slug>.html says which item in data-lab-slug; lab-item.html?p=<slug> in the address.
+  const wanted = boxEl.dataset.labSlug || new URLSearchParams(location.search).get("p") || "";
+  const item = items.find((i) => i.slug === wanted && i.summary);
+  const heading = document.querySelector("[data-lab-title]");
+  boxEl.replaceChildren();
+  if (!item) {
+    if (heading) heading.textContent = "Not found";
+    boxEl.append(el("p", "game__note", "That isn't in the Lab. It may have moved or been renamed."));
+    const back = el("a", "button button--ghost", "See the Lab");
+    back.href = "lab.html";
+    boxEl.append(back);
+    return;
+  }
+  if (heading) heading.textContent = item.title;
+  document.title = item.title + " · Longlight Interactive";
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc && item.tagline) desc.setAttribute("content", item.tagline);
+
+  const top = el("div", "game__top");
+  const cover = el("div", "project__cover game__cover");
+  if (item.image) {
+    const img = el("img");
+    setPicture(img, item.image);
+    img.alt = "Cover of " + item.title;
+    img.width = 640;
+    img.height = 480;
+    cover.append(img);
+  } else {
+    cover.append(el("span", "project__initials", initials(item.title)));
+  }
+  top.append(cover);
+
+  const info = el("div", "game__info");
+  const meta = el("p", "project__meta");
+  const price = labPrice(item);
+  if (price) meta.append(price);
+  const needs = labNeeds(item);
+  if (needs) meta.append(needs);
+  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  if (item.kind) meta.append(el("span", "project__category", item.kind));
+  info.append(meta);
+  info.append(el("p", "game__summary", item.summary));
+  if (item.facts) info.append(el("p", "project__version", item.facts));
+  if (item.link || item.file) {
+    const links = el("p", "project__links");
+    if (item.link) {
+      const open = el("a", "button button--play", item.linkLabel || "Open " + item.title);
+      open.href = item.link;
+      open.rel = "noopener";
+      links.append(open);
+    }
+    if (item.file) {
+      // The file (a PDF) opens in the phone's own viewer.
+      const read = el("a", "button button--play", item.fileLabel || "Read it (PDF)");
+      read.href = item.file;
+      read.type = "application/pdf";
+      links.append(read);
+    }
+    info.append(links);
+  }
+  top.append(info);
+  boxEl.append(top);
+
+  if (item.inside.length) {
+    const section = el("section", "game__guide");
+    section.append(el("h2", null, item.insideTitle || "What's inside"));
+    const ul = el("ul");
+    item.inside.forEach((line) => ul.append(el("li", null, line)));
+    section.append(ul);
+    boxEl.append(section);
+  }
+  if (item.shots.length) {
+    const section = el("section", "game__shots");
+    section.append(el("h2", null, "Screenshots"));
+    const strip = el("div", "shots__strip");
+    strip.tabIndex = 0;
+    strip.setAttribute("role", "region");
+    strip.setAttribute("aria-label", item.title + " screenshots");
+    item.shots.forEach((shot) => {
+      const img = el("img");
+      setPicture(img, shot.src);
+      img.alt = shot.alt;
+      img.loading = "lazy";
+      img.decoding = "async";
+      strip.append(img);
+    });
+    section.append(strip);
+    boxEl.append(section);
+  }
+}
+
+async function setUpLab() {
+  const boxes = document.querySelectorAll("[data-lab]");
+  if (boxes.length === 0) return;
+  let items;
+  try {
+    const response = await fetch("lab.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const raw = await response.json();
+    if (!Array.isArray(raw)) throw new Error("lab.json should be a list [ ... ]");
+    items = raw.map(cleanLabItem).filter(Boolean);
+  } catch (err) {
+    console.error("Couldn't load lab.json:", err);
+    boxes.forEach((b) => b.replaceChildren(el("p", "project-list__note", "The Lab couldn't load right now. Please try again later.")));
+    return;
+  }
+  boxes.forEach((b) => {
+    if (b.dataset.lab === "shelf") setUpLabShelf(b, items);
+    else if (b.dataset.lab === "item") setUpLabItem(b, items);
   });
 }
 
-// The Workbench (workbench.html, Kelbo, 8 Dec 2026): the games marked
-// "hidden": true in projects.json, as rough builds for Longlight
-// Supporters. This fills the list and the locked card's blurred covers;
-// supporter.js asks the account Worker whether the visitor is a Supporter
-// and then shows the list ([data-workbench-in]) or keeps the locked card.
-// Only the list is locked: the games' own addresses stay open to anyone
-// with the link, and projects.json is public, so nothing secret goes here.
-function setUpWorkbench(listEl, hiddenGames) {
+
+// The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
+// marked "supporters": true in projects.json, in projects.json order, for
+// Longlight Supporters. This fills the list and the locked card's blurred
+// covers; supporter.js asks the account Worker whether the visitor is a
+// Supporter and then shows the list ([data-workbench-in]) or keeps the
+// locked card. Only the list is locked: each game's own page and address
+// stay open to anyone with the link, and projects.json is public.
+function setUpWorkbench(listEl, games) {
   listEl.replaceChildren();
   const count = document.querySelector("[data-workbench-count]");
   const peek = document.querySelector("[data-workbench-peek]");
-  if (hiddenGames.length === 0) {
+  if (games.length === 0) {
     listEl.append(el("p", "project-list__note", "Nothing on the Workbench right now. Check back soon."));
-    if (count) count.textContent = "Early builds show up here";
+    if (count) count.textContent = "More games show up here";
     return;
   }
   if (count) {
     count.textContent =
-      hiddenGames.length === 1
-        ? "1 early build is on the Workbench"
-        : hiddenGames.length + " early builds are on the Workbench";
+      games.length === 1 ? "1 more game is on the Workbench" : games.length + " more games are on the Workbench";
   }
   if (peek) {
     peek.replaceChildren();
-    hiddenGames.slice(0, 4).forEach((p) => {
+    games.slice(0, 4).forEach((p) => {
       if (!p.image) return;
       const img = el("img");
       img.src = p.image;
@@ -1242,7 +1941,7 @@ function setUpWorkbench(listEl, hiddenGames) {
     });
   }
   const list = el("ul", "shelf__list");
-  hiddenGames.forEach((p) => list.append(shelfRow(p, { rough: true })));
+  games.forEach((p) => list.append(shelfRow(p, { note: true })));
   listEl.append(list);
 }
 
@@ -1507,6 +2206,79 @@ function setUpContactForm() {
     } finally {
       button.disabled = false;
       // Each Turnstile pass works once, so get a fresh one for the next try.
+      if (window.turnstile) window.turnstile.reset();
+    }
+  });
+}
+
+// ---------------------------------------------------------------------
+// Update emails (game pages; Kelbo, 13 Dec 2026). The "Get update emails"
+// box posts an address to the contact form's Worker (kind=updates), which
+// emails a confirm link through Resend. UPDATES_LIVE keeps the box hidden
+// until the Worker's settings are in (RESEND_KEY, SIGNUP_SECRET,
+// UPDATES_SEGMENT); ?updates=test shows it anyway, for checking. The
+// "I'm human" check (Turnstile) is only loaded once someone touches the
+// box, so game pages don't download it for nothing.
+const UPDATES_LIVE = true; // on since 13 Dec 2026, after Kelbo's test sign-up worked
+const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+
+function setUpUpdatesForm() {
+  const box = document.querySelector("[data-updates]");
+  const form = box && box.querySelector("[data-updates-form]");
+  if (!form) return;
+  if (!UPDATES_LIVE && new URLSearchParams(location.search).get("updates") !== "test") return;
+  // Not inside another site's frame (same reason as setUpContactForm).
+  let framed = true;
+  try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  if (framed) return;
+  box.hidden = false;
+
+  const status = form.querySelector("[data-updates-status]");
+  const button = form.querySelector('button[type="submit"]');
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.className = "contact-form__status" + (kind ? " is-" + kind : "");
+  };
+
+  // Load Turnstile the first time the box is touched. It finds the
+  // .cf-turnstile box by itself once loaded.
+  let checkLoaded = false;
+  const loadCheck = () => {
+    if (checkLoaded || window.turnstile) return;
+    checkLoaded = true;
+    const tag = document.createElement("script");
+    tag.src = TURNSTILE_JS;
+    tag.async = true;
+    document.head.append(tag);
+  };
+  form.addEventListener("focusin", loadCheck);
+  form.addEventListener("pointerdown", loadCheck);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    loadCheck();
+    const check = form.querySelector('[name="cf-turnstile-response"]');
+    if (!check || !check.value) {
+      say("One moment: the “I'm human” check is still running. Press Sign up once it shows a tick.", "error");
+      return;
+    }
+    button.disabled = true;
+    say("Sending…");
+    try {
+      const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: formBody(form) });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        const problem = new Error(result.message || "HTTP " + response.status);
+        problem.fromServer = Boolean(result.message);
+        throw problem;
+      }
+      form.reset();
+      say(result.message || "Almost done: check your inbox for a confirm link.", "sent");
+    } catch (err) {
+      console.error("Update sign-up didn't send:", err);
+      say(err && err.fromServer ? err.message : "That didn't send. Please try again in a minute.", "error");
+    } finally {
+      button.disabled = false;
       if (window.turnstile) window.turnstile.reset();
     }
   });
@@ -1894,8 +2666,24 @@ function zoneMidnight(y, m, d) {
 
 // Parts of a moment in Saskatoon time: { y, m, d, h, min, weekday }.
 const partsFormats = {}; // one formatter per time zone, made once (they're slow to make)
+// The sky asks for the same minute over and over while it draws, and
+// reading the parts out is slow on a phone, so each minute's answer is
+// kept (a fresh copy is handed out, so a caller can't change the kept one).
+const partsSeen = new Map();
 function localParts(date, tz) {
   const zone = tz || YXE.tz;
+  const minute = Math.floor(+date / 60000);
+  if (!Number.isFinite(minute)) return readParts(date, zone); // a bad date: let it fail as before
+  const key = zone + "|" + minute;
+  let found = partsSeen.get(key);
+  if (!found) {
+    if (partsSeen.size > 2000) partsSeen.clear();
+    found = readParts(date, zone);
+    partsSeen.set(key, found);
+  }
+  return { ...found };
+}
+function readParts(date, zone) {
   const parts = {};
   partsFormats[zone] = partsFormats[zone] || new Intl.DateTimeFormat("en-CA", {
     timeZone: zone,
@@ -2572,177 +3360,6 @@ const ISS_WEEK_ALT = 25; // degrees: passes that climb at least this high make S
 let issOrbit = null; // the ready-to-run orbit, once it's loaded
 let issLoading = null;
 
-// The Earth, as SGP4 measures it (the WGS-72 model the elements are made for)
-const SGP_RE = 6378.135; // km
-const SGP_XKE = 60 / Math.sqrt((SGP_RE ** 3) / 398600.8); // sqrt(GM) in Earth radii per minute
-const SGP_J2 = 0.001082616, SGP_J3 = -0.00000253881, SGP_J4 = -0.00000165597;
-
-// Gets the orbit ready from CelesTrak's numbers (degrees, revolutions a
-// day). Returns null if they look wrong. The steps and names follow the
-// standard published SGP4 (Vallado, "Revisiting Spacetrack Report #3").
-function sgp4Init(e) {
-  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : NaN);
-  const epoch = Date.parse(String(e.EPOCH || "") + (/[zZ+]/.test(String(e.EPOCH).slice(10)) ? "" : "Z"));
-  const ecco = num(e.ECCENTRICITY), inclo = num(e.INCLINATION) * D2R, nodeo = num(e.RA_OF_ASC_NODE) * D2R;
-  const argpo = num(e.ARG_OF_PERICENTER) * D2R, mo = num(e.MEAN_ANOMALY) * D2R;
-  const noKozai = (num(e.MEAN_MOTION) * 2 * Math.PI) / 1440; // radians a minute
-  const bstar = num(e.BSTAR);
-  if (![epoch, ecco, inclo, nodeo, argpo, mo, noKozai, bstar].every(Number.isFinite) || ecco >= 1 || noKozai <= 0) return null;
-  if ((2 * Math.PI) / noKozai >= 225) return null; // a deep-space orbit: not the station
-
-  const x2o3 = 2 / 3;
-  const eccsq = ecco * ecco, omeosq = 1 - eccsq, rteosq = Math.sqrt(omeosq);
-  const cosio = Math.cos(inclo), cosio2 = cosio * cosio, sinio = Math.sin(inclo);
-  // The mean motion the elements give is "Kozai"; SGP4 wants it "Brouwer".
-  const ak = (SGP_XKE / noKozai) ** x2o3;
-  const d1 = (0.75 * SGP_J2 * (3 * cosio2 - 1)) / (rteosq * omeosq);
-  let del = d1 / (ak * ak);
-  const adel = ak * (1 - del * del - del * (1 / 3 + (134 * del * del) / 81));
-  del = d1 / (adel * adel);
-  const no = noKozai / (1 + del);
-  const ao = (SGP_XKE / no) ** x2o3;
-  const po = ao * omeosq, posq = po * po, rp = ao * (1 - ecco);
-  const con42 = 1 - 5 * cosio2, con41 = -con42 - 2 * cosio2;
-
-  // Drag: how thick the air is at the orbit's lowest point
-  const isimp = rp < 220 / SGP_RE + 1; // very low orbits use a simpler drag model
-  let sfour = 78 / SGP_RE + 1, qzms24 = ((120 - 78) / SGP_RE) ** 4;
-  const perige = (rp - 1) * SGP_RE;
-  if (perige < 156) {
-    sfour = perige < 98 ? 20 : perige - 78;
-    qzms24 = ((120 - sfour) / SGP_RE) ** 4;
-    sfour = sfour / SGP_RE + 1;
-  }
-  const pinvsq = 1 / posq, tsi = 1 / (ao - sfour);
-  const eta = ao * ecco * tsi, etasq = eta * eta, eeta = ecco * eta;
-  const psisq = Math.abs(1 - etasq);
-  const coef = qzms24 * tsi ** 4, coef1 = coef / psisq ** 3.5;
-  const cc2 = coef1 * no * (ao * (1 + 1.5 * etasq + eeta * (4 + etasq))
-    + ((0.375 * SGP_J2 * tsi) / psisq) * con41 * (8 + 3 * etasq * (8 + etasq)));
-  const cc1 = bstar * cc2;
-  const j3oj2 = SGP_J3 / SGP_J2;
-  const cc3 = ecco > 1e-4 ? (-2 * coef * tsi * j3oj2 * no * sinio) / ecco : 0;
-  const x1mth2 = 1 - cosio2;
-  const cc4 = 2 * no * coef1 * ao * omeosq * (eta * (2 + 0.5 * etasq) + ecco * (0.5 + 2 * etasq)
-    - ((SGP_J2 * tsi) / (ao * psisq)) * (-3 * con41 * (1 - 2 * eeta + etasq * (1.5 - 0.5 * eeta))
-    + 0.75 * x1mth2 * (2 * etasq - eeta * (1 + etasq)) * Math.cos(2 * argpo)));
-  const cc5 = 2 * coef1 * ao * omeosq * (1 + 2.75 * (etasq + eeta) + eeta * etasq);
-  const cosio4 = cosio2 * cosio2;
-  const temp1 = 1.5 * SGP_J2 * pinvsq * no, temp2 = 0.5 * temp1 * SGP_J2 * pinvsq;
-  const temp3 = -0.46875 * SGP_J4 * pinvsq * pinvsq * no;
-  // How fast the orbit turns: the mean anomaly, the low point and the node
-  const mdot = no + 0.5 * temp1 * rteosq * con41 + 0.0625 * temp2 * rteosq * (13 - 78 * cosio2 + 137 * cosio4);
-  const argpdot = -0.5 * temp1 * con42 + 0.0625 * temp2 * (7 - 114 * cosio2 + 395 * cosio4) + temp3 * (3 - 36 * cosio2 + 49 * cosio4);
-  const xhdot1 = -temp1 * cosio;
-  const nodedot = xhdot1 + (0.5 * temp2 * (4 - 19 * cosio2) + 2 * temp3 * (3 - 7 * cosio2)) * cosio;
-  const rec = {
-    epoch, ecco, inclo, nodeo, argpo, mo, no, bstar, isimp, eta, con41, x1mth2,
-    mdot, argpdot, nodedot, cc1, cc4, cc5,
-    omgcof: bstar * cc3 * Math.cos(argpo),
-    xmcof: ecco > 1e-4 ? (-x2o3 * coef * bstar) / eeta : 0,
-    nodecf: 3.5 * omeosq * xhdot1 * cc1,
-    t2cof: 1.5 * cc1,
-    xlcof: (-0.25 * j3oj2 * sinio * (3 + 5 * cosio)) / (Math.abs(cosio + 1) > 1.5e-12 ? 1 + cosio : 1.5e-12),
-    aycof: -0.5 * j3oj2 * sinio,
-    delmo: (1 + eta * Math.cos(mo)) ** 3,
-    sinmao: Math.sin(mo),
-    x7thm1: 7 * cosio2 - 1,
-    d2: 0, d3: 0, d4: 0, t3cof: 0, t4cof: 0, t5cof: 0,
-  };
-  if (!isimp) {
-    const cc1sq = cc1 * cc1;
-    rec.d2 = 4 * ao * tsi * cc1sq;
-    const temp = (rec.d2 * tsi * cc1) / 3;
-    rec.d3 = (17 * ao + sfour) * temp;
-    rec.d4 = 0.5 * temp * ao * tsi * (221 * ao + 31 * sfour) * cc1;
-    rec.t3cof = rec.d2 + 2 * cc1sq;
-    rec.t4cof = 0.25 * (3 * rec.d3 + cc1 * (12 * rec.d2 + 10 * cc1sq));
-    rec.t5cof = 0.2 * (3 * rec.d4 + 12 * cc1 * rec.d3 + 6 * rec.d2 * rec.d2 + 15 * cc1sq * (2 * rec.d2 + cc1sq));
-  }
-  return rec;
-}
-
-// Where the station is at moment "date": x, y, z in km from the middle of
-// the Earth, in the frame SGP4 uses (TEME: z through the North Pole, x
-// toward the spring equinox). null if the maths breaks down.
-function sgp4At(rec, date) {
-  const TAU = 2 * Math.PI;
-  const t = (date.getTime() - rec.epoch) / 60000; // minutes since the elements were made
-  const xmdf = rec.mo + rec.mdot * t;
-  const argpdf = rec.argpo + rec.argpdot * t;
-  const nodedf = rec.nodeo + rec.nodedot * t;
-  let argpm = argpdf, mm = xmdf;
-  const t2 = t * t;
-  let nodem = nodedf + rec.nodecf * t2;
-  let tempa = 1 - rec.cc1 * t, tempe = rec.bstar * rec.cc4 * t, templ = rec.t2cof * t2;
-  if (!rec.isimp) {
-    const delomg = rec.omgcof * t;
-    const delm = rec.xmcof * ((1 + rec.eta * Math.cos(xmdf)) ** 3 - rec.delmo);
-    mm = xmdf + delomg + delm;
-    argpm = argpdf - delomg - delm;
-    const t3 = t2 * t, t4 = t3 * t;
-    tempa -= rec.d2 * t2 + rec.d3 * t3 + rec.d4 * t4;
-    tempe += rec.bstar * rec.cc5 * (Math.sin(mm) - rec.sinmao);
-    templ += rec.t3cof * t3 + t4 * (rec.t4cof + t * rec.t5cof);
-  }
-  const am = (SGP_XKE / rec.no) ** (2 / 3) * tempa * tempa;
-  const nm = SGP_XKE / am ** 1.5;
-  const em = Math.max(1e-6, rec.ecco - tempe);
-  if (!(am > 0.95) || em >= 1) return null; // it would have come down by now
-  mm += rec.no * templ;
-  const xlm = mm + argpm + nodem;
-  nodem %= TAU;
-  argpm %= TAU;
-  mm = (xlm - argpm - nodem) % TAU;
-
-  // Long-period wobbles
-  const axnl = em * Math.cos(argpm);
-  let temp = 1 / (am * (1 - em * em));
-  const aynl = em * Math.sin(argpm) + temp * rec.aycof;
-  const xl = mm + argpm + nodem + temp * rec.xlcof * axnl;
-
-  // Kepler's equation, a few rounds of better guesses
-  const u = (xl - nodem) % TAU;
-  let eo1 = u, tem5 = 1, sineo1 = 0, coseo1 = 1;
-  for (let k = 0; k < 10 && Math.abs(tem5) >= 1e-12; k++) {
-    sineo1 = Math.sin(eo1);
-    coseo1 = Math.cos(eo1);
-    tem5 = (u - aynl * coseo1 + axnl * sineo1 - eo1) / (1 - coseo1 * axnl - sineo1 * aynl);
-    tem5 = Math.max(-0.95, Math.min(0.95, tem5));
-    eo1 += tem5;
-  }
-
-  // Short-period wobbles, then the position
-  const ecose = axnl * coseo1 + aynl * sineo1;
-  const esine = axnl * sineo1 - aynl * coseo1;
-  const el2 = axnl * axnl + aynl * aynl;
-  const pl = am * (1 - el2);
-  if (pl < 0) return null;
-  const rl = am * (1 - ecose);
-  const betal = Math.sqrt(1 - el2);
-  temp = esine / (1 + betal);
-  const sinu = (am / rl) * (sineo1 - aynl - axnl * temp);
-  const cosu = (am / rl) * (coseo1 - axnl + aynl * temp);
-  let su = Math.atan2(sinu, cosu);
-  const sin2u = (cosu + cosu) * sinu, cos2u = 1 - 2 * sinu * sinu;
-  temp = 1 / pl;
-  const temp1 = 0.5 * SGP_J2 * temp, temp2 = temp1 * temp;
-  const cosip = Math.cos(rec.inclo), sinip = Math.sin(rec.inclo);
-  const mrt = rl * (1 - 1.5 * temp2 * betal * rec.con41) + 0.5 * temp1 * rec.x1mth2 * cos2u;
-  su -= 0.25 * temp2 * rec.x7thm1 * sin2u;
-  const xnode = nodem + 1.5 * temp2 * cosip * sin2u;
-  const xinc = rec.inclo + 1.5 * temp2 * cosip * sinip * cos2u;
-  if (mrt < 1) return null; // underground: the elements are no good
-  const sinsu = Math.sin(su), cossu = Math.cos(su);
-  const snod = Math.sin(xnode), cnod = Math.cos(xnode);
-  const sini = Math.sin(xinc), cosi = Math.cos(xinc);
-  const r = mrt * SGP_RE;
-  return [
-    r * (-snod * cosi * sinsu + cnod * cossu),
-    r * (cnod * cosi * sinsu + snod * cossu),
-    r * (sini * sinsu),
-  ];
-}
 
 // The station as seen from here at moment "t": its height in the sky
 // (alt) and compass direction (az, 180 = south) in degrees, how far away
@@ -2792,7 +3409,7 @@ function loadIss() {
       const keep = ["EPOCH", "MEAN_MOTION", "ECCENTRICITY", "INCLINATION", "RA_OF_ASC_NODE", "ARG_OF_PERICENTER", "MEAN_ANOMALY", "BSTAR"];
       return Object.fromEntries(keep.map((k) => [k, e && e[k]]));
     })
-      .then((elements) => { issOrbit = sgp4Init(elements); })
+      .then((elements) => loadExtras().then(() => { issOrbit = sgp4Init(elements); })) // sgp4Init is in extras.js
       .catch(() => { issOrbit = null; });
   }
   return issLoading;
@@ -3735,6 +4352,42 @@ function weatherKind(code) {
   return "";
 }
 
+/* ---------- The sky feed ----------
+   Saskatoon's sky data (weather, smoke, aurora, the cloud forecast, weather
+   alerts, the space station's orbit) comes from Longlight's own sky feed,
+   a Cloudflare Worker (.github/worker/sky.js) that asks each source for
+   everyone, so a visitor's phone makes one request instead of six and
+   their address isn't sent to six other sites. Each part of its answer is
+   the source's own JSON, read by the same "pick" as before. If the feed
+   can't be reached, or a part is missing, the page asks that source itself.
+   Only for Saskatoon: "See your sky" spots ask the sources directly. */
+const SKY_FEED_URL = "https://sky.longlight.games/v1/saskatoon";
+let skyFeedLoad = null; // one request per page, shared by every part
+
+// Which part of the feed holds this source's answer, or null
+function skyFeedPart(url) {
+  if (!YXE.home) return null;
+  const u = String(url);
+  if (u.startsWith("https://api.open-meteo.com/")) return /[?&]current=/.test(u) ? "weather" : /[?&]hourly=cloud_cover/.test(u) ? "clouds" : null;
+  if (u.startsWith("https://air-quality-api.open-meteo.com/")) return "air";
+  if (u.includes("planetary_k_index_1m.json")) return "kp";
+  if (u.includes("noaa-planetary-k-index-forecast.json")) return "kpCast";
+  if (u.startsWith("https://api.weather.gc.ca/collections/weather-alerts/")) return "alerts";
+  if (u.startsWith("https://celestrak.org/")) return "iss";
+  return null;
+}
+
+// The feed's part, or undefined when it isn't there (never throws)
+async function fromSkyFeed(part) {
+  if (!skyFeedLoad) {
+    skyFeedLoad = fetch(SKY_FEED_URL)
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
+  }
+  const feed = await skyFeedLoad;
+  return feed && feed[part] != null ? feed[part] : undefined;
+}
+
 // Fetches JSON, keeping what "pick" takes from it on the phone for maxAge
 // so every page and refresh doesn't ask again.
 async function cachedFetch(key, maxAge, url, pick) {
@@ -3742,9 +4395,21 @@ async function cachedFetch(key, maxAge, url, pick) {
     const kept = JSON.parse(localStorage.getItem(key));
     if (kept && Date.now() - kept.at < maxAge) return kept.data;
   } catch (e) {}
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status}`);
-  const data = pick(await res.json());
+  let data;
+  let got = false;
+  const part = skyFeedPart(url);
+  const fed = part ? await fromSkyFeed(part) : undefined;
+  if (fed !== undefined) {
+    try {
+      data = pick(fed);
+      got = true;
+    } catch (e) {} // not the shape expected: ask the source instead
+  }
+  if (!got) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status}`);
+    data = pick(await res.json());
+  }
   try {
     localStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
   } catch (e) {}
@@ -4387,13 +5052,31 @@ const ELEVATOR_BITS = [
 ];
 // The little station depot beside it, in a 40 × 22 box: a pitched roof with
 // a chimney, and a low platform canopy on the right.
+// This outline casts its shadow; DEPOT_DRAW is the finer drawing seen in
+// the sky (Kelbo, 8 Dec 2026): eaves, a capped chimney, a name board, a
+// door and two windows, and an open platform canopy on posts.
 const DEPOT = [[0, 22], [0, 12], [12, 4], [16, 7], [16, 2], [19, 2], [19, 9], [24, 12], [40, 12], [40, 22]];
+const DEPOT_DRAW = "M0 12.6L11.5 4.4L23.5 12.6L22.3 13.1L11.5 5.6L1.2 13.1Z" + // the roof and its eaves
+  "M1.6 12.4L11.5 5.3L21.9 12.4V22H1.6Z" + // the walls
+  "M15.6 2.1H18.6V8.6L15.6 6.4ZM15.1 1.2H19.1V2.1H15.1Z" + // the chimney and its cap
+  "M21.9 11.2L40 12.3V13.6L21.9 13.1Z" + // the canopy roof
+  "M27.6 13H28.6V22H27.6ZM33.4 13.2H34.4V22H33.4ZM38.8 13.4H39.8V22H38.8Z" + // its posts
+  "M21.9 20.7H40V22H21.9Z" + // the platform
+  "M23.5 17.6H27V18.3H23.5ZM24 18.3H24.5V20.7H24ZM26 18.3H26.5V20.7H26Z"; // a bench
+const DEPOT_DARK = "M7.2 12.9H15.8V14.4H7.2Z" + // the name board
+  "M10.2 15.6H13.4V22H10.2Z" + // the door
+  "M4.4 15.6H7.6V18.8H4.4ZM16 15.6H19.2V18.8H16Z"; // the windows
 // A prairie water-pump windmill to the left of the elevator, in a 30 × 50
 // box: a lattice tower, and on top a wheel of twelve blades (it spins at
 // the real wind speed, style.css) with the tail vane trailing downwind.
 const WINDMILL_TOWER = "M14 13H16L22 50H20.6L15 16.5L9.4 50H8Z" + // the two legs
   "M10.6 40H19.4V41H10.6ZM11.9 30H18.1V31H11.9ZM13.1 21.5H16.9V22.4H13.1Z" + // cross braces
-  "M10.6 40L18.1 31L18.7 31.7L11.2 40.7ZM19.4 40L11.9 31L11.3 31.7L18.8 40.7Z"; // and an X
+  "M10.6 40L18.1 31L18.7 31.7L11.2 40.7ZM19.4 40L11.9 31L11.3 31.7L18.8 40.7Z" + // an X
+  "M11.9 30L16.9 22.4L17.5 22.9L12.5 30.5ZM18.1 30L13.1 22.4L12.5 22.9L17.5 30.5Z" + // and another above it
+  "M11.2 16H18.8V17H11.2Z" + // the little platform under the wheel
+  "M14.7 17H15.3V47H14.7Z" + // the pump rod down the middle
+  "M12.6 47H17.4L18 50H12Z" + // the pump stand at its foot
+  "M6.5 50H23.5V50.6H6.5Z"; // the concrete footing
 const WINDMILL_TAIL = "M15 10.4H26V11.6H15ZM22 6.5L28.5 8.5V13.5L22 12.5Z";
 // Halloween: a jack-o'-lantern by the elevator's foot (16 × 13 box)
 const PUMPKIN = "M8 3.2C11.5 1.8 15.5 4 15.5 8C15.5 11.5 12 13 8 13C4 13 0.5 11.5 0.5 8C0.5 4 4.5 1.8 8 3.2Z";
@@ -4433,7 +5116,8 @@ function setUpLand(scene) {
     for (let s = 0; s < len; s += 3.6) {
       const x = x1 + ((x2 - x1) * s) / len, y = y1 + ((y2 - y1) * s) / len;
       if (y > 64) continue; // not down at ground level
-      lights.append(svgNode("circle", { class: `xmas xmas--${n++ % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1 }));
+      // --i, the bulb's place along the string, times the chase (style.css)
+      lights.append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1, style: `--i:${n++}` }));
     }
   }
   elevator.append(lights);
@@ -4449,18 +5133,22 @@ function setUpLand(scene) {
   // The wheel is its own little <svg> over the tower's hub, so the browser
   // can spin it on the graphics card without re-laying-out the page each frame
   const wheel = svgNode("svg", { class: "horizon__windmill windmill__wheel", viewBox: "-10 -10 20 20" });
-  for (let i = 0; i < 12; i++) {
-    // Each blade a thin wedge from near the hub to the rim
-    wheel.append(svgNode("path", { d: "M-0.5 -2.6L-1.3 -9.2L1.3 -9.2L0.5 -2.6Z", transform: `rotate(${i * 30})` }));
+  for (let i = 0; i < 16; i++) {
+    // Each blade a thin, slightly twisted wedge from near the hub to the rim
+    wheel.append(svgNode("path", { d: "M-0.35 -2.6L-1.25 -9.2L0.95 -9.2L0.45 -2.6Z", transform: `rotate(${i * 22.5})` }));
   }
-  wheel.append(svgNode("circle", { class: "windmill__rim", r: 9.2 }), svgNode("circle", { r: 1.6 }));
+  // An outer rim, an inner ring holding the blades halfway out, and the hub
+  wheel.append(svgNode("circle", { class: "windmill__rim", r: 9.2 }), svgNode("circle", { class: "windmill__rim", r: 5.6 }), svgNode("circle", { r: 1.6 }));
   windmill.append(svgNode("path", { d: WINDMILL_TOWER }), svgNode("path", { class: "windmill__tail", d: WINDMILL_TAIL }));
   scene.windmill = windmill;
   // The station depot to the right of it, and the rail line they stand beside
   const depot = svgNode("svg", { class: "horizon__depot", viewBox: `0 0 ${DEPOT_W} ${DEPOT_H}` });
   depot.append(
-    svgNode("path", { d: `M${DEPOT.map((p) => p.join(" ")).join("L")}Z` }),
-    svgNode("rect", { class: "elevator__light", x: 5, y: 15, width: 3, height: 3 }) // a lit window after dark
+    svgNode("path", { d: DEPOT_DRAW }),
+    svgNode("path", { class: "elevator__door", d: DEPOT_DARK }),
+    // the windows light up after dark
+    svgNode("rect", { class: "elevator__light", x: 4.4, y: 15.6, width: 3.2, height: 3.2 }),
+    svgNode("rect", { class: "elevator__light", x: 16, y: 15.6, width: 3.2, height: 3.2 })
   );
   const track = el("div", "horizon__track");
   const shadow = svgNode("svg", { class: "horizon__shadow" });
@@ -4691,8 +5379,11 @@ function paintWeather(scene, t) {
     const c = el("i", "cloud");
     const slow = 140 + Math.random() * 120; // seconds to cross
     c.style.setProperty("--h", `${((14 + Math.random() * 18) * size).toFixed(0)}px`);
-    // measured down from the top of the sky (the layer starts --cloud-reach above it)
-    c.style.top = `calc(var(--cloud-reach) + var(--sky-height) * ${(0.04 + Math.random() * 0.5).toFixed(2)})`;
+    // measured down from the top of the sky (the layer starts --cloud-reach above it).
+    // They ride high, in the top third or so (Kelbo raised the cloud line,
+    // 8 Dec 2026), and on a page head a little above the sky's top edge.
+    const high = scene.closest(".page-head") ? -0.12 : 0;
+    c.style.top = `calc(var(--cloud-reach) + var(--sky-height) * ${(high + Math.random() * 0.36).toFixed(2)})`;
     c.style.setProperty("--x", `${((i + Math.random() * 0.6) / count * 100).toFixed(0)}%`); // where it sits with motion off
     c.style.animationDuration = `${slow.toFixed(0)}s`;
     c.style.animationDelay = `${(-slow * ((i + 0.5) / count)).toFixed(0)}s`; // already partway across
@@ -4834,666 +5525,6 @@ function buntingTime(t) {
   return kind !== "storm" && kind !== "fog" && !(weather && weather.code >= 73 && kind === "snow");
 }
 
-function setUpCritters(scene, timeNow) {
-  if (REDUCE_MOTION) return;
-  const box = el("div", "horizon__critters");
-  // In front of the sun, moon and clouds (they're all much closer), but
-  // behind the horizon line and the ground
-  (scene.querySelector(".horizon__moon") || scene.optics || scene.querySelector(".horizon__stars")).after(box);
-
-  // One V of geese across the sky. The V points the way they're flying.
-  function flock() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const small = h < 140;
-    const birds = 5 + Math.floor(Math.random() * 8);
-    const gap = small ? 7 : 10;
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("class", "geese");
-    const span = Math.ceil(birds / 2) * gap + 10;
-    svg.setAttribute("viewBox", `${-span} ${-span * 0.7} ${span + 8} ${span * 1.4}`);
-    svg.style.width = `${span + 8}px`;
-    for (let i = 0; i < birds; i++) {
-      // Leader at the point, the rest alternating down the two arms
-      const rank = Math.ceil(i / 2);
-      const side = i % 2 ? 1 : -1;
-      const g = document.createElementNS(svgNS, "g");
-      g.setAttribute("transform", `translate(${-rank * gap} ${side * rank * gap * 0.6})`);
-      const bird = document.createElementNS(svgNS, "path"); // two wings, flapping (style.css)
-      bird.setAttribute("d", "M-4 -1.6Q-2 -1.2 0 0Q2 -1.2 4 -1.6");
-      bird.style.animationDelay = `${(-Math.random()).toFixed(2)}s`;
-      g.append(bird);
-      svg.append(g);
-    }
-    const left = Math.random() < 0.5; // flying toward the left, or the right
-    if (left) svg.style.transform = "scaleX(-1)";
-    const y = h * (0.12 + Math.random() * 0.4);
-    svg.style.top = `${y}px`;
-    box.append(svg);
-    const across = w + span * 2;
-    const dur = (small ? 9000 : 14000) + Math.random() * 6000;
-    const dir = left ? -1 : 1;
-    const x0 = left ? w + span : -span - 8;
-    svg.animate(
-      [
-        { translate: `${x0}px 0` },
-        { translate: `${x0 + dir * across * 0.5}px ${-6 - Math.random() * 10}px` },
-        { translate: `${x0 + dir * across}px ${-4}px` },
-      ],
-      { duration: dur, easing: "linear" }
-    ).onfinish = () => svg.remove();
-  }
-
-  // Fireflies are made once and kept while it's their time
-  let flies = null;
-  function fireflies(on) {
-    if (on && !flies) {
-      flies = Array.from({ length: 12 }, () => {
-        const f = el("i", "firefly");
-        f.style.left = `${(3 + Math.random() * 94).toFixed(1)}%`;
-        f.style.top = `${(72 + Math.random() * 24).toFixed(1)}%`;
-        f.style.animationDuration = `${(2.5 + Math.random() * 3).toFixed(2)}s, ${(6 + Math.random() * 6).toFixed(2)}s`;
-        f.style.animationDelay = `${(-Math.random() * 6).toFixed(2)}s, ${(-Math.random() * 6).toFixed(2)}s`;
-        return f;
-      });
-      box.append(...flies);
-    } else if (!on && flies) {
-      flies.forEach((f) => f.remove());
-      flies = null;
-    }
-  }
-
-  // One autumn leaf tumbling across on the wind, low in the sky, bobbing
-  // and flipping over as it goes.
-  function leaf(wind, dir) {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const small = h < 140;
-    const node = el("i", ["leaf", "leaf leaf--gold", "leaf leaf--rust"][Math.floor(Math.random() * 3)]);
-    box.append(node);
-    const size = (small ? 0.75 : 1) * (0.8 + Math.random() * 0.5);
-    const dur = (small ? 0.8 : 1) * (15000 / (1 + wind / 10)) * (0.8 + Math.random() * 0.4); // ~8 s on a light breeze
-    const y0 = h * (0.3 + Math.random() * 0.55);
-    const x0 = dir > 0 ? -14 : w + 14;
-    const spin = (1.5 + Math.random() * 3) * 360 * dir;
-    const bob = (small ? 4 : 7) + Math.random() * 12;
-    const drop = (Math.random() - 0.3) * h * 0.3; // mostly sinking, now and then lifted
-    const waves = 1.5 + Math.random() * 2;
-    const frames = [];
-    for (let i = 0; i <= 16; i++) {
-      const p = i / 16;
-      const x = x0 + (w + 28) * dir * p;
-      const y = y0 + drop * p + Math.sin(p * waves * 2 * Math.PI) * bob;
-      frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(spin * p).toFixed(0)}deg) scale(${size.toFixed(2)}, ${(size * Math.cos(p * 14)).toFixed(2)})` });
-    }
-    node.animate(frames, { duration: dur, easing: "linear" }).onfinish = () => node.remove();
-  }
-
-  // A jet crossing high up. Its contrail is a row of short dashes, each
-  // appearing as the jet passes and fading (and spreading) over
-  // contrailLinger(), so the trail is short on a warm, dry day and
-  // stretches right across the sky on a cold, damp one.
-  let jetFlying = false;
-  function jet() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    jetFlying = true;
-    const small = h < 140;
-    const len = w + 80;
-    const left = Math.random() < 0.5; // flying toward the left, or the right
-    const path = el("div", "jet-path"); // turned to the jet's heading, and flipped when it flies left
-    path.style.top = `${(h * (0.08 + Math.random() * 0.28)).toFixed(0)}px`;
-    path.style.width = `${len}px`;
-    path.style.transform = `rotate(${((Math.random() - 0.5) * 12).toFixed(1)}deg)${left ? " scaleX(-1)" : ""}`;
-    const dur = (small ? 14000 : 22000) + Math.random() * 8000;
-    const linger = contrailLinger();
-    const step = 8; // px between dashes (each is twice as long, so they overlap)
-    for (let x = 0; x < len; x += step) {
-      const dash = el("i", "contrail");
-      dash.style.left = `${x - step}px`;
-      dash.style.width = `${step * 2}px`;
-      path.append(dash);
-      dash.animate(
-        [{ opacity: 0.85, transform: "scaleY(1)" }, { opacity: 0, transform: `scaleY(${(1 + linger / 8000).toFixed(2)})` }],
-        { delay: (dur * (x + step)) / len, duration: linger, easing: "ease-in" }
-      );
-    }
-    const plane = svgNode("svg", { class: "jet", viewBox: "0 0 12 10" });
-    plane.append(svgNode("path", { d: "M0 5H12M7.5 5L4.5 0.5M7.5 5L4.5 9.5M1.6 5L0.4 2.8M1.6 5L0.4 7.2" }));
-    path.append(plane);
-    box.append(path);
-    plane.animate([{ translate: "0 0" }, { translate: `${len}px 0` }], { duration: dur, easing: "linear" }).onfinish = () => {
-      plane.remove();
-      jetFlying = false;
-      setTimeout(() => path.remove(), linger + 500); // once the last of the trail has gone
-    };
-  }
-
-  // A freight train along the rails by the depot: a locomotive and a string
-  // of grain cars, a silhouette like the elevator. It runs on the ground
-  // strip, so it's added to the scene itself (the critter box only covers
-  // the sky).
-  let trainRunning = false;
-  function train() {
-    if (!scene.track || !scene.track.clientWidth) return;
-    trainRunning = scene.trainRunning = true;
-    const cars = 9 + Math.floor(Math.random() * 6);
-    // In a 12-high box: the locomotive (16 long, with a cab), then the cars
-    let d = "M0 9V4H3V2H9V4H16V9Z";
-    let x = 17;
-    for (let i = 0; i < cars; i++) {
-      d += `M${x} 9V3.5H${x + 12}V9Z`;
-      x += 13;
-    }
-    const wheels = [];
-    for (let wx = 3; wx < x; wx += 6.5) wheels.push(svgNode("circle", { cx: wx, cy: 10, r: 1.2 }));
-    const len = x;
-    const rig = svgNode("svg", { class: "train", viewBox: `0 0 ${len} 12` });
-    rig.style.width = `calc(var(--elevator-h) * 0.2 * ${len} / 12)`; // set outright so no browser falls back to a 300px-wide box
-    rig.append(svgNode("path", { d }), ...wheels, svgNode("circle", { class: "elevator__light", cx: 0.6, cy: 6, r: 1.1 })); // headlight after dark
-    const right = Math.random() < 0.5; // the locomotive is drawn at the left end, so it heads left unless flipped
-    const wrap = el("div", "train-path");
-    wrap.style.transform = right ? "scaleX(-1)" : "";
-    wrap.append(rig);
-    scene.track.after(wrap);
-    const w = scene.track.clientWidth;
-    const own = rig.getBoundingClientRect().width || len;
-    // Heading left: from past the right edge to past the left. The wrap is flipped to go right.
-    const dur = 16000 + Math.random() * 8000;
-    // Tapping the train names it, and earns the Trainspotter badge
-    const untap = tappable(rig, "Freight train", `${cars} grain cars rolling through Longlight Station`, 22, () => spot("train"));
-    rig.animate([{ translate: `${w}px 0` }, { translate: `${-own}px 0` }], { duration: dur, easing: "linear" }).onfinish = () => {
-      wrap.remove();
-      untap();
-      trainRunning = scene.trainRunning = false;
-    };
-  }
-
-  // A sky secret: every so often a tiny stock car tears along the prairie
-  // just under the horizon, a few seconds from edge to edge. Tapping it
-  // in time earns a hidden badge. Preview with ?critter=stockcar.
-  let carRunning = false;
-  function stockCar() {
-    if (!scene.track || !scene.track.clientWidth) return;
-    carRunning = true;
-    const lane = el("div", "tumble-path");
-    // In a 26 x 10 box, nose at the left: body with a spoiler, two wheels,
-    // and a clay stripe along the door
-    const car = svgNode("svg", { class: "stockcar", viewBox: "0 0 26 10" });
-    car.append(
-      svgNode("path", { d: "M0 7.6V5.6L4.5 4.7L8.5 2H17L20 4.5L24.6 4.9V2.4H26V7.6Z" }),
-      svgNode("rect", { class: "stockcar__stripe", x: 5, y: 5.2, width: 15, height: 1.1 }),
-      svgNode("circle", { cx: 6, cy: 7.8, r: 2 }),
-      svgNode("circle", { cx: 20, cy: 7.8, r: 2 })
-    );
-    if (Math.random() < 0.5) lane.style.transform = "scaleX(-1)"; // heads left unless the lane is flipped
-    lane.append(car);
-    scene.track.after(lane);
-    const w = scene.track.clientWidth;
-    const own = car.getBoundingClientRect().width || 24;
-    const untap = tappable(car, "Stock car", "Flat out down the back stretch. You found a secret", 18, () => spot("car"));
-    car.animate([{ translate: `${w}px 0` }, { translate: `${-own}px 0` }], { duration: 3400 + Math.random() * 1200, easing: "linear" }).onfinish = () => {
-      lane.remove();
-      untap();
-      carRunning = false;
-    };
-  }
-
-  // A hawk riding the wind: it circles (seen from below, so the circle
-  // looks flattened), tilting into each turn, while the wind carries it
-  // slowly across the sky.
-  let hawkFlying = false;
-  function hawk(dir) {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    hawkFlying = true;
-    const small = h < 140;
-    const drift = el("div", "hawk-drift");
-    drift.style.top = `${(h * (0.15 + Math.random() * 0.3)).toFixed(0)}px`;
-    const bird = svgNode("svg", { class: "hawk", viewBox: "-12.5 -4 25 10.5" });
-    bird.append(svgNode("path", { d: "M0 -3.5L1.2 -1.8L11.6 -1.6L12 -0.9L11.1 -0.4L11.5 0.2L10.4 0.5L3 1.6L1.4 2.6L2.4 5.2Q0 6.2 -2.4 5.2L-1.4 2.6L-3 1.6L-10.4 0.5L-11.5 0.2L-11.1 -0.4L-12 -0.9L-11.6 -1.6L-1.2 -1.8Z" }));
-    drift.append(bird);
-    box.append(drift);
-    const rx = (small ? 16 : 26) + Math.random() * 14, ry = rx * 0.28;
-    const turn = Math.random() < 0.5 ? 1 : -1; // round one way or the other
-    const circle = [];
-    for (let i = 0; i <= 12; i++) {
-      const a = (i / 12) * 2 * Math.PI * turn;
-      circle.push({ transform: `translate(${(Math.cos(a) * rx).toFixed(1)}px, ${(Math.sin(a) * ry).toFixed(1)}px) rotate(${(-Math.sin(a) * 14 * turn).toFixed(1)}deg)` });
-    }
-    bird.animate(circle, { duration: 8000 + Math.random() * 4000, iterations: Infinity });
-    const x0 = dir > 0 ? -rx - 24 : w + rx + 24;
-    drift.animate(
-      [{ translate: `${x0}px 0` }, { translate: `${x0 + dir * (w + 2 * rx + 48)}px ${((Math.random() - 0.5) * 24).toFixed(0)}px` }],
-      { duration: 55000 + Math.random() * 25000, easing: "linear" }
-    ).onfinish = () => {
-      drift.remove();
-      hawkFlying = false;
-    };
-  }
-
-  // A kite on a long string from someone standing on the horizon. It
-  // flies downwind of them, swaying (style.css), its tail flicking.
-  // Kept up while it's kite weather.
-  let kite = null;
-  function kiteUp(on) {
-    if (on && !kite) {
-      const w = box.clientWidth, h = box.clientHeight;
-      if (!w || !h) return;
-      const small = h < 140;
-      const { dir } = breeze();
-      const k = small ? 0.65 : 1; // the kite's size
-      const rise = h * (small ? 0.55 : 0.62); // how high it flies
-      const reach = rise * 0.6; // how far downwind
-      // Where the string meets the ground: a few tries, keeping the kite
-      // clear of the sun if it can (a clay kite is hard to see on it)
-      const sun = scene.querySelector(".horizon__sun");
-      const sunSize = sun.offsetWidth;
-      const sky = scene.getBoundingClientRect();
-      const sunX = (parseFloat(skyVarOf(scene, "--sun-x")) || 0) * (sky.width - sunSize) + sunSize / 2 + sky.left - box.getBoundingClientRect().left;
-      const sunY = (1 - (parseFloat(skyVarOf(scene, "--sun-alt")) || 0)) * (h - sunSize / 2) + sunSize / 2;
-      let ground = 0, far = -1;
-      for (let i = 0; i < 8 && far < sunSize * 0.8 + 16 * k; i++) {
-        const spot = dir < 0 ? w * (0.66 + Math.random() * 0.2) : w * (0.14 + Math.random() * 0.2);
-        const gap = Math.hypot(spot + dir * reach - sunX, h - rise - sunY);
-        if (gap > far) { far = gap; ground = spot; }
-      }
-      const width = reach + 26 * k, height = rise + 34 * k;
-      kite = svgNode("svg", {
-        class: "kite",
-        viewBox: `${dir > 0 ? -6 : 6 - width} ${-height} ${width} ${height}`,
-      });
-      kite.style.width = `${width}px`;
-      kite.style.height = `${height}px`;
-      kite.style.left = `${dir > 0 ? ground - 6 : ground - width + 6}px`;
-      kite.style.transformOrigin = `${dir > 0 ? "6px" : "calc(100% - 6px)"} 100%`; // sways about the hand holding it
-      const kx = dir * reach, ky = -rise;
-      kite.append(svgNode("path", { class: "kite__string", d: `M0 0Q${(kx * 0.8).toFixed(1)} ${(ky * 0.3).toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}` }));
-      const flyer = svgNode("g", { class: "kite__flyer", transform: `translate(${kx.toFixed(1)} ${ky.toFixed(1)}) scale(${k}) rotate(${dir * -12})` });
-      const wobble = svgNode("g", { class: "kite__wobble" }); // tilts back and forth (style.css)
-      wobble.append(
-        svgNode("path", { class: "kite__tail", d: "M0 10Q-3 14 0 18T0 26T0 34M-2 16.5L2 18.5M-2 18.5L2 16.5M-2 24.5L2 26.5M-2 26.5L2 24.5" }),
-        svgNode("path", { class: "kite__body", d: "M0 -8L6 -1L0 10L-6 -1Z" }),
-        svgNode("path", { class: "kite__spars", d: "M0 -8V10M-6 -1H6" })
-      );
-      flyer.append(wobble);
-      kite.append(flyer);
-      box.append(kite);
-    } else if (!on && kite) {
-      kite.remove();
-      kite = null;
-    }
-  }
-
-  // A few bats fluttering across on Halloween: quick, jerky wingbeats
-  // and a wobbly, dipping flight.
-  function bats() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const small = h < 140;
-    const n = 1 + Math.floor(Math.random() * 3);
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    for (let i = 0; i < n; i++) {
-      const bat = svgNode("svg", { class: "bat", viewBox: "-8 -4 16 8" });
-      bat.append(svgNode("path", { d: "M0 -1.2L1 -2.4L1.4 -0.8C3 -2.6 5.6 -3 8 -1.6C6.6 -1 6.4 0.2 6.6 1.2C5.4 0.4 4.2 0.6 3.6 1.6C2.8 0.8 1.8 0.8 1 2L0 1L-1 2C-1.8 0.8 -2.8 0.8 -3.6 1.6C-4.2 0.6 -5.4 0.4 -6.6 1.2C-6.4 0.2 -6.6 -1 -8 -1.6C-5.6 -3 -3 -2.6 -1.4 -0.8L-1 -2.4Z" }));
-      bat.style.width = `${small ? 11 : 16}px`;
-      bat.firstChild.style.animationDuration = `${(0.16 + Math.random() * 0.08).toFixed(2)}s`;
-      box.append(bat);
-      const y0 = h * (0.15 + Math.random() * 0.55);
-      const x0 = dir > 0 ? -20 : w + 20;
-      const frames = [];
-      const wobble = 2 + Math.random() * 3;
-      for (let k = 0; k <= 20; k++) {
-        const p = k / 20;
-        const y = y0 + Math.sin(p * wobble * 2 * Math.PI) * h * 0.08 + (Math.random() - 0.5) * 10;
-        frames.push({ translate: `${(x0 + dir * (w + 40) * p).toFixed(0)}px ${y.toFixed(0)}px` });
-      }
-      bat.animate(frames, { duration: (small ? 5000 : 7000) + Math.random() * 3000, delay: i * (300 + Math.random() * 500), easing: "linear", fill: "backwards" })
-        .onfinish = () => bat.remove();
-    }
-  }
-
-  // Valentine's Day: one small heart drifts up from the prairie line,
-  // swaying a little, and fades into the sky. Tapping it names it.
-  function valentineHeart() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const size = 8 + Math.random() * 6;
-    const heart = svgNode("svg", { class: "valentine-heart", viewBox: "0 0 16 16" });
-    heart.append(svgNode("path", { d: HEART_PATH }));
-    heart.style.width = heart.style.height = `${size.toFixed(1)}px`;
-    box.append(heart);
-    const x0 = w * (0.05 + Math.random() * 0.9);
-    const sway = 6 + Math.random() * 10;
-    const turns = 1 + Math.random() * 1.5;
-    const frames = [];
-    for (let k = 0; k <= 20; k++) {
-      const p = k / 20;
-      const x = x0 + Math.sin(p * turns * 2 * Math.PI) * sway;
-      const y = h - size - p * h * 0.6;
-      frames.push({ translate: `${x.toFixed(1)}px ${y.toFixed(1)}px`, opacity: p < 0.15 ? p / 0.15 : Math.max(0, 1 - (p - 0.5) / 0.5).toFixed(2) });
-    }
-    const untap = tappable(heart, "Happy Valentine's Day", "From Longlight", 12);
-    heart.animate(frames, { duration: 6000 + Math.random() * 3000, easing: "linear", fill: "both" }).onfinish = () => {
-      heart.remove();
-      untap();
-    };
-  }
-
-  // One firework: a spark climbs from the ground, then bursts into a
-  // ring of sparks that fall and fade. The palette's light colours.
-  function firework() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const small = h < 140;
-    const x = w * (0.1 + Math.random() * 0.8);
-    const y = h * (0.15 + Math.random() * 0.35);
-    const colour = ["clay", "lilac", "ivory"][Math.floor(Math.random() * 3)];
-    const rise = el("i", `spark spark--${colour}`);
-    rise.style.left = `${x}px`;
-    rise.style.top = `${h}px`;
-    box.append(rise);
-    const up = 700 + Math.random() * 400;
-    rise.animate(
-      [{ translate: "0 0", opacity: 1 }, { translate: `${((Math.random() - 0.5) * 30).toFixed(0)}px ${-(h - y)}px`, opacity: 0.8 }],
-      { duration: up, easing: "cubic-bezier(0.2, 0.6, 0.4, 1)" }
-    ).onfinish = () => {
-      rise.remove();
-      const n = small ? 16 : 28;
-      const radius = (small ? 26 : 55) + Math.random() * (small ? 14 : 35);
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 2 * Math.PI + Math.random() * 0.2;
-        const s = el("i", `spark spark--${Math.random() < 0.8 ? colour : "ivory"}`);
-        s.style.left = `${x}px`;
-        s.style.top = `${y}px`;
-        box.append(s);
-        const dx = Math.cos(a) * radius, dy = Math.sin(a) * radius;
-        s.animate(
-          [
-            { translate: "0 0", opacity: 1, scale: 1.4 },
-            { translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, opacity: 1, scale: 1, offset: 0.45 },
-            { translate: `${(dx * 1.1).toFixed(1)}px ${(dy * 1.1 + radius * 0.6).toFixed(1)}px`, opacity: 0, scale: 0.6 },
-          ],
-          { duration: 1600 + Math.random() * 600, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" }
-        ).onfinish = () => s.remove();
-      }
-    };
-  }
-
-  // A tumbleweed rolling along the ground on a dry, windy day: bouncing
-  // over the bumps, spinning as it goes, faster in a harder wind.
-  function tumbleweed() {
-    if (!scene.track || !scene.track.clientWidth) return;
-    const { wind, dir } = breeze();
-    const lane = el("div", "tumble-path");
-    const weed = svgNode("svg", { class: "tumbleweed", viewBox: "-10 -10 20 20" });
-    weed.append(svgNode("path", { d: "M-8 0A8 8 0 1 0 8 0A8 8 0 1 0 -8 0ZM-6 -3Q0 4 6 -4M-7 3Q-1 -6 5 6M-3 -7Q4 -1 -2 7M2 -7Q-5 0 3 7M-6 5Q0 1 7 2M-7 -2Q1 -1 6 -6" }));
-    lane.append(weed);
-    scene.track.after(lane);
-    const w = scene.track.clientWidth;
-    const size = weed.getBoundingClientRect().width || 14;
-    const across = w + size * 2;
-    const dur = Math.max(4500, (across / (wind * 0.9)) * 1000); // px per second grows with the wind
-    const x0 = dir > 0 ? -size : w + size;
-    const turns = across / (Math.PI * size);
-    const frames = [];
-    for (let i = 0; i <= 24; i++) {
-      const p = i / 24;
-      const hop = Math.abs(Math.sin(p * Math.PI * (4 + Math.random()))) * size * (0.4 + Math.random() * 0.5);
-      frames.push({ transform: `translate(${(x0 + dir * across * p).toFixed(1)}px, ${(-hop).toFixed(1)}px) rotate(${(dir * turns * 360 * p).toFixed(0)}deg)` });
-    }
-    weed.animate(frames, { duration: dur, easing: "linear" }).onfinish = () => lane.remove();
-  }
-
-  // Harvest: a combine crawls along the gold wheat with a grain truck
-  // behind it, cutting the field as it goes (style.css masks the cut
-  // part of the wheat away using --cut, and short stubble shows instead).
-  // The field grows back a while after.
-  let harvesting = false;
-  function combine() {
-    const wheat = scene.querySelector(".horizon__wheat");
-    if (!wheat || !wheat.clientWidth) return;
-    harvesting = true;
-    const left = Math.random() < 0.5; // heading left, or the right
-    const rig = svgNode("svg", { class: "combine", viewBox: "0 0 70 21" });
-    rig.append(
-      svgNode("path", { d: "M0 18V14H9V18ZM8 15.5L14 12.5V14.5L9 17.5Z" }), // the header out front and its arm
-      svgNode("path", { class: "combine__reel", d: "M1.5 12a3.5 3 0 1 0 7 0a3.5 3 0 1 0 -7 0Z" }), // the reel
-      svgNode("path", { d: "M12 18V8H18V3H25V8H27V4H37V8H38V18Z" }), // body, cab and grain tank
-      svgNode("path", { d: "M36 5H58V6.2H36ZM57 6.2H58.5V8.4H57Z" }), // the unloading auger, over the truck
-      svgNode("rect", { class: "combine__glass", x: 19.2, y: 4.2, width: 4.6, height: 3 }),
-      svgNode("circle", { cx: 16, cy: 17.2, r: 3.6 }), svgNode("circle", { cx: 34, cy: 18.4, r: 2.4 }),
-      svgNode("path", { d: "M46 20.5V13.5H48L50 10.5H54V20.5ZM55 20.5V11H70V20.5Z" }), // the grain truck
-      svgNode("circle", { cx: 50, cy: 20.2, r: 1.7 }), svgNode("circle", { cx: 63.5, cy: 20.2, r: 1.7 }), svgNode("circle", { cx: 67.5, cy: 20.2, r: 1.7 })
-    );
-    const lane = el("div", "harvest-path");
-    lane.style.transform = left ? "" : "scaleX(-1)"; // drawn heading left
-    lane.append(rig);
-    wheat.after(lane);
-    const w = wheat.clientWidth;
-    const own = rig.getBoundingClientRect().width || 70;
-    const dur = 42000 + Math.random() * 18000;
-    scene.style.setProperty("--cut-dir", left ? "to left" : "to right");
-    scene.classList.add("horizon--harvest");
-    const run = rig.animate([{ translate: `${w}px 0` }, { translate: `${-own}px 0` }], { duration: dur, easing: "linear" });
-    // Keep the edge of the cut field under the header as it goes
-    (function follow() {
-      if (!rig.isConnected) return;
-      const p = Math.min(1, (run.currentTime || 0) / dur);
-      scene.style.setProperty("--cut", `${(p * (w + own)).toFixed(1)}px`);
-      if (p < 1) requestAnimationFrame(follow);
-    })();
-    run.onfinish = () => {
-      lane.remove();
-      harvesting = false;
-      // The field grows back a minute later (fading in)
-      setTimeout(() => {
-        scene.classList.add("horizon--regrow");
-        scene.classList.remove("horizon--harvest");
-        scene.style.setProperty("--cut", "0px");
-        setTimeout(() => scene.classList.remove("horizon--regrow"), 2500);
-      }, 60000);
-    };
-  }
-
-  // Things in the sky that say what they are when tapped (setUpSkyTaps
-  // reads this list). Each entry is removed with its node.
-  scene.tapCritters = new Set();
-  const tappable = (node, title, detail, r, onTap) => {
-    const entry = { node, title, detail, r, onTap };
-    scene.tapCritters.add(entry);
-    return () => scene.tapCritters.delete(entry);
-  };
-
-  // A group of pelicans riding a thermal: each one circles (a flattened
-  // ring, as seen from below) at its own pace and size, the whole group
-  // climbing slowly while the breeze carries it across. White with black
-  // wingtips, like the real ones; lilac-white in the dark theme.
-  let pelicansUp = false;
-  function pelicans() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    pelicansUp = true;
-    const small = h < 140;
-    const { dir } = breeze();
-    const group = el("div", "pelicans");
-    const y0 = h * (0.3 + Math.random() * 0.25);
-    group.style.top = `${y0.toFixed(0)}px`;
-    const birds = 5 + Math.floor(Math.random() * 6);
-    const spread = small ? 22 : 38; // how wide the thermal is
-    for (let i = 0; i < birds; i++) {
-      const bird = svgNode("svg", { class: "pelican", viewBox: "-12 -3 24 6" });
-      bird.append(
-        svgNode("path", { class: "pelican__wing", d: "M-11 -0.6Q-5 -1.6 0 -0.4Q5 -1.6 11 -0.6L11.4 0.4Q5 -0.2 0 1Q-5 -0.2 -11.4 0.4Z" }),
-        svgNode("path", { class: "pelican__tips", d: "M-11 -0.6L-7.5 -1.1L-7.6 0.1L-11.4 0.4ZM11 -0.6L7.5 -1.1L7.6 0.1L11.4 0.4Z" }),
-        svgNode("path", { class: "pelican__body", d: "M-0.6 -0.6L0.6 -0.6L0.6 2.2L-0.6 2.2ZM0 -0.6L0 -2.6L1.2 -2.2Z" }) // body and the long bill
-      );
-      group.append(bird);
-      const rx = spread * (0.35 + Math.random() * 0.65), ry = rx * 0.3;
-      const turn = Math.random() < 0.85 ? 1 : -1; // nearly all circle the same way
-      const lap = 9000 + Math.random() * 5000;
-      const frames = [];
-      for (let k = 0; k <= 16; k++) {
-        const a = (k / 16) * 2 * Math.PI * turn;
-        frames.push({ transform: `translate(${(Math.cos(a) * rx).toFixed(1)}px, ${(Math.sin(a) * ry).toFixed(1)}px) rotate(${(-Math.sin(a) * 10 * turn).toFixed(1)}deg)` });
-      }
-      bird.animate(frames, { duration: lap, iterations: Infinity, delay: -Math.random() * lap });
-    }
-    box.append(group);
-    const done = tappable(group, "American white pelicans", "Saskatoon's summer birds, riding warm air up in circles", spread);
-    const x0 = dir > 0 ? -spread - 20 : w + spread + 20;
-    group.animate(
-      [{ translate: `${x0}px 0` }, { translate: `${x0 + dir * (w + spread * 2 + 40)}px ${-(h * 0.18).toFixed(0)}px` }],
-      { duration: (small ? 50000 : 70000) + Math.random() * 20000, easing: "linear" }
-    ).onfinish = () => {
-      group.remove();
-      done();
-      pelicansUp = false;
-    };
-  }
-
-  // A hot-air balloon drifting very slowly on the calm air, bobbing a
-  // little and lighting its burner now and then (style.css).
-  let balloonUp = false;
-  function balloon() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    balloonUp = true;
-    const small = h < 140;
-    const { wind, dir } = breeze();
-    const ship = svgNode("svg", { class: "balloon", viewBox: "-12 -15 24 32" });
-    ship.append(
-      svgNode("path", { class: "balloon__body", d: "M0 -14C7.5 -14 11 -8.5 11 -3.5C11 2.5 5.5 6.5 3.2 10H-3.2C-5.5 6.5 -11 2.5 -11 -3.5C-11 -8.5 -7.5 -14 0 -14Z" }),
-      svgNode("path", { class: "balloon__gore", d: "M0 -14C-4.2 -10 -4.6 2 -1.6 10H1.6C4.6 2 4.2 -10 0 -14Z" }), // the middle panel
-      svgNode("path", { class: "balloon__band", d: "M-10.6 -1H10.6L10 1.6H-10Z" }), // a band round its widest part
-      svgNode("path", { class: "balloon__ropes", d: "M-3 10L-2 13.2M3 10L2 13.2" }),
-      svgNode("path", { class: "balloon__flame", d: "M0 13.2Q-1 11.6 0 10.2Q1 11.6 0 13.2Z" }),
-      svgNode("rect", { class: "balloon__basket", x: -2.2, y: 13.2, width: 4.4, height: 3.2, rx: 0.5 })
-    );
-    ship.style.width = `${small ? 18 : 28}px`;
-    const y = h * (0.25 + Math.random() * 0.35);
-    ship.style.top = `${y.toFixed(0)}px`;
-    box.append(ship);
-    const done = tappable(ship, "Hot-air balloon", () => {
-      const air = breeze();
-      return air.wind < 1 ? "Not a breath of wind: perfect for a flight" : `A calm ${Math.round(air.wind)} km/h: perfect for a flight`;
-    });
-    // Mostly across with the breeze, but it starts somewhere in the sky
-    // (it took off from a field) and rises a little first
-    const x0 = w * (dir > 0 ? Math.random() * 0.3 : 0.7 + Math.random() * 0.3);
-    const x1 = dir > 0 ? w + 30 : -30;
-    const dur = Math.max(120000, (Math.abs(x1 - x0) / Math.max(2, wind)) * 6000);
-    const rise = Math.min(0.08, 5000 / dur); // fades in over about 5 seconds
-    ship.animate(
-      [{ translate: `${x0.toFixed(0)}px 14px`, opacity: 0 }, { translate: `${(x0 + (x1 - x0) * rise).toFixed(0)}px 0px`, opacity: 1, offset: rise }, { translate: `${x1}px -12px`, opacity: 1 }],
-      { duration: dur, easing: "linear" }
-    ).onfinish = () => {
-      ship.remove();
-      done();
-      balloonUp = false;
-    };
-  }
-
-  // A flock of snow buntings: small white birds that fly tight together,
-  // dipping and wheeling low over the snow. Each bird keeps its own spot
-  // in the flock, which slowly turns over as they go, and they flash as
-  // they bank (white bellies, darker backs).
-  function buntings() {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const small = h < 140;
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    const n = (small ? 14 : 22) + Math.floor(Math.random() * 12);
-    const flock = el("div", "buntings");
-    const r = small ? 14 : 24; // the flock's size
-    const dur = (small ? 7000 : 10000) + Math.random() * 4000;
-    const x0 = dir > 0 ? -r * 2 : w + r * 2;
-    const base = h * (0.6 + Math.random() * 0.15);
-    const dips = 1.5 + Math.random();
-    const spin = (Math.random() < 0.5 ? 1 : -1) * (1 + Math.random());
-    for (let i = 0; i < n; i++) {
-      const bird = el("i", "bunting");
-      // A spot in an oval, packed toward the middle
-      const a0 = Math.random() * 2 * Math.PI, d = Math.sqrt(Math.random());
-      const frames = [];
-      for (let k = 0; k <= 24; k++) {
-        const p = k / 24;
-        const a = a0 + p * spin * 2 * Math.PI;
-        const cx = x0 + dir * (w + r * 4) * p;
-        const cy = base - Math.sin(p * dips * Math.PI) * h * 0.25 + Math.sin(p * 9) * 4;
-        const x = cx + Math.cos(a) * r * 1.6 * d;
-        const y = cy + Math.sin(a) * r * 0.5 * d;
-        frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`, opacity: (0.55 + 0.45 * Math.abs(Math.cos(a + p * 6))).toFixed(2) });
-      }
-      bird.animate(frames, { duration: dur, delay: Math.random() * 300, easing: "linear", fill: "backwards" }).onfinish = () => bird.remove();
-      flock.append(bird);
-    }
-    box.append(flock);
-    setTimeout(() => flock.remove(), dur + 600);
-  }
-
-  // The secret parade (tap the sun seven times, or type "longlight"):
-  // everything in the sky comes out at once for about 20 seconds.
-  let paradeOn = false;
-  scene.parade = () => {
-    if (paradeOn) return;
-    paradeOn = true;
-    scene.classList.add("horizon--parade");
-    const { wind, dir } = breeze();
-    flock();
-    setTimeout(flock, 1500);
-    if (!jetFlying) jet();
-    if (!trainRunning) train();
-    if (!hawkFlying) hawk(dir);
-    if (!pelicansUp) pelicans();
-    if (!balloonUp) balloon();
-    setTimeout(buntings, 1000);
-    bats();
-    setTimeout(bats, 2500);
-    tumbleweed();
-    setTimeout(tumbleweed, 3500);
-    for (let i = 0; i < 8; i++) setTimeout(() => leaf(Math.max(wind, 20), dir), i * 400);
-    if (scene.meteorBurst) scene.meteorBurst(12, 6000);
-    for (let i = 0; i < 26; i++) setTimeout(firework, 2500 + i * 600 + Math.random() * 300);
-    kiteUp(true);
-    setTimeout(() => {
-      paradeOn = false;
-      scene.classList.remove("horizon--parade");
-      if (!kiteTime(timeNow()) && CRITTER !== "kite") kiteUp(false);
-    }, 21000);
-  };
-
-  setInterval(() => {
-    if (document.hidden) return;
-    const t = timeNow();
-    fireflies(firefliesTime(t) || CRITTER === "fireflies");
-    if (!spinning) kiteUp(kiteTime(t) || CRITTER === "kite"); // not mid-spin, so it can see where the sun is
-    if (spinning) return;
-    const geese = CRITTER === "geese" ? 1 / 8 : geeseTime(t) ? 1 / GEESE_EVERY_S : 0;
-    if (Math.random() < geese) flock();
-    if (leavesTime(t) || CRITTER === "leaves") {
-      const { wind, dir } = breeze();
-      if (Math.random() < Math.min(0.9, 0.2 + wind / 50)) leaf(wind, dir);
-      if (wind > 25 && Math.random() < 0.5) leaf(wind, dir); // gusty: more of them
-    }
-    if (!jetFlying && (CRITTER === "jet" || (jetTime(t) && Math.random() < 1 / JET_EVERY_S))) jet();
-    if (!trainRunning && (CRITTER === "train" || Math.random() < 1 / TRAIN_EVERY_S)) train();
-    if (!carRunning && (CRITTER === "stockcar" || Math.random() < 1 / CAR_EVERY_S)) stockCar();
-    if (!hawkFlying && (CRITTER === "hawk" || (hawkTime(t) && Math.random() < 1 / HAWK_EVERY_S))) hawk(breeze().dir);
-    if (Math.random() < (CRITTER === "bats" ? 0.5 : batsTime(t) ? 1 / BATS_EVERY_S : 0)) bats();
-    if (Math.random() < (CRITTER === "hearts" ? 0.5 : heartsTime(t) ? 1 / HEARTS_EVERY_S : 0)) valentineHeart();
-    if (CRITTER === "fireworks" || fireworksTime(t)) {
-      if (Math.random() < 0.7) firework();
-      if (Math.random() < 0.3) setTimeout(firework, 500);
-    }
-    if (Math.random() < (CRITTER === "tumbleweed" ? 0.3 : tumbleTime(t) ? 1 / TUMBLE_EVERY_S : 0)) tumbleweed();
-    if (!harvesting && (CRITTER === "combine" ? !scene.classList.contains("horizon--harvest") : combineTime(t) && Math.random() < 1 / COMBINE_EVERY_S)) combine();
-    if (!pelicansUp && (CRITTER === "pelicans" || (pelicanTime(t) && Math.random() < 1 / PELICAN_EVERY_S))) pelicans();
-    if (!balloonUp && (CRITTER === "balloon" || (balloonTime(t) && Math.random() < 1 / BALLOON_EVERY_S))) balloon();
-    if (Math.random() < (CRITTER === "buntings" ? 1 / 6 : buntingTime(t) ? 1 / BUNTING_EVERY_S : 0)) buntings();
-  }, 1000);
-}
 
 /* ---------- Eclipses ----------
    Worked out from the same sun and moon positions as everything else (no
@@ -6385,6 +6416,277 @@ function setUpCoverHop() {
   });
 }
 
+/* ---------- Hold and slide (Kelbo, 12 Dec 2026) ----------
+   On a phone, put a finger on the menu (Games, Trading, Lab, Other,
+   About) or on a filter row (the home page's games, the Lab, the devlog,
+   the journal's options), hold it a moment or just start sliding
+   sideways, and the filled pill comes with your finger. Let go over a tab
+   and that page opens; let go over a filter and the list changes. It
+   replaced a page-wide swipe the same day (Kelbo: hold and slide instead).
+   A plain tap still works as a tap, and a finger that heads up or down
+   first lets the page scroll as usual. */
+const PILL_ROWS = ".site-header .nav, .filters, .lab-filters";
+const PILL_HOLD_MS = 220;   // hold this long and the pill picks up
+const PILL_SLIDE_PX = 8;    // or slide this far sideways
+const SWIPE_DIR_KEY = "kelbo.swipeDir"; // which way the next page slides in
+
+function pillItems(row) {
+  const items = row.matches(".nav") ? [...row.querySelectorAll("a")] : [...row.querySelectorAll("button[aria-pressed]")];
+  return items.filter((n) => !n.hidden && n.offsetParent);
+}
+
+function pillPressed(row, items) {
+  return items.find((n) => n.getAttribute("aria-current") === "page" || n.getAttribute("aria-pressed") === "true") || null;
+}
+
+// A spring for letting go: overshoots a touch and settles, like the
+// glass tab bar on newer iPhones. Browsers without linear() easing get a
+// bouncy cubic-bezier instead.
+const PILL_SPRING = (() => {
+  try {
+    if (CSS.supports("animation-timing-function", "linear(0, 1)")) {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        pts.push((1 - Math.exp(-6.5 * t) * Math.cos(9 * t)).toFixed(4));
+      }
+      pts[pts.length - 1] = "1";
+      return "linear(" + pts.join(", ") + ")";
+    }
+  } catch (e) {}
+  return "cubic-bezier(0.34, 1.56, 0.64, 1)";
+})();
+const PILL_LIFT = 1.14; // how much bigger the held pill grows
+
+function setUpPillScrub() {
+  if (!window.matchMedia("(pointer: coarse)").matches) return;
+  const wired = new WeakSet();
+  let s = null; // the press in progress
+
+  // Where each item sits along the row, measured once when the pill lifts.
+  function measure() {
+    const box = s.row.getBoundingClientRect();
+    s.box = box;
+    s.spots = s.items.map((n) => {
+      const r = n.getBoundingClientRect();
+      return { node: n, mid: r.left - box.left + r.width / 2, w: r.width, h: r.height, top: r.top - box.top };
+    });
+  }
+
+  // The pill's middle and width for a finger at x (row coordinates): it
+  // follows the finger exactly, morphs between neighbours' widths, and
+  // past either end gives a little, like a rubber band.
+  function shapeAt(x) {
+    const sp = s.spots;
+    const first = sp[0].mid;
+    const last = sp[sp.length - 1].mid;
+    let mid = x;
+    if (x < first) mid = first - (first - x) * 0.25;
+    if (x > last) mid = last + (x - last) * 0.25;
+    let i = 0;
+    while (i < sp.length - 2 && mid > sp[i + 1].mid) i++;
+    const a = sp[i];
+    const b = sp[Math.min(i + 1, sp.length - 1)];
+    const t = b === a ? 0 : Math.min(1, Math.max(0, (mid - a.mid) / (b.mid - a.mid)));
+    return { mid, w: a.w + (b.w - a.w) * t, near: t < 0.5 ? a : b };
+  }
+
+  function draw(mid, w, scale) {
+    s.pill.style.width = w + "px";
+    s.pill.style.transform = `translateX(${mid - w / 2}px) scale(${scale})`;
+  }
+
+  function frame() {
+    s.raf = 0;
+    if (!s || !s.live) return;
+    const shape = shapeAt(s.lastX - s.box.left);
+    s.near = shape.near;
+    draw(shape.mid, shape.w, PILL_LIFT);
+    if (s.lastNear !== s.near) {
+      if (s.lastNear && navigator.vibrate) {
+        try { navigator.vibrate(5); } catch (e) {}
+      }
+      s.lastNear = s.near;
+    }
+  }
+
+  function follow() {
+    if (!s.raf) s.raf = requestAnimationFrame(frame);
+  }
+
+  function pickUp() {
+    if (s.live) return;
+    s.live = true;
+    clearTimeout(s.timer);
+    measure();
+    const root = getComputedStyle(document.documentElement);
+    const look = s.pressed ? getComputedStyle(s.pressed) : null;
+    s.fill = look ? look.backgroundColor : root.getPropertyValue("--ll-ivory").trim();
+    s.ink = look ? look.color : root.getPropertyValue("--ll-purple").trim();
+    const start = s.spots.find((p) => p.node === s.pressed) || shapeAt(s.x - s.box.left).near;
+    const pill = el("span", "pill-glide is-held");
+    pill.setAttribute("aria-hidden", "true");
+    pill.style.top = start.top + "px";
+    pill.style.height = start.h + "px";
+    pill.style.borderRadius = "999px";
+    pill.style.setProperty("--pill-fill", s.fill);
+    s.pill = pill;
+    if (s.pressed) {
+      s.attr = s.pressed.hasAttribute("aria-current") ? "aria-current" : "aria-pressed";
+      s.was = s.pressed.getAttribute(s.attr);
+      if (s.attr === "aria-current") s.pressed.removeAttribute("aria-current");
+      else s.pressed.setAttribute("aria-pressed", "false");
+    }
+    s.row.classList.add("is-gliding");
+    s.row.append(pill);
+    // Lift: from the old pick, solid and flat, to glass under the finger.
+    draw(start.mid, start.w, 1);
+    const to = shapeAt(s.lastX - s.box.left);
+    if (!REDUCE_MOTION && pill.animate) {
+      pill.animate(
+        [
+          { transform: `translateX(${start.mid - start.w / 2}px) scale(1)`, width: start.w + "px" },
+          { transform: `translateX(${to.mid - to.w / 2}px) scale(${PILL_LIFT})`, width: to.w + "px" },
+        ],
+        { duration: 220, easing: "cubic-bezier(0.2, 0.9, 0.3, 1.2)" }
+      );
+    }
+    s.near = to.near;
+    s.lastNear = to.near;
+    draw(to.mid, to.w, PILL_LIFT);
+  }
+
+  function tidy(keep) {
+    clearTimeout(s.timer);
+    if (s.raf) cancelAnimationFrame(s.raf);
+    if (s.live) {
+      if (!keep && s.pressed) {
+        if (s.attr === "aria-current") s.pressed.setAttribute("aria-current", s.was);
+        else s.pressed.setAttribute("aria-pressed", s.was);
+      }
+      s.pill.remove();
+      s.row.classList.remove("is-gliding");
+    }
+    s = null;
+  }
+
+  // Let go: the pill springs onto the nearest tab or filter, turns solid
+  // again, and that one is picked.
+  function choose() {
+    const press = s;
+    if (press.raf) cancelAnimationFrame(press.raf);
+    const shape = shapeAt(press.lastX - press.box.left);
+    s = null; // a new touch can start while this one settles
+    const spot = shape.near;
+    const to = spot.node;
+    const from = press.pressed;
+    const pill = press.pill;
+    pill.classList.remove("is-held");
+    to.style.color = press.ink;
+    to.classList.add("is-glide-to");
+    const end = () => {
+      to.style.color = "";
+      to.classList.remove("is-glide-to");
+      pill.remove();
+      press.row.classList.remove("is-gliding");
+    };
+    const pick = () => {
+      if (to === from) {
+        if (press.attr === "aria-current") from.setAttribute("aria-current", press.was);
+        else from.setAttribute("aria-pressed", press.was);
+        return;
+      }
+      if (press.row.matches(".nav")) {
+        press.items.forEach((a) => a.removeAttribute("aria-current"));
+        to.setAttribute("aria-current", "page");
+        const dir = press.items.indexOf(to) > (from ? press.items.indexOf(from) : -1) ? 1 : -1;
+        try {
+          sessionStorage.setItem(SWIPE_DIR_KEY, JSON.stringify({ dir, to: to.href, at: Date.now() }));
+        } catch (e) { /* private mode: the page just fades */ }
+        location.href = to.href;
+      } else {
+        to.click();
+      }
+    };
+    if (REDUCE_MOTION || !pill.animate) {
+      pick();
+      end();
+      return;
+    }
+    const settle = pill.animate(
+      [
+        { transform: `translateX(${shape.mid - shape.w / 2}px) scale(${PILL_LIFT})`, width: shape.w + "px" },
+        { transform: `translateX(${spot.mid - spot.w / 2}px) scale(1)`, width: spot.w + "px" },
+      ],
+      { duration: 420, easing: PILL_SPRING, fill: "forwards" }
+    );
+    // A new page starts loading while the spring is still settling.
+    const leaving = press.row.matches(".nav") && to !== from;
+    if (leaving) setTimeout(pick, 160);
+    const done = () => {
+      if (!leaving) pick();
+      requestAnimationFrame(end);
+    };
+    settle.finished.then(done, done);
+  }
+
+  function wire(row) {
+    if (wired.has(row)) return;
+    wired.add(row);
+    row.addEventListener("touchmove", (e) => {
+      if (!s || s.row !== row) return;
+      if (e.touches.length !== 1) { tidy(false); return; }
+      const t = e.touches[0];
+      s.lastX = t.clientX;
+      if (!s.live) {
+        const dx = t.clientX - s.x;
+        const dy = t.clientY - s.y;
+        if (Math.abs(dy) > PILL_SLIDE_PX && Math.abs(dy) > Math.abs(dx)) { tidy(false); return; } // a scroll
+        if (Math.abs(dx) > PILL_SLIDE_PX) pickUp();
+        else return;
+      }
+      e.preventDefault();
+      follow();
+    }, { passive: false });
+    row.addEventListener("touchend", (e) => {
+      if (!s || s.row !== row) return;
+      if (!s.live) { tidy(false); return; } // a tap: the link or button does its usual thing
+      e.preventDefault(); // no click as well
+      choose();
+    }, { passive: false });
+    row.addEventListener("touchcancel", () => { if (s && s.row === row) tidy(false); });
+    row.addEventListener("contextmenu", (e) => { if (s) e.preventDefault(); });
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (s) tidy(false);
+    if (e.touches.length !== 1) return;
+    const row = e.target.closest && e.target.closest(PILL_ROWS);
+    if (!row) return;
+    const items = pillItems(row);
+    if (items.length < 2) return;
+    wire(row);
+    const t = e.touches[0];
+    s = { row, items, pressed: pillPressed(row, items), x: t.clientX, y: t.clientY, lastX: t.clientX, live: false };
+    s.timer = setTimeout(() => { if (s && s.row === row) pickUp(); }, PILL_HOLD_MS);
+  }, { passive: true });
+}
+
+// Arriving from a hold and slide: tell the page transition which way to slide.
+function setUpSwipeArrival() {
+  if (REDUCE_MOTION || !("onpagereveal" in window)) return;
+  window.addEventListener("pagereveal", (e) => {
+    let info = null;
+    try {
+      info = JSON.parse(sessionStorage.getItem(SWIPE_DIR_KEY) || "null");
+      sessionStorage.removeItem(SWIPE_DIR_KEY);
+    } catch (err) { return; }
+    if (!info || !e.viewTransition || !e.viewTransition.types) return;
+    if (Date.now() - info.at > 5000 || info.to.split("#")[0] !== location.href.split("#")[0]) return;
+    e.viewTransition.types.add(info.dir > 0 ? "swipe-next" : "swipe-back");
+  });
+}
+
 /* ---------- The pull sky (and pull-to-refresh in the home-screen app) ----------
    Adds the bit of sky that shows when you pull the page down past the top
    (styles: .pull-sky in style.css). In the app saved to an iPhone's home
@@ -6612,10 +6914,26 @@ function setUpMooseAttack() {
 
 // Pauses the sky's CSS animations (stars, aurora, sun, moon, windmill...)
 // while the hero is scrolled out of view; they pick up where they were.
+// The critters (geese, buntings, the jet...) are moved by JavaScript's
+// element.animate(), which the CSS pause can't reach, so those are paused
+// and played here, and no new ones set off while it's asleep (the critter
+// timer in setUpCritters checks horizon--asleep).
 function setUpSkySleep(scene) {
   if (!("IntersectionObserver" in window)) return;
+  let held = [];
   new IntersectionObserver(([entry]) => {
-    scene.classList.toggle("horizon--asleep", !entry.isIntersecting);
+    const asleep = !entry.isIntersecting;
+    scene.classList.toggle("horizon--asleep", asleep);
+    if (!scene.getAnimations) return;
+    if (asleep) {
+      held = scene.getAnimations({ subtree: true }).filter(
+        (a) => a.playState === "running" && !(window.CSSAnimation && a instanceof CSSAnimation) && !(window.CSSTransition && a instanceof CSSTransition)
+      );
+      held.forEach((a) => a.pause());
+    } else {
+      held.forEach((a) => { if (a.playState === "paused") a.play(); });
+      held = [];
+    }
   }).observe(scene);
 }
 
@@ -6722,7 +7040,7 @@ function setUpHorizon() {
     setUpWeather(scene);
     loadIss().then(() => { if (issOrbit) tick(); }); // place it as soon as the orbit arrives
     setUpMeteors(scene, now);
-    setUpCritters(scene, shownTime);
+    loadExtras().then(() => setUpCritters(scene, shownTime), () => {}); // in extras.js
     setUpSkyTaps(scene, shownTime);
     setUpMotion(scene, shownTime);
     setUpMouseSky(scene);
@@ -7437,7 +7755,7 @@ function badgeChecks() {
     "insider": pages.includes("devlog.html"),
     "parade": !!readJSON(PARADE_KEY),
     "trainspotter": !!spotted.train,
-    "aurora": real && auroraStrength(t) > 0,
+    "aurora": real && auroraStrength(now) > 0, // takes the Date, not the number: with the number it threw on every storm night
     "stock-car": !!spotted.car,
     "lightkeeper": !!readJSON(LOGO_KEY),
     "home-base": !!spotted.home,
@@ -7464,16 +7782,33 @@ function toastBadges(fresh) {
   if (!toast) {
     toast = el("div", "badge-toast");
     toast.setAttribute("role", "status");
+    // A tap puts it away early, in case it sits over words you're reading.
+    toast.addEventListener("click", () => toast.classList.remove("is-shown"));
     document.body.append(toast);
   }
   const label = fresh.length === 1 ? "Badge earned" : `${fresh.length} badges earned`;
   toast.replaceChildren(el("strong", null, label), el("span", null, fresh.map((b) => b.name).join(", ")));
+  // On a phone it sits just under the header (style.css), which can
+  // wrap to two rows, so measure where the header ends.
+  const header = document.querySelector(".site-header");
+  const below = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  toast.style.setProperty("--toast-top", `${Math.round(below + 8)}px`);
   toast.classList.remove("is-shown");
   void toast.offsetWidth; // restart the slide-in
   toast.classList.add("is-shown");
   confetti(toast);
+  const hide = () => {
+    toast.classList.remove("is-shown");
+    window.removeEventListener("scroll", onScroll);
+  };
+  // Scrolling means you're reading on, so the note gets out of the way.
+  const startY = window.scrollY;
+  const onScroll = () => { if (Math.abs(window.scrollY - startY) > 40) hide(); };
+  window.removeEventListener("scroll", toastBadges.onScroll || onScroll);
+  toastBadges.onScroll = onScroll;
+  window.addEventListener("scroll", onScroll, { passive: true });
   clearTimeout(toastBadges.timer);
-  toastBadges.timer = setTimeout(() => toast.classList.remove("is-shown"), 4500);
+  toastBadges.timer = setTimeout(hide, 4500);
 }
 
 // A burst of confetti in the palette's colours from the badge note:
@@ -8147,10 +8482,11 @@ function setUpPick(projects) {
   if (band) band.classList.add("has-pick");
 }
 
-// The home hero says how many games there are ("Six browser games, made in
-// Saskatoon by Kelbo." and "Browse all 6 games"), counted from projects.json
-// (games that aren't hidden), so it never needs editing. Without JavaScript
-// the hero keeps its plain "Browser games" and "Browse all games".
+// The home hero's button says how many games there are ("Browse all 6
+// games"), counted from projects.json (games that aren't hidden), so it
+// never needs editing. Without JavaScript it keeps "Browse all games".
+// [data-game-count-line] is filled too if a page has one; the home hero's
+// line under the headline no longer does (Kelbo, 13 Dec 2026).
 const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
   "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 function fillGameCount(projects) {
@@ -8162,618 +8498,29 @@ function fillGameCount(projects) {
   if (button) button.textContent = count === 1 ? "See the game" : "Browse all " + count + " games";
 }
 
-/* ---------- Blueprint mode (home page) ----------
-   A small "Blueprint" button in the bottom corner (or the B key) redraws
-   the home page as an engineering drawing: blueprint paper with a grid,
-   white lines instead of colours, covers as line art, outlined headlines,
-   the sun as a circle with centre marks over hatched ground, measurement
-   lines, numbered tags on the game cards, and a parts list, notes and
-   title block above the footer. Every link still works. All the looks are
-   in the "Blueprint mode" section of style.css; this only switches
-   html.bp on and off and draws the measurement lines.
 
-   The paper colour: BLUEPRINT_PAPER below, "blue" or "purple" (Longlight
-   purple). Change the word to switch it for everyone. To compare on a
-   phone without changing anything, add ?paper=purple (or ?paper=blue) to
-   the home page's address. */
-const BLUEPRINT_PAPER = "purple"; // Kelbo picked purple, 27 Nov 2026
-const BLUEPRINT_KEY = "kelbo.blueprint"; // "on" while it's switched on
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-function setUpBlueprint() {
-  if (!document.querySelector(".hero--home")) return;
-  const root = document.documentElement;
-
-  const asked = new URLSearchParams(location.search).get("paper");
-  const paper = asked === "blue" || asked === "purple" ? asked : BLUEPRINT_PAPER;
-  root.classList.toggle("bp--purple", paper === "purple");
-
-  // The edge-finding filter that turns covers and photos into white lines.
-  const filter = document.createElementNS(SVG_NS, "svg");
-  filter.setAttribute("class", "bp-defs");
-  filter.setAttribute("aria-hidden", "true");
-  filter.innerHTML =
-    '<filter id="bp-edges" color-interpolation-filters="sRGB">' +
-    '<feColorMatrix type="saturate" values="0"/>' +
-    '<feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/>' +
-    '<feColorMatrix type="matrix" values="0 0 0 0 0.92  0 0 0 0 0.95  0 0 0 0 1  2.4 2.4 2.4 0 -0.12"/>' +
-    "</filter>";
-  document.body.append(filter);
-
-  // The switch, in the bottom corner.
-  const button = el("button", "bp-toggle");
-  button.type = "button";
-  button.setAttribute("aria-pressed", "false");
-  button.title = "Blueprint mode (B)";
-  button.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
-    '<path d="M3 21h18M3 21V3h4v14h14v4"/><path d="M7 7h3M7 11h3M11 17v-3M15 17v-3"/></svg>' +
-    "<span>Blueprint</span>";
-  document.body.append(button);
-
-  let sheet = null;
-  let layer = null;
-  let still = false; // true after the first drawing: redraws don't replay the pen
-
-  function apply(on) {
-    root.classList.toggle("bp", on);
-    button.setAttribute("aria-pressed", String(on));
-    try {
-      if (on) localStorage.setItem(BLUEPRINT_KEY, "on");
-      else localStorage.removeItem(BLUEPRINT_KEY);
-    } catch (e) {}
-    if (on) {
-      still = false;
-      makeSheet();
-      redraw();
-    } else {
-      if (sheet) sheet.remove();
-      if (layer) layer.remove();
-      const hz = document.querySelector(".bp-hz");
-      if (hz) hz.remove();
-      sheet = layer = null;
-    }
-  }
-
-  function toggle() {
-    const on = !root.classList.contains("bp");
-    // The redraw sweeps across like a plotter pen, where the browser can.
-    if (document.startViewTransition && !REDUCE_MOTION) document.startViewTransition(() => apply(on));
-    else apply(on);
-  }
-
-  // A drawing sheet's paperwork: parts list (the games, as the grid shows
-  // them now), notes and the title block.
-  function makeSheet() {
-    if (sheet) sheet.remove();
-    sheet = el("section", "wrap bp-sheet");
-    sheet.setAttribute("aria-label", "Drawing sheet");
-
-    const parts = el("table");
-    const head = parts.insertRow();
-    ["Item", "Part", "Stage", "Rev", "Qty"].forEach((t) => head.append(el("th", "", t)));
-    document.querySelectorAll(".project-list--grid .project").forEach((card, i) => {
-      const text = (sel) => {
-        const n = card.querySelector(sel);
-        return n ? n.textContent.trim() : "";
-      };
-      const row = parts.insertRow();
-      [String(i + 1), text(".project__title"), text(".project__status"), text(".project__version strong"), "1"].forEach((t, j) => {
-        row.append(el("td", j === 0 || j === 4 ? "num" : "", t));
-      });
+// ---------------------------------------------------------------------
+// Extras (Kelbo, 13 Dec 2026): the ISS orbit maths, the critters, Blueprint
+// mode and the crash-test 404 live in extras.js, so phones read less
+// before the page works. loadExtras() adds it once, next to main.js
+// (whatever folder the site is served from), and gives back a promise
+// that settles when it has run. Call what's in it only after that:
+//   loadExtras().then(() => setUpCritters(scene, shownTime));
+// If it can't load (offline and never saved), those extras just don't show.
+const MAIN_SRC = (document.currentScript && document.currentScript.src) || "main.js";
+let extrasLoading = null;
+function loadExtras() {
+  if (!extrasLoading) {
+    extrasLoading = new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = new URL("extras.js", new URL(MAIN_SRC, location.href)).href;
+      tag.onload = () => resolve();
+      tag.onerror = () => reject(new Error("extras.js didn't load"));
+      document.head.append(tag);
     });
-
-    const notes = el("ol");
-    [
-      "All parts run in the browser. No install, no account.",
-      "Sun position is live. Do not scale from the sky.",
-      "Every part is built to be broken. Tune and retest.",
-      "Dimensions in CSS pixels at the width you are reading.",
-    ].forEach((t) => notes.append(el("li", "", t)));
-
-    const title = el("table", "bp-title");
-    const cell = (row, text, span) => {
-      const td = el("td", "", text);
-      if (span) td.colSpan = span;
-      row.append(td);
-      return td;
-    };
-    const r1 = title.insertRow();
-    const name = cell(r1, "Home page, general arrangement", 2);
-    name.prepend(el("strong", "", "Longlight Interactive"));
-    const r2 = title.insertRow();
-    cell(r2, "Drawn: Kelbo");
-    cell(r2, "Dwg no. LL-0001");
-    const r3 = title.insertRow();
-    cell(r3, "Date: " + new Date().toISOString().slice(0, 10));
-    cell(r3, "Scale: 1:1");
-    const r4 = title.insertRow();
-    cell(r4, "Place: Saskatoon, SK · 52.13° N");
-    const last = cell(r4, "");
-    last.innerHTML =
-      '<span class="bp-proj">Sheet 1 of 1 <svg width="34" height="16" viewBox="0 0 34 16" role="img" aria-label="Third-angle projection symbol">' +
-      '<path d="M1 4h10M1 12h10M1 4v8M11 4v8"/><circle cx="24" cy="8" r="6"/><circle cx="24" cy="8" r="2.5"/></svg></span>';
-
-    sheet.append(el("p", "bp-cap", "Parts list"), parts, el("p", "bp-cap", "Notes"), notes, el("p", "bp-cap", "Title block"), title);
-    document.getElementById("main").append(sheet);
+    extrasLoading.catch(() => {}); // a failed load is quiet; each caller skips its extra
   }
-
-  // --- The pencil: small helpers that draw into an <svg> ---
-  let target = null; // the svg being drawn into
-  let delay = 0; // when the next line starts, for the pen effect
-  function add(name, attrs, parent) {
-    const n = document.createElementNS(SVG_NS, name);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    (parent || target).append(n);
-    return n;
-  }
-  function line(x1, y1, x2, y2, cls) {
-    const len = Math.ceil(Math.hypot(x2 - x1, y2 - y1));
-    return add("line", { x1, y1, x2, y2, class: "draw " + (cls || ""), style: `--len:${len};--d:${delay}s` });
-  }
-  function arrow(x, y, deg) {
-    add("path", { d: "M0 0L-7 -2.6L-7 2.6Z", class: "arrow", transform: `translate(${x} ${y}) rotate(${deg})` });
-  }
-  function text(x, y, s, anchor, rot) {
-    const t = add("text", { x, y, "text-anchor": anchor || "middle", style: `--d:${delay}s` });
-    if (rot) t.setAttribute("transform", `rotate(${rot} ${x} ${y})`);
-    t.textContent = s;
-  }
-  function box(node) {
-    const r = node.getBoundingClientRect();
-    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
-  }
-  // A height measurement beside a box: extension lines, arrows, the number.
-  function dimV(b, gap) {
-    const x = b.x + b.w + gap;
-    line(b.x + b.w + 3, b.y, x + 5, b.y);
-    line(b.x + b.w + 3, b.y + b.h, x + 5, b.y + b.h);
-    line(x, b.y, x, b.y + b.h);
-    arrow(x, b.y, -90);
-    arrow(x, b.y + b.h, 90);
-    text(x - 4, b.y + b.h / 2, String(Math.round(b.h)), "middle", -90);
-    delay += 0.12;
-  }
-  // A numbered tag (a "balloon") with a line to the thing it names.
-  function balloon(x, y, n, toX, toY) {
-    line(x, y, toX, toY);
-    add("circle", { cx: toX, cy: toY, r: 1.8, class: "arrow" });
-    const g = add("g", { class: "balloon", style: `--d:${delay}s` });
-    add("circle", { cx: x, cy: y, r: 10 }, g);
-    const t = add("text", { x, y: y + 4, "text-anchor": "middle" }, g);
-    t.textContent = n;
-    delay += 0.08;
-  }
-  // A note with a leader line pointing at something.
-  function leader(fromX, fromY, toX, toY, label, anchor) {
-    const dir = anchor === "end" ? -1 : 1;
-    line(fromX, fromY, toX, toY);
-    add("circle", { cx: fromX, cy: fromY, r: 1.8, class: "arrow" });
-    line(toX, toY, toX + 8 * dir, toY);
-    text(toX + 11 * dir, toY + 3.5, label, anchor || "start");
-    delay += 0.12;
-  }
-
-  // The sky, redrawn: horizon line, hatched ground (the drawing sign for a
-  // cut solid), and the sun as a circle with centre marks, in its real spot.
-  function drawHorizon() {
-    const hz = document.querySelector(".hero--home .horizon");
-    const old = document.querySelector(".bp-hz");
-    if (old) old.remove();
-    const lineEl = hz && hz.querySelector(".horizon__line");
-    const sunEl = hz && hz.querySelector(".horizon__sun");
-    if (!lineEl || !sunEl) return;
-    const hb = hz.getBoundingClientRect();
-    const lb = lineEl.getBoundingClientRect();
-    const sb = sunEl.getBoundingClientRect();
-    const W = hb.width;
-    const H = hb.height;
-    const ly = lb.top - hb.top;
-    target = document.createElementNS(SVG_NS, "svg");
-    target.setAttribute("class", "bp-hz bp-marks" + (still ? " bp-marks--still" : ""));
-    target.setAttribute("aria-hidden", "true");
-    hz.append(target);
-    delay = 0.1;
-    const pat = add("pattern", { id: "bp-hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, add("defs", {}));
-    add("line", { x1: 3.5, y1: 0, x2: 3.5, y2: 7, class: "hatch" }, pat);
-    add("rect", { x: 0, y: ly + 2, width: W, height: Math.max(0, H - ly - 2), class: "ground" });
-    line(0, ly, W, ly, "ink");
-    line(0, ly + 2.5, W, ly + 2.5, "ink");
-    const r = sb.width / 2;
-    const cx = sb.left - hb.left + r;
-    const cy = sb.top - hb.top + sb.height / 2;
-    // Only while the sun is up
-    if (r > 2 && cy - r < ly) {
-      // The ground hides the part of the sun below the line, as it does outside
-      const clip = add("clipPath", { id: "bp-sky" }, add("defs", {}));
-      add("rect", { x: -50, y: -200, width: W + 100, height: ly + 200 }, clip);
-      const sky = add("g", { "clip-path": "url(#bp-sky)" });
-      const outer = target;
-      target = sky;
-      add("circle", { cx, cy, r, class: "ink draw", style: `--len:${Math.ceil(2 * Math.PI * r)};--d:0.2s` });
-      add("circle", { cx, cy, r: r * 1.3, class: "dashed" });
-      line(cx - r - 8, cy, cx + r + 8, cy, "centre");
-      line(cx, cy - r - 8, cx, cy + r + 8, "centre");
-      target = outer;
-      // Its label sits beside it, on whichever side has room, so it never
-      // runs into the buttons above the sky
-      const right = cx + r * 1.3 + 150 < W;
-      const lx = right ? cx + r * 1.3 + 8 : cx - r * 1.3 - 8;
-      const ty = Math.min(cy, ly - 18);
-      text(lx, ty - 2, "Ø " + Math.round(r * 2) + " SUN", right ? "start" : "end");
-      text(lx, ty + 10, "REAL POSITION, YXE", right ? "start" : "end");
-    }
-  }
-
-  // Measurement lines, notes and numbered tags over the page.
-  function drawMarks() {
-    if (layer) layer.remove();
-    const W = document.documentElement.clientWidth;
-    const H = document.documentElement.scrollHeight;
-    layer = target = document.createElementNS(SVG_NS, "svg");
-    layer.setAttribute("class", "bp-layer bp-marks" + (still ? " bp-marks--still" : ""));
-    layer.setAttribute("aria-hidden", "true");
-    layer.setAttribute("width", W);
-    layer.setAttribute("height", H);
-    layer.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    document.body.append(layer);
-    delay = 0.15;
-
-    const h1 = document.querySelector(".hero__name");
-    if (h1) {
-      // Measure the letters themselves, not the full-width block
-      const range = document.createRange();
-      range.selectNodeContents(h1);
-      const r = range.getBoundingClientRect();
-      dimV({ x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }, 14);
-    }
-    const play = document.querySelector(".hero--home .button--start");
-    if (play && play.offsetParent) {
-      const b = box(play);
-      leader(b.x + 12, b.y + b.h, b.x + 4, b.y + b.h + 24, "START HERE");
-    }
-    const spot = document.querySelector(".spotlight");
-    if (spot && spot.offsetParent) {
-      const b = box(spot);
-      dimV(b, 8);
-      const chip = spot.querySelector(".spotlight__chip");
-      if (chip && chip.offsetParent) {
-        const c = box(chip);
-        leader(c.x + c.w, c.y + c.h / 2, b.x + b.w - 20, b.y - 12, "THE SPOTLIGHT GAME", "end");
-      }
-    }
-    document.querySelectorAll(".project-list--grid .project").forEach((card, i) => {
-      const b = box(card);
-      if (b.w) balloon(b.x + b.w - 14, b.y + 14, i + 1, b.x + b.w - 30, b.y + 30);
-    });
-  }
-
-  function redraw() {
-    if (!root.classList.contains("bp")) return;
-    drawHorizon();
-    drawMarks();
-    still = true;
-  }
-
-  // The real sun keeps moving (it glides into place as the page opens,
-  // follows a swipe through the day, and creeps along all day): twice a
-  // second, if it has moved, the drawn sun moves with it.
-  let sunAt = "";
-  setInterval(() => {
-    if (!root.classList.contains("bp") || document.hidden) return;
-    const sun = document.querySelector(".hero--home .horizon__sun");
-    if (!sun) return;
-    const b = sun.getBoundingClientRect();
-    const at = Math.round(b.left) + "," + Math.round(b.top) + "," + Math.round(b.width);
-    if (at !== sunAt) {
-      sunAt = at;
-      if (still) drawHorizon();
-    }
-  }, 500);
-
-  button.addEventListener("click", toggle);
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "b" && e.key !== "B") return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
-    toggle();
-  });
-
-  // The page changes shape (a new width, the game cards arriving, a
-  // section fading in): measure again. The parts list is remade when the
-  // grid of games changes.
-  let wait = 0;
-  const later = () => {
-    clearTimeout(wait);
-    wait = setTimeout(redraw, 200);
-  };
-  addEventListener("resize", later);
-  if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.getElementById("main"));
-  const grid = document.querySelector(".project-list--grid");
-  if (grid && "MutationObserver" in window) {
-    new MutationObserver(() => {
-      if (root.classList.contains("bp")) makeSheet();
-      later();
-    }).observe(grid, { childList: true });
-  }
-
-  let start = false;
-  try {
-    start = localStorage.getItem(BLUEPRINT_KEY) === "on";
-  } catch (e) {}
-  if (start) apply(true);
-}
-
-/* ---------- The crash-test 404 ----------
-   On 404.html a wreck sits on the horizon line: a broken "404", a bumper,
-   a torn nav bar, a cracked Scrapline card, a target sticker, nuts, a
-   spring, a shard of glass, a Play button and the sun as a hubcap. Tap a
-   part to knock it off (parts resting on it fall too); drag a loose part
-   to throw it, and the round ones roll. When nothing is left, a "Total
-   loss" stamp lands and the button rebuilds it. "Knock one loose" does
-   the same from a keyboard. With "reduce motion" the parts drop straight
-   down instead of flying. Each part is a plain element moved with
-   transform; the little physics loop only runs while something moves. */
-function setUpCrashTest() {
-  const hero = document.querySelector(".hero--crash");
-  const lineEl = hero && hero.querySelector(".horizon__line");
-  const report = document.querySelector("[data-crash-report]");
-  if (!lineEl || !report) return;
-  const countEl = report.querySelector("[data-crash-count]");
-  const knockBtn = report.querySelector("[data-crash-knock]");
-  report.hidden = false;
-
-  const stage = el("div", "wreck");
-  stage.setAttribute("aria-hidden", "true");
-  hero.append(stage);
-
-  const crack = (d) => `<svg viewBox="0 0 60 84" preserveAspectRatio="none"><path class="crack" d="${d}"/></svg>`;
-  const nut = '<svg class="line" viewBox="0 0 20 20"><path d="M10 1.5 17.4 5.8V14.2L10 18.5 2.6 14.2V5.8Z"/><circle cx="10" cy="10" r="3.4"/></svg>';
-  const cover = '<img src="assets/covers/scrapline.jpg" alt="" width="640" height="480" draggable="false">';
-
-  // Each part: its size, where it sits in the wreck (dx from the middle,
-  // dy up from the line, a tilt in degrees), what it rests on, and its look.
-  const PARTS = [
-    { id: "bumper", w: 196, h: 18, dx: 0, dy: 9, a: -2, cls: "part--bumper", rests: [] },
-    { id: "four1", w: 58, h: 80, dx: -62, dy: 56, a: -14, cls: "part--digit", html: "4" + crack("M30 8 26 30 34 40 28 62"), rests: ["bumper"] },
-    { id: "zero", w: 58, h: 80, dx: -4, dy: 60, a: 7, cls: "part--digit part--dent", html: "<span>0</span>" + crack("M14 50 24 46 22 38 34 34"), rests: ["bumper"] },
-    { id: "four2", w: 58, h: 80, dx: 54, dy: 52, a: 19, cls: "part--digit", html: "4", rests: ["bumper"] },
-    { id: "nav", w: 128, h: 24, dx: -14, dy: 108, a: -9, cls: "part--nav", html: "<span>Games</span><span>Trading</span><span>All</span>", rests: ["four1", "zero"] },
-    { id: "card", w: 78, h: 64, dx: 78, dy: 104, a: 24, cls: "part--card", html: cover, rests: ["four2"] },
-    { id: "target", w: 32, h: 32, dx: -76, dy: 104, a: 0, cls: "part--target", round: true, rests: ["four1"] },
-    { id: "hubcap", w: 40, h: 40, dx: -128, dy: 20, a: 0, cls: "part--hubcap", round: true, rests: [] },
-    { id: "nut1", w: 18, h: 18, dx: 112, dy: 9, a: 12, cls: "", html: nut, round: true, rests: [] },
-    { id: "nut2", w: 16, h: 16, dx: -104, dy: 8, a: -20, cls: "", html: nut, round: true, rests: [] },
-    { id: "spring", w: 16, h: 40, dx: 22, dy: 132, a: 32, cls: "", html: '<svg class="line" viewBox="0 0 16 40"><path d="M8 0V4L2 8 14 13 2 18 14 23 2 28 14 33 8 36V40"/></svg>', rests: ["nav"] },
-    { id: "glass", w: 34, h: 28, dx: -54, dy: 132, a: -22, cls: "part--glass", html: '<svg class="line" viewBox="0 0 34 28"><path d="M2 26 14 2 32 18 20 16Z"/><path d="M14 2 18 14"/></svg>', rests: ["nav"] },
-    { id: "play", w: 68, h: 26, dx: 118, dy: 44, a: -34, cls: "part--play", html: "<span>&#9654;</span><span>Play</span>", rests: ["bumper"] },
-  ];
-  const TOTAL = PARTS.length;
-
-  let parts = [];
-  let floorY = 0;
-  let width = 0;
-  let loose = 0;
-  let running = false;
-  let stamp = null;
-
-  function measure() {
-    const hb = hero.getBoundingClientRect();
-    floorY = lineEl.getBoundingClientRect().top - hb.top;
-    width = hb.width;
-  }
-  // The wreck sits in the middle on phones, right of centre on wide screens
-  function middle() {
-    return width < 560 ? width / 2 : Math.min(width * 0.62, width - 220);
-  }
-
-  function build() {
-    stage.replaceChildren();
-    parts = [];
-    loose = 0;
-    stamp = null;
-    measure();
-    const cx = middle();
-    PARTS.forEach((d, i) => {
-      const node = el("div", "part " + d.cls);
-      node.style.width = d.w + "px";
-      node.style.height = d.h + "px";
-      node.style.zIndex = String(i + 1);
-      node.innerHTML = d.html || "";
-      stage.append(node);
-      const p = { d, el: node, x: cx + d.dx, y: floorY - d.dy, a: d.a, vx: 0, vy: 0, va: 0, loose: false, asleep: true, held: false };
-      parts.push(p);
-      place(p);
-      node.addEventListener("pointerdown", (ev) => grab(p, ev));
-    });
-    update();
-  }
-  function place(p) {
-    p.el.style.transform = `translate(${p.x - p.d.w / 2}px,${p.y - p.d.h / 2}px) rotate(${p.a}deg)`;
-  }
-  function update() {
-    countEl.textContent = loose + " of " + TOTAL + " parts loose";
-    knockBtn.textContent = loose === TOTAL ? "Rebuild the wreck" : "Knock one loose";
-  }
-
-  // How far a part reaches down and sideways at its current tilt
-  function halfHeight(p) {
-    if (p.d.round) return p.d.h / 2;
-    const r = (p.a * Math.PI) / 180;
-    return Math.abs((p.d.w / 2) * Math.sin(r)) + Math.abs((p.d.h / 2) * Math.cos(r));
-  }
-  function halfWidth(p) {
-    if (p.d.round) return p.d.w / 2;
-    const r = (p.a * Math.PI) / 180;
-    return Math.abs((p.d.w / 2) * Math.cos(r)) + Math.abs((p.d.h / 2) * Math.sin(r));
-  }
-  // Reduce motion: drop straight to the line, lying flat
-  function settle(p) {
-    p.a = Math.round(p.a / 90) * 90;
-    p.vx = p.vy = p.va = 0;
-    p.y = floorY - halfHeight(p);
-    p.asleep = true;
-    place(p);
-  }
-
-  // Knock a part loose, and anything that was resting on it.
-  function loosen(p, kick) {
-    if (p.loose) return;
-    p.loose = true;
-    p.asleep = false;
-    loose++;
-    p.el.classList.add("is-loose");
-    const away = (p.x - middle()) / 40;
-    p.vx = kick ? away + (Math.random() - 0.5) * 6 : away * 0.3 + (Math.random() - 0.5);
-    p.vy = kick ? -(6 + Math.random() * 5) : -1;
-    p.va = kick ? (Math.random() - 0.5) * 24 : (Math.random() - 0.5) * 6;
-    if (REDUCE_MOTION) settle(p);
-    parts.forEach((q) => {
-      if (!q.loose && q.d.rests.includes(p.d.id)) {
-        setTimeout(() => {
-          loosen(q, false);
-          update();
-          done();
-        }, REDUCE_MOTION ? 0 : 90);
-      }
-    });
-    stage.classList.remove("is-hit");
-    void stage.offsetWidth; // restart the shake
-    if (kick) stage.classList.add("is-hit");
-    start();
-  }
-
-  // One frame of the physics: gravity, a bounce on the line, friction.
-  function step() {
-    let moving = false;
-    parts.forEach((p) => {
-      if (!p.loose || p.asleep || p.held) return;
-      p.vy += 0.55;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.a += p.va;
-      const hh = halfHeight(p);
-      const hw = halfWidth(p);
-      if (p.y + hh >= floorY) {
-        p.y = floorY - hh;
-        p.vy = p.vy > 2 ? -p.vy * 0.38 : 0;
-        if (p.d.round) {
-          // round parts roll along the line
-          p.vx *= 0.985;
-          p.va = (p.vx / (p.d.w / 2)) * 57.3;
-        } else {
-          // flat parts tip over onto a side
-          p.vx *= 0.8;
-          const flat = Math.round(p.a / 90) * 90;
-          p.va = p.va * 0.5 + (flat - p.a) * 0.18;
-        }
-      }
-      if (p.x - hw < 0) {
-        p.x = hw;
-        p.vx = Math.abs(p.vx) * 0.5;
-      }
-      if (p.x + hw > width) {
-        p.x = width - hw;
-        p.vx = -Math.abs(p.vx) * 0.5;
-      }
-      if (p.y + hh >= floorY - 0.5 && Math.abs(p.vx) < 0.06 && Math.abs(p.vy) < 0.1 && Math.abs(p.va) < 0.15) p.asleep = true;
-      else moving = true;
-      place(p);
-    });
-    if (moving) requestAnimationFrame(step);
-    else running = false;
-  }
-  function start() {
-    if (!running && !REDUCE_MOTION) {
-      running = true;
-      requestAnimationFrame(step);
-    }
-  }
-
-  // Tap a part still on the wreck to knock it off; grab a loose one to throw it.
-  function grab(p, ev) {
-    ev.preventDefault();
-    if (!p.loose) {
-      loosen(p, true);
-      update();
-      done();
-      return;
-    }
-    const hb = hero.getBoundingClientRect();
-    p.held = true;
-    p.asleep = false;
-    p.el.classList.add("is-held");
-    try {
-      p.el.setPointerCapture(ev.pointerId);
-    } catch (e) {}
-    let last = { x: ev.clientX, y: ev.clientY, t: performance.now() };
-    let vx = 0;
-    let vy = 0;
-    const move = (e) => {
-      const now = performance.now();
-      const dt = Math.max(8, now - last.t);
-      vx = ((e.clientX - last.x) / dt) * 16;
-      vy = ((e.clientY - last.y) / dt) * 16;
-      p.x = Math.max(0, Math.min(width, e.clientX - hb.left));
-      p.y = Math.min(e.clientY - hb.top, floorY - halfHeight(p));
-      last = { x: e.clientX, y: e.clientY, t: now };
-      place(p);
-    };
-    const up = () => {
-      p.held = false;
-      p.el.classList.remove("is-held");
-      p.vx = Math.max(-30, Math.min(30, vx));
-      p.vy = Math.max(-30, Math.min(30, vy));
-      p.va = vx * 1.5;
-      if (REDUCE_MOTION) settle(p);
-      p.el.removeEventListener("pointermove", move);
-      p.el.removeEventListener("pointerup", up);
-      p.el.removeEventListener("pointercancel", up);
-      start();
-    };
-    p.el.addEventListener("pointermove", move);
-    p.el.addEventListener("pointerup", up);
-    p.el.addEventListener("pointercancel", up);
-  }
-
-  // Nothing left on the wreck: the "Total loss" stamp.
-  function done() {
-    if (loose < TOTAL || stamp) return;
-    stamp = el("div", "crash-stamp", "Total loss");
-    stamp.style.left = middle() + "px";
-    stamp.style.top = floorY - 90 + "px";
-    stage.append(stamp);
-    countEl.textContent = "Total loss. Nothing left to save here.";
-  }
-
-  // The keyboard way in: knocks off a part from the top of the pile first.
-  knockBtn.addEventListener("click", () => {
-    if (loose === TOTAL) {
-      build();
-      return;
-    }
-    const free = parts.filter((p) => !p.loose);
-    const top = free.filter((p) => !free.some((q) => q.d.rests.includes(p.d.id)));
-    const pick = top.length ? top : free;
-    loosen(pick[Math.floor(Math.random() * pick.length)], true);
-    update();
-    done();
-  });
-
-  // A new screen width puts the wreck back together where it fits.
-  let wait = 0;
-  let lastWidth = hero.getBoundingClientRect().width;
-  addEventListener("resize", () => {
-    clearTimeout(wait);
-    wait = setTimeout(() => {
-      const w = hero.getBoundingClientRect().width;
-      if (w !== lastWidth) {
-        lastWidth = w;
-        build();
-      }
-    }, 200);
-  });
-  build();
+  return extrasLoading;
 }
 
 async function init() {
@@ -8790,6 +8537,7 @@ async function init() {
   setUpBriefAlert();
   setUpPickers();
   setUpContactForm();
+  setUpUpdatesForm();
   setUpNow();
   setUpLongNightChip();
   setUpDialogs();
@@ -8798,6 +8546,8 @@ async function init() {
   setUpBadges();
   setUpCoverTilt();
   setUpCoverHop();
+  setUpPillScrub();
+  setUpSwipeArrival();
   setUpScrollSun();
   setUpPullSky();
   setUpSheet();
@@ -8805,8 +8555,8 @@ async function init() {
   setUpMooseAttack();
   setUpSound();
   setUpSupporterMark(); // after setUpSound, which adds its switch to the footer's first line
-  setUpBlueprint();
-  setUpCrashTest();
+  // Blueprint mode and the crash-test 404 are in extras.js.
+  loadExtras().then(() => { setUpBlueprint(); setUpCrashTest(); }, () => {});
 
   // The offline helper (sw.js): keeps a copy of the site on this phone so
   // it still opens with no signal.
@@ -8820,11 +8570,15 @@ async function init() {
   // Fade in the sections below the hero.
   document.querySelectorAll("[data-reveal]").forEach((node) => reveal(node));
 
+  // The Lab reads its own list (lab.json), not projects.json.
+  setUpLab();
+
   const lists = document.querySelectorAll("[data-projects]");
   if (lists.length === 0) return;
 
   let projects;
-  let hiddenGames = [];
+  let supporterGames = [];
+  let gamePageProjects = [];
   try {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -8833,9 +8587,13 @@ async function init() {
     // "hidden": true in projects.json takes a project off the site (cards,
     // lists, its game page) without deleting its entry. Remove the line to
     // bring it back.
-    // The Workbench (setUpWorkbench) lists the hidden games for Supporters.
-    hiddenGames = projects.filter((p) => p && p.hidden && isGame(p)).map(cleanProject);
+    // "supporters": true puts a game on Level 2: off the public lists, on
+    // the Workbench (setUpWorkbench) for Longlight Supporters. Its own
+    // game page still works, so it stays in the list game pages read.
     projects = projects.filter((p) => !p.hidden).map(cleanProject);
+    supporterGames = projects.filter((p) => p.supporters === true && isGame(p));
+    gamePageProjects = projects;
+    projects = projects.filter((p) => p.supporters !== true);
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
     console.error("Couldn't load projects.json:", err);
@@ -8857,15 +8615,18 @@ async function init() {
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.
   writeJSON(GAME_COUNT_KEY, projects.filter(isGame).length);
-  checkBadges();
+  // A badge check that goes wrong must never take the game lists down with
+  // it (on 11 Dec 2026 a slip in the Aurora check emptied the home page
+  // whenever the Kp index was 4 or more, or a link carried ?kp=).
+  try { checkBadges(); } catch (err) { console.error("Badges not checked:", err); }
   lists.forEach((listEl) => {
     if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);
     else if (listEl.dataset.projects === "shelf") setUpShelf(listEl, projects);
-    else if (listEl.dataset.projects === "workbench") setUpWorkbench(listEl, hiddenGames);
+    else if (listEl.dataset.projects === "workbench") setUpWorkbench(listEl, supporterGames);
     else if (listEl.dataset.projects === "news") setUpNews(listEl, projects);
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);
-    else if (listEl.dataset.projects === "game") setUpGame(listEl, projects);
+    else if (listEl.dataset.projects === "game") setUpGame(listEl, gamePageProjects);
     else if (listEl.dataset.projects === "quests") setUpQuests(listEl, projects);
   });
 }
