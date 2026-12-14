@@ -267,6 +267,18 @@ spotlight, C) page and menu transitions.
   devlog posts, Press's game cards) are left to it. Pieces added later from
   JSON (the quest log, the Lab's last shelf) are picked up for 15 s by a
   MutationObserver. A new side page only needs the attribute on `<main>`.
+- **Round two, small touches** (`LLMotion.micro`, loaded by `init` on any
+  page with a `.button`, a Play link, a `dialog.sheet-dialog` or the
+  Passport book). Buttons (`.button`, `.spotlight__play`, `.pick__play`)
+  squash to 0.94 under a finger and spring back when let go or slid off;
+  their CSS transition is paused meanwhile and cleared after. The home
+  page's Sky this week and Your badges sheets deal their rows in when they
+  open (a MutationObserver on `open`; the CSS `sheet-in` still slides the
+  sheet), and earned badges pop. A new-badge toast's title lands with
+  `LLMotion.thunk` when motion has already loaded (`toastBadges`). On the
+  Passport, inked stamps on screen give a small thunk; ones off screen
+  (the next pages of the swipe, or below) are tucked and pressed on, from
+  bigger and more tilted down to their -6deg, as they come into view.
 
 ## The live sky (the horizon)
 

@@ -7804,6 +7804,9 @@ function toastBadges(fresh) {
   void toast.offsetWidth; // restart the slide-in
   toast.classList.add("is-shown");
   confetti(toast);
+  // Once the motion files are in (they load after the page), the badge's
+  // name lands with a stamp's thunk.
+  if (window.LLMotion) window.LLMotion.thunk(toast.firstChild, 0.15, 1.2);
   const hide = () => {
     toast.classList.remove("is-shown");
     window.removeEventListener("scroll", onScroll);
@@ -8593,6 +8596,11 @@ async function init() {
   // Side pages (About, Other, Work, Devlog, Lab, Press) mark their <main>
   // data-motion="reveal": their parts below the screen rise in as they arrive.
   if (document.querySelector('main[data-motion="reveal"]')) loadMotion().then((motion) => motion.pageReveals(), () => {});
+  // Small touches on any page with something to press, a sheet or the
+  // Passport: buttons spring, sheets deal their rows in, stamps press on.
+  if (document.querySelector(".button, .spotlight__play, .pick__play, dialog.sheet-dialog, [data-pp-book]")) {
+    loadMotion().then((motion) => motion.micro(), () => {});
+  }
   setUpContactForm();
   setUpUpdatesForm();
   setUpNow();
