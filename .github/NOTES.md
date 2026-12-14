@@ -256,6 +256,17 @@ spotlight, C) page and menu transitions.
   It reads the old choice in a capture-phase click listener (before the
   row's own handler) and glides after it; a hold and slide (row already
   `is-gliding`) is left to move its own pill.
+- **Round two, side pages** (Kelbo, 14 Dec 2026). About, Other, Work,
+  Devlog, Lab and Press mark their `<main data-motion="reveal">`; `init`
+  then calls `LLMotion.pageReveals`. Every piece (headings, paragraphs,
+  list items, `dl` rows, FAQ `details`, figures, forms, the Lab's
+  `.lab-band` headers; only the outermost match, so a card's text rides
+  with its card) still below the screen is tucked and rises in as it
+  arrives; pieces that arrive in the same frame are staggered top to
+  bottom. Parts that already use the CSS `.reveal` (About's party, the
+  devlog posts, Press's game cards) are left to it. Pieces added later from
+  JSON (the quest log, the Lab's last shelf) are picked up for 15 s by a
+  MutationObserver. A new side page only needs the attribute on `<main>`.
 
 ## The live sky (the horizon)
 
