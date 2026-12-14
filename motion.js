@@ -30,6 +30,10 @@
    Press, any <main data-motion="reveal">). Headings, paragraphs, cards
    and list items still below the screen rise in one after another as
    they scroll up.
+
+   Round two, part 2 (micro): buttons squash under a finger and spring
+   back, the Sky and Badges sheets deal their rows in, a new badge toast
+   lands with a thunk, and Passport stamps press on as they come into view.
    See .github/NOTES.md, "Motion". */
 
 (function () {
@@ -460,5 +464,115 @@
     setTimeout(function () { late.disconnect(); }, 15000);
   }
 
-  window.LLMotion = { gamePage: gamePage, home: home, pills: pills, pageReveals: pageReveals };
+  // ---------------------------------------------------------------
+  // Round two, part 2: small touches (micro). Buttons give under a
+  // finger and spring back, the home page's Sky and Badges sheets deal
+  // their rows in, and Passport stamps land with a thunk.
+  // ---------------------------------------------------------------
+
+  var PRESS = ".button, .spotlight__play, .pick__play";
+
+  // A button squashes a little under the finger and springs back when let
+  // go. Its own CSS transition is paused meanwhile so the two don't fight.
+  function presses() {
+    var held = null;
+    function letGo() {
+      var b = held;
+      held = null;
+      if (!b) return;
+      gsap.to(b, {
+        scale: 1, duration: 0.6, ease: "elastic.out(1, 0.4)",
+        onComplete: function () { gsap.set(b, { clearProps: "transform,transition" }); }
+      });
+    }
+    document.addEventListener("pointerdown", function (event) {
+      if (event.button) return; // only a finger or the main mouse button
+      var b = event.target.closest && event.target.closest(PRESS);
+      if (!b || b.disabled) return;
+      held = b;
+      b.style.transition = "none";
+      gsap.to(b, { scale: 0.94, duration: 0.12, ease: "power2.out", overwrite: true });
+    }, { passive: true });
+    ["pointerup", "pointercancel", "dragstart"].forEach(function (name) {
+      document.addEventListener(name, letGo, { passive: true });
+    });
+    // A long press that slides off the button lets it go too.
+    document.addEventListener("pointerout", function (event) {
+      if (held && event.target === held && !held.contains(event.relatedTarget)) letGo();
+    }, { passive: true });
+  }
+
+  // The Sky this week and Your badges sheets: as one opens, its rows come
+  // in one after another, and each badge already earned gives a small pop.
+  function sheets() {
+    document.querySelectorAll("dialog.sheet-dialog").forEach(function (dialog) {
+      new MutationObserver(function () {
+        if (!dialog.open) return;
+        var rows = gsap.utils.toArray(dialog.querySelectorAll(".sky-week__list > li, .badges__list > li"));
+        if (!rows.length) return;
+        gsap.fromTo(rows, { opacity: 0, y: 12 }, {
+          opacity: 1, y: 0, duration: 0.45, stagger: 0.04, delay: 0.08, overwrite: true,
+          onComplete: function () { gsap.set(rows, { clearProps: "opacity,transform" }); }
+        });
+        var earned = rows.filter(function (r) { return r.classList.contains("badge--earned"); });
+        earned.forEach(function (r, i) { thunk(r, 0.25 + i * 0.05, 1.08); });
+      }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
+    });
+  }
+
+  // A quick press-and-settle, like a rubber stamp coming down.
+  function thunk(node, delay, size) {
+    if (!node) return;
+    gsap.timeline({ delay: delay || 0, onComplete: function () { gsap.set(node, { clearProps: "scale" }); } })
+      .to(node, { scale: size || 1.12, duration: 0.12, ease: "power2.out" })
+      .to(node, { scale: 1, duration: 0.45, ease: "back.out(3)" });
+  }
+
+  // Passport stamps. An inked stamp coming into view (the pages swipe
+  // sideways on a phone) is pressed on: it drops from a little above and
+  // bigger onto its tilt. One already on screen just gives a small thunk.
+  function passportStamps(book) {
+    if (!book || book.dataset.motion) return;
+    book.dataset.motion = "on";
+    var seen = new WeakSet();
+    function offScreen(node) {
+      var r = node.getBoundingClientRect();
+      return r.top > window.innerHeight || r.left > window.innerWidth || r.right < 0;
+    }
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.intersectionRatio < 0.6) return;
+        watcher.unobserve(entry.target);
+        var ring = entry.target;
+        gsap.fromTo(ring, { opacity: 0, scale: 1.5, rotation: -16 }, {
+          opacity: 1, scale: 1, rotation: -6, duration: 0.4, ease: "back.out(2.2)",
+          onComplete: function () { gsap.set(ring, { clearProps: "opacity,transform" }); }
+        });
+      });
+    }, { threshold: [0, 0.6] });
+    function take() {
+      book.querySelectorAll(".pp-stamp--inked").forEach(function (ring, i) {
+        if (seen.has(ring)) return;
+        seen.add(ring);
+        if (!offScreen(ring)) { thunk(ring, i * 0.08, 1.06); return; }
+        gsap.set(ring, { opacity: 0 });
+        watcher.observe(ring);
+      });
+    }
+    take();
+    // passport.js draws the pages once the games list arrives, and again
+    // when a stamp is added.
+    new MutationObserver(take).observe(book, { childList: true, subtree: true });
+  }
+
+  var microOn = false;
+  function micro() {
+    if (microOn) return;
+    microOn = true;
+    presses();
+    sheets();
+    passportStamps(document.querySelector("[data-pp-book]"));
+  }
+
+  window.LLMotion = { gamePage: gamePage, home: home, pills: pills, pageReveals: pageReveals, micro: micro, thunk: thunk };
 })();
