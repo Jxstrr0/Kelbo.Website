@@ -1026,6 +1026,7 @@ function setUpDevlogSide(posts, items, games) {
   const filterHead = el("h2", "devlog-side__head", "Show posts about");
   filterHead.id = "devlog-side-filter";
   const filters = el("div", "filters devlog-side__filters");
+  motionPills();
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-labelledby", filterHead.id);
   const status = el("p", "visually-hidden");
@@ -1395,6 +1396,7 @@ function setUpGameGrid(listEl, projects) {
     filtersEl.append(btn);
   });
   filtersEl.hidden = false;
+  motionPills();
 }
 
 // Section pages (Games, Trading, Tools): every project in one category, in
@@ -1638,6 +1640,7 @@ function labFilters(boxEl, list, items) {
   // "Tool" -> "Tools"; "Research" stays as it is.
   const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
   const row = el("div", "lab-filters");
+  motionPills();
   row.setAttribute("role", "group");
   row.setAttribute("aria-label", "Show");
   const pick = (kind) => {
@@ -8567,6 +8570,12 @@ function loadMotion() {
   return motionLoading;
 }
 
+// Stage C: a tapped filter's pill springs over (motion.js, pills). Called
+// wherever a filter row is made; safe to call more than once.
+function motionPills() {
+  loadMotion().then((motion) => motion.pills(), () => {});
+}
+
 async function init() {
   setUpLens();
   setUpHorizon();
@@ -8580,6 +8589,7 @@ async function init() {
   setUpFx();
   setUpBriefAlert();
   setUpPickers();
+  if (document.querySelector("[data-options-filters]")) motionPills(); // the journal's options filters
   setUpContactForm();
   setUpUpdatesForm();
   setUpNow();

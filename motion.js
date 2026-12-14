@@ -292,5 +292,84 @@
     watchNow();
   }
 
-  window.LLMotion = { gamePage: gamePage, home: home };
+  // ---------------------------------------------------------------
+  // Stage C: filter pills
+  // ---------------------------------------------------------------
+
+  // A plain tap (or click, or Enter) on a filter row: the filled pill
+  // springs from the old choice to the new one instead of jumping. It uses
+  // the same stand-in pill as hold and slide (.pill-glide, main.js
+  // setUpPillScrub), so the two look alike. A hold and slide already moves
+  // the pill itself (the row is "is-gliding" then), so it is left alone.
+  var FILTER_ROWS = ".filters, .lab-filters";
+  var gliding = new WeakMap(); // row -> the glide in progress
+  var before = null; // the pressed pill just before this click
+
+  function pressedIn(row) {
+    return row.querySelector('button[aria-pressed="true"]');
+  }
+
+  function spot(node, row) {
+    var r = node.getBoundingClientRect();
+    var box = row.getBoundingClientRect();
+    return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+  }
+
+  function finish(row) {
+    var g = gliding.get(row);
+    if (!g) return;
+    gliding.delete(row);
+    g.tween.kill();
+    g.pill.remove();
+    g.to.classList.remove("is-glide-to");
+    row.classList.remove("is-gliding");
+  }
+
+  function glide(row, from, to, look) {
+    finish(row); // a quick second tap takes over from the first
+    var a = look.spot;
+    var b = spot(to, row);
+    var pill = document.createElement("span");
+    pill.className = "pill-glide";
+    pill.setAttribute("aria-hidden", "true");
+    pill.style.top = b.y + "px";
+    pill.style.height = b.h + "px";
+    pill.style.borderRadius = "999px";
+    pill.style.setProperty("--pill-fill", look.fill);
+    row.classList.add("is-gliding");
+    to.classList.add("is-glide-to");
+    row.append(pill);
+    var tween = gsap.timeline({ onComplete: function () { finish(row); } })
+      .fromTo(pill, { x: a.x, width: a.w }, { x: b.x, width: b.w, duration: 0.55, ease: "elastic.out(1, 0.75)" }, 0)
+      .to(pill, { scaleY: 0.86, duration: 0.12, ease: "power2.out" }, 0)
+      .to(pill, { scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, 0.12);
+    gliding.set(row, { tween: tween, pill: pill, to: to });
+  }
+
+  function pills() {
+    if (document.documentElement.dataset.motionPills) return;
+    document.documentElement.dataset.motionPills = "on";
+    // Capture: runs before the row's own click handler changes the pick.
+    document.addEventListener("click", function (e) {
+      before = null;
+      var btn = e.target.closest ? e.target.closest(FILTER_ROWS + " button") : null;
+      var row = btn && btn.closest(FILTER_ROWS);
+      if (!row || row.classList.contains("is-gliding") && !gliding.has(row)) return;
+      var from = pressedIn(row);
+      if (!from || from === btn) return;
+      var look = getComputedStyle(from);
+      before = { row: row, from: from, fill: look.backgroundColor, spot: spot(from, row) };
+    }, true);
+    // Bubble: runs after it, once the new pill is marked pressed.
+    document.addEventListener("click", function () {
+      var b = before;
+      before = null;
+      if (!b || !b.row.isConnected) return;
+      var to = pressedIn(b.row);
+      if (!to || to === b.from) return;
+      glide(b.row, b.from, to, b);
+    });
+  }
+
+  window.LLMotion = { gamePage: gamePage, home: home, pills: pills };
 })();

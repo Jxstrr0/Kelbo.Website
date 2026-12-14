@@ -8437,6 +8437,26 @@ html.bp .horizon > .bp-hz {
     animation-timing-function: var(--ease);
   }
 
+  /* The menu's filled pill (the page you're on) glides from the old tab to
+     the new one as the page changes, instead of blinking across (GSAP
+     motion stage C, Kelbo 14 Dec 2026; GSAP can't run across a page change,
+     so this one is the browser's). A page with no tab of its own (home,
+     404) has no pill, so it just fades in or out there. */
+  .nav a[aria-current="page"] {
+    view-transition-name: nav-pill;
+  }
+
+  ::view-transition-group(nav-pill) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  ::view-transition-old(nav-pill),
+  ::view-transition-new(nav-pill) {
+    height: 100%;
+    animation-duration: 200ms;
+  }
+
   /* The cover hop: a tapped game card's cover grows into the big cover on
      the game's page (main.js setUpCoverHop gives the tapped cover the
      same name just before the page changes). */
