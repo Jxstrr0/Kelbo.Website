@@ -34,6 +34,10 @@
    Round two, part 2 (micro): buttons squash under a finger and spring
    back, the Sky and Badges sheets deal their rows in, a new badge toast
    lands with a thunk, and Passport stamps press on as they come into view.
+
+   Round two, part 3 (ScrollTrigger): a game page's cover drifts slower
+   than the page, a line runs down the Work page's steps, and the home
+   page's sky sinks behind the strip as the hero scrolls away.
    See .github/NOTES.md, "Motion". */
 
 (function () {
@@ -574,5 +578,94 @@
     passportStamps(document.querySelector("[data-pp-book]"));
   }
 
-  window.LLMotion = { gamePage: gamePage, home: home, pills: pills, pageReveals: pageReveals, micro: micro, thunk: thunk };
+  // ---------------------------------------------------------------
+  // Round two, part 3: moments tied to the scroll (ScrollTrigger, a
+  // GSAP add-on in assets/vendor/, loaded after GSAP by loadScroll in
+  // main.js on the three pages that use it). Each one follows the
+  // finger exactly, forwards and back, and starts from where the page
+  // already is, so nothing jumps when it switches on.
+  // ---------------------------------------------------------------
+
+  // Where a trigger should start: where the node is right now if it's
+  // already on screen (so progress starts at 0 with nothing moved), else
+  // as it comes up from the bottom.
+  function startHere(node) {
+    var top = node.getBoundingClientRect().top;
+    return top < window.innerHeight ? "top " + Math.max(0, Math.round(top)) + "px" : "top bottom";
+  }
+
+  // Game pages: the big cover's picture drifts a little slower than the
+  // page as it scrolls away, like looking through a window.
+  function coverDrift() {
+    var art = document.querySelector(".game__cover > img, .game__cover > video");
+    if (!art || art.dataset.motion) return;
+    art.dataset.motion = "on";
+    var cover = art.parentNode;
+    // Grow the picture a touch first (gently), so it has room to move.
+    gsap.to(art, { scale: 1.08, duration: 0.8, ease: "power2.out" });
+    gsap.fromTo(art, { yPercent: 0 }, {
+      yPercent: 5, ease: "none",
+      scrollTrigger: { trigger: cover, start: startHere(cover), end: "bottom top", scrub: true }
+    });
+  }
+
+  // Work page, How it works: a line runs down through the step numbers as
+  // the steps scroll past, and each number gives a nod as the line reaches it.
+  function stepsLine() {
+    var steps = document.querySelector(".work-steps");
+    if (!steps || steps.dataset.motion) return;
+    var items = steps.querySelectorAll(":scope > li");
+    if (items.length < 2) return;
+    steps.dataset.motion = "on";
+    var line = document.createElement("span");
+    line.className = "motion-steps-line";
+    line.setAttribute("aria-hidden", "true");
+    steps.prepend(line);
+    steps.classList.add("has-motion-line");
+    // From the middle of the first number to the middle of the last.
+    function fit() {
+      var box = steps.getBoundingClientRect();
+      var first = items[0].getBoundingClientRect();
+      var last = items[items.length - 1].getBoundingClientRect();
+      line.style.top = Math.round(first.top - box.top + 34) + "px";
+      line.style.height = Math.round(last.top - first.top) + "px";
+    }
+    fit();
+    ScrollTrigger.addEventListener("refreshInit", fit);
+    gsap.fromTo(line, { scaleY: 0 }, {
+      scaleY: 1, ease: "none",
+      scrollTrigger: { trigger: steps, start: "top 70%", end: "bottom 70%", scrub: 0.4 }
+    });
+    Array.prototype.forEach.call(items, function (item, i) {
+      if (!i) return;
+      ScrollTrigger.create({
+        trigger: item, start: "top 70%",
+        onEnter: function () { thunk(item, 0, 1.025); }
+      });
+    });
+  }
+
+  // Home page: as the hero scrolls away, the live sky drifts down more
+  // slowly than the page, so the sun seems to sink behind the strip below.
+  function skySink() {
+    var sky = document.querySelector(".hero--home [data-horizon]");
+    if (!sky || sky.dataset.motionSink) return;
+    sky.dataset.motionSink = "on";
+    var hero = sky.closest(".hero");
+    gsap.fromTo(sky, { y: 0 }, {
+      y: function () { return Math.round(sky.offsetHeight * 0.35); }, ease: "none",
+      scrollTrigger: { trigger: hero, start: startHere(hero), end: "bottom top", scrub: true, invalidateOnRefresh: true }
+    });
+  }
+
+  function scrollMoments() {
+    var ST = window.ScrollTrigger;
+    if (!ST) return;
+    gsap.registerPlugin(ST);
+    coverDrift();
+    stepsLine();
+    skySink();
+  }
+
+  window.LLMotion = { gamePage: gamePage, home: home, pills: pills, pageReveals: pageReveals, micro: micro, thunk: thunk, scrollMoments: scrollMoments };
 })();

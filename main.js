@@ -871,6 +871,7 @@ function setUpGame(box, projects) {
   // Stage A of the GSAP motion: sections below the screen rise in as they
   // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
   loadMotion().then((motion) => motion.gamePage(box), () => {});
+  loadScroll().then((motion) => motion.scrollMoments(), () => {}); // the cover drifts as you scroll
 }
 
 /* ----------------------------------------------------------------------
@@ -8544,6 +8545,7 @@ function loadExtras() {
 // just shows as before. The GSAP file is pinned in check-site.mjs (VENDOR);
 // a new GSAP version is a new file name. See .github/NOTES.md, "Motion".
 const GSAP_SRC = "assets/vendor/gsap-3.15.1.min.js";
+const SCROLL_SRC = "assets/vendor/scrolltrigger-3.15.1.min.js";
 let motionLoading = null;
 function loadMotion() {
   if (REDUCE_MOTION) return Promise.reject(new Error("reduce motion is on"));
@@ -8573,6 +8575,24 @@ function loadMotion() {
   return motionLoading;
 }
 
+// Round two, part 3: ScrollTrigger, GSAP's scroll add-on (about 18 KB),
+// loaded after GSAP and motion.js only on the pages with a scroll moment
+// (the home sky, a game page's cover, the Work page's steps).
+let scrollLoading = null;
+function loadScroll() {
+  if (!scrollLoading) {
+    scrollLoading = loadMotion().then((motion) => new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = new URL(SCROLL_SRC, new URL(MAIN_SRC, location.href)).href;
+      tag.onload = () => (window.ScrollTrigger ? resolve(motion) : reject(new Error("ScrollTrigger didn't start")));
+      tag.onerror = () => reject(new Error(SCROLL_SRC + " didn't load"));
+      document.head.append(tag);
+    }));
+    scrollLoading.catch(() => {});
+  }
+  return scrollLoading;
+}
+
 // Stage C: a tapped filter's pill springs over (motion.js, pills). Called
 // wherever a filter row is made; safe to call more than once.
 function motionPills() {
@@ -8596,6 +8616,7 @@ async function init() {
   // Side pages (About, Other, Work, Devlog, Lab, Press) mark their <main>
   // data-motion="reveal": their parts below the screen rise in as they arrive.
   if (document.querySelector('main[data-motion="reveal"]')) loadMotion().then((motion) => motion.pageReveals(), () => {});
+  if (document.querySelector(".hero--home [data-horizon], .work-steps")) loadScroll().then((motion) => motion.scrollMoments(), () => {});
   // Small touches on any page with something to press, a sheet or the
   // Passport: buttons spring, sheets deal their rows in, stamps press on.
   if (document.querySelector(".button, .spotlight__play, .pick__play, dialog.sheet-dialog, [data-pp-book]")) {
