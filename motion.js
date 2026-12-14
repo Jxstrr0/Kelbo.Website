@@ -263,12 +263,14 @@
     if (!box) return;
     // now.json may still be on its way: wait for the strip to show.
     var go = function () {
+      // The row, not the strip: a long strip is never mostly on screen.
+      var row = box.closest(".ticker__row") || box;
       var seen = new IntersectionObserver(function (entries) {
         if (!entries[0].isIntersecting) return;
         seen.disconnect();
         nowPeek(box);
       }, { threshold: 0.9 });
-      seen.observe(box);
+      seen.observe(row);
     };
     if (!box.hidden) return go();
     var wait = new MutationObserver(function () {
