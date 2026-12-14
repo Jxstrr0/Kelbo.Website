@@ -10061,3 +10061,16 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 .privacy__text li {
   margin-bottom: 0.4rem;
 }
+
+/* GSAP motion (motion.js, stage B, Kelbo 14 Dec 2026): the soft band of
+   light that sweeps once across the Featured and pick covers. motion.js
+   adds it, moves it across and takes it away; it is never in the page
+   otherwise, and never with "reduce motion" (motion.js doesn't load). */
+.motion-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(250 249 245 / 0.32) 50%, transparent 70%);
+  transform: translateX(-100%);
+}

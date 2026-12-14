@@ -8655,6 +8655,9 @@ async function init() {
   fillGameCount(projects);
   setUpSpotlight(projects);
   setUpPick(projects);
+  // Stage B of the GSAP motion: the Featured and pick cards, and the Now
+  // strip (motion.js, home). Only on the home page, after it has loaded.
+  if (document.querySelector("[data-spotlight]")) loadMotion().then((motion) => motion.home(), () => {});
   setUpStudioRow(projects);
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.

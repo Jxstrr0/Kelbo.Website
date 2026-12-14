@@ -18,7 +18,12 @@
    Under the hood, Screenshots, From the devlog, More Longlight games)
    rises into place as it scrolls in, its heading first, then its list
    items one after another. Screenshots slide in along their strip, and
-   the "Under the hood" numbers count up. See .github/NOTES.md, "Motion". */
+   the "Under the hood" numbers count up.
+
+   Stage B, the home page: the Featured card and the pick card build
+   themselves as they scroll in (or, already on screen, catch the light
+   once), and a cut-off Now building line glides into view once a visit.
+   See .github/NOTES.md, "Motion". */
 
 (function () {
   "use strict";
@@ -154,5 +159,138 @@
     }).observe(box, { childList: true });
   }
 
-  window.LLMotion = { gamePage: gamePage };
+  // ---------------------------------------------------------------
+  // Stage B: the home page's spotlight, pick card and Now strip
+  // ---------------------------------------------------------------
+
+  // A soft band of light that sweeps once across a cover, then goes.
+  function shine(cover, delay) {
+    if (!cover) return;
+    var band = document.createElement("span");
+    band.className = "motion-shine";
+    band.setAttribute("aria-hidden", "true");
+    cover.append(band);
+    gsap.fromTo(band, { xPercent: -100 }, {
+      xPercent: 100,
+      duration: 1.1,
+      delay: delay || 0,
+      ease: "power2.inOut",
+      onComplete: function () { band.remove(); }
+    });
+  }
+
+  // The Featured card ("spotlight") or the pick card ("pick"). Below the
+  // screen when this runs: it waits there, then builds itself as it
+  // arrives (card, cover settling into its frame, chip, words, Play).
+  // Already on screen (the spotlight on most phones): nothing is hidden;
+  // the cover just catches the light once and the chip gives a small nod.
+  function card(node, kind) {
+    if (!node || node.hidden || node.dataset.motion) return;
+    node.dataset.motion = "on";
+    var cover = node.querySelector("." + kind + "__cover");
+    var art = cover ? gsap.utils.toArray(cover.querySelectorAll(":scope > img, :scope > .project__clip, :scope > .project__initials")) : [];
+    var chip = node.querySelector("." + kind + "__chip");
+    var words = gsap.utils.toArray(node.querySelectorAll("." + kind + "__title, ." + kind + "__version, ." + kind + "__latest, ." + kind + "__line"));
+    var play = node.querySelector("." + kind + "__play");
+    // The chip's nod: a quick pop for Featured, a heartbeat for the pick.
+    var nod = function (at) {
+      if (!chip) return;
+      var tl = gsap.timeline({ delay: at, onComplete: function () { gsap.set(chip, { clearProps: "transform" }); } })
+        .to(chip, { scale: kind === "pick" ? 1.18 : 1.12, duration: 0.18, ease: "power2.out" })
+        .to(chip, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" });
+      if (kind === "pick") {
+        tl.to(chip, { scale: 1.1, duration: 0.14, ease: "power2.out" })
+          .to(chip, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.45)" });
+      }
+    };
+
+    if (!belowScreen(node)) {
+      var glance = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        glance.disconnect();
+        shine(cover, 0.2);
+        nod(0.35);
+      }, { threshold: 0.6 });
+      glance.observe(node);
+      return;
+    }
+
+    var moved = [node].concat(art, chip ? [chip] : [], words, play ? [play] : []);
+    gsap.set(node, { opacity: 0, y: 40 });
+    gsap.set(art, { scale: 1.12 });
+    if (chip) gsap.set(chip, { opacity: 0, scale: 0.6 });
+    gsap.set(words, { opacity: 0, y: 12 });
+    // Buttons ease their own transform on hover (style.css); that would
+    // fight the move, so it's paused until the move ends.
+    if (play) gsap.set(play, { opacity: 0, scale: 0.85, transition: "none" });
+    onArrive(function () {
+      var tl = gsap.timeline({ onComplete: function () { gsap.set(moved, { clearProps: "opacity,transform,transition" }); } });
+      tl.to(node, { opacity: 1, y: 0, duration: 0.8 });
+      if (art.length) tl.to(art, { scale: 1, duration: 1.4, ease: "power2.out" }, 0);
+      if (chip) tl.to(chip, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.6)" }, 0.25);
+      if (words.length) tl.to(words, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08 }, 0.3);
+      if (play) tl.to(play, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2)" }, 0.5);
+      tl.add(function () { shine(cover, 0); }, 0.7);
+    }).observe(node);
+  }
+
+  // The Now building strip. On a phone the ticker is one row you scroll
+  // sideways, so a long Now line is cut off. Once a visit, if it is cut
+  // off, the row glides along to show the rest, waits, then glides back.
+  // Any touch, wheel or key on the row stops it at once.
+  var PEEK_KEY = "kelbo.nowPeek";
+  function nowPeek(box) {
+    var row = box.closest(".ticker__row");
+    if (!row || row.scrollLeft > 0) return;
+    var reach = Math.min(row.scrollWidth - row.clientWidth, box.offsetLeft + box.offsetWidth - row.clientWidth + 24);
+    if (reach < 24) return;
+    try {
+      if (sessionStorage.getItem(PEEK_KEY)) return;
+      sessionStorage.setItem(PEEK_KEY, "1");
+    } catch (e) { /* no storage: it may peek again, which is fine */ }
+    var tl = gsap.timeline({ delay: 1 })
+      .to(row, { scrollLeft: reach, duration: Math.min(3, 0.9 + reach / 220), ease: "sine.inOut" })
+      .to(row, { scrollLeft: 0, duration: 1.2, ease: "sine.inOut" }, "+=1.4");
+    var stop = function () {
+      tl.kill();
+      ["pointerdown", "wheel", "keydown", "focusin"].forEach(function (type) { row.removeEventListener(type, stop); });
+    };
+    ["pointerdown", "wheel", "keydown", "focusin"].forEach(function (type) { row.addEventListener(type, stop, { passive: true }); });
+  }
+
+  function watchNow() {
+    var box = document.querySelector("[data-now]");
+    if (!box) return;
+    // now.json may still be on its way: wait for the strip to show.
+    var go = function () {
+      // The row, not the strip: a long strip is never mostly on screen.
+      var row = box.closest(".ticker__row") || box;
+      var seen = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        seen.disconnect();
+        nowPeek(box);
+      }, { threshold: 0.9 });
+      seen.observe(row);
+    };
+    if (!box.hidden) return go();
+    var wait = new MutationObserver(function () {
+      if (box.hidden) return;
+      wait.disconnect();
+      go();
+    });
+    wait.observe(box, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  function home() {
+    if (document.documentElement.dataset.motionHome) return;
+    document.documentElement.dataset.motionHome = "on";
+    var band = document.querySelector("[data-spotlight-band]");
+    if (band && !band.hidden) {
+      card(document.querySelector("[data-spotlight]"), "spotlight");
+      card(document.querySelector("[data-pick]"), "pick");
+    }
+    watchNow();
+  }
+
+  window.LLMotion = { gamePage: gamePage, home: home };
 })();

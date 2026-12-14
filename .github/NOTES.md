@@ -233,6 +233,17 @@ spotlight, C) page and menu transitions.
   strip; the "Under the hood" numbers count up (a screen reader gets the
   final number at once). "From the devlog", added later, is picked up by a
   MutationObserver.
+- **Stage B, home page** (`LLMotion.home`, called after `setUpPick`): the
+  Featured card and the pick card, if still below the screen, build
+  themselves as they arrive (card rises, cover settles from a slight zoom,
+  chip pops, words, then Play), then a soft band of light (`.motion-shine`
+  in `style.css`) sweeps the cover once. Already on screen (the Featured
+  card on most phones), nothing is hidden: the cover catches the light once
+  and the chip nods (a heartbeat for the GF's pick chip). The Play button's
+  own hover transition is paused during its move. The Now building line,
+  when the phone's ticker row cuts it off, glides into view once a visit
+  (`kelbo.nowPeek` in sessionStorage) and back; any touch, wheel, key or
+  focus on the row stops it.
 
 ## The live sky (the horizon)
 
