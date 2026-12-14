@@ -8590,6 +8590,9 @@ async function init() {
   setUpBriefAlert();
   setUpPickers();
   if (document.querySelector("[data-options-filters]")) motionPills(); // the journal's options filters
+  // Side pages (About, Other, Work, Devlog, Lab, Press) mark their <main>
+  // data-motion="reveal": their parts below the screen rise in as they arrive.
+  if (document.querySelector('main[data-motion="reveal"]')) loadMotion().then((motion) => motion.pageReveals(), () => {});
   setUpContactForm();
   setUpUpdatesForm();
   setUpNow();
