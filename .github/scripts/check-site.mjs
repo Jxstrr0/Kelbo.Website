@@ -626,16 +626,21 @@ const isText = (f) => {
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
 // The patterns live in privacy-shapes.mjs, shared with the robots.
 const PRIVACY = privacyShapes(BEACON);
-// Outside libraries kept exactly as published (assets/vendor/). None right
-// now: PostHog's library and recorder went on 11 Dec 2026 when Kelbo
-// dropped screen recordings (analytics.js now sends its own notes).
+// Outside libraries kept exactly as published (assets/vendor/). Now just
+// GSAP, the animation library behind motion.js (Kelbo, 14 Dec 2026; free
+// under GSAP's standard licence, https://gsap.com/standard-license; keep
+// its notice at the top of the file). PostHog's library and recorder went
+// on 11 Dec 2026 when Kelbo dropped screen recordings.
 // Minified code is full of long numbers and a licence
 // names its authors, so the privacy scan skips these files, but only while
 // each one matches the fingerprint pinned here. Any other file in
 // assets/vendor/, or a pinned one that changed, is an error: a new or
 // updated library gets its fingerprint added here on purpose (sha256 of
 // the file, the same as "sha256sum" prints).
-const VENDOR = {};
+const VENDOR = {
+  // gsap@3.15.1 from npm, dist/gsap.min.js, unchanged.
+  "assets/vendor/gsap-3.15.1.min.js": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+};
 const vendored = new Set();
 for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {
   const want = VENDOR[rel(f)];

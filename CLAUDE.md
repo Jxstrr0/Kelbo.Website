@@ -259,6 +259,10 @@ that part, and update it when how something works changes. The short map:
   Grotesk at the top of `style.css`. No green anywhere (the aurora and young
   wheat use lilac). Covers in `assets/covers/` (640×480 + `@2x`), all through
   `setPicture`. Notes: "The look and covers".
+- **Motion:** GSAP (`assets/vendor/`, pinned in `check-site.mjs`) and
+  `motion.js`, loaded by `loadMotion()` in `main.js` after the page has
+  loaded, never with reduce motion. Nothing is hidden before it runs.
+  Notes: "Motion (GSAP)".
 - **Live sky:** `[data-horizon]` on the home hero, page heads and the 404,
   all in `main.js` (`setUpHorizon`, `placeSun`, weather, moon, stars,
   critters, taps; the critters, ISS maths, Blueprint mode and the
