@@ -867,6 +867,10 @@ function setUpGame(box, projects) {
 
   // Devlog posts about this game go just above "More Longlight games".
   addGameDevlog(box, title, moreSection);
+
+  // Stage A of the GSAP motion: sections below the screen rise in as they
+  // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
+  loadMotion().then((motion) => motion.gamePage(box), () => {});
 }
 
 /* ----------------------------------------------------------------------
@@ -8521,6 +8525,46 @@ function loadExtras() {
     extrasLoading.catch(() => {}); // a failed load is quiet; each caller skips its extra
   }
   return extrasLoading;
+}
+
+// ---------------------------------------------------------------------
+// Motion (Kelbo, 14 Dec 2026): GSAP, the animation library, and motion.js,
+// the site's moves built on it. loadMotion() adds both next to main.js, but
+// only once the page has finished loading and the phone has a quiet
+// moment, so they never slow the first paint, and never at all with
+// "reduce motion" on. It gives back a promise for window.LLMotion:
+//   loadMotion().then((motion) => motion.gamePage(box));
+// motion.js hides nothing until it has run, so if it can't load the page
+// just shows as before. The GSAP file is pinned in check-site.mjs (VENDOR);
+// a new GSAP version is a new file name. See .github/NOTES.md, "Motion".
+const GSAP_SRC = "assets/vendor/gsap-3.15.1.min.js";
+let motionLoading = null;
+function loadMotion() {
+  if (REDUCE_MOTION) return Promise.reject(new Error("reduce motion is on"));
+  if (!motionLoading) {
+    motionLoading = new Promise((resolve, reject) => {
+      const go = () => {
+        const base = new URL(MAIN_SRC, location.href);
+        let left = 2;
+        // Both download at once; async = false still runs them in order.
+        [GSAP_SRC, "motion.js"].forEach((src) => {
+          const tag = document.createElement("script");
+          tag.src = new URL(src, base).href;
+          tag.async = false;
+          tag.onload = () => {
+            if (--left === 0) (window.LLMotion ? resolve(window.LLMotion) : reject(new Error("motion.js didn't start")));
+          };
+          tag.onerror = () => reject(new Error(src + " didn't load"));
+          document.head.append(tag);
+        });
+      };
+      const quiet = () => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 300));
+      if (document.readyState === "complete") quiet();
+      else window.addEventListener("load", quiet, { once: true });
+    });
+    motionLoading.catch(() => {}); // a failed load is quiet; the page shows as it is
+  }
+  return motionLoading;
 }
 
 async function init() {
