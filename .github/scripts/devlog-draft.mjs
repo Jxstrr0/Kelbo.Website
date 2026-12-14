@@ -42,6 +42,10 @@ const since = new Date(Date.now() - DAYS * 864e5);
 // Hidden projects ("hidden": true) are off the site, so no posts about them.
 // Level 2 games ("supporters": true) get no public posts either.
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden && p.supporters !== true);
+// Games already out (status Released, Complete or Finished in projects.json)
+// stay off the "Now building" strip, the same rule the Site check warns about
+// (Kelbo, 13 Dec 2026: the Dec 13 draft listed two released games there).
+const released = new Set(projects.filter((p) => /^(Complete|Released|Finished)/.test(p.status || "")).map((p) => p.title));
 const devlog = JSON.parse(await readFile("devlog.json", "utf8"));
 // A missing or broken now.json just means the strip starts fresh.
 const nowFile = await readFile("now.json", "utf8").then(JSON.parse).catch(() => ({ items: [] }));
@@ -132,7 +136,7 @@ Output the line ${MARKER} and then only this JSON, nothing after it:
 {"posts": [{"date": "${today}", "title": "...", "body": "...", "game": "..."}]}
 If nothing is worth a post, use "posts": [].
 
-Also write the "Now building" strip for the studio's home page: 1 to ${MAX_NOW} short lines saying what is being worked on right now, one per game, only for games with activity this week, the busiest first. Each line is the game's title, a comma, then a few plain words about the work (for example "Frontier Lab, polishing the whole AI lab"). Under ${NOW_CHARS} characters, no full stop at the end, same rules as the posts (nothing invented, no jargon). Unlike posts, behind-the-scenes work can count here if it was the week's main work. Put them in the same JSON:
+Also write the "Now building" strip for the studio's home page: 1 to ${MAX_NOW} short lines saying what is being worked on right now, one per game, only for games with activity this week, the busiest first. Leave out games that are already released (${[...released].join(", ") || "none"}): the strip is for games still being built, and their news belongs in the posts. Each line is the game's title, a comma, then a few plain words about the work (for example "Frontier Lab, polishing the whole AI lab"). Under ${NOW_CHARS} characters, no full stop at the end, same rules as the posts (nothing invented, no jargon). Unlike posts, behind-the-scenes work can count here if it was the week's main work. Put them in the same JSON:
 {"posts": [...], "now": [{"game": "...", "text": "..."}]}`;
 
 const recent = (devlog.posts || []).slice(0, 5);
@@ -195,6 +199,7 @@ for (const [i, raw] of (Array.isArray(answer.now) ? answer.now : []).entries()) 
   const game = typeof raw?.game === "string" ? raw.game : "";
   const text = typeof raw?.text === "string" ? plainText(raw.text).replace(/\s+/g, " ").trim().replace(/\.$/, "") : "";
   if (!active.has(game)) { console.warn(`${label} dropped: its game had no activity this week.`); continue; }
+  if (released.has(game)) { console.warn(`${label} dropped: ${game} is already released, so it isn't on the Now building strip.`); continue; }
   if (nowItems.some((it) => it.game === game)) { console.warn(`${label} dropped: already have a line for ${game}.`); continue; }
   if (text.length < 5 || text.length > NOW_CHARS + 20) { console.warn(`${label} dropped: missing or too long.`); continue; }
   if (/#\d+|\bpull request\b|\bPR\b/i.test(text)) { console.warn(`${label} dropped: it mentions a pull request.`); continue; }
