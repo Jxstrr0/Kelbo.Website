@@ -2208,7 +2208,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Then the Erdős #1201 verification (15 Dec 2026), replaced the same day by
   Kelbo's five-problem note ("Five AI-written Erdős proofs, checked: #671,
   #836, #956, #1133 and #1201", free, `assets/lab/erdos-verifications.pdf`,
-  topic "Erdős problems"; it keeps the slug `erdos-1201` so the first link
+  topic "Erdős problems", now "Erdős verifications"; it keeps the slug `erdos-1201` so the first link
   still works; cover `lab-erdos-verifications` drawn in code: five problem
   cards, each with a tick; contact lines swapped the same way, mailto links
   dropped). Lab Roman gained ő and a few Polish letters for it.
@@ -2229,6 +2229,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
   covers to "Erdős proofs, vol. 1" to "vol. 4", every subtitle saying
   AI-assisted. Keep that pattern for volume 5 on.
+- Topics are projects (Kelbo, 15 Dec 2026): each Research `topic` is one
+  project, the same split as the folders of Kelbo's research repo, so the
+  page's § headings and filter chips read as projects: "Cap sets",
+  "Constant-weight codes" and "Erdős verifications" (they were
+  "Combinatorics", "Coding theory" and "Erdős problems"). A new project
+  gets its own topic; a new paper in an old project reuses its topic.
+- Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
+  slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
+  stage Submitted with the note "In Brouwer’s table since 15 December 2026";
+  cover `lab-constant-weight-33` drawn in code: a 33-cycle with one starting
+  word and its fixed point, a turned copy dashed; contact lines swapped the
+  same way, mailto links dropped). The same day the A(31, 6, 5) and
+  A(24, 10, 10) entries stopped saying they weren't listed yet: the table
+  credits both cells to other contributors who sent codes of the same size.
 
 ## Sky feed (the sky Worker)
 
