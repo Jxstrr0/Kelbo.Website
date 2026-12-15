@@ -285,6 +285,7 @@ if (projects !== undefined) {
 // ---------------------------------------------------------------------
 const LAB_PRICES = ["free", "supporter", "paid"];
 const LAB_STAGES = ["draft", "submitted", "published"];
+const LAB_TOOL_STAGES = ["prototype", "beta", "live"]; // a tool's stages (Kelbo, 15 Dec 2026)
 const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
 const lab = json["lab.json"];
 if (lab !== undefined) {
@@ -304,11 +305,12 @@ if (lab !== undefined) {
       if (it.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) error("lab.json", `${name}: "date" must be written like 2026-12-13, or left out.`);
       else seen.add(it.slug);
       if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
-      // Research sorting (Kelbo, 15 Dec 2026): "topic" is the paper's area, "stage" where it is on its way.
+      // Sorting (Kelbo, 15 Dec 2026): "topic" is the area (a paper's field, a tool's category), "stage" where it is on its way.
       if (it.topic !== undefined && (typeof it.topic !== "string" || !it.topic.trim() || it.topic.length > 32)) error("lab.json", `${name}: "topic" must be a short area (32 letters at most), like "Coding theory", or left out.`);
-      if (it.stage !== undefined && !LAB_STAGES.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${LAB_STAGES.join(", ")}, or left out.`);
+      const stages = it.kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
+      if (it.stage !== undefined && !stages.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${stages.join(", ")}, or left out.`);
       if (it.stageNote !== undefined && (typeof it.stageNote !== "string" || it.stageNote.length > 60)) error("lab.json", `${name}: "stageNote" must be a short line (60 letters at most), or left out.`);
-      if (it.kind === "Research" && !it.topic) warn("lab.json", `${name} is research with no "topic": it will sit under "Other" on the Lab page.`);
+      if ((it.kind === "Research" || it.kind === "Tool") && !it.topic) warn("lab.json", `${name} has no "topic": it will sit under "Other" on the Lab page.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
       if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
