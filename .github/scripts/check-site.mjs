@@ -295,6 +295,7 @@ if (lab !== undefined) {
       const name = it && it.title ? `"${it.title}"` : `Item #${i + 1}`;
       if (!it || typeof it !== "object") return error("lab.json", `${name} isn't an object { ... }.`);
       if (!it.title) error("lab.json", `${name} has no "title".`);
+      else if (String(it.title).trim().length > 100) error("lab.json", `${name}: "title" is longer than 100 letters, so the page would cut it short.`);
       if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
       else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
       // lab-<slug>.html is the item's own page, so "item" would land on lab-item.html itself.
