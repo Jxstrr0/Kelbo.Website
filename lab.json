@@ -213,5 +213,29 @@
       "The outside theorems each proof leans on, numerical checks, and an independent exact check of the #1070 graph.",
       "The limits that apply, such as no Lean builds this time and #1070 resting on an unrefereed preprint."
     ]
+  },
+  {
+    "slug": "erdos-366-search",
+    "title": "Erdős #366: no new powerful neighbour among almost 10 billion 3-full numbers",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Erdős problems",
+    "stage": "draft",
+    "tagline": "A computer search for Erdős problem #366, a million times past the old limit. No new pair turned up. It is a search limit, not a solution.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-366.jpg",
+    "file": "assets/lab/erdos-366-search.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Erdős problem #366 asks whether a powerful number (every prime factor appears at least twice) can sit just before a 3-full number (every prime factor appears at least three times). The only known pairs of a 3-full number next to a powerful one are 8, 9 and 12167, 12168, and both go the other way round. Earlier searches found nothing else below 10^22. This 7-page note checks every 3-full number up to 10^28, almost 10 billion of them, on both sides, with a sieve checked against two separate brute-force programs. No new pair exists below 10^28, in either order, and no two 3-full numbers sit side by side there either. That is a search limit, not an answer: the problem stays open, and no one else has repeated the run yet. The full program is in the appendix. The search was AI-assisted and no referee has read the note.",
+    "facts": "Not refereed · 7 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The question, the two known pairs and what earlier searches covered.",
+      "How the search lists every 3-full number once and tests both neighbours with a sieve, with short proofs that the tests are exact.",
+      "The checks against two brute-force programs and the OEIS list.",
+      "Results from 10^22 to 10^28, the limits of a finite search, and the full C program."
+    ]
   }
 ]
