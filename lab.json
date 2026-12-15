@@ -120,14 +120,14 @@
   },
   {
     "slug": "erdos-1201",
-    "title": "Five AI-written Erdős proofs, checked: #671, #836, #956, #1133 and #1201",
+    "title": "Erdős proofs checked, vol. 1: #671, #836, #956, #1133 and #1201",
     "author": "Kelbo",
     "date": "2026-12-15",
     "kind": "Research",
     "genre": "Research · Math",
     "topic": "Erdős problems",
     "stage": "draft",
-    "tagline": "Five AI-written proofs of open Erdős problems, each checked step by step against its sources. All five hold up. Not refereed.",
+    "tagline": "Volume 1: five AI-written proofs of open Erdős problems, each checked step by step against its sources. All five hold up. Not refereed.",
     "price": "free",
     "image": "assets/covers/lab-erdos-verifications.jpg",
     "file": "assets/lab/erdos-verifications.pdf",
@@ -144,7 +144,7 @@
   },
   {
     "slug": "erdos-verifications-2",
-    "title": "Seven more AI-assisted Erdős proofs, checked: #252, #260, #306, #486, #634, #1016 and #1095",
+    "title": "Erdős proofs checked, vol. 2: #252, #260, #306, #486, #634, #1016 and #1095",
     "author": "Kelbo",
     "date": "2026-12-15",
     "kind": "Research",
@@ -168,7 +168,7 @@
   },
   {
     "slug": "erdos-verifications-3",
-    "title": "Five more AI-assisted Erdős proofs, checked: #327, #521, #788, #809 and #906",
+    "title": "Erdős proofs checked, vol. 3: #327, #521, #788, #809 and #906",
     "author": "Kelbo",
     "date": "2026-12-15",
     "kind": "Research",
@@ -192,7 +192,7 @@
   },
   {
     "slug": "erdos-verifications-4",
-    "title": "Another five AI-assisted Erdős proofs, checked: #786, #1002, #1039, #1040 and #1070",
+    "title": "Erdős proofs checked, vol. 4: #786, #1002, #1039, #1040 and #1070",
     "author": "Kelbo",
     "date": "2026-12-15",
     "kind": "Research",

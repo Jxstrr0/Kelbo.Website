@@ -2225,6 +2225,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `assets/lab/erdos-verifications-3.pdf` and `-4.pdf`, same topic; covers
   `lab-erdos-verifications-3` and `-4`: five problem cards each, every tick
   filled; contact lines swapped the same way, mailto links dropped).
+  All four were retitled the same day to one series (Kelbo's pick):
+  "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
+  covers to "Erdős proofs, vol. 1" to "vol. 4", every subtitle saying
+  AI-assisted. Keep that pattern for volume 5 on.
 
 ## Sky feed (the sky Worker)
 
