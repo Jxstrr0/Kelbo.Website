@@ -255,8 +255,10 @@ that part, and update it when how something works changes. The short map:
 - **Game pages:** `game.html?g=<slug>`; the deploy writes the
   `game-<slug>.html` copies (`make-game-pages.mjs`), which never exist in the
   repo. `game.html` is in `sw.js` `CORE`, not in `sitemap.xml`.
-- **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted Space
-  Grotesk at the top of `style.css`. No green anywhere (the aurora and young
+- **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted
+  Schibsted Grotesk at the top of `style.css` (Kelbo, 15 Dec 2026; it
+  replaced Space Grotesk, which stays only as the logo's and the games'
+  studio face). No green anywhere (the aurora and young
   wheat use lilac). Covers in `assets/covers/` (640×480 + `@2x`), all through
   `setPicture`. Notes: "The look and covers".
 - **Motion:** GSAP (`assets/vendor/`, pinned in `check-site.mjs`) and

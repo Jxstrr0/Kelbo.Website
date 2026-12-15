@@ -479,13 +479,15 @@ Say you want a "Music" section next to Games, Trading, and Tools:
 ## Change colours or fonts
 
 The site uses the Longlight Interactive brand: five colours (Clay, Purple,
-Slate, Ivory, Lilac) and one font, Space Grotesk. Open `style.css`. The
+Slate, Ivory, Lilac) and one font, Schibsted Grotesk (Kelbo's pick,
+15 Dec 2026; it replaced Space Grotesk, which is still the face of the
+logo's letters and the studio pieces in the games). Open `style.css`. The
 brand colours are the `--ll-` lines at the very top. Under them are the
 light theme (daytime), then the dark theme (after sunset). Change a value
 like `#7B3FC4` (the purple) and every place that uses it updates.
 
 The font file lives on the site itself, in `assets/fonts/` (its free
-licence, `OFL.txt`, sits beside it), and the `@font-face` lines at the top
+licence, `SCHIBSTED-OFL.txt`, sits beside it), and the `@font-face` lines at the top
 of `style.css` set it up. Each page's `<head>` asks for the file early
 (`rel="preload"`) so the text shows in it sooner.
 

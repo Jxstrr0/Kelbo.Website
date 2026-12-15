@@ -170,10 +170,15 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - The look is the Longlight Interactive "Horizon" brand: a half-set clay
   sun on a long horizon line. Five colours only (Clay #D97757, Purple
   #7B3FC4, Slate #141413, Ivory #FAF9F5, Lilac #B48CE8) as `--ll-*` tokens at
-  the top of `style.css`; one font, Space Grotesk 500/700, self-hosted (the
-  variable woff2 files in `assets/fonts/`, `@font-face` at the top of
-  `style.css`, the latin file preloaded in every page's `<head>`; no Google
-  Fonts, no other font host). One exception, the Lab's Research section
+  the top of `style.css`; one font, Schibsted Grotesk (body 500, headings
+  700, page titles 800, heading tracking -0.022em), self-hosted (the
+  variable woff2 files in `assets/fonts/`, licence `SCHIBSTED-OFL.txt`,
+  `@font-face` at the top of `style.css`, the latin file preloaded in every
+  page's `<head>`; no Google Fonts, no other font host). Kelbo picked it on
+  15 Dec 2026 to replace Space Grotesk (close to it, less generic). Space
+  Grotesk's files stay in `assets/fonts/` (`OFL.txt`) because it is still
+  the face of the logo's letters and the games' studio pieces, but the
+  site no longer loads it. One exception, the Lab's Research section
   (13 Dec 2026): "Lab Roman", a cut-down, renamed Latin Modern Roman 12
   (the TeX typeface the papers use; `assets/fonts/lab-roman*.woff2`, GUST
   Font License, `LAB-ROMAN.txt`), so it reads like the papers. Only pages
