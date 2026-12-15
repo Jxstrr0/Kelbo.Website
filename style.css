@@ -10019,9 +10019,10 @@ html.bp .horizon > .bp-hz {
 .lab-stage__track {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0;
+  gap: 0.5rem 0;
   margin: 0;
-  padding: 0 0 0 4px;
+  /* Room for the current stop's ring (4px past its dot) on every side. */
+  padding: 4px 0 4px 4px;
   list-style: none;
   font-size: 0.82rem;
   color: var(--muted);
@@ -10035,9 +10036,10 @@ html.bp .horizon > .bp-hz {
   border: 1.5px solid currentColor;
   box-sizing: border-box;
 }
+/* The joining rule stops short of the next dot's ring, so they never touch. */
 .lab-stage__stop + .lab-stage__stop {
-  padding-left: 1.05rem;
-  background: linear-gradient(currentColor, currentColor) 0.2rem 55% / 0.65rem 1px no-repeat;
+  padding-left: 1.4rem;
+  background: linear-gradient(currentColor, currentColor) 0.3rem 55% / 0.7rem 1px no-repeat;
 }
 .lab-stage__stop.is-done { color: var(--ink); }
 .lab-stage__stop.is-done::before { background: currentColor; }
@@ -10107,7 +10109,7 @@ html.bp .horizon > .bp-hz {
 .lab-stage--tools .lab-stage__stop.is-here { color: var(--secondary); }
 .lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4px currentColor; }
 .game__info .lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px currentColor; }
-.lab-app .lab-stage { margin: -0.4rem 0 1rem; }
+.lab-app .lab-stage { margin: -0.3rem 0 1.25rem; }
 
 .lab-more__title { font-size: 1.3rem; }
 
