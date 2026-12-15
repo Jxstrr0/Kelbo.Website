@@ -2218,6 +2218,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   topic; cover `lab-erdos-verifications-2`: seven problem cards, #634's tick
   left open because it proves only the prime case; contact lines swapped the
   same way, mailto links dropped).
+  Then volumes 3 and 4 (15 Dec 2026, "Five more AI-assisted Erdős proofs,
+  checked: #327, #521, #788, #809 and #906" and "Another five AI-assisted
+  Erdős proofs, checked: #786, #1002, #1039, #1040 and #1070", free, slugs
+  `erdos-verifications-3` and `erdos-verifications-4`,
+  `assets/lab/erdos-verifications-3.pdf` and `-4.pdf`, same topic; covers
+  `lab-erdos-verifications-3` and `-4`: five problem cards each, every tick
+  filled; contact lines swapped the same way, mailto links dropped).
 
 ## Sky feed (the sky Worker)
 
