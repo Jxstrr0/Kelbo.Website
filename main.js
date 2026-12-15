@@ -1505,6 +1505,16 @@ const LAB_PRICES = {
 };
 const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
 
+// Where a paper is on its way (Kelbo, 15 Dec 2026), in order. lab.json's
+// "stage" is one of these ids; each paper shows the whole track with its
+// own stop filled in, and the Research list can be cut down by stage.
+const LAB_STAGES = [
+  ["draft", "Draft"],
+  ["submitted", "Submitted"],
+  ["published", "Published"],
+];
+const LAB_STAGE_IDS = LAB_STAGES.map(([id]) => id);
+
 // Each item's own page is lab-<slug>.html, made by the deploy
 // (make-lab-pages.mjs) with its own link preview and search tags.
 // lab-item.html?p=<slug> still works too, and 404.html sends a
@@ -1535,6 +1545,11 @@ function cleanLabItem(item) {
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
     author: text(item.author, 40),
+    // Research only: its area ("Coding theory"), where it is on its way
+    // (one of LAB_STAGES) and a short line on that ("Sent to Brouwer's table").
+    topic: text(item.topic, 32),
+    stage: LAB_STAGE_IDS.includes(item.stage) ? item.stage : "",
+    stageNote: text(item.stageNote, 60),
     // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
     file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
     fileLabel: text(item.fileLabel, 40),
@@ -1685,16 +1700,133 @@ function setUpLabShelf(boxEl, items) {
     return;
   }
   if (boxEl.dataset.kind === "Research") {
-    mine.forEach((item, n) => boxEl.append(labPaper(item, n + 1)));
     // The foot of the Research band counts the papers ("3 papers").
     const count = section && section.querySelector("[data-lab-count]");
     if (count) count.textContent = mine.length + (mine.length === 1 ? " paper" : " papers");
+    labResearch(boxEl, mine);
     return;
   }
   const list = el("ul", "shelf__list");
   mine.forEach((item) => list.append(labRow(item)));
   boxEl.append(list);
   if (!boxEl.hasAttribute("data-rest")) labFilters(boxEl, list, mine);
+}
+
+// The Research list, sorted (Kelbo, 15 Dec 2026). Above the papers, a
+// small contents box with two rows of chips: Topic (All, Combinatorics,
+// Coding theory...) and Stage (All, Draft, Submitted...), each with how
+// many papers it holds. A row shows only when there are two or more to
+// pick from. With every topic showing, the papers sit under a heading per
+// topic, like the sections of a journal issue; picking a topic or a stage
+// just keeps the papers that match. A paper keeps its number (its place in
+// lab.json) whatever is picked, so "No. 2" always means the same paper.
+// Nothing reloads, and a paper with no topic goes under "Other".
+function labResearch(listEl, items) {
+  const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other" }));
+  const topics = [...new Set(numbered.map((p) => p.topic))];
+  const stages = LAB_STAGES.filter(([id]) => numbered.some((p) => p.item.stage === id));
+  const pick = { topic: "", stage: "" };
+
+  const old = listEl.previousElementSibling;
+  if (old && old.classList.contains("lab-index")) old.remove();
+  const index = el("div", "lab-index");
+  const shown = el("p", "lab-index__shown");
+  shown.setAttribute("aria-live", "polite");
+
+  // One row of chips: [value, label, how many]. "" is All.
+  const chipRow = (key, label, choices) => {
+    const row = el("div", "lab-index__row");
+    const name = el("p", "lab-index__label", label);
+    const chips = el("div", "lab-filters");
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", label);
+    [["", "All", numbered.length], ...choices].forEach(([value, text, n]) => {
+      const b = el("button", "lab-filter", text);
+      b.type = "button";
+      b.dataset.value = value;
+      b.setAttribute("aria-pressed", String(value === ""));
+      b.append(el("span", "lab-filter__n", String(n)));
+      b.setAttribute("aria-label", text + ", " + n + (n === 1 ? " paper" : " papers"));
+      b.addEventListener("click", () => {
+        pick[key] = value;
+        chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === value)));
+        draw();
+      });
+      chips.append(b);
+    });
+    row.append(name, chips);
+    index.append(row);
+  };
+  const howMany = (fn) => numbered.filter(fn).length;
+  if (topics.length > 1) chipRow("topic", "Topic", topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
+  if (stages.length > 1) chipRow("stage", "Stage", stages.map(([id, text]) => [id, text, howMany((p) => p.item.stage === id)]));
+
+  function draw() {
+    const keep = numbered.filter((p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage));
+    listEl.replaceChildren();
+    // Headings per topic only when every topic is showing and there is
+    // more than one; otherwise one plain list.
+    const grouped = !pick.topic && topics.length > 1;
+    if (grouped) {
+      topics.forEach((topic, t) => {
+        const papers = keep.filter((p) => p.topic === topic);
+        if (!papers.length) return;
+        const head = el("li", "lab-group");
+        const h = el("h3", "lab-group__title");
+        h.append(el("span", "lab-group__no", "\u00a7\u2009" + (t + 1)), topic);
+        head.append(h, el("span", "lab-group__count", papers.length + (papers.length === 1 ? " paper" : " papers")));
+        listEl.append(head);
+        papers.forEach((p) => listEl.append(labPaper(p.item, p.number, "h4", false)));
+      });
+    } else {
+      keep.forEach((p) => listEl.append(labPaper(p.item, p.number, "h3")));
+    }
+    if (!keep.length) {
+      const none = el("li", "lab-none");
+      none.append(el("p", "", "No papers match both of those yet."));
+      const all = el("button", "lab-none__all", "Show every paper");
+      all.type = "button";
+      all.addEventListener("click", () => {
+        index.querySelectorAll(".lab-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === "")));
+        pick.topic = pick.stage = "";
+        draw();
+      });
+      none.append(all);
+      listEl.append(none);
+    }
+    shown.textContent = pick.topic || pick.stage ? "Showing " + keep.length + " of " + numbered.length + " papers" : "";
+  }
+
+  if (index.childElementCount) {
+    index.append(shown);
+    listEl.before(index);
+    motionPills();
+  }
+  draw();
+}
+
+// A paper's way from draft to print: every stop on one line, the ones it
+// has passed and its own filled in, its own named in bold, then the short
+// note ("Sent to Brouwer's table, 12 Dec") in italics.
+function labStage(item) {
+  if (!item.stage) return null;
+  const at = LAB_STAGE_IDS.indexOf(item.stage);
+  const label = LAB_STAGES[at][1];
+  const wrap = el("div", "lab-stage");
+  const track = el("ol", "lab-stage__track");
+  track.setAttribute("aria-label", "Stage: " + label + ", step " + (at + 1) + " of " + LAB_STAGES.length);
+  LAB_STAGES.forEach(([id, text], i) => {
+    const stop = el("li", "lab-stage__stop", text);
+    if (i < at) stop.classList.add("is-done");
+    if (i === at) {
+      stop.classList.add("is-here");
+      stop.setAttribute("aria-current", "step");
+    }
+    track.append(stop);
+  });
+  wrap.append(track);
+  if (item.stageNote) wrap.append(el("p", "lab-stage__note", item.stageNote));
+  return wrap;
 }
 
 // A tool on the app shelf: a big cover, the name and line, its chips, and
@@ -1765,13 +1897,22 @@ function labApp(item) {
 // A paper in the journal list: its number, a line of facts (draft or not,
 // pages, date), the title in a serif, the author, the short abstract, and
 // links to its Lab page and its PDF.
-function labPaper(item, number) {
+function labPaper(item, number, level, withTopic) {
+  // Under its topic's heading a paper doesn't repeat the topic.
+  const topic = withTopic === false ? "" : item.topic;
   const page = item.summary ? labItemPage(item) : "";
   const entry = el("li", "lab-paper");
+  entry.dataset.stage = item.stage;
   entry.append(el("p", "lab-paper__no", "No. " + number));
   const body = el("div", "lab-paper__body");
-  if (item.facts) body.append(el("p", "lab-paper__meta", item.facts));
-  const heading = el("h3", "lab-paper__title");
+  if (topic || item.facts) {
+    const meta = el("p", "lab-paper__meta");
+    if (topic) meta.append(el("span", "lab-paper__topic", topic));
+    if (topic && item.facts) meta.append(" \u00b7 ");
+    if (item.facts) meta.append(item.facts);
+    body.append(meta);
+  }
+  const heading = el(level || "h3", "lab-paper__title");
   if (page) {
     const name = el("a", "", item.title);
     name.href = page;
@@ -1782,6 +1923,8 @@ function labPaper(item, number) {
   body.append(heading);
   body.append(el("p", "lab-paper__byline", item.author || "Kelbo"));
   if (item.tagline) body.append(el("p", "lab-paper__abstract", item.tagline));
+  const stage = labStage(item);
+  if (stage) body.append(stage);
   const links = el("p", "lab-paper__links");
   const price = labPrice(item);
   if (price) links.append(price);
@@ -1843,8 +1986,10 @@ function setUpLabItem(boxEl, items) {
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
   if (item.status) meta.append(statusPill(findStatus(item.status)));
-  if (item.kind) meta.append(el("span", "project__category", item.kind));
+  if (item.kind) meta.append(el("span", "project__category", item.topic ? item.kind + " \u00b7 " + item.topic : item.kind));
   info.append(meta);
+  const stage = labStage(item);
+  if (stage) info.append(stage);
   info.append(el("p", "game__summary", item.summary));
   if (item.facts) info.append(el("p", "project__version", item.facts));
   if (item.link || item.file) {

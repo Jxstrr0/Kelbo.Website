@@ -9943,6 +9943,116 @@ html.bp .horizon > .bp-hz {
   border: 2px solid currentColor;
   border-radius: 2px 6px 2px 2px;
 }
+/* The Research contents box (Kelbo, 15 Dec 2026): Topic and Stage chips
+   above the papers, each chip with its count, and a quiet line that says
+   how many are showing once something is picked. The labels are set like
+   a journal's contents page: Lab Roman small caps. */
+.lab-index { display: grid; gap: 0.55rem; margin: 0 0 1rem; }
+/* On a phone the label sits over its chips; from 40rem beside them */
+.lab-index__row { display: grid; gap: 0.3rem; }
+@media (min-width: 40rem) {
+  .lab-index__row { grid-template-columns: 3.6rem minmax(0, 1fr); align-items: start; gap: 0.5rem; }
+  .lab-index__label { padding-top: 0.6rem; }
+}
+.lab-index__label {
+  margin: 0;
+  font: 1.02rem/1.2 "Lab Roman", Georgia, "Times New Roman", serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--accent-ink);
+}
+.lab-index .lab-filters { margin: 0; }
+.lab-index .lab-filter { padding: 0 0.8rem; }
+.lab-filter__n {
+  margin-left: 0.45em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.lab-index__shown {
+  margin: 0;
+  min-height: 1.3em;
+  font: italic 0.95rem/1.3 "Lab Roman", Georgia, "Times New Roman", serif;
+  color: var(--muted);
+}
+.lab-index__shown:empty { display: none; }
+
+/* A topic's heading in the list, like a section of a journal issue:
+   "§ 1 Coding theory" over a rule, with its count on the right. */
+.lab-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.6rem 0.25rem 0.45rem;
+  border-bottom: 1px solid var(--ink);
+}
+.lab-group:first-child { padding-top: 1rem; }
+.lab-group__title {
+  margin: 0;
+  font: 400 1.3rem/1.2 "Lab Roman", Georgia, "Times New Roman", serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.lab-group__no { margin-right: 0.55em; font-style: italic; font-variant-caps: normal; color: var(--accent-ink); }
+.lab-group__count { color: var(--muted); font: italic 0.92rem "Lab Roman", Georgia, "Times New Roman", serif; white-space: nowrap; }
+.lab-paper__topic { color: var(--accent-ink); }
+
+/* Where a paper is on its way: Draft, Submitted, Published on
+   one line joined by short rules. Stops it has passed have a filled dot,
+   its own stop a clay dot and bold clay words, the rest a hollow dot. The
+   state is also in the words read out (aria-label), never colour alone. */
+.lab-stage { margin: 0 0 0.85rem; }
+.lab-stage__track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0;
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.lab-stage__stop { display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+.lab-stage__stop::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-sizing: border-box;
+}
+.lab-stage__stop + .lab-stage__stop {
+  padding-left: 1.05rem;
+  background: linear-gradient(currentColor, currentColor) 0.2rem 55% / 0.65rem 1px no-repeat;
+}
+.lab-stage__stop.is-done { color: var(--ink); }
+.lab-stage__stop.is-done::before { background: currentColor; }
+.lab-stage__stop.is-here { color: var(--accent-ink); font-weight: 700; }
+.lab-stage__stop.is-here::before { background: currentColor; box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px currentColor; }
+.lab-stage__note {
+  margin: 0.3rem 0 0;
+  font: italic 0.95rem/1.35 "Lab Roman", Georgia, "Times New Roman", serif;
+  color: var(--muted);
+}
+.game__info .lab-stage { margin: 0.2rem 0 0.9rem; }
+
+/* Nothing matches both picks */
+.lab-none { padding: 1.4rem 0.25rem; border-bottom: 1px solid var(--rule); }
+.lab-none p { margin: 0 0 0.4rem; font: italic 1.05rem "Lab Roman", Georgia, "Times New Roman", serif; }
+.lab-none__all {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--secondary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lab-none__all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
 .lab-more__title { font-size: 1.3rem; }
 
 /* The cursor blinks, unless the visitor asks for less motion */
