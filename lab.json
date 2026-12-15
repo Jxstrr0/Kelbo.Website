@@ -3,6 +3,8 @@
     "slug": "pocket-python",
     "title": "Pocket Python",
     "kind": "Tool",
+    "topic": "Learning",
+    "stage": "live",
     "genre": "Tool · Learn to code",
     "tagline": "Learn Python by running real code in your browser, with a step-by-step debugger and a Claude tutor.",
     "price": "free",

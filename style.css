@@ -10066,6 +10066,49 @@ html.bp .horizon > .bp-hz {
 }
 .lab-none__all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+/* The same sorting on the Tools shelf (Kelbo, 15 Dec 2026), set as
+   software rather than a journal: the labels, the category headings and
+   the stage line are in the band's code type, a heading reads like a code
+   comment ("// Learning"), and a tool's own stop is purple, not clay. The
+   chips are the same chips. Headings and the "none" note span the grid. */
+.lab-index--tools .lab-index__label {
+  font: 600 0.82rem/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--secondary);
+}
+@media (min-width: 40rem) {
+  .lab-index--tools .lab-index__row { grid-template-columns: 5.6rem minmax(0, 1fr); }
+  .lab-index--tools .lab-index__label { padding-top: 0.8rem; }
+}
+.lab-index--tools .lab-index__label::before { content: "--"; color: var(--muted); }
+.lab-index--tools .lab-index__shown,
+.lab-group--tools .lab-group__count {
+  font: 0.85rem/1.3 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-style: normal;
+}
+.lab-apps > .lab-group, .lab-apps > .lab-none { grid-column: 1 / -1; }
+.lab-group--tools { padding-top: 0.9rem; border-bottom: 1px dashed var(--rule); }
+.lab-group--tools:first-child { padding-top: 0.25rem; }
+.lab-group--tools .lab-group__title {
+  font: 700 1.05rem/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+.lab-group--tools .lab-group__no { font-style: normal; color: var(--muted); }
+.lab-apps > .lab-none { border: 1px dashed var(--rule); border-radius: 1.1rem; padding: 1.2rem 1.25rem; }
+.lab-apps > .lab-none p { font: 0.95rem/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
+
+.lab-stage--tools .lab-stage__track {
+  font: 0.78rem/1.3 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+.lab-stage--tools .lab-stage__stop::before { border-radius: 2px; }
+.lab-stage--tools .lab-stage__stop.is-here { color: var(--secondary); }
+.lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4px currentColor; }
+.game__info .lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px currentColor; }
+.lab-app .lab-stage { margin: -0.4rem 0 1rem; }
+
 .lab-more__title { font-size: 1.3rem; }
 
 /* The cursor blinks, unless the visitor asks for less motion */

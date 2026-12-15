@@ -1513,7 +1513,17 @@ const LAB_STAGES = [
   ["submitted", "Submitted"],
   ["published", "Published"],
 ];
-const LAB_STAGE_IDS = LAB_STAGES.map(([id]) => id);
+// A tool's own way (Kelbo, 15 Dec 2026): from a rough first cut to
+// something anyone can rely on. Tools use these; everything else uses
+// the paper stages above.
+const LAB_TOOL_STAGES = [
+  ["prototype", "Prototype"],
+  ["beta", "Beta"],
+  ["live", "Live"],
+];
+function labStagesFor(kind) {
+  return kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
+}
 
 // Each item's own page is lab-<slug>.html, made by the deploy
 // (make-lab-pages.mjs) with its own link preview and search tags.
@@ -1531,10 +1541,11 @@ function cleanLabItem(item) {
   const slug = text(item.slug, 40);
   if (!/^[a-z0-9-]+$/.test(slug) || item.hidden === true) return null;
   const list = (v) => (Array.isArray(v) ? v.map((x) => text(x, 300)).filter(Boolean) : []);
+  const kind = text(item.kind, 20);
   return {
     slug,
     title: text(item.title, 100) || "Untitled", // longer is cut; check-site says so
-    kind: text(item.kind, 20),
+    kind,
     genre: text(item.genre, 32),
     tagline: text(item.tagline, 200),
     price: Object.prototype.hasOwnProperty.call(LAB_PRICES, item.price) ? item.price : "",
@@ -1545,10 +1556,11 @@ function cleanLabItem(item) {
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
     author: text(item.author, 40),
-    // Research only: its area ("Coding theory"), where it is on its way
-    // (one of LAB_STAGES) and a short line on that ("Sent to Brouwer's table").
+    // Its area ("Coding theory", "Learning"), where it is on its way (a
+    // paper's LAB_STAGES, a tool's LAB_TOOL_STAGES) and a short line on
+    // that ("Sent to Brouwer's table").
     topic: text(item.topic, 32),
-    stage: LAB_STAGE_IDS.includes(item.stage) ? item.stage : "",
+    stage: labStagesFor(kind).some(([id]) => id === item.stage) ? item.stage : "",
     stageNote: text(item.stageNote, 60),
     // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
     file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
@@ -1693,17 +1705,22 @@ function setUpLabShelf(boxEl, items) {
     return;
   }
   if (boxEl.dataset.kind === "Tool") {
-    mine.forEach((item) => boxEl.append(labApp(item)));
-    // The status bar of the Tools band counts the tools ("1 tool live").
+    // The status bar of the Tools band counts the tools: "1 tool live",
+    // or "3 tools · 2 live" once some are still a prototype or in beta.
     const count = section && section.querySelector("[data-lab-tool-count]");
-    if (count) count.textContent = mine.length + (mine.length === 1 ? " tool live" : " tools live");
+    if (count) {
+      const live = mine.filter((i) => (i.stage || "live") === "live").length;
+      const n = mine.length + (mine.length === 1 ? " tool" : " tools");
+      count.textContent = live === mine.length ? n + " live" : n + " \u00b7 " + live + " live";
+    }
+    labSorted(boxEl, mine, LAB_SORT_TOOLS);
     return;
   }
   if (boxEl.dataset.kind === "Research") {
     // The foot of the Research band counts the papers ("3 papers").
     const count = section && section.querySelector("[data-lab-count]");
     if (count) count.textContent = mine.length + (mine.length === 1 ? " paper" : " papers");
-    labResearch(boxEl, mine);
+    labSorted(boxEl, mine, LAB_SORT_PAPERS);
     return;
   }
   const list = el("ul", "shelf__list");
@@ -1712,24 +1729,58 @@ function setUpLabShelf(boxEl, items) {
   if (!boxEl.hasAttribute("data-rest")) labFilters(boxEl, list, mine);
 }
 
-// The Research list, sorted (Kelbo, 15 Dec 2026). Above the papers, a
-// small contents box with two rows of chips: Topic (All, Combinatorics,
-// Coding theory...) and Stage (All, Draft, Submitted...), each with how
-// many papers it holds. A row shows only when there are two or more to
-// pick from. With every topic showing, the papers sit under a heading per
-// topic, like the sections of a journal issue; picking a topic or a stage
-// just keeps the papers that match. A paper keeps its number (its place in
-// lab.json) whatever is picked, so "No. 2" always means the same paper.
-// Nothing reloads, and a paper with no topic goes under "Other".
-function labResearch(listEl, items) {
+// The Research list and the Tools shelf, sorted (Kelbo, 15 Dec 2026).
+// Above the items, a small contents box with two rows of chips: the
+// area (Topic for papers, Category for tools) and Stage, each with how
+// many items it holds. A row shows only when there are two or more to
+// pick from, so a shelf with one tool shows none until a second arrives.
+// With every area showing, the items sit under a heading per area; picking
+// an area or a stage just keeps the items that match. A paper keeps its
+// number (its place in lab.json) whatever is picked, so "No. 2" always
+// means the same paper. Nothing reloads, and an item with no area goes
+// under "Other". The two shelves differ only in their words and in how
+// one item and one heading are drawn (LAB_SORT_PAPERS, LAB_SORT_TOOLS):
+// papers stay a journal, tools stay software.
+const LAB_SORT_PAPERS = {
+  look: "",
+  area: "Topic",
+  one: "paper",
+  many: "papers",
+  item: (p, grouped) => labPaper(p.item, p.number, grouped ? "h4" : "h3", !grouped),
+  head: (topic, t, n) => {
+    const head = el("li", "lab-group");
+    const h = el("h3", "lab-group__title");
+    h.append(el("span", "lab-group__no", "\u00a7\u2009" + (t + 1)), topic);
+    head.append(h, el("span", "lab-group__count", n));
+    return head;
+  },
+};
+const LAB_SORT_TOOLS = {
+  look: "tools",
+  area: "Category",
+  one: "tool",
+  many: "tools",
+  item: (p, grouped) => labApp(p.item, grouped ? "h4" : "h3"),
+  // A category heading reads like a code comment: "// Learning".
+  head: (topic, t, n) => {
+    const head = el("li", "lab-group lab-group--tools");
+    const h = el("h3", "lab-group__title");
+    h.append(el("span", "lab-group__no", "//"), topic);
+    head.append(h, el("span", "lab-group__count", n));
+    return head;
+  },
+};
+
+function labSorted(listEl, items, how) {
+  const count = (n) => n + " " + (n === 1 ? how.one : how.many);
   const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other" }));
   const topics = [...new Set(numbered.map((p) => p.topic))];
-  const stages = LAB_STAGES.filter(([id]) => numbered.some((p) => p.item.stage === id));
+  const stages = labStagesFor(items[0] && items[0].kind).filter(([id]) => numbered.some((p) => p.item.stage === id));
   const pick = { topic: "", stage: "" };
 
   const old = listEl.previousElementSibling;
   if (old && old.classList.contains("lab-index")) old.remove();
-  const index = el("div", "lab-index");
+  const index = el("div", how.look ? "lab-index lab-index--" + how.look : "lab-index");
   const shown = el("p", "lab-index__shown");
   shown.setAttribute("aria-live", "polite");
 
@@ -1746,7 +1797,7 @@ function labResearch(listEl, items) {
       b.dataset.value = value;
       b.setAttribute("aria-pressed", String(value === ""));
       b.append(el("span", "lab-filter__n", String(n)));
-      b.setAttribute("aria-label", text + ", " + n + (n === 1 ? " paper" : " papers"));
+      b.setAttribute("aria-label", text + ", " + count(n));
       b.addEventListener("click", () => {
         pick[key] = value;
         chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === value)));
@@ -1758,33 +1809,29 @@ function labResearch(listEl, items) {
     index.append(row);
   };
   const howMany = (fn) => numbered.filter(fn).length;
-  if (topics.length > 1) chipRow("topic", "Topic", topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
+  if (topics.length > 1) chipRow("topic", how.area, topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
   if (stages.length > 1) chipRow("stage", "Stage", stages.map(([id, text]) => [id, text, howMany((p) => p.item.stage === id)]));
 
   function draw() {
     const keep = numbered.filter((p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage));
     listEl.replaceChildren();
-    // Headings per topic only when every topic is showing and there is
+    // Headings per area only when every area is showing and there is
     // more than one; otherwise one plain list.
     const grouped = !pick.topic && topics.length > 1;
     if (grouped) {
       topics.forEach((topic, t) => {
-        const papers = keep.filter((p) => p.topic === topic);
-        if (!papers.length) return;
-        const head = el("li", "lab-group");
-        const h = el("h3", "lab-group__title");
-        h.append(el("span", "lab-group__no", "\u00a7\u2009" + (t + 1)), topic);
-        head.append(h, el("span", "lab-group__count", papers.length + (papers.length === 1 ? " paper" : " papers")));
-        listEl.append(head);
-        papers.forEach((p) => listEl.append(labPaper(p.item, p.number, "h4", false)));
+        const mine = keep.filter((p) => p.topic === topic);
+        if (!mine.length) return;
+        listEl.append(how.head(topic, t, count(mine.length)));
+        mine.forEach((p) => listEl.append(how.item(p, true)));
       });
     } else {
-      keep.forEach((p) => listEl.append(labPaper(p.item, p.number, "h3")));
+      keep.forEach((p) => listEl.append(how.item(p, false)));
     }
     if (!keep.length) {
       const none = el("li", "lab-none");
-      none.append(el("p", "", "No papers match both of those yet."));
-      const all = el("button", "lab-none__all", "Show every paper");
+      none.append(el("p", "", "No " + how.many + " match both of those yet."));
+      const all = el("button", "lab-none__all", "Show every " + how.one);
       all.type = "button";
       all.addEventListener("click", () => {
         index.querySelectorAll(".lab-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === "")));
@@ -1794,7 +1841,7 @@ function labResearch(listEl, items) {
       none.append(all);
       listEl.append(none);
     }
-    shown.textContent = pick.topic || pick.stage ? "Showing " + keep.length + " of " + numbered.length + " papers" : "";
+    shown.textContent = pick.topic || pick.stage ? "Showing " + keep.length + " of " + count(numbered.length) : "";
   }
 
   if (index.childElementCount) {
@@ -1805,17 +1852,20 @@ function labResearch(listEl, items) {
   draw();
 }
 
-// A paper's way from draft to print: every stop on one line, the ones it
-// has passed and its own filled in, its own named in bold, then the short
-// note ("Sent to Brouwer's table, 12 Dec") in italics.
+// An item's way from first cut to finished (a paper's draft to print, a
+// tool's prototype to live): every stop on one line, the ones it has
+// passed and its own filled in, its own named in bold, then the short
+// note ("Sent to Brouwer's table, 12 Dec") in italics. A tool's line is
+// set in the Tools band's code type (lab-stage--tools).
 function labStage(item) {
   if (!item.stage) return null;
-  const at = LAB_STAGE_IDS.indexOf(item.stage);
-  const label = LAB_STAGES[at][1];
-  const wrap = el("div", "lab-stage");
+  const stops = labStagesFor(item.kind);
+  const at = stops.findIndex(([id]) => id === item.stage);
+  const label = stops[at][1];
+  const wrap = el("div", item.kind === "Tool" ? "lab-stage lab-stage--tools" : "lab-stage");
   const track = el("ol", "lab-stage__track");
-  track.setAttribute("aria-label", "Stage: " + label + ", step " + (at + 1) + " of " + LAB_STAGES.length);
-  LAB_STAGES.forEach(([id, text], i) => {
+  track.setAttribute("aria-label", "Stage: " + label + ", step " + (at + 1) + " of " + stops.length);
+  stops.forEach(([id, text], i) => {
     const stop = el("li", "lab-stage__stop", text);
     if (i < at) stop.classList.add("is-done");
     if (i === at) {
@@ -1829,9 +1879,10 @@ function labStage(item) {
   return wrap;
 }
 
-// A tool on the app shelf: a big cover, the name and line, its chips, and
-// Open (straight into the tool) with Details (its Lab page) beside it.
-function labApp(item) {
+// A tool on the app shelf: a big cover, the name and line, its chips, its
+// stage line, and Open (straight into the tool) with Details (its Lab
+// page) beside it. level is the heading tag (h4 under a category heading).
+function labApp(item, level) {
   const page = item.summary ? labItemPage(item) : "";
   const card = el("li", "lab-app");
   const pic = el(item.link || page ? "a" : "span", "lab-app__pic");
@@ -1856,7 +1907,7 @@ function labApp(item) {
 
   const body = el("div", "lab-app__body");
   if (item.genre) body.append(el("p", "lab-app__genre", item.genre));
-  const heading = el("h3", "lab-app__title");
+  const heading = el(level || "h3", "lab-app__title");
   if (page) {
     const name = el("a", "", item.title);
     name.href = page;
@@ -1871,8 +1922,11 @@ function labApp(item) {
   if (price) meta.append(price);
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
-  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  // The stage line says where it is, so the status pill would repeat it.
+  if (item.status && !item.stage) meta.append(statusPill(findStatus(item.status)));
   body.append(meta);
+  const stage = labStage(item);
+  if (stage) body.append(stage);
 
   const actions = el("p", "lab-app__actions");
   if (item.link) {
@@ -1985,7 +2039,7 @@ function setUpLabItem(boxEl, items) {
   if (price) meta.append(price);
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
-  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  if (item.status && !item.stage) meta.append(statusPill(findStatus(item.status)));
   if (item.kind) meta.append(el("span", "project__category", item.topic ? item.kind + " \u00b7 " + item.topic : item.kind));
   info.append(meta);
   const stage = labStage(item);
