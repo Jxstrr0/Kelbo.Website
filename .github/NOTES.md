@@ -2212,6 +2212,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   still works; cover `lab-erdos-verifications` drawn in code: five problem
   cards, each with a tick; contact lines swapped the same way, mailto links
   dropped). Lab Roman gained ő and a few Polish letters for it.
+  Then volume 2 (15 Dec 2026, "Seven more AI-assisted Erdős proofs, checked:
+  #252, #260, #306, #486, #634, #1016 and #1095", free, slug
+  `erdos-verifications-2`, `assets/lab/erdos-verifications-2.pdf`, same
+  topic; cover `lab-erdos-verifications-2`: seven problem cards, #634's tick
+  left open because it proves only the prime case; contact lines swapped the
+  same way, mailto links dropped).
 
 ## Sky feed (the sky Worker)
 
