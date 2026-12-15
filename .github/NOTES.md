@@ -2200,6 +2200,11 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Then the A(24, 10, 10) ≥ 77 paper (13 Dec 2026, free,
   `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
   contact lines swapped the same way).
+  Then the Erdős #1201 verification (15 Dec 2026, free,
+  `assets/lab/erdos-1201-verification.pdf`, cover `lab-erdos-1201` drawn in
+  code: one run of eight numbers near a million, each bar the size of its
+  largest prime factor; contact lines swapped the same way, mailto links
+  dropped). Lab Roman gained ő and a few Polish letters for it.
 
 ## Sky feed (the sky Worker)
 

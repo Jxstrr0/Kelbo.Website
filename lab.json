@@ -85,5 +85,29 @@
       "How it was found: the same orbit-level tabu search as the A(31, 6, 5) code, from a random start.",
       "How it relates to earlier work, its limits, and the full list of 77 words."
     ]
+  },
+  {
+    "slug": "erdos-1201",
+    "title": "Erdős #1201 verified: almost every run of consecutive integers has a big prime factor",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Number theory",
+    "stage": "draft",
+    "tagline": "A step-by-step check of a short AI-written proof of Erdős Problem #1201: it holds, under the reading the problem's editor endorsed. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-1201.jpg",
+    "file": "assets/lab/erdos-1201-verification.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Take a run of consecutive whole numbers, say n, n + 1, up to n + k, and look at the biggest prime that divides any of them. Erdős asked whether, once the run is long enough, that prime is nearly as big as n itself for almost every starting point n. The problem site lists it as open. In April 2026 a five-page note written with GPT-5.5 Pro was posted to the site's forum with a short proof built on a deep theorem of Matomäki and Radziwiłł. This 8-page note checks that proof line by line against the original theorem. The verdict: correct, with “density at least” read as “lower density at least”, the reading the site's editor endorsed on the forum. It also gives a second route to the same result and numerical checks. The proof itself belongs to that note and the theorem it rests on; this paper only checks it. The checks were AI-assisted and no referee has read it yet.",
+    "facts": "Not refereed · 8 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The problem, and why “density” needs a careful reading.",
+      "The cited theorem side by side with how the note uses it, then each step of the proof checked.",
+      "A second route through Matomäki and Radziwiłł's Corollary 6.",
+      "Numerical checks, how the three AI-assisted checks were run, and the limits of this verification."
+    ]
   }
 ]
