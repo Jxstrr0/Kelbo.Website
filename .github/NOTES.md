@@ -2205,10 +2205,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Then the A(24, 10, 10) ≥ 77 paper (13 Dec 2026, free,
   `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
   contact lines swapped the same way).
-  Then the Erdős #1201 verification (15 Dec 2026, free,
-  `assets/lab/erdos-1201-verification.pdf`, cover `lab-erdos-1201` drawn in
-  code: one run of eight numbers near a million, each bar the size of its
-  largest prime factor; contact lines swapped the same way, mailto links
+  Then the Erdős #1201 verification (15 Dec 2026), replaced the same day by
+  Kelbo's five-problem note ("Five AI-written Erdős proofs, checked: #671,
+  #836, #956, #1133 and #1201", free, `assets/lab/erdos-verifications.pdf`,
+  topic "Erdős problems"; it keeps the slug `erdos-1201` so the first link
+  still works; cover `lab-erdos-verifications` drawn in code: five problem
+  cards, each with a tick; contact lines swapped the same way, mailto links
   dropped). Lab Roman gained ő and a few Polish letters for it.
 
 ## Sky feed (the sky Worker)
