@@ -1700,6 +1700,15 @@ function setUpLabShelf(boxEl, items) {
   boxEl.replaceChildren();
   const section = boxEl.closest(".lab-section");
   if (section) section.hidden = mine.length === 0;
+  // The "On this page" strip at the top (phones): the count beside each
+  // link, and no link to a section that has nothing in it.
+  if (boxEl.dataset.kind) {
+    document.querySelectorAll('[data-lab-jump="' + boxEl.dataset.kind + '"]').forEach((n) => {
+      n.textContent = String(mine.length);
+      const link = n.closest("a");
+      if (link) link.hidden = mine.length === 0;
+    });
+  }
   if (mine.length === 0) {
     if (!section) boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
     return;
