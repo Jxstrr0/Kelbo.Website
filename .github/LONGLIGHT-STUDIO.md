@@ -129,7 +129,7 @@ block on a credits or about screen, and any link back to the studio site.
 | --- | --- |
 | Logo | The horizon lockup: a half-set clay sun on a long horizon line, LONGLIGHT above INTERACTIVE. Use the official files from `Jxstrr0/Kelbo.Website` `assets/press/longlight-logo-dark` and `longlight-logo-light` (SVG, plus 2x PNG); press kit at https://longlight.games/press.html. Copy them in. Never hotlink, redraw, recolour or swap the letters for live text. |
 | Colours | Clay `#D97757`, Purple `#7B3FC4`, Slate `#141413`, Ivory `#FAF9F5`, Lilac `#B48CE8`. Nothing else in the logo or studio block. |
-| Font | Space Grotesk 500/700. Self-host it in a studio piece; no new font host. |
+| Font | Space Grotesk 500/700. Self-host it in a studio piece; no new font host. (The studio site itself has been set in Schibsted Grotesk since 15 Dec 2026, Kelbo's pick; studio pieces in the games keep Space Grotesk, copied from the site's `assets/fonts/`.) |
 | Name | Always "Longlight Interactive" in full. |
 | Credit line | `© <year> Kelbo / Longlight Interactive` (the studio isn't a registered business yet). |
 | Studio link | https://longlight.games/ |

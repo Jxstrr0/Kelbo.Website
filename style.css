@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The look follows the Longlight Interactive brand: a half-set sun on a
    long horizon line. Five colours only (Clay, Purple, Slate, Ivory, Lilac),
-   one typeface (Space Grotesk), no gradients on the mark. The logo is the
+   one typeface (Schibsted Grotesk), no gradients on the mark. The logo is the
    horizon lockup (sun + line under the name); the sun's ray now lives only
    in the hero's live horizon.
 
@@ -19,27 +19,32 @@
    new palette, so the journal page restyles itself automatically.
    ========================================================================== */
 
-/* ---------- Font: Space Grotesk ----------
-   Kept on this site in assets/fonts/ (free to share under its licence,
-   OFL.txt beside it), so pages don't wait on another website. It's a
-   "variable" font: one file covers every weight from 300 to 700. The
-   latin file has all the letters the site uses; the latin-ext one (accented
-   letters like ā or ł) only downloads if a page ever shows one. */
+/* ---------- Font: Schibsted Grotesk ----------
+   The site's typeface since 15 Dec 2026 (Kelbo picked it to replace Space
+   Grotesk: close to it, but less like every other tech site). Kept on this
+   site in assets/fonts/ (free to share under its licence, SCHIBSTED-OFL.txt
+   beside it), so pages don't wait on another website. It's a "variable"
+   font: one file covers every weight from 400 to 900. The latin file has
+   all the letters the site uses; the latin-ext one (accented letters like
+   ā or ł) only downloads if a page ever shows one.
+   Space Grotesk's files stay in assets/fonts/ (OFL.txt): it is still the
+   studio's brand face for the logo letters and the studio pieces in the
+   games, which copy it from here. The site itself no longer loads it. */
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Schibsted Grotesk";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  src: url("assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Schibsted Grotesk";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("assets/fonts/space-grotesk-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("assets/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* ---------- Font: Lab Roman (the Lab's research pages only) ----------
@@ -70,9 +75,9 @@
   --ll-ivory:  #FAF9F5;
   --ll-lilac:  #B48CE8;
 
-  --font-display: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-body: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-pixel: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif; /* kept for journal.css */
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-pixel: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif; /* kept for journal.css */
 
   --wrap: 72rem;
   --gutter: 1.25rem;
@@ -239,8 +244,15 @@ h3 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.03em;
+  /* Schibsted Grotesk needs a little less squeezing than Space Grotesk
+     did (-0.03em), or words start to run together. */
+  letter-spacing: -0.022em;
   margin: 0 0 0.75rem;
+}
+
+/* Page titles one step heavier (Schibsted Grotesk goes up to 900). */
+h1 {
+  font-weight: 800;
 }
 
 h2 {
@@ -532,8 +544,9 @@ picture {
    with the screen (cqi = 1% of the header's width) from 0.25rem up to the
    usual 0.6rem. The sums, at 360px: 336 inside the gutters, minus 46 logo,
    34 button and 8 of gaps leaves 248; the five words take 176 in the
-   stand-in font (172 in Space Grotesk), 13 for the gaps, and the
-   rest is the pills' padding, with a few px spare. */
+   stand-in font (about 180 in Schibsted Grotesk, 172 in the old Space
+   Grotesk), 13 for the gaps, and the rest is the pills' padding, with a
+   few px spare. */
 @container site-header (min-width: 22.21rem) and (max-width: 39.99rem) {
   .site-header__inner {
     padding-inline: 0.75rem;
@@ -802,7 +815,7 @@ picture {
 .hero__name--promise {
   font-size: clamp(2.5rem, 5.2vw, 4.75rem);
   line-height: 0.98;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.022em;
   max-width: 13ch;
   margin-bottom: 0.9rem;
 }
