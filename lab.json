@@ -165,5 +165,53 @@
       "The outside theorems each proof leans on, plus numerical checks and five Lean builds.",
       "The limits that apply, such as #634 covering only prime numbers of pieces and #1095 settling only large cases."
     ]
+  },
+  {
+    "slug": "erdos-verifications-3",
+    "title": "Five more AI-assisted Erdős proofs, checked: #327, #521, #788, #809 and #906",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Erdős problems",
+    "stage": "draft",
+    "tagline": "Volume 3: nine AI-assisted proofs of five open Erdős problems, each checked step by step. All nine hold up; one paper is only a sketch without its Lean code. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-verifications-3.jpg",
+    "file": "assets/lab/erdos-verifications-3.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "The third volume of checks on proofs posted for open problems on the Erdős problems site. This 18-page note checks nine proofs of five problems against their sources: #327 (sets of unit fractions with no unit-fraction sums or averages), #521 (real roots of random ±1 polynomials, answered no), #788 (sum-avoiding sets, where Choi's guess turns out right), #809 (anti-Ramsey numbers of the seven-cycle) and #906 (dense zeros of high derivatives, answered yes). All nine are correct. Eight were written with AI help; Sawin's proof for #327 is a human one. One caveat: He's paper on #906 is only a sketch, and its key estimates are proved only in its Lean code. Hou's proof of the same problem is complete. #327 and #809 also lean on published theorems used as black boxes. Each problem got a full check and a separate blind check, and seven Lean developments were built and machine-checked. The proofs belong to their authors; this note only checks them. The checks were AI-assisted and no referee has read it yet.",
+    "facts": "Not refereed · 18 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "A table of the nine claims: who made them, the verdict and where each stands in Lean.",
+      "For each problem: the statement and how it was read, the claimed proofs, a step-by-step check and the slips found.",
+      "The outside theorems each proof leans on, plus numerical checks and seven Lean builds.",
+      "The limits that apply, such as He's #906 paper being a sketch on its own and neither #906 Lean proof matching the formal statement word for word."
+    ]
+  },
+  {
+    "slug": "erdos-verifications-4",
+    "title": "Another five AI-assisted Erdős proofs, checked: #786, #1002, #1039, #1040 and #1070",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Erdős problems",
+    "stage": "draft",
+    "tagline": "Volume 4: AI-assisted proofs of five more open Erdős problems, each checked step by step. All five answers hold up. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-verifications-4.jpg",
+    "file": "assets/lab/erdos-verifications-4.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "The fourth volume of checks on proofs posted for open problems on the Erdős problems site. This 21-page note checks five more against their sources: #786 (sets whose equal products have equal length), #1002 (the sawtooth sum at a fixed starting point), #1039 (the inradius of polynomial lemniscates, where the sharp constant is π/2), #1040 (lemniscate area at transfinite diameter one) and #1070 (a unit-distance graph whose independence ratio is below 1/4). All five answers are correct. Some claims only go part way: for #786 Li's paper settles both questions, while Gessel's note proves only a weaker bound. For #1002 Kwon's proof was checked in full and Wang's only in part. #1070 uses two theorems from a paper no referee has read yet; this note works them out again, and checks the key graph with its own exact program. No Lean code was built for this volume; the Lean statements were read and audited instead. The proofs belong to their authors; this note only checks them. The checks were AI-assisted and no referee has read it yet.",
+    "facts": "Not refereed · 21 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "A table of the claims: who made them, the verdict and where each stands in Lean.",
+      "For each problem: the statement and how it was read, the claimed proofs, a step-by-step check and the slips found.",
+      "The outside theorems each proof leans on, numerical checks, and an independent exact check of the #1070 graph.",
+      "The limits that apply, such as no Lean builds this time and #1070 resting on an unrefereed preprint."
+    ]
   }
 ]
