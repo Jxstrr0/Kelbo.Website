@@ -141,5 +141,29 @@
       "The outside theorems each proof leans on, compared with their sources, plus numerical checks.",
       "The limits that apply, such as #956's priority going to Valtr and #1201 hanging on how “density” is read."
     ]
+  },
+  {
+    "slug": "erdos-verifications-2",
+    "title": "Seven more AI-assisted Erdős proofs, checked: #252, #260, #306, #486, #634, #1016 and #1095",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Erdős problems",
+    "stage": "draft",
+    "tagline": "Volume 2: seven more AI-assisted proofs of open Erdős problems, each checked step by step. Six hold up in full; one covers only part of its problem. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-verifications-2.jpg",
+    "file": "assets/lab/erdos-verifications-2.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "The second volume of checks on proofs posted for open problems on the Erdős problems site, written with real help from AI systems and not yet checked in public by any person. This 24-page note checks seven more in full against their sources: #252 and #260 (two series that turn out to be irrational), #306 (unit fractions with semiprime denominators), #486 (a question about sieves, answered no), #634 (cutting a triangle into congruent triangles), #1016 (the fewest edges a pancyclic graph can have) and #1095 (the Ecklund–Erdős–Selfridge function). Six are correct. #634 proves only the case where the number of pieces is prime, so the full problem stays open. Each problem got a full check and a separate blind check, and five of the Lean proofs were built and machine-checked. The proofs belong to their authors; this note only checks them. Volume 1 covers five other problems. The checks were AI-assisted and no referee has read it yet.",
+    "facts": "Not refereed · 24 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "A table of the seven claims: who made them, the verdict and where each stands in Lean.",
+      "For each problem: the statement and how it was read, the claimed proof, a step-by-step check and the slips found.",
+      "The outside theorems each proof leans on, plus numerical checks and five Lean builds.",
+      "The limits that apply, such as #634 covering only prime numbers of pieces and #1095 settling only large cases."
+    ]
   }
 ]
