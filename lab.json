@@ -96,26 +96,26 @@
   },
   {
     "slug": "erdos-1201",
-    "title": "Erdős #1201 verified: almost every run of consecutive integers has a big prime factor",
+    "title": "Five AI-written Erdős proofs, checked: #671, #836, #956, #1133 and #1201",
     "author": "Kelbo",
     "date": "2026-12-15",
     "kind": "Research",
     "genre": "Research · Math",
-    "topic": "Number theory",
+    "topic": "Erdős problems",
     "stage": "draft",
-    "tagline": "A step-by-step check of a short AI-written proof of Erdős Problem #1201: it holds, under the reading the problem's editor endorsed. Not refereed.",
+    "tagline": "Five AI-written proofs of open Erdős problems, each checked step by step against its sources. All five hold up. Not refereed.",
     "price": "free",
-    "image": "assets/covers/lab-erdos-1201.jpg",
-    "file": "assets/lab/erdos-1201-verification.pdf",
+    "image": "assets/covers/lab-erdos-verifications.jpg",
+    "file": "assets/lab/erdos-verifications.pdf",
     "fileLabel": "Read the paper (PDF)",
-    "summary": "Take a run of consecutive whole numbers, say n, n + 1, up to n + k, and look at the biggest prime that divides any of them. Erdős asked whether, once the run is long enough, that prime is nearly as big as n itself for almost every starting point n. The problem site lists it as open. In April 2026 a five-page note written with GPT-5.5 Pro was posted to the site's forum with a short proof built on a deep theorem of Matomäki and Radziwiłł. This 8-page note checks that proof line by line against the original theorem. The verdict: correct, with “density at least” read as “lower density at least”, the reading the site's editor endorsed on the forum. It also gives a second route to the same result and numerical checks. The proof itself belongs to that note and the theorem it rests on; this paper only checks it. The checks were AI-assisted and no referee has read it yet.",
-    "facts": "Not refereed · 8 pages · 15 December 2026",
+    "summary": "Since April 2026, proofs of several open problems on the Erdős problems site have been posted that were written mostly by AI systems, and most have had no human check. This 22-page note checks five of them in full against their sources: #671 (Lagrange interpolation), the second question of #836 (intersecting hypergraphs), #956 (unit distances between convex shapes), #1133 (robust polynomial interpolation) and #1201 (big prime factors in runs of consecutive numbers). All five hold up. A few slips turned up and none breaks a proof; the biggest is a quantifier typo in one definition of a #1133 paper. Each problem got a full check and a separate blind check, with numerical checks for all five, and the Lean proof for #671 was built and machine-checked. The proofs belong to their authors; this note only checks them. It replaces the earlier note on #1201 alone. The checks were AI-assisted and no referee has read it yet.",
+    "facts": "Not refereed · 22 pages · 15 December 2026",
     "insideTitle": "What's in it",
     "inside": [
-      "The problem, and why “density” needs a careful reading.",
-      "The cited theorem side by side with how the note uses it, then each step of the proof checked.",
-      "A second route through Matomäki and Radziwiłł's Corollary 6.",
-      "Numerical checks, how the three AI-assisted checks were run, and the limits of this verification."
+      "A table of the five claims: who made them, the verdict and where each stands in Lean.",
+      "For each problem: the statement and how it was read, the claimed proof, a step-by-step check and the slips found.",
+      "The outside theorems each proof leans on, compared with their sources, plus numerical checks.",
+      "The limits that apply, such as #956's priority going to Valtr and #1201 hanging on how “density” is read."
     ]
   }
 ]
