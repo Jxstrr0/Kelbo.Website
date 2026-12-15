@@ -1523,7 +1523,7 @@ function cleanLabItem(item) {
   const list = (v) => (Array.isArray(v) ? v.map((x) => text(x, 300)).filter(Boolean) : []);
   return {
     slug,
-    title: text(item.title, 60) || "Untitled",
+    title: text(item.title, 100) || "Untitled", // longer is cut; check-site says so
     kind: text(item.kind, 20),
     genre: text(item.genre, 32),
     tagline: text(item.tagline, 200),
