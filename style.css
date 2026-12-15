@@ -9527,6 +9527,40 @@ html.bp .horizon > .bp-hz {
    and dark mode (the research paper only dims a little at night). */
 .lab-section { padding-block: 1.25rem 0.5rem; }
 .lab-section + .lab-section { padding-top: 1.75rem; }
+/* Research first (Kelbo, 15 Dec 2026). The two sections sit in .lab-duo:
+   stacked on a phone, Research on top; side by side on a computer (below).
+   The jump strip under the page head takes a phone straight to either. */
+.lab-section--research, .lab-section--tools { scroll-margin-top: 5rem; }
+.lab-duo > .lab-section { max-width: none; padding-inline: 0; padding-bottom: 0.5rem; }
+.lab-duo { padding-bottom: clamp(1rem, 3vw, 2rem); }
+.lab-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-top: 1.1rem; }
+.lab-jump__label {
+  margin-right: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lab-jump__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lab-jump__link b { font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.lab-jump__link b:empty { display: none; }
+.lab-jump__link--main { background: var(--ll-purple); border-color: var(--ll-purple); color: var(--ll-ivory); }
+.lab-jump__link:hover { border-color: var(--ll-purple); }
+.lab-jump__link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lab-jump__link[hidden] { display: none; }
 .lab-foot { padding-top: 0.5rem; }
 
 .lab-band {
@@ -10169,6 +10203,36 @@ html.bp .horizon > .bp-hz {
   .lab-app:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .lab-app:only-child .lab-app__pic { aspect-ratio: auto; min-height: 100%; }
   .lab-app:only-child .lab-app__body { align-self: center; padding: 1.5rem 1.75rem; }
+}
+
+/* Side by side on a computer (Kelbo picked it, 15 Dec 2026): Research in
+   the wide column, Tools in a narrow one beside it. The Tools band drops
+   its code pane, and the tools stack one above the other. The jump strip
+   isn't needed when both are on screen. */
+@media (min-width: 62rem) {
+  .lab-jump { display: none; }
+  .lab-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .lab-duo > .lab-section { padding-top: 1.25rem; }
+  .lab-duo .lab-band--tools { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "text" "status"; }
+  .lab-duo .lab-band--tools .lab-band__text { padding: 1.5rem 1.5rem 0; }
+  .lab-duo .lab-band--tools .lab-band__title { font-size: 2.1rem; }
+  .lab-duo .lab-ide__pane { display: none; }
+  .lab-duo .lab-ide__status { padding-inline: 1.5rem; }
+  .lab-duo .lab-apps { grid-template-columns: minmax(0, 1fr); }
+  .lab-duo .lab-app:only-child { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .lab-duo .lab-app__pic, .lab-duo .lab-app:only-child .lab-app__pic { aspect-ratio: 16 / 9; min-height: 0; }
+  .lab-duo .lab-app:only-child .lab-app__body { padding: 1rem 1.1rem 1.1rem; }
+}
+/* Just past the switch the Research column is narrow: a smaller figure
+   leaves the title and abstract room to breathe. */
+@media (min-width: 62rem) and (max-width: 75rem) {
+  .lab-duo .lab-band--research { grid-template-columns: minmax(0, 1fr) 12rem; column-gap: 1.5rem; padding-inline: 1.5rem; }
+  .lab-duo .lab-band--research .lab-band__title { font-size: 2.8rem; }
 }
 
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
