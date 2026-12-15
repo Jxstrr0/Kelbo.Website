@@ -1,4 +1,78 @@
 {
+  "2026-12-15": {
+    "date": "2026-12-15",
+    "time": "2026-12-15T22:46:28.725Z",
+    "summary": "The gap call was a hit (MU opened up 2.40% against a flat-to-up-1.6% call) and every level that was tested held on the close, though the open was stronger than the brief's centre and the morning rally to 776.59 faded to a 743.26 close.",
+    "gap": {
+      "call": "Flat to up about 1.6%",
+      "result": "MU opened at 757.40, up 2.40% from 739.65, which is 0.8 points above the top of the call and inside the $725–$778 range.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 739.65,
+      "open": 757.4,
+      "high": 776.59,
+      "low": 742,
+      "close": 743.26,
+      "open_pct": 2.4,
+      "close_pct": 0.49
+    },
+    "levels": [
+      {
+        "level": "Pivot at $738.27–$739.65 (Monday's low and close)",
+        "result": "The low of 742.00 came within 0.5% of the zone and MU closed above it at 743.26.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support at $719.56–$727.78 (Friday's low and open)",
+        "result": "The low of 742.00 stayed about 2% above the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support at $696.28–$709.77 (Benzinga's 20-day average and Thursday's close)",
+        "result": "The day's range never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance at $751.49–$756.75 (this morning's prints and Friday's close)",
+        "result": "MU opened above it and ran to 776.59 but closed back below at 743.26.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance at $765.26–$768.38 (Monday's open and Monday's pre-market high)",
+        "result": "MU traded through it to 776.59 and closed well below at 743.26.",
+        "grade": "held"
+      },
+      {
+        "level": "Then $776.73 (Thursday's high)",
+        "result": "The high of 776.59 stopped 14 cents short and MU closed far below.",
+        "grade": "held"
+      },
+      {
+        "level": "Past the range at $788.17–$794.31 (TradingKey moving average and Benzinga's 200-day average)",
+        "result": "The high of 776.59 stayed about 1.5% below the zone.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. - MU - Stock Historical Data & Price",
+        "url": "https://stoculator.com/stock/MU/historical"
+      },
+      {
+        "title": "Micron Technology Inc (MU: NASDAQ) Earnings - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ/earnings"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) stock price, news, quote and history - Yahoo Finance",
+        "url": "https://uk.finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "SK Hynix Reportedly Plans a Chip Plant in Ohio. Here's My Take on Micron Stock Now.",
+        "url": "https://fool.com/investing/2026/12/14/sk-hynix-reportedly-plans-a-chip-plant-in-ohio-here-s-my-take-on-micron-stock-now"
+      }
+    ]
+  },
   "2026-12-14": {
     "date": "2026-12-14",
     "time": "2026-12-14T22:46:26.348Z",
