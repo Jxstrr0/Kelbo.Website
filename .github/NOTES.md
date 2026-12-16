@@ -2230,20 +2230,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
   contact lines swapped the same way).
   Then the Erdős #1201 verification (15 Dec 2026), replaced the same day by
-  Kelbo's five-problem note ("Five AI-written Erdős proofs, checked: #671,
+  Kelbo's five-problem note ("Five Erdős proofs, checked: #671,
   #836, #956, #1133 and #1201", free, `assets/lab/erdos-verifications.pdf`,
   topic "Erdős problems"; it keeps the slug `erdos-1201` so the first link
   still works; cover `lab-erdos-verifications` drawn in code: five problem
   cards, each with a tick; contact lines swapped the same way, mailto links
   dropped). Lab Roman gained ő and a few Polish letters for it.
-  Then volume 2 (15 Dec 2026, "Seven more AI-assisted Erdős proofs, checked:
+  Then volume 2 (15 Dec 2026, "Seven more Erdős proofs, checked:
   #252, #260, #306, #486, #634, #1016 and #1095", free, slug
   `erdos-verifications-2`, `assets/lab/erdos-verifications-2.pdf`, same
   topic; cover `lab-erdos-verifications-2`: seven problem cards, #634's tick
   left open because it proves only the prime case; contact lines swapped the
   same way, mailto links dropped).
-  Then volumes 3 and 4 (15 Dec 2026, "Five more AI-assisted Erdős proofs,
-  checked: #327, #521, #788, #809 and #906" and "Another five AI-assisted
+  Then volumes 3 and 4 (15 Dec 2026, "Five more Erdős proofs,
+  checked: #327, #521, #788, #809 and #906" and "Another five
   Erdős proofs, checked: #786, #1002, #1039, #1040 and #1070", free, slugs
   `erdos-verifications-3` and `erdos-verifications-4`,
   `assets/lab/erdos-verifications-3.pdf` and `-4.pdf`, same topic; covers
@@ -2251,8 +2251,11 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   filled; contact lines swapped the same way, mailto links dropped).
   All four were retitled the same day to one series (Kelbo's pick):
   "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
-  covers to "Erdős proofs, vol. 1" to "vol. 4", every subtitle saying
-  AI-assisted. Keep that pattern for volume 5 on.
+  covers to "Erdős proofs, vol. 1" to "vol. 4". Keep that pattern for
+  volume 5 on. No "AI-written" or "AI-assisted" label in a Lab title,
+  tagline or cover (Kelbo, 16 Dec 2026): cover subtitles read "Proofs of
+  open problems, each checked step by step". The one line each summary
+  ends with, saying the checks were AI-assisted, stays as the disclosure.
 - Topics are projects (Kelbo, 15 Dec 2026): each Research `topic` is one
   project, the same split as the folders of Kelbo's research repo, so the
   page's § headings and filter chips read as projects: "Cap sets",
