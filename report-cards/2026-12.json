@@ -1,4 +1,82 @@
 {
+  "2026-12-16": {
+    "date": "2026-12-16",
+    "time": "2026-12-16T22:46:41.360Z",
+    "summary": "Direction was right and the open just fit inside the brief's wide range, but MU gapped 6.1% against a 3.6% centre and closed above three of the four resistances while no support was tested.",
+    "gap": {
+      "call": "Up about 3.6%, range +1.0% to +6.2% (751–789)",
+      "result": "MU opened at 788.44, up 6.08% from 743.26, at the very top of the range and about 2.5 points above the 3.6% centre.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 743.26,
+      "open": 788.44,
+      "high": 811.11,
+      "low": 777.7,
+      "close": 801.79,
+      "open_pct": 6.08,
+      "close_pct": 7.87
+    },
+    "levels": [
+      {
+        "level": "First support $756.75–$757.55 (Friday's close and Tuesday's open)",
+        "result": "The day's low of 777.70 stayed about 2.7% above the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Pivot $736.00–$743.26 (Tuesday's low and close)",
+        "result": "The day's low of 777.70 stayed about 4.6% above the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $719.56–$727.78 (Friday's low and open)",
+        "result": "Price never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $770.00 (this morning's highest print)",
+        "result": "MU gapped over it at the open, never traded back within 1% of it, and closed at 801.79.",
+        "grade": "untested"
+      },
+      {
+        "level": "Resistance $776.59–$776.73 (Tuesday's high and last Thursday's high)",
+        "result": "MU opened above it, the 777.70 low held about a dollar over it, and the close was 801.79.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next resistance $794.31 (200-day average)",
+        "result": "Price traded through it and closed 7.48 above at 801.79.",
+        "grade": "broke"
+      },
+      {
+        "level": "Resistance $806.34 (Monday's high)",
+        "result": "The 811.11 high poked 0.6% through it, but the close of 801.79 was back below.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "MU: Micron Technology, Inc. - Stock Price, Quote and News - CNBC",
+        "url": "https://www.cnbc.com/quotes/MU"
+      },
+      {
+        "title": "Micron Technology Inc. (MU)",
+        "url": "https://www.allpennystocks.com/stockquote/mu"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Historical MU stock prices (quote) - Micron Technology",
+        "url": "https://stockinvest.us/stock-price/MU"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Jumps 7.9% - Here's Why",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-stock-jumps-79-heres-why-2026-12-16/"
+      }
+    ]
+  },
   "2026-12-15": {
     "date": "2026-12-15",
     "time": "2026-12-15T22:46:28.725Z",
