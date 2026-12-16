@@ -310,6 +310,8 @@ if (lab !== undefined) {
       const stages = it.kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
       if (it.stage !== undefined && !stages.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${stages.join(", ")}, or left out.`);
       if (it.stageNote !== undefined && (typeof it.stageNote !== "string" || it.stageNote.length > 60)) error("lab.json", `${name}: "stageNote" must be a short line (60 letters at most), or left out.`);
+      // "credit" names who outside credits the result to Kelbo (Kelbo, 16 Dec 2026), e.g. "Brouwer's table".
+      if (it.credit !== undefined && (typeof it.credit !== "string" || !it.credit.trim() || it.credit.length > 40)) error("lab.json", `${name}: "credit" must name the source in 40 letters at most, like "Brouwer's table", or left out.`);
       if ((it.kind === "Research" || it.kind === "Tool") && !it.topic) warn("lab.json", `${name} has no "topic": it will sit under "Other" on the Lab page.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);

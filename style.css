@@ -10085,6 +10085,38 @@ html.bp .horizon > .bp-hz {
   color: var(--muted);
 }
 .game__info .lab-stage { margin: 0.2rem 0 0.9rem; }
+/* Credited badge (Kelbo, 16 Dec 2026): an outside source credits the
+   result to Kelbo. A ticked clay chip, then the source in plain words. */
+.lab-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.lab-credit__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1rem 0.55rem 0.1rem 0.45rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+/* The tick, drawn with two borders so no font has to carry it. */
+.lab-credit__mark::before {
+  content: "";
+  width: 0.32em;
+  height: 0.6em;
+  margin-top: -0.15em;
+  border: solid currentColor;
+  border-width: 0 0.13em 0.13em 0;
+  transform: rotate(45deg);
+}
 /* An end point off the track (Note, Superseded) is one stop on its own.
    Superseded is set in plain ink, not clay, so it doesn't read as news. */
 .lab-stage--superseded .lab-stage__stop.is-here { color: var(--ink); }
