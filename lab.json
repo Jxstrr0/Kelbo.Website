@@ -294,5 +294,30 @@
       "The checks against two brute-force programs and the OEIS list.",
       "Results from 10^22 to 10^28, the limits of a finite search, and the full C program."
     ]
+  },
+  {
+    "slug": "taolist-confirmations",
+    "title": "Tao’s list, three starred rows checked: 3c, 42a and 84a",
+    "author": "Kelbo",
+    "date": "2026-12-16",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Tao’s list",
+    "stage": "note",
+    "stageNote": "Reports posted on each pull request, 16 December 2026",
+    "tagline": "Three new bounds on Terence Tao’s list of optimization constants that nobody but their authors had confirmed, each checked twice. All three hold.",
+    "price": "free",
+    "image": "assets/covers/lab-taolist.jpg",
+    "file": "assets/lab/taolist-confirmations.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Terence Tao keeps a public list of the best known bounds for about a hundred constants, and marks with an asterisk any bound that nobody but its author has confirmed. This 8-page note checks three such rows, each the best lower bound in its cell. Row 3c (J. Bronder’s four-slope bound) was rechecked with our own program in exact interval arithmetic, written from the paper alone; it holds with room to spare. Rows 42a (G. Du’s Turán power-sum bound) and 84a (the unit distance bound by spiderduckpig) are Lean formalizations: both build cleanly, use only the standard axioms and state what the list asks. 84a also rests on a Lean proof of the extended Riemann hypothesis that no referee has read yet. Each row got a full check and a separate blind check. The bounds are their authors’ work, not Kelbo’s; short reports went to each pull request on 16 December 2026, and the asterisks are the maintainers’ call. AI-assisted and not refereed.",
+    "facts": "Not refereed · 8 pages · 16 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "How each row got a full check and a separate blind check.",
+      "3c: the claim, an independent checker in 600-bit ball arithmetic, and why the entropy ratio bounds the constant.",
+      "42a and 84a: clean Lean builds, the axioms they use and a line-by-line statement audit, including the ported Riemann hypothesis 84a needs.",
+      "Slips found (none change a bound), what was not checked, and credits."
+    ]
   }
 ]

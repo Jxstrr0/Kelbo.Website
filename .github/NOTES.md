@@ -2212,8 +2212,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
   Claude), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
-  says the bound isn't a record). In the PDF, the author's contact
-  points to `longlight.games/contact.html`, not an email (Kelbo's pick). Covers in `assets/covers/`
+  says the bound isn't a record). Every Lab PDF shows the studio email,
+  the Longlight support address, on its title page and in its availability line
+  (Kelbo, 16 Dec 2026; from 12 to 16 Dec they pointed to `contact.html`
+  instead). Byline "Kelbo" on every paper. Covers in `assets/covers/`
   (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
   Then Kelbo's constant-weight code paper ("A bigger constant-weight code:
   A(31, 6, 5) ≥ 377", 13 Dec 2026, free, `assets/lab/constant-weight-31-6-5.pdf`,
@@ -2251,7 +2253,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   page's § headings and filter chips read as projects: "Cap sets",
   "Constant-weight codes" and "Erdős problems" (the first two were
   "Combinatorics" and "Coding theory"; "Erdős problems" stays because it
-  holds the four verification volumes and the #366 search note). A new
+  holds the four verification volumes and the #366 search note), and
+  "Tao’s list" (16 Dec 2026: one note, `taolist-confirmations`, checking the
+  starred rows 3c, 42a and 84a of Tao's optimization constants list; stage
+  Note; the bounds are their authors' work). A new
   project gets its own topic; a new paper in an old project reuses its topic.
 - Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
   slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
