@@ -1797,7 +1797,7 @@ function labSorted(listEl, items, how) {
   const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other" }));
   const topics = [...new Set(numbered.map((p) => p.topic))];
   const stages = labStagesFor(items[0] && items[0].kind).filter(([id]) => numbered.some((p) => p.item.stage === id));
-  const pick = { topic: "", stage: "" };
+  const pick = { topic: "", stage: "", credit: "" };
 
   const old = listEl.previousElementSibling;
   if (old && old.classList.contains("lab-index")) old.remove();
@@ -1832,9 +1832,15 @@ function labSorted(listEl, items, how) {
   const howMany = (fn) => numbered.filter(fn).length;
   if (topics.length > 1) chipRow("topic", how.area, topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
   if (stages.length > 1) chipRow("stage", "Stage", stages.map(([id, text]) => [id, text, howMany((p) => p.item.stage === id)]));
+  // Credited (Kelbo, 16 Dec): All, or only the items an outside source
+  // credits (the Credited badge). Shown once at least one has a credit.
+  const credited = howMany((p) => p.item.credit);
+  if (credited) chipRow("credit", "Credit", [["yes", "Credited", credited]]);
 
   function draw() {
-    const keep = numbered.filter((p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage));
+    const keep = numbered.filter(
+      (p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage) && (!pick.credit || p.item.credit)
+    );
     listEl.replaceChildren();
     // Headings per area only when every area is showing and there is
     // more than one; otherwise one plain list.
@@ -1851,18 +1857,18 @@ function labSorted(listEl, items, how) {
     }
     if (!keep.length) {
       const none = el("li", "lab-none");
-      none.append(el("p", "", "No " + how.many + " match both of those yet."));
+      none.append(el("p", "", "No " + how.many + " match all of those yet."));
       const all = el("button", "lab-none__all", "Show every " + how.one);
       all.type = "button";
       all.addEventListener("click", () => {
         index.querySelectorAll(".lab-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === "")));
-        pick.topic = pick.stage = "";
+        pick.topic = pick.stage = pick.credit = "";
         draw();
       });
       none.append(all);
       listEl.append(none);
     }
-    shown.textContent = pick.topic || pick.stage ? "Showing " + keep.length + " of " + count(numbered.length) : "";
+    shown.textContent = pick.topic || pick.stage || pick.credit ? "Showing " + keep.length + " of " + count(numbered.length) : "";
   }
 
   if (index.childElementCount) {

@@ -2266,6 +2266,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   starred rows 3c, 42a and 84a of Tao's optimization constants list; stage
   Note; the bounds are their authors' work). A new
   project gets its own topic; a new paper in an old project reuses its topic.
+- Credit filter (Kelbo, 16 Dec 2026): under Topic and Stage, a third chip
+  row "Credit" (All / Credited, with counts) shows only items whose `credit`
+  is set (the Credited badge). `labSorted` in `main.js` adds it once at least
+  one item has a credit, so it appears on its own for a new credited paper.
 - Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
   slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
   stage Note with the line "In Brouwer’s table since 15 December 2026";
