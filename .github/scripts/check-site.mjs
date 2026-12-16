@@ -305,8 +305,8 @@ if (lab !== undefined) {
       if (it.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) error("lab.json", `${name}: "date" must be written like 2026-12-13, or left out.`);
       else seen.add(it.slug);
       if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
-      // Sorting (Kelbo, 15 Dec 2026): "topic" is the area (a paper's field, a tool's category), "stage" where it is on its way.
-      if (it.topic !== undefined && (typeof it.topic !== "string" || !it.topic.trim() || it.topic.length > 32)) error("lab.json", `${name}: "topic" must be a short area (32 letters at most), like "Coding theory", or left out.`);
+      // Sorting (Kelbo, 15 Dec 2026): "topic" is the area (a paper's project, one per Kelbo-Research folder; a tool's category), "stage" where it is on its way.
+      if (it.topic !== undefined && (typeof it.topic !== "string" || !it.topic.trim() || it.topic.length > 32)) error("lab.json", `${name}: "topic" must be a short area (32 letters at most), like "Constant-weight codes", or left out.`);
       const stages = it.kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
       if (it.stage !== undefined && !stages.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${stages.join(", ")}, or left out.`);
       if (it.stageNote !== undefined && (typeof it.stageNote !== "string" || it.stageNote.length > 60)) error("lab.json", `${name}: "stageNote" must be a short line (60 letters at most), or left out.`);

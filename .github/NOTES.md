@@ -2240,6 +2240,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
   covers to "Erdős proofs, vol. 1" to "vol. 4", every subtitle saying
   AI-assisted. Keep that pattern for volume 5 on.
+- Topics are projects (Kelbo, 15 Dec 2026): each Research `topic` is one
+  project, the same split as the folders of Kelbo's research repo, so the
+  page's § headings and filter chips read as projects: "Cap sets",
+  "Constant-weight codes" and "Erdős problems" (the first two were
+  "Combinatorics" and "Coding theory"; "Erdős problems" stays because it
+  holds the four verification volumes and the #366 search note). A new
+  project gets its own topic; a new paper in an old project reuses its topic.
+- Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
+  slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
+  stage Note with the line "In Brouwer’s table since 15 December 2026";
+  cover `lab-constant-weight-33` drawn in code: a 33-cycle with one starting
+  word and its fixed point, a turned copy dashed; contact lines swapped the
+  same way, mailto links dropped).
 
 ## Sky feed (the sky Worker)
 

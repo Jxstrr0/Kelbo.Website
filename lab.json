@@ -50,7 +50,7 @@
     "author": "Kelbo",
     "date": "2026-12-12",
     "kind": "Research",
-    "topic": "Combinatorics",
+    "topic": "Cap sets",
     "stage": "superseded",
     "stageNote": "Two bigger bounds were sent in the same day",
     "genre": "Research · Math",
@@ -75,7 +75,7 @@
     "author": "Kelbo",
     "date": "2026-12-12",
     "kind": "Research",
-    "topic": "Coding theory",
+    "topic": "Constant-weight codes",
     "stage": "superseded",
     "stageNote": "Table credits 377 to another submission",
     "genre": "Research · Math",
@@ -100,7 +100,7 @@
     "author": "Kelbo",
     "date": "2026-12-12",
     "kind": "Research",
-    "topic": "Coding theory",
+    "topic": "Constant-weight codes",
     "stage": "superseded",
     "stageNote": "Table credits 77 to another submission",
     "genre": "Research · Math",
@@ -117,6 +117,31 @@
       "How it was checked: all 2,926 pairs, by two methods and three separately written scripts.",
       "How it was found: the same orbit-level tabu search as the A(31, 6, 5) code, from a random start.",
       "How it relates to earlier work, its limits, and the full list of 77 words."
+    ]
+  },
+  {
+    "slug": "constant-weight-34-35-8-7",
+    "title": "Two bigger constant-weight codes: A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693",
+    "author": "Kelbo",
+    "date": "2026-12-15",
+    "kind": "Research",
+    "topic": "Constant-weight codes",
+    "stage": "note",
+    "stageNote": "In Brouwer’s table since 15 December 2026",
+    "genre": "Research · Math",
+    "tagline": "627 words of length 34 and 693 of length 35, all of weight 7, any two sharing at most three positions: both now in Brouwer's table. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight-33.jpg",
+    "file": "assets/lab/constant-weight-34-35-8-7.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of 34 zeros and ones, each with exactly seven ones, where no two strings have their ones in four of the same places. How many such strings can one list hold? That number is written A(34, 8, 7). Brouwer's table, the standard list of these bounds, had 623. This 8-page note gives a code with 627, and a second code with 693 strings of length 35, where the table had 682. Both turn 33 of the positions round a circle and keep the rest fixed, so 19 starting strings (21 for the second code), each turned 33 ways, build the whole code. Every pair of strings was checked by two separate methods, and anyone can repeat the check in under a second. Brouwer added both to the table on 15 December 2026. It isn't refereed, and the table moves fast, so either may be beaten soon.",
+    "facts": "Not refereed · 8 pages · 15 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "The 19 and 21 starting words and the rule that turns them into all 627 and 693.",
+      "How it was checked: every pair, by two methods, plus a brute-force script and a rebuild of each code from its starting words.",
+      "How it was found: a tabu search that moves whole orbits of 33 words at a time.",
+      "How it relates to earlier work, its limits, and how to repeat every check."
     ]
   },
   {

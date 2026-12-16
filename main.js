@@ -1563,7 +1563,9 @@ function cleanLabItem(item) {
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
     author: text(item.author, 40),
-    // Its area ("Coding theory", "Learning"), where it is on its way (a
+    // Its area (for a paper, its project, the same split as the
+    // Kelbo-Research folders: "Constant-weight codes"; for a tool, its
+    // category: "Learning"), where it is on its way (a
     // paper's LAB_STAGES, a tool's LAB_TOOL_STAGES) and a short line on
     // that ("Sent to Brouwer's table").
     topic: text(item.topic, 32),
