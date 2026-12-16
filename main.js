@@ -1571,6 +1571,9 @@ function cleanLabItem(item) {
     topic: text(item.topic, 32),
     stage: labStagesFor(kind).some(([id]) => id === item.stage) ? item.stage : "",
     stageNote: text(item.stageNote, 60),
+    // Who outside credits the result to Kelbo ("Brouwer's table"; Kelbo,
+    // 16 Dec 2026): shown as a Credited badge, named but never linked.
+    credit: text(item.credit, 40),
     // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
     file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
     fileLabel: text(item.fileLabel, 40),
@@ -1899,8 +1902,18 @@ function labStage(item) {
     track.append(stop);
   });
   wrap.append(track);
+  if (item.credit) wrap.append(labCredit(item));
   if (item.stageNote) wrap.append(el("p", "lab-stage__note", item.stageNote));
   return wrap;
+}
+
+// The Credited badge: an outside source (Brouwer's table) credits this
+// result to Kelbo. It names the source in words and doesn't link to it.
+function labCredit(item) {
+  const badge = el("p", "lab-credit");
+  badge.append(el("span", "lab-credit__mark", "Credited"));
+  badge.append(" by " + item.credit);
+  return badge;
 }
 
 // A tool on the app shelf: a big cover, the name and line, its chips, its

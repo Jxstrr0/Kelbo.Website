@@ -2199,6 +2199,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   credits 377 and 77 to other submissions), the Erdős volumes and the
   #366 search are Notes. "Not refereed" stays in `facts`; the word Draft
   isn't repeated there.
+- `credit` (Kelbo, 16 Dec 2026, 40 letters at most) names an outside
+  source that credits the result to Kelbo, such as "Brouwer's table".
+  `labCredit` draws a ticked clay "Credited" chip with "by <source>" in
+  the stage line, on the list and the item page. It names the source and
+  never links to it: the source may file the result under a name the site
+  must not show. Only the 627/693 paper has one so far.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
