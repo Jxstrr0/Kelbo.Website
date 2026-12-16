@@ -20,8 +20,8 @@
      9. remembers the last game you opened and offers "Continue?"
     10. lights up "Market open" on the Trading desk card during NYSE hours
     11. warms the sky toward clay in the 20 minutes before sunset
-    12. fills the hero's ticker strip on the home page: Now building (from
-        now.json), the next thing in the sky, the badge count and, once
+    12. fills the hero's ticker strip on the home page: Lately (games from
+        now.json, the newest Lab paper from lab.json), the next thing in the sky, the badge count and, once
         you have a stamp, your Passport count, with Sky and Badges opening
         their full lists in dialogs (setUpDialogs)
     13. stretches the hero's ray with the season, and shows a badge on the
@@ -7859,57 +7859,76 @@ function setUpContinue() {
   box.classList.add("is-on");
 }
 
-/* ---------- "Now building" strip ----------
-   What's on the bench this week, from now.json: a short list of items
-   (each can have a "link") and an "updated" date. The strip stays hidden
-   if the file is missing or has no items. */
-function daysAgoText(ms) {
-  const days = Math.round(ms / 86400000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 14) return `${days} days ago`;
-  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
-  return "a while ago";
+/* ---------- "Lately" strip (the home ticker) ----------
+   One Games line and one Lab line (Kelbo, 16 Dec 2026; it was "Now
+   building" with games only). Games: the items in now.json (each can have
+   a "link"), joined on one line. Lab: the newest item in lab.json with a
+   "date" (the later one in the file on a tie), its title up to the first
+   colon, linking to its own page. Each line shows if its file loads; the
+   strip hides only if neither does. */
+async function fetchJson(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } catch (err) {
+    // Most likely a typo in the file. That line just stays out.
+    console.error("Couldn't load " + path + ":", err);
+    return null;
+  }
+}
+
+// "Erdős proofs checked, vol. 4: #786, #1002 ..." -> "Erdős proofs checked, vol. 4"
+function labShortTitle(title) {
+  const head = String(title).replace(/\u00a0/g, " ").split(": ")[0].trim();
+  const letters = Array.from(head);
+  return letters.length > 70 ? letters.slice(0, 69).join("").trimEnd() + "\u2026" : head;
+}
+
+function newestLabItem(raw) {
+  if (!Array.isArray(raw)) return null;
+  let best = null;
+  raw.forEach((entry) => {
+    const date = entry && typeof entry.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : "";
+    const item = date ? cleanLabItem(entry) : null;
+    if (item && (!best || date >= best.date)) best = { item, date };
+  });
+  return best && best.item;
 }
 
 async function setUpNow() {
   const box = document.querySelector("[data-now]");
   if (!box) return;
-  let data;
-  try {
-    const response = await fetch("now.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    data = await response.json();
-  } catch (err) {
-    // Most likely a typo in now.json. The strip just stays hidden.
-    console.error("Couldn't load now.json:", err);
+  const list = box.querySelector("[data-now-list]");
+  const [now, lab] = await Promise.all([fetchJson("now.json"), fetchJson("lab.json")]);
+
+  const line = (key, links) => {
+    const item = el("li", "ticker__line");
+    item.append(el("span", "ticker__key", key));
+    links.forEach((it, i) => {
+      if (i > 0) item.append(el("span", "ticker__sep", " \u00b7 "));
+      const href = safeAddress(it.link);
+      if (href) {
+        const link = el("a", null, it.text);
+        link.href = href;
+        item.append(link);
+      } else {
+        item.append(el("span", null, it.text));
+      }
+    });
+    list.append(item);
+  };
+
+  // The games line has room for the first two
+  const games = now && Array.isArray(now.items) ? now.items.filter((it) => it && typeof it.text === "string" && it.text).slice(0, 2) : [];
+  if (games.length) line("Games", games);
+  const paper = newestLabItem(lab);
+  if (paper) line("Lab", [{ text: labShortTitle(paper.title), link: labItemPage(paper) }]);
+
+  if (list.children.length === 0) {
+    box.hidden = true;
     return;
   }
-  // The hero's ticker has room for the first two
-  const items = Array.isArray(data.items) ? data.items.filter((it) => it && it.text).slice(0, 2) : [];
-  if (items.length === 0) return;
-
-  const list = box.querySelector("[data-now-list]");
-  items.forEach((it) => {
-    const item = el("li", "now__item");
-    const href = safeAddress(it.link);
-    if (href) {
-      const link = el("a", null, it.text);
-      link.href = href;
-      item.append(link);
-    } else {
-      item.textContent = it.text;
-    }
-    list.append(item);
-  });
-
-  // "Updated 3 days ago". The date in now.json is a plain "2026-10-15",
-  // read as midday in Saskatoon so it never lands on the wrong day.
-  const updated = box.querySelector("[data-now-updated]");
-  const when = Date.parse(String(data.updated || "") + "T12:00:00-06:00");
-  if (updated && !Number.isNaN(when)) updated.textContent = "Updated " + daysAgoText(Date.now() - when);
-
-  box.hidden = false;
   reveal(box);
 }
 

@@ -3793,8 +3793,8 @@ picture {
 }
 
 /* ---------- The ticker (home hero) ----------
-   One strip along the bottom of the home hero, under the ground: Now
-   building, "Sky:" and "Badges", the last two opening dialogs (main.js,
+   One strip along the bottom of the home hero, under the ground: Lately
+   on its own line, then "Sky:" and "Badges", the last two opening dialogs (main.js,
    setUpDialogs). A deeper shade of the ground with a line on top like the
    horizon's, so it follows the theme and the sunset warm-up. Wraps on a
    computer; one sideways-scrolling row on a phone. */
@@ -3829,14 +3829,19 @@ picture {
   }
 }
 
-.ticker__now {
+/* Lately (Kelbo, 16 Dec 2026): a Games line and a Lab line (main.js,
+   setUpNow), above the chips so a phone never cuts it off. The lines
+   keep room for their text from the first frame, so nothing below moves
+   when they fill in. On a computer the two lines share one row. */
+.ticker__lately {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  padding-top: 0.75rem;
 }
 
-.ticker__now[hidden] {
+.ticker__lately[hidden] {
   display: none;
 }
 
@@ -3846,18 +3851,59 @@ picture {
   white-space: nowrap;
 }
 
-.ticker__list {
+.ticker__lines {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.25rem 0;
+  min-height: 1.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
-/* The Now building links and the Sky and Badges buttons share one look:
-   a pill on the dark band, at least 44px tall for a thumb. */
-.ticker .now__item,
+.ticker__line .ticker__key {
+  margin-right: 0.4rem;
+}
+
+.ticker__line a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-color: var(--ll-clay);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.ticker__sep,
+.ticker__line + .ticker__line::before {
+  color: var(--sky-muted);
+}
+
+.ticker__line + .ticker__line::before {
+  content: "\00b7"; /* · */
+  margin-inline: 0.6rem;
+}
+
+/* On a phone: each line on its own row, under the label */
+@media (max-width: 39.99rem) {
+  .ticker__lately {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .ticker__lines {
+    flex-direction: column;
+    min-height: 4.2rem;
+  }
+
+  .ticker__line + .ticker__line::before {
+    content: none;
+  }
+}
+
+/* The Sky, Passport and Badges buttons share one look: a pill on the
+   dark band, at least 44px tall for a thumb. */
 .ticker__chip {
   display: inline-flex;
   align-items: center;
@@ -3872,11 +3918,6 @@ picture {
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
-}
-
-.ticker .now__item a {
-  color: inherit;
-  text-decoration-color: var(--ll-clay);
 }
 
 .ticker__chip {
@@ -3951,12 +3992,6 @@ a.ticker__chip {
     display: none;
   }
 
-  .ticker__now,
-  .ticker__list {
-    flex-wrap: nowrap;
-  }
-
-  .ticker__now,
   .ticker__chip {
     flex: none;
   }
@@ -4057,9 +4092,9 @@ a.ticker__chip {
   }
 }
 
-/* ---------- "Now building" (in the ticker) ----------
-   The label and pills of what's on the bench this week, from now.json
-   (main.js setUpNow). The ticker (above) restyles them for its strip. */
+/* ---------- "Lately" label (in the ticker) ----------
+   The label of the Lately strip (main.js setUpNow); the ticker (above)
+   styles the lines under it. */
 .now__label {
   display: flex;
   align-items: center;
@@ -4095,23 +4130,6 @@ a.ticker__chip {
   border-radius: 50%;
   background: rgba(217, 119, 87, 0.45);
   opacity: 0;
-}
-
-.now__item {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--secondary-soft);
-  color: var(--secondary);
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.now__item a {
-  color: inherit;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
 }
 
 /* ---------- Sky this week (the Sky dialog) ----------
@@ -7637,7 +7655,6 @@ html.bp .pick,
 html.bp .project,
 html.bp .studio-card,
 html.bp .ticker__chip,
-html.bp .ticker__now,
 html.bp .continue__card,
 html.bp .button,
 html.bp .game-filters button {

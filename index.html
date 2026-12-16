@@ -162,20 +162,24 @@
       </div>
 
       <!-- The ticker: one strip along the bottom of the hero, under the
-           ground. Now building (from now.json, hidden if it's empty), the
-           next thing in the sky, and your badges. Sky and Badges open
-           their full lists in the two dialogs below the hero. It needs
+           ground. Lately (the games line from now.json, the Lab line from
+           the newest paper in lab.json) on its own line, then the next
+           thing in the sky and your badges. Sky and Badges open their
+           full lists in the two dialogs below the hero. It needs
            JavaScript, so it's hidden without it (style.css). On a phone
-           it's one row you can scroll sideways. -->
+           the chips are one row you can scroll sideways; Lately sits
+           above them so it's never cut off. -->
       <div class="ticker" data-ticker>
+        <!-- Lately (Kelbo, 16 Dec 2026): one Games line and one Lab line,
+             filled by main.js (setUpNow). It hides only if both fail. -->
+        <div class="wrap ticker__lately" data-now>
+          <h2 class="now__label ticker__label" id="now-heading">Lately</h2>
+          <ul class="ticker__lines" data-now-list aria-labelledby="now-heading"></ul>
+        </div>
         <div class="wrap ticker__row">
           <!-- The Long Night: shown by main.js (setUpLongNightChip) on the
                shortest day of the year only, first so phones see it. -->
           <a class="ticker__chip ticker__chip--long-night" href="devlog.html" data-long-night-chip hidden>The Long Night</a>
-          <div class="ticker__now" data-now hidden>
-            <h2 class="now__label ticker__label" id="now-heading">Now building</h2>
-            <ul class="ticker__list" data-now-list aria-labelledby="now-heading"></ul>
-          </div>
           <button type="button" class="ticker__chip" data-dialog-open="sky-week" aria-haspopup="dialog">
             <span class="ticker__key">Sky:</span> <span data-sky-week-next></span>
           </button>

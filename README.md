@@ -28,7 +28,7 @@ from their releases, then publishes the files as they are (see
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
 | `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
-| `now.json` | **The "Now building" strip** on the home page. Edit this to say what you're working on |
+| `now.json` | **The Games line of the "Lately" strip** on the home page. Edit this to say what you're working on |
 | `style.css` | Colours, fonts, and layout for every page |
 | `main.js` | Reads `projects.json` and puts the projects on the page, and runs the live sun, the ☀/☾ button, and the "Continue?" card |
 | `assets/` | Images, game cover screenshots (`assets/covers/`), the screenshot strips (`assets/shots/`), the link preview picture, the browser-tab icon, and the home-screen icon |
@@ -350,10 +350,18 @@ except the very last one. If the projects disappear and the page says
 comma or quote. Pasting the file into https://jsonlint.com will point to the
 exact spot.
 
-## The "Now building" strip
+## The "Lately" strip
 
-Under the home page sky there's a dark strip; its first two items are what
-you're working on this week (only the first two show). It comes from `now.json`:
+Under the home page sky there's a dark strip. Its top line, **Lately**, has
+two parts:
+
+- **Games:** what you're working on this week, from `now.json` (only the
+  first two items show).
+- **Lab:** the newest paper or tool in the Lab, filled in by itself from
+  `lab.json` (the newest `date`). Its title is cut at the first colon and
+  it links to its own Lab page. Nothing to edit: add a Lab item and it shows.
+
+`now.json` looks like this:
 
 ```json
 {
@@ -365,10 +373,9 @@ you're working on this week (only the first two show). It comes from `now.json`:
 }
 ```
 
-- Change `updated` to today's date whenever you edit it. The strip shows
-  "Updated today", "Updated 3 days ago", and so on.
-- Each item is a pill. `link` is optional.
-- To hide the strip, leave `items` as `[]`.
+- Change `updated` to today's date whenever you edit it.
+- Each item is a link on the Games line. `link` is optional.
+- To drop the Games line, leave `items` as `[]` (the Lab line stays).
 - Every Sunday the Devlog Writer suggests new lines for it from the
   week's game work, in the same pull request as its devlog drafts (see
   below). You can still edit it by hand any time.
