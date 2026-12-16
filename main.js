@@ -1508,10 +1508,17 @@ const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
 // Where a paper is on its way (Kelbo, 15 Dec 2026), in order. lab.json's
 // "stage" is one of these ids; each paper shows the whole track with its
 // own stop filled in, and the Research list can be cut down by stage.
+// The last two (Kelbo, 16 Dec 2026) are end points off that track, marked
+// "end": a finished note that isn't going to a journal or a table (Note),
+// and a finished paper whose result someone else got in first
+// (Superseded). Those show as one stop on their own, not the whole track,
+// so they never look like a paper still on its way.
 const LAB_STAGES = [
   ["draft", "Draft"],
   ["submitted", "Submitted"],
   ["published", "Published"],
+  ["note", "Note", "end"],
+  ["superseded", "Superseded", "end"],
 ];
 // A tool's own way (Kelbo, 15 Dec 2026): from a rough first cut to
 // something anyone can rely on. Tools use these; everything else uses
@@ -1870,12 +1877,18 @@ function labSorted(listEl, items, how) {
 // set in the Tools band's code type (lab-stage--tools).
 function labStage(item) {
   if (!item.stage) return null;
-  const stops = labStagesFor(item.kind);
-  const at = stops.findIndex(([id]) => id === item.stage);
-  const label = stops[at][1];
+  const all = labStagesFor(item.kind);
+  const here = all.find(([id]) => id === item.stage);
+  const label = here[1];
+  // An end point off the track (Note, Superseded) is drawn alone; any
+  // other stage shows the track's stops (the ones not marked "end").
+  const offTrack = here[2] === "end";
+  const stops = offTrack ? [here] : all.filter((s) => s[2] !== "end");
+  const at = stops.indexOf(here);
   const wrap = el("div", item.kind === "Tool" ? "lab-stage lab-stage--tools" : "lab-stage");
+  if (offTrack) wrap.classList.add("lab-stage--end", "lab-stage--" + item.stage);
   const track = el("ol", "lab-stage__track");
-  track.setAttribute("aria-label", "Stage: " + label + ", step " + (at + 1) + " of " + stops.length);
+  track.setAttribute("aria-label", offTrack ? "Stage: " + label : "Stage: " + label + ", step " + (at + 1) + " of " + stops.length);
   stops.forEach(([id, text], i) => {
     const stop = el("li", "lab-stage__stop", text);
     if (i < at) stop.classList.add("is-done");

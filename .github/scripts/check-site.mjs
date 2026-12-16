@@ -284,7 +284,7 @@ if (projects !== undefined) {
 //     games, each with what main.js (setUpLab) needs to show it.
 // ---------------------------------------------------------------------
 const LAB_PRICES = ["free", "supporter", "paid"];
-const LAB_STAGES = ["draft", "submitted", "published"];
+const LAB_STAGES = ["draft", "submitted", "published", "note", "superseded"]; // note and superseded: end points off the track (Kelbo, 16 Dec 2026)
 const LAB_TOOL_STAGES = ["prototype", "beta", "live"]; // a tool's stages (Kelbo, 15 Dec 2026)
 const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
 const lab = json["lab.json"];
