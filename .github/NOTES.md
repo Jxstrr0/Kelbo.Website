@@ -2188,6 +2188,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `labItemPage` links to `lab-<slug>.html`; `lab-item.html?p=<slug>` still
   works, and `404.html` sends a missing `lab-<slug>.html` there (so links
   work on a local copy too). `date` (YYYY-MM-DD) is the paper's date.
+- Paper stages (`LAB_STAGES` in `main.js`, checked by `check-site.mjs`):
+  Draft, Submitted, Published are a track, shown with every stop. Note and
+  Superseded (Kelbo, 16 Dec 2026, "based on true statuses") are end points
+  off the track, shown as one stop on their own: Note is a finished paper
+  that won't be sent to a journal or a table; Superseded is a finished
+  paper whose result someone else got in first (Superseded is set in ink,
+  not clay). `stageNote` says why in a few words. Since then: the cap set
+  paper and both constant-weight codes are Superseded (Brouwer's table
+  credits 377 and 77 to other submissions), the Erdős volumes and the
+  #366 search are Notes. "Not refereed" stays in `facts`; the word Draft
+  isn't repeated there.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
