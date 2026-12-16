@@ -151,9 +151,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   the tab title and description in JS; link-preview crawlers don't run JS, so
   only the `game-<slug>.html` copies show the game's own link preview.
   `game.html` itself is not in `sitemap.xml`; it is in `sw.js` `CORE`.
-- `now.json` feeds the "Now building" strip under the home hero (`updated`
-  date plus `items`, each `text` with an optional `link`). Empty items hide
-  the strip. The Devlog Writer proposes new lines weekly in its draft PR;
+- The "Lately" strip under the home hero (Kelbo, 16 Dec 2026; it was
+  "Now building", games only) has two lines, filled by `setUpNow` in
+  `main.js`: **Games**, the first two `now.json` items joined on one line,
+  and **Lab**, the newest `lab.json` item with a `date` (the later one in
+  the file on a tie), its title up to the first ": " (cut at 70
+  characters), linked to `lab-<slug>.html`. A line whose file fails stays
+  out; the strip hides only when both do. It sits above the chip row, so
+  a phone never cuts it off. `now.json` has an `updated` date plus
+  `items`, each `text` with an optional `link`; empty items drop the
+  Games line. The Devlog Writer proposes new lines weekly in its draft PR;
   also refresh it when Kelbo says what he's working on. Once now.json is a
   week old (`KEEP_DAYS` 7), the deploy fills the `_site` copy from the two
   newest releases of games on the site (`.github/scripts/make-now.mjs`,
@@ -245,10 +252,8 @@ spotlight, C) page and menu transitions.
   in `style.css`) sweeps the cover once. Already on screen (the Featured
   card on most phones), nothing is hidden: the cover catches the light once
   and the chip nods (a heartbeat for the GF's pick chip). The Play button's
-  own hover transition is paused during its move. The Now building line,
-  when the phone's ticker row cuts it off, glides into view once a visit
-  (`kelbo.nowPeek` in sessionStorage) and back; any touch, wheel, key or
-  focus on the row stops it.
+  own hover transition is paused during its move. (The Now building peek
+  went with the Lately strip, 16 Dec 2026: Lately is never cut off.)
 - **Stage C, menus and pages.** GSAP can't run across a page change, so
   moving between pages stays the browser's own page transition (fade,
   hold-and-slide swipe, the cover hop; "view-transition" in `style.css`).

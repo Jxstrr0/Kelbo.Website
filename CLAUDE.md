@@ -276,8 +276,9 @@ that part, and update it when how something works changes. The short map:
   `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
   directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
   feed".
-- **Home page:** the live sky, the ticker strip under it (Now building
-  from `now.json`, Sky and Badges chips that open dialogs), the Featured
+- **Home page:** the live sky, the ticker strip under it (Lately: games
+  from `now.json` and the newest Lab item from `lab.json`; Sky and Badges
+  chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it
   never covers the sun, Kelbo, 19 Nov 2026), the small pick card beside it
   (first other listed game with a `pick` label, "GF's pick"; `setUpPick`,

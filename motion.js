@@ -22,7 +22,7 @@
 
    Stage B, the home page: the Featured card and the pick card build
    themselves as they scroll in (or, already on screen, catch the light
-   once), and a cut-off Now building line glides into view once a visit.
+   once).
 
    Stage C: the filter pills spring across when tapped.
 
@@ -249,53 +249,6 @@
     }).observe(node);
   }
 
-  // The Now building strip. On a phone the ticker is one row you scroll
-  // sideways, so a long Now line is cut off. Once a visit, if it is cut
-  // off, the row glides along to show the rest, waits, then glides back.
-  // Any touch, wheel or key on the row stops it at once.
-  var PEEK_KEY = "kelbo.nowPeek";
-  function nowPeek(box) {
-    var row = box.closest(".ticker__row");
-    if (!row || row.scrollLeft > 0) return;
-    var reach = Math.min(row.scrollWidth - row.clientWidth, box.offsetLeft + box.offsetWidth - row.clientWidth + 24);
-    if (reach < 24) return;
-    try {
-      if (sessionStorage.getItem(PEEK_KEY)) return;
-      sessionStorage.setItem(PEEK_KEY, "1");
-    } catch (e) { /* no storage: it may peek again, which is fine */ }
-    var tl = gsap.timeline({ delay: 1 })
-      .to(row, { scrollLeft: reach, duration: Math.min(3, 0.9 + reach / 220), ease: "sine.inOut" })
-      .to(row, { scrollLeft: 0, duration: 1.2, ease: "sine.inOut" }, "+=1.4");
-    var stop = function () {
-      tl.kill();
-      ["pointerdown", "wheel", "keydown", "focusin"].forEach(function (type) { row.removeEventListener(type, stop); });
-    };
-    ["pointerdown", "wheel", "keydown", "focusin"].forEach(function (type) { row.addEventListener(type, stop, { passive: true }); });
-  }
-
-  function watchNow() {
-    var box = document.querySelector("[data-now]");
-    if (!box) return;
-    // now.json may still be on its way: wait for the strip to show.
-    var go = function () {
-      // The row, not the strip: a long strip is never mostly on screen.
-      var row = box.closest(".ticker__row") || box;
-      var seen = new IntersectionObserver(function (entries) {
-        if (!entries[0].isIntersecting) return;
-        seen.disconnect();
-        nowPeek(box);
-      }, { threshold: 0.9 });
-      seen.observe(row);
-    };
-    if (!box.hidden) return go();
-    var wait = new MutationObserver(function () {
-      if (box.hidden) return;
-      wait.disconnect();
-      go();
-    });
-    wait.observe(box, { attributes: true, attributeFilter: ["hidden"] });
-  }
-
   function home() {
     if (document.documentElement.dataset.motionHome) return;
     document.documentElement.dataset.motionHome = "on";
@@ -304,7 +257,6 @@
       card(document.querySelector("[data-spotlight]"), "spotlight");
       card(document.querySelector("[data-pick]"), "pick");
     }
-    watchNow();
   }
 
   // ---------------------------------------------------------------

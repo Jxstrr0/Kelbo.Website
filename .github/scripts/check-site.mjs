@@ -332,7 +332,7 @@ if (lab !== undefined) {
 }
 
 // ---------------------------------------------------------------------
-// 4. now.json: the "Now building" strip. Catch it going out of date.
+// 4. now.json: the Games line of the home "Lately" strip. Catch it going out of date.
 // ---------------------------------------------------------------------
 const now = json["now.json"];
 if (now !== undefined) {
@@ -351,13 +351,13 @@ if (now !== undefined) {
     if (Array.isArray(projects)) {
       for (const it of now.items) {
         const p = projects.find((p) => p.link && it && it.link === p.link);
-        if (p && /^(Complete|Released|Finished)/.test(p.status)) warn("now.json", `"Now building" still lists "${it.text}", but projects.json marks ${p.title} as "${p.status}".`);
+        if (p && /^(Complete|Released|Finished)/.test(p.status)) warn("now.json", `The Lately strip's Games line still lists "${it.text}", but projects.json marks ${p.title} as "${p.status}".`);
       }
     }
   }
   if (now.updated) {
     const days = Math.floor((Date.now() - new Date(now.updated)) / 86400000);
-    if (days > 21) warn("now.json", `The "Now building" strip was last updated ${days} days ago.`);
+    if (days > 21) warn("now.json", `The Lately strip's Games line was last updated ${days} days ago.`);
   }
 }
 
