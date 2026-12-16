@@ -2266,7 +2266,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   same way, mailto links dropped).
 - Then the five-code note (16 Dec 2026, "Five bigger constant-weight codes,
   each with one long cycle": A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296,
-  A(29, 10, 10) ≥ 270, A(34, 14, 14) ≥ 136 and A(35, 14, 14) ≥ 165; free,
+  A(29, 10, 10) ≥ 270, A(34, 14, 14) ≥ 136 and A(35, 14, 14) ≥ 170; free,
   slug `constant-weight-five-codes`, `assets/lab/constant-weight-five-codes.pdf`,
   stage Draft with the line "Not yet in Brouwer’s table" until the table
   lists them; cover `lab-constant-weight-five` drawn in code: a 31-cycle
