@@ -23,28 +23,6 @@
     ]
   },
   {
-    "slug": "3d-v8",
-    "title": "3D V8",
-    "kind": "Tool",
-    "topic": "Visualization",
-    "stage": "live",
-    "genre": "Tool · 3D engine",
-    "tagline": "Scroll to take a 5.7 litre pushrod V8 apart, one part at a time, then swap parts and run it on the dyno.",
-    "price": "free",
-    "status": "Live",
-    "image": "assets/covers/lab-v8.jpg",
-    "link": "https://claude.ai/artifact/KPazppazFGiZCAhYWpZRBR",
-    "linkLabel": "Open 3D V8",
-    "summary": "A 3D model of a 5.7 litre pushrod V8 that comes apart as you scroll, 13 parts in all, each with a short note on what it does. Swap the cam, intake, exhaust and paint and read what each choice gains and gives up, run a dyno pull to see power and torque against rpm, then watch the pistons, rods, cam and valves move in a slow-motion cutaway.",
-    "facts": "13 parts · Teardown, Swap parts, Dyno and Cutaway · Sound optional",
-    "inside": [
-      "Teardown: scroll and the engine comes apart one part at a time.",
-      "Swap parts: pick a cam, intake, exhaust and paint, each with a note on the trade-off.",
-      "Dyno: a power and torque chart that changes with your parts.",
-      "Cutaway: a slice through one bank in slow motion, with every moving part in time."
-    ]
-  },
-  {
     "slug": "cap-set-bound",
     "title": "A new lower bound on the cap set capacity: Λ > 2.2296568641",
     "author": "Kelbo",
