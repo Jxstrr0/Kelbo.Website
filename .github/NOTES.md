@@ -777,6 +777,14 @@ spotlight, C) page and menu transitions.
     the elevator so it wins the tap) only in the dark theme on the home
     page (`[data-badges]`). Its `onTap` floats a heart and calls
     `spot("home")` (hidden Home Base badge). Preview `?at=night`.
+  - True North (Kelbo's made-in-Canada pick, 17 Dec 2026): `setUpLand`
+    puts a small flag on a pole at the end of the depot's platform in
+    every sky (`.depot__flag`, its clay cloth `scene.flag`, rippling in CSS,
+    still with reduce motion). `targets` lists it (r 5, before the depot).
+    Its `onTap` floats a clay leaf (`floatLeaf`, `LEAF_PATH`, the same leaf
+    as the footer stamp) and `findLeaf` adds `"maple_leaf"` to
+    `kelbo.passport.found`, which earns the secret Passport badge True
+    North (`found` rule, `passport/badges.json`).
   - Wish twist: in `wish`, after the milestone label, a wish past the
     first has a `WISH_TRUE_CHANCE` (1 in 12) of "Wish granted" and a
     heart. `?wish=true` forces it. No badge, not in the README.
@@ -1191,7 +1199,10 @@ spotlight, C) page and menu transitions.
   are no gaps (restyle: Kelbo, 8 Dec 2026). In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
   copyright line, then Work with me, Support the studio, Other pages and
-  the Sound switch. A new side page gets a card on `other.html`, not a
+  the Sound switch. Above it sits a small "Made in Canada" pill with a
+  maple leaf (`.made-in`, Kelbo, 17 Dec 2026; plain HTML in every page's
+  footer, the same leaf drawing as the games' studio foot), so
+  `setUpSound` skips that `p` and the Supporter crown. A new side page gets a card on `other.html`, not a
   footer link. (8 Dec 2026: Kelbo picked "Work with me" for the footer, and
   "Say hello" left it so the links still fit one row at 360px; Say hello
   stays on Other. At 320px "Other pages" wraps to a second line.)
@@ -1468,7 +1479,9 @@ spotlight, C) page and menu transitions.
 - Passport badges (PR 4, 25 Nov 2026): the rules are data in
   `passport/badges.json` (types `gamesStamped` with `min` or `all`, `stat`
   with `game`/`stat`/`gte`, `flag` with `game` or `minGames`, `updates`
-  with `min`). `passport/js/badges.js` tidies the file (`rules`; a broken
+  with `min`, `found` with `find`: a secret found on the site, kept in
+  `kelbo.passport.found`; a `secret` badge shows "Secret badge" and its
+  `hint` until earned). `passport/js/badges.js` tidies the file (`rules`; a broken
   badge is dropped) and works out each badge (`evaluate`, with `have`/`need`
   for the progress line). Only games on the site count. `passport.js` draws
   the shelf (`[data-pp-badges]`, `renderBadges`) and toasts each badge once

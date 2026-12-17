@@ -902,6 +902,25 @@ picture {
   color: var(--sky-muted);
 }
 
+/* "Independent studio, made in Canada" under the About intro (Kelbo,
+   17 Dec 2026), with the footer's maple leaf. It takes over the intro's
+   bottom gap, so the page head keeps its height. */
+.page-head__line:has(+ .page-head__made) {
+  margin-bottom: 0.5rem;
+}
+.page-head__made {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sky-muted);
+}
+@media (max-width: 39.99rem) {
+  .page-head__made { margin-bottom: 1.25rem; }
+}
+
 /* USD/CAD under the Trading intro (main.js fills it in). It pulls up
    into the intro's bottom gap so the page head keeps its height.
    It holds its full height before the rate arrives (min-height), so the
@@ -2927,6 +2946,36 @@ picture {
   overflow: visible;
   fill: var(--ll-lilac);
   filter: drop-shadow(0 0 3px rgba(180, 140, 232, 0.8));
+  pointer-events: none;
+}
+
+/* The hidden flag at the end of the depot's platform (Kelbo, 17 Dec
+   2026): a clay cloth that ripples a little in the wind. Tapping it finds
+   the maple leaf, a secret Longlight Passport badge (findLeaf, main.js). */
+:root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) {
+  fill: var(--ll-clay);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: flag-ripple 3.2s ease-in-out infinite;
+}
+
+@keyframes flag-ripple {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-7deg) scaleX(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) { animation: none; }
+}
+
+/* The maple leaf that floats up from the flag (floatLeaf in main.js) */
+.horizon__leaf {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  fill: var(--ll-clay);
+  filter: drop-shadow(0 0 3px rgba(217, 119, 87, 0.8));
   pointer-events: none;
 }
 
@@ -7391,6 +7440,31 @@ a.quest__top:focus-visible .quest__name {
 .site-footer a {
   color: var(--sky-ink);
   text-decoration-color: var(--accent);
+}
+
+/* The "Made in Canada" stamp (Kelbo, 17 Dec 2026): a small pill with a
+   one-colour maple leaf, above the copyright line on every page. The
+   same leaf drawing is used on About, in the sky's hidden flag and in
+   each game's studio foot. */
+.site-footer .made-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0.9rem;
+  padding: 0.2em 0.75em 0.2em 0.6em;
+  border: 1px solid color-mix(in srgb, var(--sky-ink) 45%, transparent);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sky-ink);
+}
+.made-in__leaf {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: currentColor;
 }
 
 /* The Supporter thanks line (setUpSupporterMark in main.js): only on a

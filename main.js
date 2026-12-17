@@ -4409,6 +4409,40 @@ function floatHeart(scene, x, y) {
     { duration: 1800, easing: "ease-out" }
   ).onfinish = () => heart.remove();
 }
+// The maple leaf (Kelbo, 17 Dec 2026): the same drawing as the footer's
+// "Made in Canada" stamp and each game's studio foot, in a 24 × 24 box.
+const LEAF_PATH = "m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z";
+
+// A small leaf that floats up from the hidden flag, like floatHeart.
+function floatLeaf(scene, x, y) {
+  if (REDUCE_MOTION || typeof Element.prototype.animate !== "function") return;
+  const box = scene.getBoundingClientRect();
+  const leaf = svgNode("svg", { class: "horizon__leaf", viewBox: "0 0 24 24", "aria-hidden": "true" });
+  leaf.append(svgNode("path", { d: LEAF_PATH }));
+  leaf.style.left = `${(x - box.left - 6).toFixed(1)}px`;
+  leaf.style.top = `${(y - box.top - 6).toFixed(1)}px`;
+  scene.append(leaf);
+  leaf.animate(
+    [{ transform: "translate(0, 0) rotate(0deg) scale(0.5)", opacity: 0 },
+     { transform: "translate(-3px, -10px) rotate(-12deg) scale(1)", opacity: 1, offset: 0.2 },
+     { transform: "translate(5px, -44px) rotate(18deg) scale(1.15)", opacity: 0 }],
+    { duration: 2000, easing: "ease-out" }
+  ).onfinish = () => leaf.remove();
+}
+
+// The hidden leaf is a Longlight Passport badge ("True North" in
+// passport/badges.json, rule type "found"). It's kept with the Passport's
+// own keys, so the Passport's "Remove all stamps" clears it too.
+const LEAF_FOUND_KEY = "kelbo.passport.found"; // ["maple_leaf"]
+function leafFound() {
+  const found = readJSON(LEAF_FOUND_KEY);
+  return Array.isArray(found) && found.includes("maple_leaf");
+}
+function findLeaf() {
+  if (leafFound()) return;
+  const found = readJSON(LEAF_FOUND_KEY);
+  writeJSON(LEAF_FOUND_KEY, (Array.isArray(found) ? found : []).concat("maple_leaf"));
+}
 const LIGHT_KM_S = 299792.458;
 const AU_KM = 149597870.7;
 
@@ -4566,6 +4600,17 @@ function setUpSkyTaps(scene, timeNow) {
     const pumpkin = scene.querySelector(".horizon__pumpkin");
     if (pumpkin && pumpkin.getBoundingClientRect().width) {
       list.push({ ...centre(pumpkin), r: 8, title: "Jack-o'-lantern", detail: "Happy Halloween from Longlight" });
+    }
+    // The hidden flag at the end of the platform (listed before the
+    // depot, and kept small, so it only wins a tap right on it)
+    if (scene.flag && scene.flag.getBoundingClientRect().width) {
+      const at = centre(scene.flag);
+      const before = leafFound();
+      list.push({
+        ...at, r: 5, title: "True North",
+        detail: before ? "Made in Canada" : "Maple leaf found · Passport badge",
+        onTap: () => { floatLeaf(scene, at.x, at.y); buzz(30); findLeaf(); },
+      });
     }
     if (scene.depot && scene.depot.getBoundingClientRect().width) {
       list.push({ ...centre(scene.depot), title: "Longlight Station", detail: scene.trainRunning ? "A freight train is rolling through" : "A freight train rolls through every few minutes" });
@@ -5772,6 +5817,15 @@ function setUpLand(scene) {
     svgNode("rect", { class: "elevator__light", x: 4.4, y: 15.6, width: 3.2, height: 3.2 }),
     svgNode("rect", { class: "elevator__light", x: 16, y: 15.6, width: 3.2, height: 3.2 })
   );
+  // A secret (Kelbo, 17 Dec 2026): a tiny flag on a pole at the end of the
+  // platform. Tapping it finds the hidden maple leaf, a Longlight Passport
+  // badge (setUpSkyTaps, findLeaf). The pole is in the silhouette colour.
+  const flag = svgNode("g", { class: "depot__flag" });
+  flag.append(
+    svgNode("path", { d: "M41.3 1.6H42.2V22H41.3Z" }), // the pole
+    (scene.flag = svgNode("path", { class: "depot__cloth", d: "M42.2 1.6H49.6L48.6 3.9L49.6 6.2H42.2Z" }))
+  );
+  depot.append(flag);
   const track = el("div", "horizon__track");
   const shadow = svgNode("svg", { class: "horizon__shadow" });
   scene.shadowShape = svgNode("polygon", {});
@@ -8854,7 +8908,9 @@ function stingRise() {
 }
 
 function setUpSound() {
-  const line = document.querySelector(".site-footer p");
+  // the footer's copyright line (not the Made in Canada stamp or the
+  // Supporter crown above it)
+  const line = document.querySelector(".site-footer p:not(.made-in):not(.supporter-mark)");
   if (!line || !AudioEngine) return;
   const btn = document.createElement("button");
   btn.type = "button";
