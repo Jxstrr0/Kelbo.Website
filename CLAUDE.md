@@ -225,7 +225,8 @@ that part, and update it when how something works changes. The short map:
   real traffic). Kelbo's lineup of that evening: everyone = On the
   Record, Prairie Engine Works, Season Ticket, Lombard, Bump Stop,
   Scrapline, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab; hidden = none. That evening's order also put On the
+  Frontier Lab, plus Doghouse (added 17 Dec 2026, in development, Kelbo);
+  hidden = none. That evening's order also put On the
   Record back first, so it's the home spotlight (first `featured` game)
   and Prairie Engine Works is second; `projects.json` is the order to go
   by. Each game's card on
