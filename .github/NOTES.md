@@ -2360,10 +2360,11 @@ Worker (`late-checkout-saves`, D1 `late-checkout-saves`) stays up as a
 read-only fallback in the game while players move over, and turning it
 off is a separate yes from Kelbo. Cloud saves stay free (Kelbo, 8 Dec).
 Doghouse joined in the code on 17 Dec 2026 (milestone 7 of its build):
-`doghouse`, prefix `DOG1:`, 256 KB, its three slots joined by `$`. The
-game keeps its Cloud backup group hidden (`CLOUD_LIVE` in its
-`src/game/save/cloud.ts`) until this Worker is uploaded with the line.
-The account Worker's `GAMES` lists its address too (Supporter yes or no).
+`doghouse`, prefix `DOG1:`, 256 KB, its three slots joined by `$`. Both
+this Worker and the account Worker (whose `GAMES` lists its address too,
+for the Supporter yes or no) were uploaded with it the same day (Kelbo's
+yes), and Doghouse 0.7.0.1 switched its Cloud backup group on
+(`CLOUD_LIVE` in its `src/game/save/cloud.ts`).
 
 - **The Worker**: `.github/worker/saves.js` is the reference copy; the
   live one is `longlight-saves` at `https://saves.longlight.games`, with
