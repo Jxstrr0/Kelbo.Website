@@ -115,8 +115,9 @@ The plan's layout, adjusted to fit how this repo is built:
 **The Passport's own storage:** `kelbo.passport.stamps` (every stamp, keyed
 by game, as `{ "games": { "<id>": stamp }, "updates": <n> }`, where
 `updates` counts the times a newer stamp replaced an older one, for the
-Regular badge) and `kelbo.passport.seen` (which badges have shown their
-"new" toast). Stamps read back from storage go through the stamp check
+Regular badge), `kelbo.passport.seen` (which badges have shown their
+"new" toast) and `kelbo.passport.found` (secrets found on the site:
+`["maple_leaf"]`, written by `findLeaf` in `main.js`). Stamps read back from storage go through the stamp check
 again, one by one, so a stamp that can't be read is left out and the rest
 still show. "Remove all stamps" clears `kelbo.passport.*` and nothing else.
 
@@ -299,7 +300,10 @@ Badge rules are data in `passport/badges.json`, checked on the phone:
 
 Two more kinds: `{ "type": "gamesStamped", "all": true }` (every game on
 the site) and `{ "type": "updates", "min": 5 }` (stamps updated 5 times).
-A `flag` rule names one `game` or a `minGames` count.
+A `flag` rule names one `game` or a `minGames` count. And `{ "type":
+"found", "find": "maple_leaf" }`: a secret found on the site itself, not in
+a game (kept in `kelbo.passport.found`). A badge with `"secret": true` and a
+`"hint"` shows "Secret badge" and the hint until it's earned.
 
 The starter set is Kelbo's eight (section 7, item 3). Two of them need a
 game to send a set id, which the kit's handoff paragraphs (PR 5) ask for:
@@ -314,6 +318,7 @@ game to send a set id, which the kit's handoff paragraphs (PR 5) ask for:
 | Thousand Horses | `stat` pew `best_hp` gte 1000 | PEW: a number stat `best_hp`, in hp |
 | Title Fight | `flag` scrapline `open_won` | Scrapline: the flag `open_won` |
 | Regular | `updates` min 5 | (counted by the Passport) |
+| True North (secret) | `found` `maple_leaf` | (the site: tap the little clay flag at the end of the depot's platform in any sky; Kelbo's made-in-Canada pick, 17 Dec 2026) |
 
 How it's built (PR 4):
 
