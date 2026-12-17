@@ -103,9 +103,11 @@
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" class="page-wide" data-motion="reveal">
     <section class="page-head">
       <div class="wrap">
+        <!-- The studio name. It also shows in the games' own credits. -->
+        <p class="eyebrow">Longlight Interactive</p>
         <h1>Trading</h1>
         <p class="page-head__line">
           My trading journal and the tools I build for my own trading day,
@@ -134,17 +136,106 @@
       </div>
     </section>
 
-    <section class="section wrap" aria-labelledby="trading-heading">
-      <h2 id="trading-heading" class="visually-hidden">All trading projects</h2>
-      <!-- main.js fills this with every project in projects.json whose
-           "category" matches data-category below. To add one, add it there. -->
-      <ul class="project-list" data-projects="category" data-category="Trading">
-        <li class="project-list__note is-loading">Loading trading projects&hellip;</li>
-      </ul>
+    <!-- Laid out like the Lab (Kelbo, 17 Dec 2026: "more like the lab
+         page"). Two sections: The desk (the brief and the journal, on a
+         printed day sheet) and Robots (the helpers that write them, in a
+         dark terminal window). On a phone they stack and this strip jumps
+         between them; main.js fills in the counts (data-trade-jump). On a
+         computer (.lab-duo, 62rem and up) Robots sit in a narrow column
+         beside the desk, so the strip hides itself. -->
+    <nav class="lab-jump wrap" aria-label="On this page">
+      <span class="lab-jump__label">On this page</span>
+      <a class="lab-jump__link lab-jump__link--main" href="#desk">The desk <b data-trade-jump="desk"></b></a>
+      <a class="lab-jump__link" href="#robots">Robots <b data-trade-jump="robots"></b></a>
+    </nav>
+
+    <!-- main.js (setUpTrading) fills both lists from projects.json: every
+         project with "category": "Trading", in projects.json's order. A
+         project with "shelf": "robots" goes in the Robots column, the rest
+         on the desk. The words and the pictures in each band are plain
+         HTML: edit them here. Only percentages and R ever show here, never
+         prices paid, sizes or balances. -->
+    <div class="lab-duo wrap">
+
+    <!-- The desk: a printed day sheet. A running head over a thick and a
+         thin rule, the title, a line, Figure 1 (the brief's last gap calls,
+         each graded after the close, drawn by main.js from the report
+         cards), and a foot line with the running score. -->
+    <section id="desk" class="section wrap lab-section trade-section" aria-labelledby="trade-desk">
+      <header class="lab-band trade-band trade-band--desk">
+        <p class="trade-sheet__head">
+          <span>Longlight Trading</span>
+          <span data-trade-date>Every weekday</span>
+        </p>
+        <div class="lab-band__text">
+          <h2 id="trade-desk" class="lab-band__title">The desk</h2>
+          <p class="trade-sheet__sub">A brief before the bell, a grade after the close</p>
+          <p class="lab-band__line">Each weekday morning I get a short read on the day ahead. After the close it gets graded, call by call, so I can see how often it was right.</p>
+        </div>
+        <figure class="trade-sheet__fig">
+          <!-- One square a trading day, oldest on the left. Each square has
+               its own mark as well as its colour (a full square, a half, an
+               x), so the grades never rest on colour alone. -->
+          <ol class="trade-grades" data-trade-grades aria-label="Recent gap calls, graded after the close">
+            <li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li>
+            <li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li>
+            <li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li>
+            <li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li>
+            <li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li><li class="trade-grade"></li>
+          </ol>
+          <p class="trade-key" aria-hidden="true">
+            <span><i class="trade-grade is-hit"></i>Hit</span>
+            <span><i class="trade-grade is-partial"></i>Partly</span>
+            <span><i class="trade-grade is-miss"></i>Missed</span>
+          </p>
+          <figcaption><span>Figure 1.</span> <span data-trade-fig>The brief&rsquo;s gap call each morning, graded after the close.</span></figcaption>
+        </figure>
+        <p class="trade-sheet__foot">
+          <span data-trade-score>Report cards</span>
+          <span>Not financial advice</span>
+        </p>
+      </header>
+      <ol class="lab-papers trade-list" data-trade="desk">
+        <li class="project-list__note is-loading">Loading the desk&hellip;</li>
+      </ol>
       <noscript>
-        <p>Turn on JavaScript to see the trading projects, or <a href="projects.json">view the raw project list</a>.</p>
+        <p>Turn on JavaScript to see the list, or go straight to the <a href="briefs.html">pre-market brief</a> or the <a href="journal.html">trading journal</a>.</p>
       </noscript>
     </section>
+
+    <!-- Robots: a terminal window, dark in both themes (the Lab's Tools
+         window, set as a timetable). A title bar, a code comment for the
+         eyebrow, the title and line, a log of when each robot runs
+         (Saskatoon time), and a status bar. The log is a picture: screen
+         readers get the list of robots under it instead. -->
+    <section id="robots" class="section wrap lab-section trade-section" aria-labelledby="trade-robots">
+      <header class="lab-band lab-band--tools trade-band--robots">
+        <div class="lab-ide__bar" aria-hidden="true">
+          <span class="lab-ide__dots"><i></i><i></i><i></i></span>
+          <span class="lab-ide__tab">timetable<b>&times;</b></span>
+          <span class="lab-ide__url">longlight.games/trading</span>
+        </div>
+        <div class="lab-band__text">
+          <p class="lab-band__eyebrow"><span aria-hidden="true">// </span>Agent Fleet</p>
+          <h2 id="trade-robots" class="lab-band__title">Robots</h2>
+          <p class="lab-band__line">Small AI helpers that write the brief, grade it and keep the journal honest, each on its own timer.</p>
+        </div>
+        <pre class="lab-ide__pane trade-cron" aria-hidden="true"><span class="c"># Saskatoon time</span>
+<span class="t">Mon&ndash;Fri  6:30 am</span>  <span class="f">morning-writer</span>
+<span class="t">Mon&ndash;Fri  4:45 pm</span>  <span class="f">grader</span>
+<span class="t">Sun     11:35 am</span>  <span class="f">scorekeeper</span>
+<span class="t">Sun     11:45 am</span>  <span class="f">coach</span>
+<span class="t">Sun      7:45 pm</span>  <span class="f">forecaster</span></pre>
+        <p class="lab-ide__status">
+          <span><i class="lab-ide__live"></i>5 robots on a timer</span>
+          <span>Runs on GitHub</span>
+        </p>
+      </header>
+      <ul class="lab-apps trade-apps" data-trade="robots">
+        <li class="project-list__note is-loading">Loading the robots&hellip;</li>
+      </ul>
+    </section>
+    </div>
   </main>
 
   <footer class="site-footer">

@@ -2158,6 +2158,245 @@ async function setUpLab() {
   });
 }
 
+/* ---------- Trading page (Kelbo, 17 Dec 2026: "more like the lab page") ----------
+   trading.html is laid out like the Lab: The desk (a printed day sheet,
+   with the brief and the journal as numbered entries) and Robots (a dark
+   terminal window, with the robot projects as cards). Both lists come
+   from projects.json: every "category": "Trading" project, in its order;
+   one with "shelf": "robots" goes in the Robots column. A short "facts"
+   line in projects.json shows above an entry's title.
+   Figure 1 and the numbers on the entries come from files the robots
+   already publish (report-cards/, briefs/latest.json, options.json). They
+   only ever show counts, percentages and R, never a price paid, a size
+   or a balance. If a file can't be read, its numbers simply stay off. */
+const TRADE_GRADES = { hit: "Hit", partial: "Partly", miss: "Missed" };
+const TRADE_STAGES = [["In development", "Building"], ["Live", "Live"]];
+
+// "2026-12-16" -> "Wed 16 Dec" (or "Wednesday 16 December" with long).
+const TRADE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const TRADE_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function tradeDay(date, long) {
+  const d = new Date(String(date) + "T12:00:00Z");
+  if (Number.isNaN(d.getTime())) return "";
+  const day = TRADE_DAYS[d.getUTCDay()];
+  const month = TRADE_MONTHS[d.getUTCMonth()];
+  return long
+    ? day + " " + d.getUTCDate() + " " + month
+    : day.slice(0, 3) + " " + d.getUTCDate() + " " + month.slice(0, 3);
+}
+
+async function tradeJson(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } catch (err) {
+    console.warn("Trading page: couldn't load " + path, err);
+    return null;
+  }
+}
+
+// The latest report cards, oldest first: [{ date, grade }], up to 20.
+async function tradeCards(index) {
+  const months = index && Array.isArray(index.months) ? index.months.filter((m) => /^\d{4}-\d{2}$/.test(m)) : [];
+  const days = [];
+  for (const month of months.slice(0, 2)) {
+    const file = await tradeJson("report-cards/" + month + ".json");
+    if (!file || typeof file !== "object") continue;
+    Object.values(file).forEach((card) => {
+      if (!card || !/^\d{4}-\d{2}-\d{2}$/.test(card.date)) return;
+      const grade = card.gap && Object.prototype.hasOwnProperty.call(TRADE_GRADES, card.gap.grade) ? card.gap.grade : "";
+      days.push({ date: card.date, grade });
+    });
+    if (days.length >= 20) break;
+  }
+  days.sort((a, b) => (a.date < b.date ? -1 : 1));
+  return days.slice(-20);
+}
+
+// Figure 1: one square a day, with its grade in words for screen readers.
+function tradeFigure(days) {
+  const box = document.querySelector("[data-trade-grades]");
+  if (!box || days.length === 0) return;
+  box.replaceChildren();
+  days.forEach((d) => {
+    const sq = el("li", "trade-grade" + (d.grade ? " is-" + d.grade : ""));
+    const said = tradeDay(d.date) + ": " + (TRADE_GRADES[d.grade] || "not graded");
+    sq.title = said;
+    sq.append(el("span", "visually-hidden", said));
+    box.append(sq);
+  });
+  const caption = document.querySelector("[data-trade-fig]");
+  if (caption) {
+    caption.textContent = "The brief\u2019s gap call on the last " + days.length + " trading days, graded after the close.";
+  }
+}
+
+// A desk entry's little ledger: [label, value] pairs.
+function tradeStats(pairs) {
+  const list = el("dl", "trade-stats");
+  pairs.forEach(([label, value]) => {
+    if (value === "" || value === null || value === undefined) return;
+    const group = el("div");
+    group.append(el("dt", "", label), el("dd", "", value));
+    list.append(group);
+  });
+  return list.children.length ? list : null;
+}
+
+// Building -> Live, the Lab's stage line in small.
+function tradeStage(project) {
+  const at = TRADE_STAGES.findIndex(([status]) => status.toLowerCase() === String(project.status || "").toLowerCase());
+  if (at < 0) return project.status ? statusPill(findStatus(project.status)) : null;
+  const wrap = el("div", "lab-stage trade-stage");
+  const track = el("ol", "lab-stage__track");
+  track.setAttribute("aria-label", "Stage: " + TRADE_STAGES[at][1]);
+  TRADE_STAGES.forEach(([, label], i) => {
+    const stop = el("li", "lab-stage__stop", label);
+    if (i < at) stop.classList.add("is-done");
+    if (i === at) {
+      stop.classList.add("is-here");
+      stop.setAttribute("aria-current", "step");
+    }
+    track.append(stop);
+  });
+  wrap.append(track);
+  return wrap;
+}
+
+function tradeEntry(project, number, stats) {
+  const entry = el("li", "lab-paper trade-entry");
+  entry.append(el("p", "lab-paper__no", "No. " + number));
+  const body = el("div", "lab-paper__body");
+  if (typeof project.facts === "string" && project.facts.trim()) {
+    body.append(el("p", "lab-paper__meta", project.facts.trim().slice(0, 60)));
+  }
+  const heading = el("h3", "trade-entry__title");
+  if (project.link) {
+    const name = el("a", "", project.title);
+    name.href = project.link;
+    heading.append(name);
+  } else {
+    heading.textContent = project.title;
+  }
+  body.append(heading);
+  if (project.summary) body.append(el("p", "lab-paper__abstract", project.summary));
+  if (stats) body.append(stats);
+  const stage = tradeStage(project);
+  if (stage) body.append(stage);
+  if (project.link) {
+    const links = el("p", "lab-paper__links");
+    const open = el("a", "button button--play", "Open");
+    open.href = project.link;
+    open.setAttribute("aria-label", "Open " + project.title);
+    links.append(open);
+    body.append(links);
+  }
+  entry.append(body);
+  return entry;
+}
+
+function tradeCard(project) {
+  const card = labApp(
+    {
+      title: project.title,
+      genre: "Robots",
+      tagline: project.summary,
+      image: project.image,
+      link: project.link,
+      kind: "Tool",
+    },
+    "h3"
+  );
+  // The card's own "latest" line from projects.json, under the summary.
+  const line = card.querySelector(".lab-app__line");
+  if (line && typeof project.latest === "string" && project.latest.trim()) {
+    line.after(el("p", "trade-latest", "Latest: " + project.latest.trim()));
+  }
+  // Swap the empty chips row for the Building -> Live line.
+  const chips = card.querySelector(".lab-app__chips");
+  const stage = tradeStage(project);
+  if (chips && stage) chips.replaceWith(stage);
+  return card;
+}
+
+async function setUpTrading() {
+  const desk = document.querySelector('[data-trade="desk"]');
+  const robots = document.querySelector('[data-trade="robots"]');
+  if (!desk && !robots) return;
+
+  const [list, latest, index, options] = await Promise.all([
+    tradeJson("projects.json"),
+    tradeJson("briefs/latest.json"),
+    tradeJson("report-cards/index.json"),
+    tradeJson("options.json"),
+  ]);
+  const projects = Array.isArray(list)
+    ? list.map(cleanProject).filter((p) => p && !p.hidden && inCategory(p, "Trading"))
+    : [];
+  if (projects.length === 0) {
+    [desk, robots].forEach((box) => {
+      if (box) box.replaceChildren(el("li", "project-list__note", "The trading projects couldn't load right now. Please try again later."));
+    });
+    return;
+  }
+
+  // The running numbers. The gap score counts every graded day.
+  const gap = index && index.gap && typeof index.gap === "object" ? index.gap : null;
+  const graded = gap ? ["hit", "partial", "miss"].reduce((n, k) => n + (Number(gap[k]) || 0), 0) : 0;
+  const hits = gap ? Number(gap.hit) || 0 : 0;
+  const latestDay = latest && /^\d{4}-\d{2}-\d{2}$/.test(latest.date) ? latest.date : "";
+  const tickets = options && Array.isArray(options.tickets) ? options.tickets : [];
+  const rs = tickets.map((t) => Number(t && t.r)).filter((r) => Number.isFinite(r));
+  const wins = rs.filter((r) => r >= 0.005).length;
+  const totalR = rs.reduce((a, r) => a + r, 0);
+  const signedR = (n) => (n >= 0 ? "+" : "\u2212") + Math.abs(n).toFixed(2) + "R";
+
+  const head = document.querySelector("[data-trade-date]");
+  if (head && latestDay) head.textContent = "Latest brief: " + tradeDay(latestDay, true);
+  const score = document.querySelector("[data-trade-score]");
+  if (score && graded) {
+    score.textContent = hits + " of " + graded + " gap calls hit (" + Math.round((hits / graded) * 100) + "%)";
+  }
+
+  const statsFor = (p) => {
+    if (p.link === "briefs.html") {
+      return tradeStats([
+        ["Latest", latestDay ? tradeDay(latestDay).slice(4) : ""],
+        ["Days graded", graded ? String(graded) : ""],
+        ["Hit rate", graded ? Math.round((hits / graded) * 100) + "%" : ""],
+      ]);
+    }
+    if (p.link === "journal.html") {
+      return tradeStats([
+        ["Tickets", rs.length ? String(rs.length) : ""],
+        ["Wins", rs.length ? Math.round((wins / rs.length) * 100) + "%" : ""],
+        ["Total", rs.length ? signedR(totalR) : ""],
+      ]);
+    }
+    return null;
+  };
+
+  const onDesk = projects.filter((p) => p.shelf !== "robots");
+  const onRobots = projects.filter((p) => p.shelf === "robots");
+  if (desk) {
+    desk.replaceChildren();
+    onDesk.forEach((p, i) => desk.append(tradeEntry(p, i + 1, statsFor(p))));
+    if (!onDesk.length) desk.append(el("li", "project-list__note", "Nothing on the desk right now."));
+  }
+  if (robots) {
+    robots.replaceChildren();
+    onRobots.forEach((p) => robots.append(tradeCard(p)));
+    if (!onRobots.length) robots.append(el("li", "project-list__note", "No robot projects right now."));
+  }
+  document.querySelectorAll("[data-trade-jump]").forEach((b) => {
+    const n = b.dataset.tradeJump === "robots" ? onRobots.length : onDesk.length;
+    b.textContent = n ? String(n) : "";
+    b.closest("a").hidden = n === 0;
+  });
+
+  tradeFigure(await tradeCards(index));
+}
 
 // The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
 // marked "supporters": true in projects.json, in projects.json order, for
@@ -9060,6 +9299,8 @@ async function init() {
 
   // The Lab reads its own list (lab.json), not projects.json.
   setUpLab();
+  // The Trading page builds its own two columns (setUpTrading).
+  setUpTrading();
 
   const lists = document.querySelectorAll("[data-projects]");
   if (lists.length === 0) return;
