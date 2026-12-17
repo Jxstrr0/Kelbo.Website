@@ -1600,6 +1600,11 @@ picture {
   --sun-c2: color-mix(in srgb, color-mix(in srgb, #EEA275, #DD6B47 var(--sun-k)), #A8452F var(--sun-smoke));
   --sun-c3: color-mix(in srgb, color-mix(in srgb, var(--ll-clay), #C9553A var(--sun-k)), #96402D var(--sun-smoke));
   --sun-c4: color-mix(in srgb, color-mix(in srgb, #B85E44, #A63E2B var(--sun-k)), #7E3527 var(--sun-smoke));
+  /* The "atmosphere" look (Kelbo, 17 Dec 2026): a near-white, hot middle
+     that only gives way to the warm colours near the rim, so the sun reads
+     as light rather than a painted ball. Smoke still dulls it. */
+  --sun-hot: color-mix(in srgb, #FFFBF4, var(--sun-c0) var(--sun-smoke));
+  --sun-hot2: color-mix(in srgb, #FFF0DC, var(--sun-c0) var(--sun-smoke));
   --sun-glow: calc(var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0)));
   background-color: var(--accent);
   /* Two layers: haze bands of sky colour across the bottom of a low sun
@@ -1610,7 +1615,7 @@ picture {
       color-mix(in srgb, var(--sky) calc(var(--sun-flat, 0) * 45%), transparent) 0 calc(var(--sun-size) * 0.022),
       transparent calc(var(--sun-size) * 0.022) calc(var(--sun-size) * 0.08)),
     radial-gradient(circle,
-      var(--sun-c0) 0%, var(--sun-c1) 30%, var(--sun-c2) 62%, var(--sun-c3) 86%, var(--sun-c4) 100%);
+      var(--sun-hot) 0%, var(--sun-hot2) 40%, var(--sun-c0) 70%, var(--sun-c1) 100%);
   background-size: 100% 46%, 100% 100%;
   background-position: bottom, center;
   background-repeat: no-repeat;
@@ -1618,8 +1623,9 @@ picture {
      wide glow is ::before). The sunset bloom (--bloom from main.js, the
      last half hour before sunset) makes both bigger and brighter. */
   box-shadow:
-    0 0 calc(var(--sun-size) * 0.06) calc(var(--sun-size) * 0.02) rgba(255, 214, 170, calc(0.4 * var(--sun-glow))),
-    0 0 calc(var(--sun-size) * (0.28 + 0.14 * var(--bloom, 0))) calc(var(--sun-size) * 0.1) rgba(242, 168, 119, calc((0.35 + 0.2 * var(--bloom, 0)) * var(--sun-glow)));
+    0 0 calc(var(--sun-size) * 0.25) calc(var(--sun-size) * 0.06) rgba(255, 240, 220, calc(0.75 * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * (1.1 + 0.3 * var(--bloom, 0))) calc(var(--sun-size) * 0.3) rgba(255, 205, 165, calc((0.35 + 0.15 * var(--bloom, 0)) * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * 2.6) calc(var(--sun-size) * 0.6) rgba(242, 168, 119, calc(0.18 * var(--sun-glow)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1672,6 +1678,8 @@ picture {
     rgba(242, 168, 119, 0) calc(var(--sun-size) * 0.84));
   opacity: calc(var(--sun-show, 1) * (1 - var(--smoke, 0)));
   pointer-events: none;
+  /* The bloom (box-shadow above) does this job in the atmosphere look */
+  display: none;
 }
 
 /* The sun's soft glow. --sun-low (set by main.js) is 0 when the sun is
@@ -1685,7 +1693,7 @@ picture {
   /* The sunset bloom (--bloom) swells it further and warms its middle */
   inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0) - 0.4 * var(--bloom, 0)));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(0.5 * min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
   /* A hole over the middle of the disc, so the glow doesn't muddy its
      pale centre. It is a little smaller than the disc, so the glow still
      meets the rim when it breathes bigger (motion block). */
@@ -1708,6 +1716,9 @@ picture {
   transform-origin: left center;
   transform: scaleX(var(--ray, 1));
   transition: top 1200ms var(--ease), left 1200ms var(--ease), transform 1200ms var(--ease), opacity 600ms;
+  /* Retired with the atmosphere look (Kelbo, 17 Dec 2026): it read as a
+     stray line across the sky. Kept in the page so main.js needn't change. */
+  display: none;
 }
 
 /* The moon: clay, with a soft glow, showing tonight's real phase. It's
@@ -1726,7 +1737,7 @@ picture {
     drop-shadow(0 0 18px rgba(217, 119, 87, calc(0.5 * var(--glow-k))));
   /* main.js: 1 at night, faint by day (only while the real moon is up),
      changing over around sunset and sunrise */
-  opacity: var(--moon-show, 0);
+  opacity: calc(var(--moon-show, 0) * (1 - 0.65 * var(--moon-day, 0)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease), opacity 1200ms var(--ease);
 }
 
@@ -2040,42 +2051,29 @@ picture {
    sunset and sunrise, and for a while after the sun is down they glow
    brighter than the sky around them before going dark. */
 .horizon__clouds {
-  opacity: calc(0.45 + var(--cloud-glow, 0) * 0.3);
+  opacity: calc(0.7 + var(--cloud-glow, 0) * 0.25);
 }
 
 :root[data-theme="dark"] .horizon__clouds {
-  opacity: calc(0.08 + var(--cloud-glow, 0) * 0.6);
+  opacity: calc(0.08 + var(--cloud-glow, 0) * 0.7);
 }
 
 .cloud {
+  /* Soft cloud volumes (the atmosphere look, Kelbo, 17 Dec 2026): a few
+     overlapping lumps, lit on top (--cloud-top) with a lilac-shaded base
+     (--cloud-lit, warm when the low sun lights it), blurred so the edges
+     melt into the sky. */
   position: absolute;
-  height: var(--h);
-  width: calc(var(--h) * 3.2);
+  height: calc(var(--h) * 1.7);
+  width: calc(var(--h) * 5);
   left: var(--x, 0);
-  border-radius: 999px;
-  background: var(--ll-ivory);
-  background: linear-gradient(to top, var(--cloud-lit, var(--ll-ivory)) 15%, var(--cloud-top, var(--ll-ivory)));
-}
-
-.cloud::before,
-.cloud::after {
-  content: "";
-  position: absolute;
-  bottom: 35%;
-  border-radius: 50%;
-  background: var(--ll-ivory);
-  background: var(--cloud-top, var(--ll-ivory));
-  aspect-ratio: 1;
-}
-
-.cloud::before {
-  left: 16%;
-  width: 46%;
-}
-
-.cloud::after {
-  left: 50%;
-  width: 34%;
+  background:
+    radial-gradient(ellipse 30% 42% at 34% 48%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 26% 46% at 55% 40%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 22% 34% at 74% 56%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 46% 24% at 52% 76%, color-mix(in srgb, var(--cloud-lit, var(--ll-ivory)), var(--ll-lilac) 45%) 0%, transparent 100%),
+    radial-gradient(ellipse 20% 26% at 18% 66%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%);
+  filter: blur(3px);
 }
 
 /* Overcast: a pale veil over the whole sky; the stars and sun dim */
@@ -2599,6 +2597,31 @@ picture {
     radial-gradient(ellipse 34% 62% at calc(var(--tw-x, 0.5) * 100%) 100%, var(--tw-hot, transparent), transparent),
     linear-gradient(to top, var(--tw-h, transparent), var(--tw-m, transparent) 26%, var(--tw-u, transparent) 58%, transparent);
   pointer-events: none;
+}
+
+/* Haze (the atmosphere look, Kelbo, 17 Dec 2026): the sky is always a
+   little paler and warmer low down, as real air is, day or night. */
+.horizon__twilight::before,
+.horizon__twilight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.horizon__twilight::before {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 100%, rgba(255, 226, 200, 0.16), transparent 70%),
+    linear-gradient(to top, rgba(255, 232, 220, 0.34), rgba(240, 220, 255, 0.16) 18%, rgba(240, 220, 255, 0.05) 45%, transparent 75%);
+}
+
+/* A fine film grain low in the sky, so the gradients don't band */
+.horizon__twilight::after {
+  opacity: 0.07;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(to top, #000 30%, transparent 60%);
+  mask: linear-gradient(to top, #000 30%, transparent 60%);
 }
 
 /* The Belt of Venus (main.js beltStrength): just after sunset (and
@@ -8763,7 +8786,7 @@ html.bp .horizon > .bp-hz {
   }
 
   @keyframes cloud-drift {
-    from { transform: translateX(calc(var(--h) * -4)); }
+    from { transform: translateX(calc(var(--h) * -5.5)); }
     to { transform: translateX(100vw); }
   }
 
