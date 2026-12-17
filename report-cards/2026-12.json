@@ -1,4 +1,76 @@
 {
+  "2026-12-17": {
+    "date": "2026-12-17",
+    "time": "2026-12-17T22:46:49.163Z",
+    "summary": "The up-gap call was right in direction and inside its wide range, but the brief's ceiling was far too low: MU closed at 859.81, above both resistance levels and the 845 top of the called range.",
+    "gap": {
+      "call": "Up about 2.9%, range +0.3% to +5.4% ($804–$845)",
+      "result": "Opened at 816.65, up 1.85% from 801.79, inside the range but about 1 point under the 2.9% centre.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 801.79,
+      "open": 816.65,
+      "high": 877,
+      "low": 811.67,
+      "close": 859.81,
+      "open_pct": 1.85,
+      "close_pct": 7.24
+    },
+    "levels": [
+      {
+        "level": "First support $806.34–$811.11 (Monday's high and Wednesday's high)",
+        "result": "The 811.67 low stopped 56 cents above the band and MU closed far above it at 859.81.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support $788.73–$794.31 (Wednesday's open and the 200-day average)",
+        "result": "The 811.67 low stayed about 2.2% above the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $776.59–$777.70 (Tuesday's high and Wednesday's low)",
+        "result": "The 811.67 low stayed more than 4% above the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance about $834 (this morning's pre-market high)",
+        "result": "MU traded through it to 877.00 and closed at 859.81, about 3.1% above.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next resistance $852.10 (TradingKey's R1 pivot)",
+        "result": "MU traded through it to 877.00 and closed at 859.81, about 0.9% above.",
+        "grade": "broke"
+      }
+    ],
+    "sources": [
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "Micron Technology Inc (MU: NASDAQ) Stock Price & News - Google Finance",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ?hl=en&sei=uFQka-mpNrvMueEPkPfB4AM&sgst=1797543100_AeR99zn96hGrqOq0iVkLAzUgi3vvmB21oFX9Abw9UalEWImCgQ"
+      },
+      {
+        "title": "MU - Stock Quotes for Micron Technology Inc, NASDAQ: MU Stock Options Chain, Prices and News - Webull",
+        "url": "https://www.webull.com/quote/nasdaq-mu"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, Quote, News & Analysis",
+        "url": "https://seekingalpha.com/symbol/MU"
+      },
+      {
+        "title": "Micron Technology (NASDAQ:MU) Stock Price Up 7.2% Following Better-Than-Expected Earnings",
+        "url": "https://www.marketbeat.com/instant-alerts/price-micron-technology-nasdaq-mu-stock-price-up-72-following-better-than-expected-earnings-2026-12-17/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      }
+    ]
+  },
   "2026-12-16": {
     "date": "2026-12-16",
     "time": "2026-12-16T22:46:41.360Z",
