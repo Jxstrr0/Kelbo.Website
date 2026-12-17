@@ -35,7 +35,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Works, Season Ticket, Lombard, Bump Stop, Scrapline, Funded, Late
   Checkout (Kelbo's lineup of that evening, after their real traffic);
   Supporters (`"supporters": true`, the Workbench), Hull Down, Burn Rate,
-  Frontier Lab; hidden, none. `genre` (32 letters at most) is
+  Frontier Lab, Doghouse (added 17 Dec 2026); hidden, none. `genre` (32 letters at most) is
   the small line at the foot of each Games page card (`shelfRow`,
   `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
@@ -2428,6 +2428,11 @@ recordings, a stored id or a consent bar back without asking him.
   the off switch at the top. Keep it true: a new event, a new outside
   service or a change to what is sent needs its paragraph changed in the same
   pull request, and the "Last updated" line moved.
+- **The games** each send their own notes the same way (no SDK, the same
+  project token, only from their own address, off on itch.io, a Play counts
+  switch on the phone). Doghouse (17 Dec 2026) has its switch on the pause
+  card, `doghouse.analytics`, and sends `game_ready`, `game_started` and
+  `tour_finished`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.
