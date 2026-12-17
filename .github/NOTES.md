@@ -2228,7 +2228,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `labCredit` draws a ticked clay "Credited" chip with "by <source>" in
   the stage line, on the list and the item page. It names the source and
   never links to it: the source may file the result under a name the site
-  must not show. Only the 627/693 paper has one so far.
+  must not show. The 627/693 paper has one ("Brouwer’s table"). Since 17
+  Dec 2026 (Kelbo: "can you add these to the site?") the four Erdős volumes
+  carry "Erdős Problem a Day" (that site lists all 22 checks as exposition,
+  a check of someone else's proof, not a new one, so their `stageNote` says
+  so) and the Tao's list note carries "Tao’s list, row 3c" (row 3c records
+  the 3c check as a second independent replay; the bound stays Bronder's and
+  42a and 84a have no credit). Both sources show his real name, which is
+  why the badge never links. A verification credit always says in its
+  `stageNote` that it is a check, not the result.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
