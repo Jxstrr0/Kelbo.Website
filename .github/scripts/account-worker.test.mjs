@@ -598,3 +598,11 @@ test("every call to Stripe carries the pinned API version and the key, and tidy-
   assert.equal((await call("/api/nope")).status, 404);
   assert.equal((await call("/api/me", { method: "DELETE" })).status, 404);
 });
+
+test("Doghouse's address gets the same yes or no as the other games (17 Dec 2026)", async () => {
+  const DH = "https://doghouse.longlight.games";
+  const { cookie } = await signIn();
+  const res = await call("/api/me", { cookie, origin: DH });
+  assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), DH);
+});
