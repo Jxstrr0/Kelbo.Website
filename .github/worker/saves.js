@@ -57,6 +57,8 @@ const GAMES = {
   frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
   hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
   latecheckout: { origin: 'https://latecheckout.longlight.games', prefix: 'LC2:', maxBytes: 64 * KB },
+  // Doghouse's copy is its three slots' DOG1: codes joined with "$" (about 5 KB a tour).
+  doghouse: { origin: 'https://doghouse.longlight.games', prefix: 'DOG1:', maxBytes: 256 * KB },
 };
 // itch.io plays an uploaded web game from this one address, inside a frame on
 // the game's itch page (9 December 2026, Kelbo: cloud backup in the itch

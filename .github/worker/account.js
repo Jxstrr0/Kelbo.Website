@@ -59,6 +59,7 @@ const GAMES = [
   "https://latecheckout.longlight.games",
   "https://frontierlab.longlight.games",
   "https://hulldown.longlight.games",
+  "https://doghouse.longlight.games",
 ];
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-11-18.endive";
