@@ -1495,6 +1495,25 @@ spotlight, C) page and menu transitions.
 
 ## Trading: journal, options, scan, brief, report card
 
+- The Trading page (`trading.html`, Kelbo, 17 Dec 2026: "more like the
+  Lab page") is laid out like `lab.html`: `.page-wide` + `data-motion=
+  "reveal"`, the `.lab-jump` strip on phones, and from 62rem the `.lab-duo`
+  grid (The desk wide on the left, Robots narrow on the right).
+  `setUpTrading` in `main.js` fills it from `projects.json` (Trading
+  projects; `"shelf": "robots"` sends one to the Robots column, the rest go
+  to The desk), `briefs/latest.json`, `report-cards/index.json` plus the
+  last two months' report cards, and `options.json`. The desk band
+  (`.trade-band--desk`, a printed sheet) draws Figure 1, one square per
+  graded day (the brief's gap call: hit / partly / missed, last 20 days),
+  and the hit count. Desk entries are numbered like Lab papers, with a
+  `facts` line (optional, up to 60 characters), small stats (brief: latest
+  day, days graded, hit rate; journal: closed tickets, win share, total R
+  from `options.json`) and a Building → Live line. Robots is the dark app
+  window with the robot timetable (Saskatoon time; keep it in step with
+  the workflow schedules) and the robot cards. Only grades, counts, % and
+  R ever reach this page: never prices, sizes or balances (report cards
+  and `journal.json` hold prices; this page reads only `gap.grade` and
+  does not fetch `journal.json`).
 - The AI Trading Journal is `journal.html` + `journal.js` + `journal.css`,
   with entries in `journal.json` (a list, newest first by `date`). The
   record is calculated from each call's `grade` (hit/partial/miss, null =
