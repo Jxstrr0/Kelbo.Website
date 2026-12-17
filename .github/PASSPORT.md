@@ -284,6 +284,7 @@ there):
 | Burn Rate | `brn-passport` |
 | Frontier Lab | `frontierlab.passport` |
 | Hull Down | `hulldown.passport` |
+| Doghouse | `doghouse.passport` |
 
 A new key is a new localStorage key in that game. Scrapline and Burn Rate's
 rules say to ask Kelbo before adding one, so their sessions ask first.
