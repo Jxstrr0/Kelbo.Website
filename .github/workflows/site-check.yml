@@ -38,6 +38,11 @@ jobs:
       # node:sqlite, no packages, no network; .github/NOTES.md "Cloud saves").
       - name: Test the cloud saves Worker
         run: node --test .github/scripts/saves-worker.test.mjs
+      # The moved-games Worker's tests: the old address of a renamed game
+      # (Doghouse, now Flare Stack) redirects, hands its saves to the new
+      # address only, and its last service worker never touches saves.
+      - name: Test the moved-games Worker
+        run: node --test .github/scripts/moved-worker.test.mjs
       # The sky feed Worker's tests: every part, the cache, failures, and that
       # it asks the same addresses as main.js (plain node:test, no packages).
       - name: Test the sky feed Worker
