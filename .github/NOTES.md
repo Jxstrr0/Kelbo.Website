@@ -2351,6 +2351,36 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `sky.longlight.games` (Cloudflare makes its DNS record; don't list it in
   `dns/records.json`), workers.dev off.
 
+## Moved games (the moved Worker)
+
+Doghouse became **Flare Stack** on 18 Dec 2026 (Kelbo: a Steam name
+clash), moving from `doghouse.longlight.games` to
+`flarestack.longlight.games`. Browsers file saves per address, so the old
+address keeps answering through a small Worker, so nobody's tours are
+left behind.
+
+- **The Worker**: `.github/worker/moved.js` is the reference copy; the
+  live one is `longlight-moved` (module `moved.js`, no bindings,
+  workers.dev off) on the custom domain `doghouse.longlight.games`.
+  `MOVED` lists each old address with its new one, its storage prefix,
+  IndexedDB database and cache prefix; another renamed game is one more
+  line there and one more custom domain.
+- **What it serves**: `/move.html`, a hand-over page the new game opens in
+  a hidden frame (only the new address may frame it, and only it receives
+  the message): it reads the old `doghouse.*` keys and IndexedDB slots and
+  posts them; the game runs every tour through its own save checks. It
+  never deletes or changes the old saves. `/sw.js` is a last service
+  worker for phones that installed the old address: it drops `doghouse-`
+  caches, signs off and reloads. Everything else is a 301 to the same path
+  at the new address.
+- **Deploying**: PR here first, then (Kelbo's yes typed in words) upload
+  the script with the Cloudflare API, take the old `doghouse` CNAME out
+  (Cloudflare dashboard or API, and its line in longlight-assets
+  `dns/records.json`), then add the Worker's custom domain (Cloudflare
+  makes its DNS record; don't list it in `dns/records.json`).
+- Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
+  check; plain node:test, no packages, no network).
+
 ## Cloud saves (the saves Worker)
 
 Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
@@ -2364,7 +2394,11 @@ Doghouse joined in the code on 17 Dec 2026 (milestone 7 of its build):
 this Worker and the account Worker (whose `GAMES` lists its address too,
 for the Supporter yes or no) were uploaded with it the same day (Kelbo's
 yes), and Doghouse 0.7.0.1 switched its Cloud backup group on
-(`CLOUD_LIVE` in its `src/game/save/cloud.ts`).
+(`CLOUD_LIVE` in its `src/game/save/cloud.ts`). On 18 Dec 2026 Doghouse
+became Flare Stack: `flarestack` (new codes `FLR1:`, old `DOG1:` still
+taken) keeps its rows under `doghouse` (`files` in `GAMES`), so a cloud
+code made as Doghouse brings its copy back at the new address. The
+account Worker lists both addresses while players move over.
 
 - **The Worker**: `.github/worker/saves.js` is the reference copy; the
   live one is `longlight-saves` at `https://saves.longlight.games`, with
