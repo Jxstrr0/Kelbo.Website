@@ -448,5 +448,35 @@
     "line": "The drag strip now offers a daily brief.",
     "title": "v1.76.173.0 - a daily brief on the drag strip (#381)",
     "at": "2026-12-13T01:08:45.946Z"
+  },
+  "350Chev@v1.76.174.1": {
+    "line": "Event cards now show chips for your rivals and sponsors.",
+    "title": "v1.76.174.1 - rival and sponsor chips on the event cards (#384)",
+    "at": "2026-12-18T00:57:12.263Z"
+  },
+  "On-The-Record@v1.9.0.2": {
+    "line": "The home screen now shows a made in Canada leaf.",
+    "title": "v1.9.0.2: 1.9.0.2: made in Canada leaf on the home screen (#194)",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Scrapline@v0.1.77.1": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v0.1.77.1 - made in Canada leaf on the start screen (#153)",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "BumpStop@v1.48.0.2": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v1.48.0.2 - Made in Canada leaf on the start screen",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Funded@v0.14.0.1": {
+    "line": "The title screen now shows a made in Canada leaf.",
+    "title": "v0.14.0.1 - 0.14.0.1: made in Canada leaf on the title",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Late-Checkout@v1.46.0.3": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v1.46.0.3 - 1.46.0.3: made in Canada leaf on the start screen",
+    "at": "2026-12-18T00:57:12.264Z"
   }
 }
