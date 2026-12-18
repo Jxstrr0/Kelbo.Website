@@ -225,7 +225,7 @@ that part, and update it when how something works changes. The short map:
   real traffic). Kelbo's lineup since 17 Dec 2026: everyone = Prairie
   Engine Works, On the Record, Lombard, Season Ticket, Scrapline, Bump
   Stop, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab, plus Doghouse (added 17 Dec 2026, in development, Kelbo);
+  Frontier Lab, plus Flare Stack (added 17 Dec 2026 as Doghouse, in development, Kelbo; renamed 18 Dec 2026 for a Steam name clash);
   hidden = none. Prairie Engine Works is first, so it's the home
   spotlight (first `featured` game) and On the Record is second (Kelbo,
   17 Dec 2026; On the Record had led since 8 Dec); `projects.json` is
