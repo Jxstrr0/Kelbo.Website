@@ -35,7 +35,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Works, Season Ticket, Lombard, Bump Stop, Scrapline, Funded, Late
   Checkout (Kelbo's lineup of that evening, after their real traffic);
   Supporters (`"supporters": true`, the Workbench), Hull Down, Burn Rate,
-  Frontier Lab, Doghouse (added 17 Dec 2026); hidden, none. `genre` (32 letters at most) is
+  Frontier Lab, Flare Stack (added 17 Dec 2026 as Doghouse, renamed 18 Dec); hidden, none. `genre` (32 letters at most) is
   the small line at the foot of each Games page card (`shelfRow`,
   `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
@@ -2378,6 +2378,11 @@ left behind.
   (Cloudflare dashboard or API, and its line in longlight-assets
   `dns/records.json`), then add the Worker's custom domain (Cloudflare
   makes its DNS record; don't list it in `dns/records.json`).
+- **Elsewhere on the site** (18 Dec 2026): the listing, cover files
+  (`assets/covers/flarestack*`), the Passport registry (id `flarestack`,
+  stamp key `flarestack.passport`; a stamp kept under the old id `doghouse`
+  is replaced the next time the bridge reads the game's new stamp) and the
+  catalogue say Flare Stack. The game's own page moved with its slug.
 - Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
   check; plain node:test, no packages, no network).
 
@@ -2491,8 +2496,8 @@ recordings, a stored id or a consent bar back without asking him.
   pull request, and the "Last updated" line moved.
 - **The games** each send their own notes the same way (no SDK, the same
   project token, only from their own address, off on itch.io, a Play counts
-  switch on the phone). Doghouse (17 Dec 2026) has its switch on the pause
-  card, `doghouse.analytics`, and sends `game_ready`, `game_started` and
+  switch on the phone). Flare Stack (17 Dec 2026, as Doghouse) has its switch on the pause
+  card, `flarestack.analytics`, and sends `game_ready`, `game_started` and
   `tour_finished`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query

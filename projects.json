@@ -533,7 +533,7 @@
     ]
   },
   {
-    "title": "Doghouse",
+    "title": "Flare Stack",
     "tagline": "Run the brake, pumps and choke, and catch the kick before it catches you.",
     "kind": "a drilling rig game",
     "genre": "Drilling sim",
@@ -542,9 +542,9 @@
     "category": "Game",
     "summary": "A driller's-cab game. Sit in the doghouse on the rig floor, run weight on bit, the rotary, the pumps and the mud through a tour, and read the gauges for the first sign of a kick. Real oilfield formulas, with a plain-language helper.",
     "workbench": "Early build: one tour on the gauges. Saves, the career and the 3D cab come in later updates.",
-    "link": "https://doghouse.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Doghouse",
-    "image": "assets/covers/doghouse.jpg",
+    "link": "https://flarestack.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Flare-Stack",
+    "image": "assets/covers/flarestack.jpg",
     "featured": false
   },
   {
