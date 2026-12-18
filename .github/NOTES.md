@@ -2241,7 +2241,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `labCredit` draws a ticked clay "Credited" chip with "by <source>" in
   the stage line, on the list and the item page. It names the source and
   never links to it: the source may file the result under a name the site
-  must not show. The 627/693 paper has one ("Brouwer’s table"). Since 17
+  must not show. The 627/693 paper has one ("Brouwer’s table"), and so has
+  the five-code note since 18 Dec 2026. Since 17
   Dec 2026 (Kelbo: "can you add these to the site?") the four Erdős volumes
   carry "Erdős Problem a Day" (that site lists all 22 checks as exposition,
   a check of someone else's proof, not a new one, so their `stageNote` says
@@ -2320,8 +2321,11 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   each with one long cycle": A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296,
   A(29, 10, 10) ≥ 270, A(34, 14, 14) ≥ 136 and A(35, 14, 14) ≥ 170; free,
   slug `constant-weight-five-codes`, `assets/lab/constant-weight-five-codes.pdf`,
-  stage Draft with the line "Not yet in Brouwer’s table" until the table
-  lists them; cover `lab-constant-weight-five` drawn in code: a 31-cycle
+  first stage Draft with the line "Not yet in Brouwer’s table"; since 18 Dec
+  2026 (Kelbo: "check and update papers on the site") stage Note with
+  "Three added to the table on 18 December 2026" and the "Brouwer’s table"
+  credit: Brouwer added 186, 296 and 136, and the other two cells were not
+  sent because others already listed 276 and 184 there; cover `lab-constant-weight-five` drawn in code: a 31-cycle
   with three fixed points, one starting word of the 186 code and a turned
   copy dashed; contact lines swapped the same way, mailto links dropped).
 
