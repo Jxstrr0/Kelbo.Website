@@ -478,5 +478,10 @@
     "line": "The start screen now shows a made in Canada leaf.",
     "title": "v1.46.0.3 - 1.46.0.3: made in Canada leaf on the start screen",
     "at": "2026-12-18T00:57:12.264Z"
+  },
+  "350Chev@v1.76.175.0": {
+    "line": "The Ultra setting looks just the same but asks less of your computer.",
+    "title": "v1.76.175.0 - Ultra draws the same picture for less work (#385)",
+    "at": "2026-12-18T12:57:06.544Z"
   }
 }
