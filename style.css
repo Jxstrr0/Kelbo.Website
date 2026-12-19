@@ -1975,6 +1975,17 @@ picture {
   color: var(--sky-ink);
 }
 
+/* Each line stays on one line: the strip only has room for two. main.js
+   (fitReadout) shrinks a line that's too long for it, and "…" cuts what
+   still won't fit, so the words never spill out of the strip. */
+.horizon__readout span {
+  min-width: 0;
+  letter-spacing: 0.12em; /* again here, so it shrinks with the letters */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .horizon__readout span:last-child {
   color: var(--sky-muted);
 }
@@ -3647,23 +3658,21 @@ picture {
 }
 
 /* "Fog advisory · until 5:39 PM": Environment Canada's alert for the
-   spot under the sky (main.js setUpAlert). On phones it sits in the
-   ground strip on the right, beside the readout, which leaves it room
-   (--alert-room, set by main.js to the pill's width). From 40rem the
-   readout spreads across the strip, so the pill goes back above the
-   horizon line on the left. Warnings are solid clay. */
+   spot under the sky (main.js setUpAlert). On phones it gets its own row
+   at the bottom of the ground strip, under the readout, and the strip
+   grows to hold it (.horizon--alert, below), so the readout keeps the
+   whole width. From 40rem the readout spreads across the strip, so the
+   pill goes back above the horizon line on the left. Warnings are solid
+   clay. */
 .horizon__alert {
   position: absolute;
-  right: 0;
-  top: calc(var(--sky-height) + 3.5px + 10px + 0.35rem);
-  bottom: 0;
-  margin: auto 0;
-  height: max-content;
+  left: 0;
+  bottom: 0.5rem;
   z-index: 3;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  max-width: calc(100% - 1rem);
+  max-width: 100%;
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
   background: var(--sky-ink);
@@ -3674,6 +3683,13 @@ picture {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* A very long alert name is cut with "…" rather than run off the pill */
+.horizon__alert > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .horizon__alert::before {
@@ -3713,19 +3729,22 @@ picture {
   display: none;
 }
 
+/* The pill's row on phones: the pill (1.8rem tall) and a little room
+   around it, added to the ground strip. The readout keeps its two lines
+   above it. */
 @media (max-width: 39.99rem) {
-  .horizon__readout {
-    right: var(--alert-room, 0px);
+  .hero--home .horizon.horizon--alert {
+    --ground-height: calc(var(--home-ground) + 2.6rem);
+  }
+
+  .horizon--alert .horizon__readout {
+    bottom: 2.6rem;
   }
 }
 
 @media (min-width: 40rem) {
   .horizon__alert {
-    right: auto;
-    left: 0;
-    top: auto;
     bottom: calc(var(--ground-height) + 0.75rem);
-    margin: 0;
   }
 
   .horizon__alert-extra {
@@ -7554,6 +7573,7 @@ a.quest__top:focus-visible .quest__name {
     flex-direction: row;
     justify-content: space-between;
     align-items: baseline;
+    column-gap: 1.5rem;
   }
 
   .horizon__readout span:last-child {
