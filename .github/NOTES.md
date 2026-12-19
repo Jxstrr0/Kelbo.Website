@@ -30,12 +30,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Kelbo's lineup (2026-12-08), in three levels: everyone, On the
-  Record (the home spotlight, the first `featured` game), Prairie Engine
-  Works, Season Ticket, Lombard, Bump Stop, Scrapline, Funded, Late
-  Checkout (Kelbo's lineup of that evening, after their real traffic);
-  Supporters (`"supporters": true`, the Workbench), Hull Down, Burn Rate,
-  Frontier Lab, Flare Stack (added 17 Dec 2026 as Doghouse, renamed 18 Dec); hidden, none. `genre` (32 letters at most) is
+  first. Kelbo's lineup (2026-12-19), in three levels: everyone, Prairie
+  Engine Works (the home spotlight, the first `featured` game), On the
+  Record, Flare Stack, Scrapline, Season Ticket, Lombard, Funded, Late
+  Checkout; Supporters (`"supporters": true`, the Workbench), Hull Down,
+  Burn Rate, Frontier Lab, Bump Stop; hidden, none. Flare Stack (added
+  17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
+  19 Dec in Bump Stop's place, and Bump Stop moved to Supporters. `genre` (32 letters at most) is
   the small line at the foot of each Games page card (`shelfRow`,
   `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
