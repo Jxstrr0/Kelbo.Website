@@ -2251,6 +2251,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   42a and 84a have no credit). Both sources show his real name, which is
   why the badge never links. A verification credit always says in its
   `stageNote` that it is a check, not the result.
+- `records` (Kelbo, 19 Dec 2026: "show record dates and superseded") lists
+  where each result of a paper stands, drawn on its page as "Where each
+  result stands" (`recordsTitle` renames it): one row per result with
+  `code` (the bound, 60 letters at most), `found` and `sent` (YYYY-MM-DD;
+  leave `sent` out if it never went), `status` ("in" = In the table, or
+  "superseded", `LAB_RECORD_STATUS` in `main.js` and `check-site.mjs`) and
+  a short `note` (160 at most) on why. Name other contributors' codes by
+  size only ("150, from another contributor"), never a table label that
+  could point at Kelbo's real name. The five-code note is the first user.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
@@ -2325,7 +2334,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   2026 (Kelbo: "check and update papers on the site") stage Note with
   "Three added to the table on 18 December 2026" and the "Brouwer’s table"
   credit: Brouwer added 186, 296 and 136, and the other two cells were not
-  sent because others already listed 276 and 184 there; cover `lab-constant-weight-five` drawn in code: a 31-cycle
+  sent because others already listed 276 and 184 there; since 19 Dec 2026 (Kelbo: "show record
+  dates and superseded") stageNote "Two in the table; three since beaten by others", a 9-page PDF
+  with a record-status table, and a `records` list on its page (below); cover `lab-constant-weight-five` drawn in code: a 31-cycle
   with three fixed points, one starting word of the 186 code and a turned
   copy dashed; contact lines swapped the same way, mailto links dropped).
 

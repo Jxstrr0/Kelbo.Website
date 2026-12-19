@@ -131,16 +131,52 @@
     "kind": "Research",
     "topic": "Constant-weight codes",
     "stage": "note",
-    "stageNote": "Three added to the table on 18 December 2026",
+    "stageNote": "Two in the table; three since beaten by others",
     "credit": "Brouwer’s table",
     "genre": "Research · Math",
-    "tagline": "A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296 and A(34, 14, 14) ≥ 136 are now in Brouwer's table; the other two cells have since been beaten by others. Not refereed.",
+    "tagline": "A(34, 10, 8) ≥ 186 and A(38, 10, 8) ≥ 296 stand in Brouwer's table. A(34, 14, 14) ≥ 136 was added, then beaten; the other two cells were beaten before we sent them. Not refereed.",
     "price": "free",
     "image": "assets/covers/lab-constant-weight-five.jpg",
     "file": "assets/lab/constant-weight-five-codes.pdf",
     "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of zeros and ones of a fixed length, each with the same number of ones, where no two strings share too many of the places their ones sit. How many such strings can one list hold? That number is written A(n, d, w): n is the length, w the number of ones, and d how far apart any two strings must be. Brouwer's table, the standard list of these bounds, is where new records go. This 8-page note gives five codes that are bigger than the table lists: 186 strings where it had 181, 296 where it had 293, 270 where it had 266, 136 where it had 132, and 170 where it had 164. Each code turns most of the positions round one circle and keeps a few fixed, so between 4 and 10 starting strings, each turned round the circle, build the whole code. Every pair of strings was checked by two separate methods, a brute-force script and a checker written from the definition alone, and anyone can repeat the check in seconds. Brouwer added the first, second and fourth codes to the table on 18 December 2026. The other two weren't sent, because by then others had already listed bigger codes for those cells: 276 and 184. It isn't refereed.",
-    "facts": "Not refereed · 8 pages · 16 December 2026",
+    "summary": "Picture strings of zeros and ones of a fixed length, each with the same number of ones, where no two strings share too many of the places their ones sit. How many such strings can one list hold? That number is written A(n, d, w): n is the length, w the number of ones, and d how far apart any two strings must be. Brouwer's table, the standard list of these bounds, is where new records go. This 8-page note gives five codes, all found on 16 December 2026, that were bigger than the table listed: 186 strings where it had 181, 296 where it had 293, 270 where it had 266, 136 where it had 132, and 170 where it had 164. Each code turns most of the positions round one circle and keeps a few fixed. Every pair of strings was checked by separately written programs, and anyone can repeat the check in seconds. Three codes went to the table on 18 December 2026 and were added that day. By 19 December two still stand; the 136 code has been beaten, and the other two cells were beaten before we sent ours. All five codes are still valid. It isn't refereed.",
+    "facts": "Not refereed · 9 pages · 16 December 2026, status updated 19 December 2026",
+    "recordsTitle": "Where each code stands",
+    "records": [
+      {
+        "code": "A(34, 10, 8) ≥ 186",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "in",
+        "note": "Still in Brouwer’s table on 19 December 2026."
+      },
+      {
+        "code": "A(38, 10, 8) ≥ 296",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "in",
+        "note": "Still in Brouwer’s table on 19 December 2026."
+      },
+      {
+        "code": "A(29, 10, 10) ≥ 270",
+        "found": "2026-12-16",
+        "status": "superseded",
+        "note": "When we checked on 18 December 2026, the table already listed 276, from another contributor."
+      },
+      {
+        "code": "A(34, 14, 14) ≥ 136",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "superseded",
+        "note": "Added to the table on 18 December 2026; on 19 December it listed 150, from another contributor."
+      },
+      {
+        "code": "A(35, 14, 14) ≥ 170",
+        "found": "2026-12-16",
+        "status": "superseded",
+        "note": "The table listed 184, from another contributor, on 18 December 2026, and 242 on 19 December."
+      }
+    ],
     "insideTitle": "What's in it",
     "inside": [
       "The starting words for all five codes and the rule that turns them into the full lists.",
