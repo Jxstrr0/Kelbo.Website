@@ -5184,7 +5184,7 @@ function setUpAlert() {
     const sky = pill.closest(".horizon");
     if (!live.length) {
       pill.hidden = true;
-      sky?.style.removeProperty("--alert-room");
+      sky?.classList.remove("horizon--alert");
       return;
     }
     const top = live[0];
@@ -5203,14 +5203,10 @@ function setUpAlert() {
     );
     pill.setAttribute("aria-label", `Environment Canada: ${live.map((a) => a.name).join(", ")} in effect${until ? `, ${until}` : ""}. Opens their forecast page.`);
     pill.hidden = false;
-    // On phones the pill shares the ground strip with the readout, so the
-    // readout keeps clear of it (its width plus a small gap; style.css)
-    sky?.style.setProperty("--alert-room", `${pill.offsetWidth + 12}px`);
+    // On phones the pill gets its own row under the readout, so the
+    // ground strip grows to hold it (style.css, .horizon--alert)
+    sky?.classList.add("horizon--alert");
   };
-  // The pill is a different width on phones (no "until" part), so measure again
-  addEventListener("resize", () => {
-    if (!pill.hidden) pill.closest(".horizon")?.style.setProperty("--alert-room", `${pill.offsetWidth + 12}px`);
-  });
   // One quick second try if the first check didn't get through
   loadAlerts().then(() => (alerts ? show() : new Promise((go) => setTimeout(go, 30000)).then(loadAlerts).then(show)));
   setInterval(() => {
@@ -6767,14 +6763,36 @@ function takeTurns(lines) {
 }
 
 // Swaps a readout line's text, fading the new one in (style.css,
-// .is-new) unless it's being moved every frame by a swipe.
+// .is-new) unless it's being moved every frame by a swipe. Says whether
+// the text changed.
 function setLine(node, text, quiet) {
-  if (node.textContent === text) return;
+  if (node.textContent === text) return false;
   node.textContent = text;
-  if (quiet) return;
+  if (quiet) return true;
   node.classList.remove("is-new");
   void node.offsetWidth; // restart the fade
   node.classList.add("is-new");
+  return true;
+}
+
+// The readout's lines stay on one line each (style.css), because the
+// ground strip only has room for two. A line too long for the strip
+// (a long fact on a narrow phone) gets smaller letters until it fits,
+// never below READOUT_MIN_PX; past that its end is cut with "…".
+const READOUT_MIN_PX = 9.5;
+
+function fitReadout(readout) {
+  if (!readout) return;
+  for (const line of readout.children) line.style.fontSize = "";
+  for (const line of readout.children) {
+    // Usually one try; a couple more if rounding left it a pixel over
+    for (let i = 0; i < 3 && line.scrollWidth > line.clientWidth; i++) {
+      const size = parseFloat(getComputedStyle(line).fontSize);
+      if (size <= READOUT_MIN_PX) break;
+      const fit = Math.floor(size * (line.clientWidth / line.scrollWidth) * 10) / 10 - 0.1 * i;
+      line.style.fontSize = `${Math.max(READOUT_MIN_PX, fit)}px`;
+    }
+  }
 }
 
 // The "See your sky" / "Back to Saskatoon" switch in the home hero.
@@ -7751,8 +7769,8 @@ function setUpHorizon() {
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
         r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : "Sun's back tomorrow";
       }
-      setLine(left, l, swiped);
-      setLine(right, r, true);
+      const changed = setLine(left, l, swiped);
+      if (setLine(right, r, true) || changed) fitReadout(readout);
     }
   }
 
@@ -7789,6 +7807,9 @@ function setUpHorizon() {
   }
   setUpThemeToggle(tick);
   setInterval(tick, READOUT_TURN_MS);
+  // A turned phone or a font arriving late changes what fits
+  addEventListener("resize", () => fitReadout(readout));
+  document.fonts?.ready.then(() => fitReadout(readout));
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) tick();
   });
