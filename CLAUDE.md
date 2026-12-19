@@ -222,11 +222,13 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic). Kelbo's lineup since 17 Dec 2026: everyone = Prairie
-  Engine Works, On the Record, Lombard, Season Ticket, Scrapline, Bump
-  Stop, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab, plus Flare Stack (added 17 Dec 2026 as Doghouse, in development, Kelbo; renamed 18 Dec 2026 for a Steam name clash);
-  hidden = none. Prairie Engine Works is first, so it's the home
+  real traffic). Kelbo's lineup since 19 Dec 2026: everyone = Prairie
+  Engine Works, On the Record, Flare Stack, Scrapline, Season Ticket,
+  Lombard, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
+  Frontier Lab, Bump Stop; hidden = none. Flare Stack (added 17 Dec 2026
+  as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
+  went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
+  Supporters (Kelbo). Prairie Engine Works is first, so it's the home
   spotlight (first `featured` game) and On the Record is second (Kelbo,
   17 Dec 2026; On the Record had led since 8 Dec); `projects.json` is
   the order to go by. Each game's card on
