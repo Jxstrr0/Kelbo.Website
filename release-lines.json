@@ -483,5 +483,10 @@
     "line": "The Ultra setting looks just the same but asks less of your computer.",
     "title": "v1.76.175.0 - Ultra draws the same picture for less work (#385)",
     "at": "2026-12-18T12:57:06.544Z"
+  },
+  "350Chev@v1.76.176.0": {
+    "line": "Ultra shadows have been brought down a step.",
+    "title": "v1.76.176.0 - Ultra shadows a step down (#386)",
+    "at": "2026-12-19T00:56:58.147Z"
   }
 }
