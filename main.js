@@ -1528,6 +1528,13 @@ const LAB_TOOL_STAGES = [
   ["beta", "Beta"],
   ["live", "Live"],
 ];
+// A result's standing in a "records" row on a paper's page: the words on
+// its chip. Kept in step with LAB_RECORD_STATUS in check-site.mjs.
+const LAB_RECORD_STATUS = {
+  in: "In the table",
+  superseded: "Superseded",
+};
+
 function labStagesFor(kind) {
   return kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
 }
@@ -1581,6 +1588,22 @@ function cleanLabItem(item) {
     facts: text(item.facts, 160),
     insideTitle: text(item.insideTitle, 40),
     inside: list(item.inside),
+    // Where each result of a paper stands (Kelbo, 19 Dec 2026: "show record
+    // dates and superseded"): one row per result, with the day it was found,
+    // the day it was sent (left out if it never was), "in" or "superseded"
+    // (LAB_RECORD_STATUS) and a short line saying why.
+    recordsTitle: text(item.recordsTitle, 40),
+    records: Array.isArray(item.records)
+      ? item.records
+          .map((r) => ({
+            code: text(r && r.code, 60),
+            found: /^\d{4}-\d{2}-\d{2}$/.test(text(r && r.found, 10)) ? text(r.found, 10) : "",
+            sent: /^\d{4}-\d{2}-\d{2}$/.test(text(r && r.sent, 10)) ? text(r.sent, 10) : "",
+            status: r && Object.prototype.hasOwnProperty.call(LAB_RECORD_STATUS, r.status) ? r.status : "",
+            note: text(r && r.note, 160),
+          }))
+          .filter((r) => r.code && r.status)
+      : [],
     shots: Array.isArray(item.shots)
       ? item.shots.map((s) => ({ src: safeAddress(s && s.src), alt: text(s && s.alt, 200) })).filter((s) => s.src)
       : [],
@@ -2109,6 +2132,33 @@ function setUpLabItem(boxEl, items) {
   top.append(info);
   boxEl.append(top);
 
+  if (item.records.length) {
+    // One card per result: the bound, a chip with its standing (in words,
+    // never colour alone), the days it was found and sent, and why.
+    const section = el("section", "game__guide lab-records");
+    section.append(el("h2", null, item.recordsTitle || "Where each result stands"));
+    const ul = el("ul", "lab-records__list");
+    item.records.forEach((r) => {
+      const li = el("li", "lab-records__item");
+      const head = el("p", "lab-records__head");
+      head.append(el("span", "lab-records__code", r.code));
+      head.append(el("span", "lab-records__status lab-records__status--" + r.status, LAB_RECORD_STATUS[r.status]));
+      li.append(head);
+      // Day first ("16 December 2026"), the way the papers write dates.
+      const day = (date) => {
+        const [y, m, d] = date.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      };
+      const dates = [];
+      if (r.found) dates.push("Found " + day(r.found));
+      dates.push(r.sent ? "sent to the table " + day(r.sent) : "not sent to the table");
+      li.append(el("p", "lab-records__dates", dates.join(" \u00b7 ")));
+      if (r.note) li.append(el("p", "lab-records__note", r.note));
+      ul.append(li);
+    });
+    section.append(ul);
+    boxEl.append(section);
+  }
   if (item.inside.length) {
     const section = el("section", "game__guide");
     section.append(el("h2", null, item.insideTitle || "What's inside"));

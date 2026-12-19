@@ -10199,6 +10199,38 @@ html.bp .horizon > .bp-hz {
   color: var(--muted);
 }
 .game__info .lab-stage { margin: 0.2rem 0 0.9rem; }
+/* Where each result of a paper stands ("records" in lab.json; Kelbo,
+   19 Dec 2026): one row per result, the bound in bold, a chip with its
+   standing in words (clay for "In the table", plain ink for "Superseded"),
+   then the days it was found and sent and a short line on why. */
+.lab-records { margin-bottom: 1rem; }
+.lab-records__list { margin: 0; padding: 0; list-style: none; }
+.lab-records .lab-records__list { padding-left: 0; }
+.lab-records__item { padding: 0.7rem 0; border-top: 1px solid var(--rule); }
+.lab-records__item:first-child { border-top: 0; padding-top: 0.2rem; }
+.lab-records .lab-records__item + .lab-records__item { margin-top: 0; }
+.lab-records__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+}
+.lab-records__code { font-weight: 700; }
+.lab-records__status {
+  padding: 0.05rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lab-records__status--in { color: var(--accent-ink); }
+.lab-records__status--superseded { color: var(--muted); }
+.game__guide .lab-records__dates,
+.game__guide .lab-records__note { margin: 0.25rem 0 0; font-size: 0.9rem; }
+.lab-records__dates { color: var(--muted); }
 /* Credited badge (Kelbo, 16 Dec 2026): an outside source credits the
    result to Kelbo. A ticked clay chip, then the source in plain words. */
 .lab-credit {

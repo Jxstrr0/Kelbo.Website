@@ -284,6 +284,7 @@ if (projects !== undefined) {
 //     games, each with what main.js (setUpLab) needs to show it.
 // ---------------------------------------------------------------------
 const LAB_PRICES = ["free", "supporter", "paid"];
+const LAB_RECORD_STATUS = ["in", "superseded"]; // a "records" row's standing; kept in step with LAB_RECORD_STATUS in main.js
 const LAB_STAGES = ["draft", "submitted", "published", "note", "superseded"]; // note and superseded: end points off the track (Kelbo, 16 Dec 2026)
 const LAB_TOOL_STAGES = ["prototype", "beta", "live"]; // a tool's stages (Kelbo, 15 Dec 2026)
 const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
@@ -312,6 +313,21 @@ if (lab !== undefined) {
       if (it.stageNote !== undefined && (typeof it.stageNote !== "string" || it.stageNote.length > 60)) error("lab.json", `${name}: "stageNote" must be a short line (60 letters at most), or left out.`);
       // "credit" names who outside credits the result to Kelbo (Kelbo, 16 Dec 2026), e.g. "Brouwer's table".
       if (it.credit !== undefined && (typeof it.credit !== "string" || !it.credit.trim() || it.credit.length > 40)) error("lab.json", `${name}: "credit" must name the source in 40 letters at most, like "Brouwer's table", or left out.`);
+      // "records": where each result of a paper stands (Kelbo, 19 Dec 2026).
+      if (it.records !== undefined) {
+        if (!Array.isArray(it.records)) error("lab.json", `${name}: "records" must be a list [ ... ], or left out.`);
+        else it.records.forEach((r, j) => {
+          const row = `${name}, record #${j + 1}`;
+          const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+          if (!r || typeof r !== "object") return error("lab.json", `${row} isn't an object { ... }.`);
+          if (typeof r.code !== "string" || !r.code.trim() || r.code.length > 60) error("lab.json", `${row}: "code" must name the result in 60 letters at most, like "A(34, 10, 8) ≥ 186".`);
+          if (!LAB_RECORD_STATUS.includes(r.status)) error("lab.json", `${row}: "status" must be one of ${LAB_RECORD_STATUS.join(", ")}.`);
+          if (!isDay(r.found)) error("lab.json", `${row}: "found" must be written like 2026-12-16.`);
+          if (r.sent !== undefined && !isDay(r.sent)) error("lab.json", `${row}: "sent" must be written like 2026-12-18, or left out if it was never sent.`);
+          if (r.note !== undefined && (typeof r.note !== "string" || r.note.length > 160)) error("lab.json", `${row}: "note" must be a short line (160 letters at most), or left out.`);
+        });
+      }
+      if (it.recordsTitle !== undefined && (typeof it.recordsTitle !== "string" || it.recordsTitle.length > 40)) error("lab.json", `${name}: "recordsTitle" must be 40 letters at most, or left out.`);
       if ((it.kind === "Research" || it.kind === "Tool") && !it.topic) warn("lab.json", `${name} has no "topic": it will sit under "Other" on the Lab page.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
