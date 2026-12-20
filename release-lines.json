@@ -488,5 +488,10 @@
     "line": "Ultra shadows have been brought down a step.",
     "title": "v1.76.176.0 - Ultra shadows a step down (#386)",
     "at": "2026-12-19T00:56:58.147Z"
+  },
+  "Flare-Stack@v0.10.0.1": {
+    "line": "Fast x4 now speeds up trips, connections and casing runs.",
+    "title": "Flare Stack 0.10.0.1",
+    "at": "2026-12-20T00:58:37.098Z"
   }
 }
