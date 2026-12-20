@@ -493,5 +493,10 @@
     "line": "Fast x4 now speeds up trips, connections and casing runs.",
     "title": "Flare Stack 0.10.0.1",
     "at": "2026-12-20T00:58:37.098Z"
+  },
+  "Flare-Stack@v1.2.1.0": {
+    "line": "The crew and the camera shake now feel smoother.",
+    "title": "Flare Stack 1.2.1.0",
+    "at": "2026-12-20T12:57:33.508Z"
   }
 }
