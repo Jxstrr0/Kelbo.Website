@@ -69,32 +69,38 @@
       {
         "call": "The S&P ends the week at or above 6,970, the Nov 25 low",
         "wrongIf": "The S&P 500 closes under 6,970 on Friday, Dec 18, 2026. Only Friday's close counts.",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P 500 closed Friday at 7,301.33, well above 6,970, even though it closed at 6,893.46 on Tuesday."
       },
       {
         "call": "The S&P stays under 7,270 on every close",
         "wrongIf": "The S&P 500 closes at or above 7,270 on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "The S&P 500 closed Friday at 7,301.33, above the 7,270 cap, after a 7,196.60 close on Thursday."
       },
       {
         "call": "MU closes the week over $670, even after Thursday night's report",
         "wrongIf": "MU closes at or below $670 on Friday, Dec 18, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed Friday at $806.37, down 6.22% after its report but far above $670."
       },
       {
         "call": "MU beats SMH for the week",
         "wrongIf": "SMH finishes the week (Dec 18 close vs Dec 11 close of 427.03) at or ahead of MU (Dec 18 close vs Dec 11 close of $756.75), measured by percent change.",
-        "grade": null
+        "grade": "miss",
+        "result": "SMH rose 10.21% for the week (427.03 to 470.61) while MU rose 6.56% ($756.75 to $806.37)."
       },
       {
         "call": "The 10-year stays under 5.00% on every close, even after PPI, retail sales and three foreign rate decisions",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.00% on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year closed at 4.86%, 4.84%, 4.90%, 4.99% and 4.98%, so its highest close was 4.99% on Thursday, one basis point under 5.00%."
       },
       {
         "call": "Brent stays under $88 on every settle",
         "wrongIf": "Front-month Brent (the February contract) settles at or above $88 on any day from Monday, Dec 14 to Friday, Dec 18, 2026.",
-        "grade": null
+        "grade": "miss",
+        "result": "February Brent settled at $89.66 on Thursday and about $90.02 on Friday, above the $88 cap."
       }
     ],
     "scenarios": [
@@ -252,7 +258,56 @@
         "url": "https://www.investing.com/news/stock-market-news/micron-options-signal-87-move-ahead-of-dec-17-earnings-93CH-5079850"
       }
     ],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The week started badly and then turned into a big rally. The S&P 500 fell 1.3% to 6,893.46 on Tuesday, even though Oracle rose more than 10% on strong results and new contracts with Google and Meta. Chips led a rebound on Wednesday, with the S&P up 1.17% to 6,974.08. Then it jumped 3.2% to 7,196.60 on Thursday. On Friday all 11 sectors rose, and the S&P closed at 7,301.33. That was up 3.33% for the week, the first weekly gain in three weeks. The Nasdaq rose 5.51% to 24,888.18 and the VIX fell to 17.21.\n\nChips did most of the work midweek. The Philadelphia chip index rose 15.2% in two sessions, and SMH ended the week at 470.61, up 10.21%. Micron beat with $63.61B of revenue and $39.93 of EPS and guided to about $68B. Even so, it fell 6.22% on Friday to $806.37 after flagging export controls, weak China demand and softer NAND demand. That still left it up 6.56% for the week.\n\nYields rose but stayed just under 5%. The 10-year closed at 4.90% Wednesday, 4.99% Thursday and 4.98% Friday. Oil rose sharply after tanker attacks in the Gulf and a surprise US crude draw. Brent went from $83.17 on Tuesday to $86.18 Wednesday, $89.66 Thursday and about $90.02 Friday, up 6.2% for the week. Score: 3 hits, 0 partials, 3 misses.",
+    "ai": "The best design choice was judging the S&P floor on Friday's close only. Tuesday closed at 6,893.46, so an every-close floor would have failed again, just as the week before warned. The MU floor was also set sensibly at the bottom of the priced range. It survived a 6.22% post-report drop with room to spare. The 10-year call held, but only by one basis point, so it was closer to luck than to a margin of safety.\n\nThe misses share one cause: the thresholds were set as if the week would stay in its priced range, but it didn't. The forecast itself said a relief rally would beat only the S&P cap. The S&P then rose 3.33% against about 2.1% priced, and the cap at 7,270 broke on Friday. The MU versus SMH call relied on last week's leadership. But the whole chip group rallied hard before Micron reported, and Micron sold off on the news, so SMH won by more than three points. The Brent cap sat only about 4% above the starting settle, in a market driven by Iran news that can move several percent in a day. One round of tanker attacks was enough to break it.",
+    "lesson": "Keep judging floors on Friday's close only, because that rule saved the S&P call this week. Set caps and oil thresholds outside a realistic one-week swing, not just past the options-priced range, especially when the forecast itself names the event that would break them.",
+    "gradeSources": [
+      {
+        "title": "Close Recap (Fri Dec 18): Stock Market Rally Hits Day Three as Micron Slides, Carnival Jumps",
+        "url": "https://www.metatradingclub.com/close-recap-dec-18-2026-stock-market-rally-micron-carnival/"
+      },
+      {
+        "title": "S&P 500 jumps 1.46% to 7,301.33 as Nasdaq and Dow rally to close out the week",
+        "url": "https://ceoeconomy.com/article/nyse-market-close-2026-12-18"
+      },
+      {
+        "title": "Friday, December 18, 2026 - by Frank Cappelleri",
+        "url": "https://closinglook.substack.com/p/friday-december-18-2026"
+      },
+      {
+        "title": "Stock Market News for Dec 18, 2026",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/stock-market-news-dec-18-140800609.html"
+      },
+      {
+        "title": "Wednesday, December 16, 2026 - by Frank Cappelleri",
+        "url": "https://closinglook.substack.com/p/wednesday-december-16-2026"
+      },
+      {
+        "title": "Stock Market News for Dec 16, 2026",
+        "url": "https://www.nasdaq.com/articles/stock-market-news-dec-16-2026"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      },
+      {
+        "title": "Stock Market Today, Dec. 18: Micron Stock Finds Its Footing After Post-Earnings Plunge Despite Record Results",
+        "url": "https://www.fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-micron-stock-finds-its-footing-after-post-earnings-plunge-despite-record-results/"
+      },
+      {
+        "title": "SMH ETF Stock Price & Overview",
+        "url": "https://stockanalysis.com/etf/smh/"
+      },
+      {
+        "title": "VanEck Semiconductor ETF - SMH Stock Price, Holdings, Quote & News",
+        "url": "https://www.etf.com/SMH"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-20T17:35:13.437Z"
+    }
   },
   {
     "date": "2026-12-07",
