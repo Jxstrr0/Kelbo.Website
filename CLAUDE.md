@@ -228,10 +228,10 @@ that part, and update it when how something works changes. The short map:
   Frontier Lab, Bump Stop; hidden = none. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
-  Supporters (Kelbo). Prairie Engine Works is first, so it's the home
-  spotlight (first `featured` game) and On the Record is second (Kelbo,
-  17 Dec 2026; On the Record had led since 8 Dec); `projects.json` is
-  the order to go by. Each game's card on
+  Supporters (Kelbo). Since 21 Dec 2026 Flare Stack is first
+  (Kelbo); it isn't `featured`, so Prairie Engine Works, second, stays the
+  home spotlight (first `featured` game); `projects.json` is the order to
+  go by. Each game's card on
   the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
