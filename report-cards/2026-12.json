@@ -1,4 +1,77 @@
 {
+  "2026-12-21": {
+    "date": "2026-12-21",
+    "time": "2026-12-21T22:48:04.335Z",
+    "summary": "The gap call was a hit only at its bottom edge (MU opened 0.36% lower, not up 1.3%), first support was lost from the open, and the two lower supports held into an 800.00 close.",
+    "gap": {
+      "call": "Flat to up about 2.3%, most likely +1.26%",
+      "result": "Opened at 803.49, down 0.36% from 806.37, which counts as flat but was 2.51 under the 806–825 band and 13.02 under the most-likely 816.51.",
+      "grade": "miss"
+    },
+    "mu": {
+      "prev_close": 806.37,
+      "open": 803.49,
+      "high": 807.7,
+      "low": 781.66,
+      "close": 800,
+      "open_pct": -0.36,
+      "close_pct": -0.79
+    },
+    "levels": [
+      {
+        "level": "First support $811.11–$812.74 (Wednesday's high, Thursday's low, Friday's high)",
+        "result": "MU opened below it, got no higher than 807.70 and closed at 800.00, 11.11 under the band's floor.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next support $797.82–$806.37 (Friday's open and close)",
+        "result": "Price fell through to 781.66, then closed at 800.00, back inside the band and 2.18 above its floor.",
+        "grade": "held"
+      },
+      {
+        "level": "Far support $780.91–$789.63 (Blockchain.News pivot support and Thursday's after-hours low)",
+        "result": "The low of 781.66 landed inside the band, 0.75 above its floor, and the close was 800.00.",
+        "grade": "held"
+      },
+      {
+        "level": "First resistance $834.96 (Blockchain.News pivot resistance)",
+        "result": "The high of 807.70 stayed 27.26 below it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Next resistance $853.83–$859.81 (Blockchain.News strong resistance and Thursday's close)",
+        "result": "The high of 807.70 stayed 46.13 below the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far resistance $877.00 (Thursday's high)",
+        "result": "The high of 807.70 stayed 69.30 below it.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. (MU) stock price, news, quote and history - Yahoo Finance",
+        "url": "https://nz.finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Micron Technology - MU - Stock Price & News",
+        "url": "https://www.fool.com/quote/nasdaq/mu/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock price today - quote & chart",
+        "url": "https://www.kraken.com/stocks/mu"
+      },
+      {
+        "title": "Trade Micron Technology (MU) Stock After-hours on Public.com",
+        "url": "https://public.com/stocks/mu/after-hours"
+      },
+      {
+        "title": "Micron Technology (MU) — Buy and sell stocks commission-free on Robinhood",
+        "url": "https://robinhood.com/us/en/stocks/MU/"
+      }
+    ]
+  },
   "2026-12-18": {
     "date": "2026-12-18",
     "time": "2026-12-18T22:47:01.850Z",
