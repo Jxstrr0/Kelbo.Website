@@ -22,7 +22,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { askClaude, logCost, readJson, setOutput, oneLine, asJson, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
-const MODEL = "claude-sonnet-5-5";
+const MODEL = "claude-sonnet-5-6"; // Sonnet 5.5 until Dec 21, 2026; effort high is askClaude's default
 const FILE = "release-lines.json";
 const MAX_LINE = 90;
 const NOTES_CHARS = 2000; // release notes are cut to about this long
