@@ -158,7 +158,10 @@ Draft this week's posts and the "Now building" lines. Everything inside the tags
 
 // Sent straight away at full price (no batch since Nov 11, 2026, Kelbo),
 // so the draft PR opens within minutes of the 11:20 am run.
-const { text, usage } = await askClaude({ model: MODEL, effort: EFFORT, system: SYSTEM, user, maxTokens: 16000 });
+// maxTokens 32000 (was 16000, Kelbo, 21 Dec 2026): the limit covers thinking
+// as well as the posts, so on Opus 5.6 at effort high this leaves room to
+// write. It's only a ceiling: you pay for what it uses.
+const { text, usage } = await askClaude({ model: MODEL, effort: EFFORT, system: SYSTEM, user, maxTokens: 32000 });
 const answer = readJson(text, MARKER);
 if (!answer || !Array.isArray(answer.posts)) {
   logCost(MODEL, usage);
