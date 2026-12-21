@@ -2399,6 +2399,15 @@ left behind.
   stamp key `flarestack.passport`; a stamp kept under the old id `doghouse`
   is replaced the next time the bridge reads the game's new stamp) and the
   catalogue say Flare Stack. The game's own page moved with its slug.
+- **Cover and card clip** (21 Dec 2026): filmed from the live game at
+  `?at=19.5&gfx=full` (the rig lit at night), 1280x960 in headless
+  Playwright with the visit counter and PostHog blocked. Start your first
+  tour, pause, Photo mode, zoom out twice (`-`), pitch down once
+  (ArrowDown), then a slow drag turn (about 0.6 px a frame) with
+  `page.clock` installed before the page loads (`waitUntil: 'commit'`)
+  and stepped 1/30 s a frame. `assets/clips/flarestack-card.mp4` is 6 s,
+  640x480, silent, with the last half second blended into the lead-in so
+  it loops; the cover files are its first frame.
 - Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
   check; plain node:test, no packages, no network).
 
