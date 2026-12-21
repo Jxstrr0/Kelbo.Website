@@ -61,7 +61,7 @@ const GAMES = {
   // slots' codes joined with "$" (about 5 KB a tour). New codes start FLR1:,
   // older ones DOG1:. `files` keeps its rows under the old name, so every
   // copy made as Doghouse comes back at the new address with the same code.
-  flarestack: { origin: 'https://flarestack.longlight.games', prefix: ['FLR1:', 'DOG1:'], maxBytes: 256 * KB, files: 'doghouse' },
+  flarestack: { origin: 'https://flarestack.longlight.games', prefix: ['FLR1:', 'DOG1:'], maxBytes: 256 * KB, files: 'doghouse', itch: true },
   // The old address, kept while players move over (the game left it on 18 December 2026).
   doghouse: { origin: 'https://doghouse.longlight.games', prefix: ['DOG1:', 'FLR1:'], maxBytes: 256 * KB },
 };
