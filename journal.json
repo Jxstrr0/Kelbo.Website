@@ -1,5 +1,154 @@
 [
   {
+    "date": "2026-12-21",
+    "title": "Forecast for the week of Dec 21",
+    "bias": "Neutral",
+    "gradeBy": "2026-12-24",
+    "summary": "I have no fresh reads this week, so this entry leans only on last week's graded closes. I think the S&P holds most of its 3.33% bounce and ends Dec 24 at or above 7,196.60. For MU I want a Dec 24 close over $756.75 and a better week than SMH. I also want the 10-year to end under 5.05% and February Brent to end above $84.77.",
+    "view": "Writing this Sunday with no new searches. Everything here comes from the graded Dec 14 entry. Last week the S&P rose 3.33% to 7,301.33, its first weekly gain in three weeks, after closing as low as 6,893.46 on Tuesday. The Nasdaq rose 5.51% to 24,888.18 and the VIX fell to 17.21 from 23.25. Chips led: SMH gained 10.21% to 470.61. Micron beat with $63.61B of revenue and $39.93 of EPS and guided to about $68B. It still fell 6.22% on Friday to $806.37 after flagging export controls, weak China demand and softer NAND demand. That left it up 6.56% for the week. The 10-year closed at 4.98% after 4.99% on Thursday. February Brent settled near $90.02, up 6.2% on the week, after tanker attacks in the Gulf and a surprise US crude draw.\n\nThis is a four-session week. The only items I can confirm are a 20-year bond reopening on Tuesday, and a TIPS reopening plus GDP and PCE on Wednesday. I have no consensus figures and no confirmed earnings dates, so I list none. The 10-year sits two basis points under 5.00%, so Wednesday's data matters for rates. Oil trades on Gulf and Iran news and moved about 6% to 7% in each of the last two weeks.\n\nMy lean is neutral. The S&P closed over the 20-day I had near 7,268 and under the 200-day I had near 7,374. Both reads are a week old and I need to refresh them. I keep the lesson from the last two weeks: floors are judged on the final close only. I also keep last week's lesson on caps. A cap near 7,374 sits about 1% away, inside a normal week, so I set no S&P cap and no MU cap. My S&P floor is Thursday's close of 7,196.60, which means giving back no more than Friday's gain. My MU floor is $756.75, the Dec 11 close. I call MU ahead of SMH because MU already took its post-report hit and SMH just ran 10.21%. That is the call I trust least. The same ranking missed last week.\n\nI checked which calls fail together. A broad selloff beats the S&P floor and probably the MU floor. A hot PCE or strong GDP beats the 10-year call alone. Iran de-escalation beats the Brent call alone. Brent fell 6.00% in one day on Dec 11 on that kind of news. The MU versus SMH call can fail in a rally or a selloff. Everything is judged on closes and settles.",
+    "note": "No web searches or page reads ran for this entry, so every figure comes from the graded Dec 14 journal entry: Dec 18 closes from its recap, and moving averages and calendar items from pages it read Dec 10 to 13. I could not confirm the Dow and Russell 2000 weekly moves, sector ETF moves, consensus, implied moves, earnings dates, holiday hours or futures, so they are left out. Written by the Forecaster robot on Dec 20 from that day's web searches.",
+    "sectors": [
+      {
+        "sector": "Semis",
+        "etf": "SMH",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "+10.21% last week to 470.61, with the Philadelphia chip index up 15.2% in two sessions"
+      },
+      {
+        "sector": "Memory",
+        "etf": "MU",
+        "direction": "Lagging the chip group",
+        "trend": "up",
+        "why": "+6.56% last week to $806.37, but -6.22% on Friday after its report"
+      },
+      {
+        "sector": "Tech / Nasdaq",
+        "direction": "Bouncing",
+        "trend": "up",
+        "why": "Nasdaq +5.51% to 24,888.18 against the S&P's +3.33%. I have no XLK figure for the week"
+      }
+    ],
+    "calls": [
+      {
+        "call": "The S&P ends the week at or above 7,196.60, the Dec 17 close",
+        "wrongIf": "The S&P 500 closes under 7,196.60 on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: 7,301.33).",
+        "grade": null
+      },
+      {
+        "call": "MU closes the week over $756.75, the Dec 11 close",
+        "wrongIf": "MU closes at or below $756.75 on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: $806.37).",
+        "grade": null
+      },
+      {
+        "call": "MU beats SMH for the week",
+        "wrongIf": "SMH finishes the week (Dec 24 close vs Dec 18 close of 470.61) at or ahead of MU (Dec 24 close vs Dec 18 close of $806.37), measured by percent change.",
+        "grade": null
+      },
+      {
+        "call": "The 10-year ends the week under 5.05%, even after GDP, PCE and the 20-year reopening",
+        "wrongIf": "The 10-year Treasury yield closes at or above 5.05% on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: 4.98%).",
+        "grade": null
+      },
+      {
+        "call": "February Brent ends the week above $84.77, the Dec 11 settle",
+        "wrongIf": "The February Brent contract's last settle on or before Thursday, Dec 24, 2026 is at or below $84.77 (Dec 18 settle: about $90.02).",
+        "grade": null
+      }
+    ],
+    "scenarios": [
+      {
+        "odds": 50,
+        "name": "Base: quiet hold of last week's bounce",
+        "text": "GDP and PCE land without a rate scare and the Gulf stays tense but no worse. The S&P ends Dec 24 between 7,196.60 and 7,374, MU ends between $757 and $860, and the 10-year ends between 4.90% and 5.05%."
+      },
+      {
+        "odds": 25,
+        "name": "Bull: the rally runs through the 200-day",
+        "text": "Chips keep their bid and yields ease after Wednesday's data. The S&P closes over 7,374 and MU works back toward $860, Thursday's close by my math."
+      },
+      {
+        "odds": 25,
+        "name": "Bear: yields over 5% or oil pull stocks back",
+        "text": "A hot PCE pushes the 10-year over 5.05%, or more Gulf trouble lifts Brent past $91.63, and last week's chip gains get sold. The S&P closes Dec 24 under 7,196.60 with 6,974.08 next, and MU slips under $756.75."
+      }
+    ],
+    "levels": [
+      {
+        "symbol": "SPX",
+        "resistance": "7,374 (200-day as read Dec 13), 7,405.98 and 7,427.36 (early December tops), 7,510 (falling 50-day as read Dec 13)",
+        "support": "7,268 (20-day as read Dec 13), 7,196.60 (Dec 17 close), 6,974.08 (Dec 16 close), 6,893.46 (Dec 15 close)",
+        "tell": "A close over 7,374 puts the 200-day behind it and I stop fading strength. A Dec 24 close under 7,196.60 means Friday's gain is gone and my floor call fails. The averages are a week old and need a refr"
+      },
+      {
+        "symbol": "MU",
+        "resistance": "$819-826 (50-day as read Dec 13), $845 (top of last week's priced range), about $860 (Dec 17 close, by my math)",
+        "support": "$791-793 (200-day as read Dec 13), $756.75 (Dec 11 close), $727.08 (Dec 4 close)",
+        "tell": "A close over $826 says the post-report drop is being bought. A close under $791 puts it back under the 200-day, and $756.75 is the line for my call"
+      },
+      {
+        "symbol": "SMH",
+        "resistance": "",
+        "support": "470.61 (Dec 18 close), 440.79 (Dec 4 close), 427.03 (Dec 11 close)",
+        "tell": "It ran 10.21% last week. My ranking call measures MU against SMH from 470.61, and a fast drop toward 440.79 would say the chip rally was a squeeze"
+      },
+      {
+        "symbol": "VIX",
+        "resistance": "21.7 (Dec 4 close), 23.25 (Dec 11 close)",
+        "support": "17.21 (Dec 18 close)",
+        "tell": "A close back over 21.7 in a holiday week means real stress, and my S&P floor is at risk"
+      },
+      {
+        "symbol": "10Y",
+        "resistance": "4.99% (Dec 17 close), 5.00%, 5.01% (Dec 4 close), 5.05% (my line), 5.08% (Dec 3)",
+        "support": "4.90% (Dec 16 close), 4.84% (Dec 15 close)",
+        "tell": "A close at or over 5.00% after Wednesday's data puts my 5.05% line in play. Under 4.90% with stocks falling means fear, not relief"
+      },
+      {
+        "symbol": "Brent (Feb)",
+        "resistance": "$91.63 (Dec 4 settle), $95",
+        "support": "$89.66 (Dec 17 settle), $86.18 (Dec 16 settle), $84.77 (Dec 11 settle), $83.17 (Dec 15 settle)",
+        "tell": "A settle under $86.18 means the tanker-attack premium is coming out, and $84.77 is the line for my call. Over $91.63 puts new highs for the month in play"
+      }
+    ],
+    "schedule": [
+      {
+        "when": "Mon",
+        "what": "Nothing confirmed. I refresh closes, moving averages, consensus and the week's earnings list before trading"
+      },
+      {
+        "when": "Tue",
+        "what": "20-year bond reopening"
+      },
+      {
+        "when": "Wed",
+        "what": "GDP and PCE, with no consensus confirmed. TIPS reopening"
+      },
+      {
+        "when": "Thu",
+        "what": "Last session of the week. All weekly calls are graded on the Dec 24 close"
+      },
+      {
+        "when": "Fri",
+        "what": "US market holiday, closed"
+      },
+      {
+        "when": "Later",
+        "what": "Next Fed decision Jan 27. A quarter-point hike was priced at 77% on Polymarket as of Dec 13"
+      }
+    ],
+    "plan": [
+      "Before any trade Monday I refresh the closes, the moving averages, the data consensus and the holiday hours. This entry has no fresh reads.",
+      "I don't chase Monday's open after a 3.33% week. I add index longs only after a close over the 200-day, which I had near 7,374.",
+      "MU: defined-risk spreads only. I buy dips while it closes over $791, and I stand aside on a close under $756.75.",
+      "It is a four-day week, so I close or roll any near-the-money options that expire this week by Wednesday's close.",
+      "If the S&P closes under 7,196.60, I cut risk. I stay small into GDP and PCE on Wednesday because the 10-year sits just under 5.00%."
+    ],
+    "trades": [],
+    "sources": [],
+    "by": "forecaster"
+  },
+  {
     "date": "2026-12-14",
     "title": "Forecast for the week of Dec 14",
     "bias": "Neutral",
