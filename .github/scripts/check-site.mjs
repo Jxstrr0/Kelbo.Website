@@ -144,9 +144,10 @@ if (projects !== undefined) {
       if (p.supporters !== undefined && typeof p.supporters !== "boolean") error("projects.json", `${name}: "supporters" should be true or false (no quotes).`);
       if (p.supporters === true && p.hidden === true) error("projects.json", `${name}: pick one of "hidden" (off the site) and "supporters" (the Workbench), not both.`);
       if (p.featured !== undefined && typeof p.featured !== "boolean") error("projects.json", `${name}: "featured" should be true or false (no quotes).`);
-      // "shortTitle": the home page's phone Play button ("Play PEW"), so keep it short
-      if (p.shortTitle !== undefined && (typeof p.shortTitle !== "string" || !p.shortTitle.trim() || p.shortTitle.length > 12)) error("projects.json", `${name}: "shortTitle" should be a short name in quotes (12 letters at most).`);
-      // "tagline": the one short line on the home page's game cards
+      // "colour": the stripe under the game's picture on home and Games. It
+      // goes into the page's style, so only a plain hex colour will do.
+      if (p.colour !== undefined && !/^#[0-9a-f]{6}$/i.test(p.colour)) error("projects.json", `${name}: "colour" should be a hex colour like "#F2C230".`);
+      // "tagline": the one short line on the featured card, game page and shelves
       if (p.tagline !== undefined && (typeof p.tagline !== "string" || !p.tagline.trim() || p.tagline.length > 80)) error("projects.json", `${name}: "tagline" should be one short line in quotes (80 characters at most).`);
       if (p.title) {
         if (seen.has(p.title)) error("projects.json", `${name} is listed twice.`);
@@ -192,11 +193,11 @@ if (projects !== undefined) {
         error("projects.json", `${name}: "kind" should be a few words starting "a" or "an" (40 letters at most), like "an engine builder".`);
       }
       if (p.category === "Game" && !p.hidden && !p.supporters && p.kind === undefined) warn("projects.json", `${name} has no "kind" (like "an engine builder"), so the press kit's fact sheet names it by its title.`);
-      // "genre" is an optional short line at the foot of the Games page card.
+      // "genre" is an optional short label, shown under the game's name on home and Games.
       if (p.genre !== undefined && (typeof p.genre !== "string" || !p.genre.trim() || p.genre.length > 32)) {
         error("projects.json", `${name}: "genre" should be a short label (32 letters at most), like "Robot combat".`);
       }
-      // "pick" is an optional short label on the card and game page.
+      // "pick" is an optional short label on the tile and game page.
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);
       }

@@ -14,7 +14,7 @@ from their releases, then publishes the files as they are (see
 
 | File | What it's for |
 |---|---|
-| `index.html` | Home page: the promise on the live sky, the ticker strip, the Featured game card, the "Pick a game" grid, and the studio row (Trading desk and the newest devlog post) |
+| `index.html` | Home page: the promise on the live sky, the featured game, the "Pick a game" pictures, the Lately strip, and "From the studio" (Trading desk and the newest devlog post) |
 | `about.html` | The About page: your character sheet. The quest log under Status fills itself in from `projects.json` |
 | `whats-new.html` | The newest version and latest change for each project, built from `projects.json` (no dates, since the file has none) |
 | `devlog.html` + `devlog.json` | **Devlog**: dated studio posts, newest first. To add one, put it at the top of `"posts"` in `devlog.json` with a `date` (like `2026-10-24`), a `title`, a `body` (a blank line, written `\n\n`, starts a new paragraph) and, if it's about one game, `game` with that game's exact title. Posts about a game also show on that game's page |
@@ -132,10 +132,10 @@ comments to find each part:
 - `<!-- 1. Hero -->`: the small "Longlight Interactive · Saskatoon, SK"
   line, the headline ("Built in the long light."), the line under it
   ("Browser games, tools and research, made in Saskatoon by Kelbo", linked
-  to your About page), the two buttons (the number of games on "Browse all
-  games" is filled in by itself), and the live sun
-- `<!-- 2. Games -->`: the "Pick a game" grid and its filter chips (filled in from `projects.json`)
-- `<!-- 3. Studio row -->`: "From the studio", two cards: the Trading desk
+  to your About page) and the live sun. The featured game's big card sits
+  right under it
+- `<!-- 2. Games -->`: the "Pick a game" pictures (filled in from `projects.json`), then the Lately strip
+- `<!-- 3. Studio row -->`: "From the studio", two lines: the Trading desk
   (the names of the Trading projects and the market light fill in by
   themselves) and the newest devlog post (picked from `devlog.json`)
 
@@ -276,27 +276,23 @@ move the same game in the other two files too.
   built). A game can't be both hidden and supporters. Hidden and Level 2
   games' pictures drop out of the Gallery by themselves. Your private
   **Lineup** page has three groups: everyone, Supporters and hidden.
-- **genre**: an optional short label (32 letters at most), shown on
-  the game's card in place of "Released" ("Robot combat"). A game that
-  isn't finished yet keeps its status, with the genre under it. The
-  game's page says it as a plain line above Play.
-- **pick**: an optional short label (24 letters at most) shown as a pill
-  beside the status on the game's card and page, for example
-  `"pick": "GF's pick"` on Late Checkout. The first listed game with one
-  (other than the spotlight game) also gets a small card beside the
-  Featured card on the home page, headed with the label. Delete the line
-  to remove both.
+- **genre**: an optional short label (32 letters at most), shown under
+  the game's name ("Robot combat"). On the Workbench a game that isn't
+  finished yet shows its status, with the genre under it. The game's page
+  says it as a plain line above Play.
+- **colour** (public games): the game's own colour as a hex code
+  (`"#F26A1B"`), the stripe under its picture on the home and Games pages.
+- **pick**: an optional short label (24 letters at most) shown beside the
+  genre on the game's picture tile and on its page, for example
+  `"pick": "GF's pick"` on Late Checkout. Delete the line to remove it.
 - **featured**: the first game marked `true` (top to bottom in this file)
-  is the spotlight game: its Featured card sits under the home page's sky
-  and the big "Play" button opens it. To change the spotlight, move another
-  featured game higher, or set this game's `featured` to `false`. The link
-  preview picture shows On the Record, Prairie Engine Works, Scrapline
-  and Season Ticket.
-- **shortTitle** (optional): a short name for the home page's Play button
-  on phones ("Play PEW"). Without it, the phone button just says "Play".
-- **tagline** (optional, games): the one short line on the game's card in
-  the home page's "Pick a game" grid (80 characters at most). Without it,
-  the card uses the first sentence of `summary`.
+  is the featured game: its big card sits at the top of the home and Games
+  pages. To change it, move another featured game higher, or set this
+  game's `featured` to `false`. The link preview picture shows On the
+  Record, Prairie Engine Works, Scrapline and Season Ticket.
+- **tagline** (optional, games): the one short line about the game (80
+  characters at most), on the featured card, the Workbench and the top of
+  the game's page. Without it, the first sentence of `summary` is used.
 - **kind** (optional, games): a few words saying what sort of game it is,
   starting "a" or "an" ("an engine builder", 40 characters at most). The
   press kit's fact sheet strings these together: "We make browser games
@@ -526,7 +522,7 @@ Display & Text Size) get plain solid cards instead.
 
 ### Blueprint mode
 
-The "Blueprint" button in the bottom corner of the home page (or the B
+The "Blueprint" button in the top right of the home page's sky (or the B
 key) redraws the page as a line drawing on Longlight purple paper. To change the paper colour, open
 `main.js`, find `BLUEPRINT_PAPER` (search for it) and set it to `"blue"`
 or `"purple"`. To try one without changing anything, add `?paper=purple`

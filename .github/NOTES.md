@@ -263,13 +263,13 @@ spotlight, C) page and menu transitions.
   strip; the "Under the hood" numbers count up (a screen reader gets the
   final number at once). "From the devlog", added later, is picked up by a
   MutationObserver.
-- **Stage B, home page** (`LLMotion.home`, called after `setUpPick`): the
-  Featured card and the pick card, if still below the screen, build
-  themselves as they arrive (card rises, cover settles from a slight zoom,
-  chip pops, words, then Play), then a soft band of light (`.motion-shine`
+- **Stage B, home page** (`LLMotion.home`, called after `setUpSpotlight`): the
+  featured game's card, if still below the screen, builds
+  itself as it arrives (card rises, cover settles from a slight zoom,
+  words, then Play), then a soft band of light (`.motion-shine`
   in `style.css`) sweeps the cover once. Already on screen (the Featured
-  card on most phones), nothing is hidden: the cover catches the light once
-  and the chip nods (a heartbeat for the GF's pick chip). The Play button's
+  card on most phones), nothing is hidden: the cover catches the light once.
+  The Play button's
   own hover transition is paused during its move. (The Now building peek
   went with the Lately strip, 16 Dec 2026: Lately is never cut off.)
 - **Stage C, menus and pages.** GSAP can't run across a page change, so
@@ -297,7 +297,7 @@ spotlight, C) page and menu transitions.
   MutationObserver. A new side page only needs the attribute on `<main>`.
 - **Round two, small touches** (`LLMotion.micro`, loaded by `init` on any
   page with a `.button`, a Play link, a `dialog.sheet-dialog` or the
-  Passport book). Buttons (`.button`, `.spotlight__play`, `.pick__play`)
+  Passport book). Buttons (`.button`, `.tile__play`)
   squash to 0.94 under a finger and spring back when let go or slid off;
   their CSS transition is paused meanwhile and cleared after. The home
   page's Sky this week and Your badges sheets deal their rows in when they
@@ -825,7 +825,7 @@ spotlight, C) page and menu transitions.
     with no script; a change to his markings goes in both files.
 - Glass (2026-10-30): the "Glass" section of `style.css` (just before
   Motion) turns the header, cards (`.continue__card`, `.project`,
-  `.news`, `.studio-card--devlog`, `.facts li`, `.post`, `.press-game`, the
+  `.news`, `.facts li`, `.post`, `.press-game`, the
   contact fields), the filter buttons and the sky tip/badge toast into
   frosted panes (`--glass`, `--glass-line`, `--glass-rim` light/dark tokens;
   `backdrop-filter` blur + saturate; inset top-left rim). `body::before` is
@@ -1004,8 +1004,8 @@ spotlight, C) page and menu transitions.
 
 - Blueprint mode (home page only, Nov 2026, Kelbo's idea #2):
   `setUpBlueprint` in `main.js` and the "Blueprint mode" section of
-  `style.css` (just before Glass). The `.bp-toggle` button in the bottom
-  corner, or the B key (not while typing or with a dialog open), puts
+  `style.css` (just before Glass). The `.bp-toggle` button in the sky's
+  top right corner (`.hero__stage`; round, icon only, under 40rem), or the B key (not while typing or with a dialog open), puts
   `bp` on `<html>`; the choice is saved as `kelbo.blueprint` ("on").
   The look is all CSS: one rule strips fills, shadows and filters from
   everything but the drawing layers, covers go through the `#bp-edges`
@@ -1015,8 +1015,8 @@ spotlight, C) page and menu transitions.
   with centre marks where the real sun is, clipped at the horizon, with
   its label on the side that has room; a 500 ms check redraws it when the
   sun moves), and `.bp-layer`, the size of the page (dimension lines on
-  the headline and the spotlight, "START HERE" and "THE SPOTLIGHT GAME"
-  leaders, numbered tags on the game cards). `.bp-sheet` under the page is
+  the headline and the spotlight, a "START HERE" leader to the
+  featured game, numbered tags on the game tiles). `.bp-sheet` under the page is
   the parts list (from the cards), the notes and the title block. They
   redraw on resize, and the sheet when the card grid changes. The paper
   colour is `BLUEPRINT_PAPER` at the top of the section ("purple",
@@ -1046,40 +1046,32 @@ spotlight, C) page and menu transitions.
   research, made in Saskatoon by Kelbo." (no game count, and no "Nothing
   to install, no account to make." since some games are Supporters-only),
   the studio name is `.eyebrow__studio` in the kicker, and
-  `fillGameCount` writes the number of games into
-  `[data-game-count-button]`. On phones
+  the hero has no buttons (21 Dec 2026): the featured game's Play, right
+  under the sky, is the page's one loud button. On phones
   (`max-width: 39.99rem`) the hero's sky is 140px and its ground 3.25rem
   so the games come up sooner. `404.html` shares `.hero__name` but not
   `.hero--home`.
-- The spotlight (Horizon plan PR 2; moved under the sky on 19 Nov 2026,
-  Kelbo, so it never covers the sun or the sky's extras): `setUpSpotlight`
-  fills `[data-spotlight]`, the first game with `featured: true` (else the
-  first game), and points the hero's `[data-spotlight-play]` at its `link`
-  ("Play <title>", or "Play"/"Play <shortTitle>" under 40rem). Under
-  40rem it also fills `[data-hero-game]`, a row above the hero's buttons
-  with the same game's cover, title, `genre` and "Free, nothing to
-  download" (21 Dec 2026, so a phone's first screen shows a game; a tap
-  plays). Those words are true because the spotlight is always a public
-  game: Supporters-only games are never in this list. The card is
-  in `.spotlight-band` between the hero and "Pick a game": cover on the
-  left (`--spot-cover`, 8.5rem; 22rem and 4:3 from 64rem), then the chip,
-  title, version, the latest line (two lines, three from 64rem) and a Play
-  button laid over the body's bottom padding. Slate in the light theme,
-  `--card` in the dark. Hidden without JS (`:root:not(.js)`); while
-  projects.json loads the empty card holds its height (`min-height` 12rem,
-  16.5rem from 64rem) so the games don't jump, and `[data-spotlight-band]`
-  is hidden if there's no game or projects.json fails.
-- The pick card (Kelbo, 5 Dec 2026, for "GF's pick"): `setUpPick` fills
-  `[data-pick]`, an `<aside>` in `.spotlight-band` after the spotlight,
-  from the first listed game with a `pick` label that isn't the spotlight
-  game: a small cover, the label as a lilac chip, title, tagline (two
-  lines), a link to its game page and a ghost Play button. On a phone it's
-  one row under the spotlight (cover 5.5rem, Play at the right); from
-  64rem the band turns into a grid (`.has-pick`: the spotlight, then a
-  15rem column) and the spotlight's cover shrinks to 18rem. `--card`
-  colours in both themes. Hidden games are already filtered out, so a
-  hidden pick keeps the card away.
-  `.hero--home .hero__top` keeps `pointer-events: none` (its children
+- The featured game and the tiles (site refresh, Kelbo, 21 Dec 2026; home
+  and Games pages share both, and `<main class="games-look">`).
+  `featuredGame` picks the first game with `featured: true` (else the
+  first game). `setUpSpotlight` fills `[data-spotlight]` with it: a large
+  cover (the clip plays there), the name, the tagline, "Free, nothing to
+  download." and a clay Play, the one loud button on the page. Those words
+  are true because Supporters-only games are never in this list. The cover
+  is on top on a phone and on the left from 56.25rem. Without JavaScript
+  (`:root:not(.js)`, so the page's `<head>` script must add `js`) or with
+  no game, the band is hidden.
+  `setUpTiles` fills `[data-projects="tiles"]` (`.tiles--home`,
+  `.tiles--games`) with every other game in projects.json order
+  (`gameTile`): a large cover, the name (the link to its game page), the
+  genre as plain text, the `pick` label ("GF's pick") beside or under it,
+  and a quiet Play. The game's `colour` in projects.json (required for a
+  public game, `check-site.mjs`) is the stripe under each cover
+  (`dressGame`, `--game`). It is decoration only: words never sit on it.
+  This replaced the slate Featured card, the "GF's pick" card beside it,
+  the hero's game row and buttons, the grid cards with their filter chips
+  and the Games page's short rows.
+- `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
   with `.site-header` and `.page-head .horizon` named so they stay put;
@@ -1119,15 +1111,11 @@ spotlight, C) page and menu transitions.
 - Sections: `games.html`, `trading.html`, and `tools.html` each list the
   projects whose `category` matches the list's `data-category` (Game,
   Trading, Tool). `games.html` is the exception since 8 Dec 2026 (Kelbo):
-  `data-projects="shelf"` (`setUpShelf`, `shelfRow` in `main.js`, `.shelf`
-  in `style.css`) shows each game as one short row (small cover, name,
-  tagline, genre, Play) in one list in projects.json order (Kelbo, 8 Dec
-  2026: the status groups went so the page shows his lineup exactly). The
-  whole tagline always shows; below 64rem Play sits under the picture; the
-  name and cover open the game's own page. From 64rem wide
-  (Kelbo, 8 Dec 2026: too much empty space on a computer) `.page-wide` on
-  the page's `<main>` widens it to 86rem and each row becomes a tile (big
-  cover on top), four across; `workbench.html` does the same. `projects.html` ("All") was taken off the site on 8 Dec 2026
+  the featured game's big card, then every other game as a tile (above),
+  in Kelbo's lineup order. `.page-wide` on the page's `<main>` widens it to
+  86rem from 64rem. `workbench.html` is wide too and keeps the short rows
+  (`shelfRow`, `.shelf`): small cover, name, tagline, genre, Play; tiles
+  four across from 64rem. `projects.html` ("All") was taken off the site on 8 Dec 2026
   (Kelbo): it only repeated Games and Trading. `404.html` sends the old
   address to `games.html`, and the Explorer badge counts Other instead.
   Trading = anything for the trading day (Agent Fleet is there, since its
@@ -1140,14 +1128,14 @@ spotlight, C) page and menu transitions.
   `sitemap.xml`; undo both when the first tool lands.
   The home page's mode tiles (Games, Trading, All) gave way to the studio
   row in the Horizon plan's PR 5 (2026-11-19): "From the studio",
-  `.studio-row` with two `.studio-card`s, side by side from 40rem.
-  `setUpStudioRow` fills the Trading desk card (slate in both themes) with
+  since 21 Dec 2026 two plain lines (`.studio-lines`) instead of cards.
+  `setUpStudioRow` fills the Trading line with
   the Trading projects' titles joined by " · " (`[data-trading-names]`);
   its `[data-market]` is the market light (`setUpMarketLight`, NYSE hours).
-  The Devlog card (`[data-devlog-latest]`) shows the newest post from
+  The Devlog line (`[data-devlog-latest]`) shows the newest post from
   `loadDevlog` whose `game` is empty or a shown game (so posts about hidden
-  games stay off, as on devlog.html): its game's cover, the date, the
-  title and the body's first sentence, linking to `devlog.html#<devlogId>`.
+  games stay off, as on devlog.html): the title, the body's first sentence
+  and the date, linking to `devlog.html#<devlogId>`.
   The HTML's own words stay if devlog.json can't load.
 - `devlog.html` is the devlog: `setUpDevlog` renders `devlog.json`
   (`{"posts": [...]}`, newest first; `date` YYYY-MM-DD, `title`, `body`
@@ -1271,27 +1259,10 @@ spotlight, C) page and menu transitions.
   pass is done; Scrapline's is a live fight with the UI hidden: Splinter and Türkeil
   locked together in the corner by the SCRAPLINE boards. This site only links to
   them via `link` (the pink Play it button) and `code` (the repo). The home
-  page "Pick a game" is a grid (the Horizon plan's PR 4, 2026-11-19; it was
-  a swipe row from 2026-11-09): `setUpGameGrid` fills
-  `.project-list--grid` (`data-projects="grid"`) with every game in
-  projects.json order. `fillList` builds its cards with `renderGameCard`:
-  a normal `renderProject` card whose title becomes the card's main link
-  (the game page; "About this game" goes), with `gameTagline` (the
-  optional `tagline`, ≤ 80 characters, else the summary's first sentence)
-  under the genre pill and the version (`.project__ver`) beside Play. CSS
-  hides the rest; on a phone (two across) the version too.
-  `auto-fill, minmax(15.5rem, 1fr)` from 40rem. Filter chips
-  (`[data-game-filters]`, `.filters` buttons with `aria-pressed`) from
-  `gameGroup`: stage out/live → Released, Polishing, and In development /
-  Prototype / Concept → Early builds; empty groups get no chip, and the
-  choice isn't remembered. They reuse `refilter`, and say what's shown in
-  `[data-game-filter-status]` (a polite live region). Cards already on the
-  first screen show at once instead of waiting for the scroll fade. While
-  projects.json loads, the "Loading games..." note
-  (`.project-list__note--loading`) holds the grid at `min-height: 51rem`
-  (about three rows on a phone, two on a computer) so the studio row
-  doesn't jump when the cards land (PR 6); without JavaScript the note is
-  hidden and only the `noscript` line shows. `featured` picks the
+  page "Pick a game" and the Games page show large tiles (`setUpTiles`, see
+  "The featured game and the tiles"). While projects.json loads, the
+  "Loading games..." note holds the space; without JavaScript only the
+  `noscript` line shows. `featured` picks the
   home spotlight (below) and records the four covers in the link preview.
   `hidden: true` drops a project everywhere: both `projects.json` loads in
   `main.js` filter it out, `make-game-pages.mjs` makes no page for it, and

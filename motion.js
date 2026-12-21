@@ -175,7 +175,7 @@
   }
 
   // ---------------------------------------------------------------
-  // Stage B: the home page's spotlight, pick card and Now strip
+  // Stage B: the home page's featured game
   // ---------------------------------------------------------------
 
   // A soft band of light that sweeps once across a cover, then goes.
@@ -194,46 +194,31 @@
     });
   }
 
-  // The Featured card ("spotlight") or the pick card ("pick"). Below the
-  // screen when this runs: it waits there, then builds itself as it
-  // arrives (card, cover settling into its frame, chip, words, Play).
-  // Already on screen (the spotlight on most phones): nothing is hidden;
-  // the cover just catches the light once and the chip gives a small nod.
-  function card(node, kind) {
-    if (!node || node.hidden || node.dataset.motion) return;
+  // The featured game's card. Below the screen when this runs: it waits
+  // there, then builds itself as it arrives (card, cover settling into its
+  // frame, words, Play). Already on screen: nothing is hidden; the cover
+  // just catches the light once.
+  function card(node) {
+    if (!node || node.dataset.motion) return;
     node.dataset.motion = "on";
-    var cover = node.querySelector("." + kind + "__cover");
+    var cover = node.querySelector(".spotlight__cover");
     var art = cover ? gsap.utils.toArray(cover.querySelectorAll(":scope > img, :scope > .project__clip, :scope > .project__initials")) : [];
-    var chip = node.querySelector("." + kind + "__chip");
-    var words = gsap.utils.toArray(node.querySelectorAll("." + kind + "__title, ." + kind + "__version, ." + kind + "__latest, ." + kind + "__line"));
-    var play = node.querySelector("." + kind + "__play");
-    // The chip's nod: a quick pop for Featured, a heartbeat for the pick.
-    var nod = function (at) {
-      if (!chip) return;
-      var tl = gsap.timeline({ delay: at, onComplete: function () { gsap.set(chip, { clearProps: "transform" }); } })
-        .to(chip, { scale: kind === "pick" ? 1.18 : 1.12, duration: 0.18, ease: "power2.out" })
-        .to(chip, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" });
-      if (kind === "pick") {
-        tl.to(chip, { scale: 1.1, duration: 0.14, ease: "power2.out" })
-          .to(chip, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.45)" });
-      }
-    };
+    var words = gsap.utils.toArray(node.querySelectorAll(".spotlight__title, .spotlight__line, .spotlight__free"));
+    var play = node.querySelector(".spotlight__play");
 
     if (!belowScreen(node)) {
       var glance = new IntersectionObserver(function (entries) {
         if (!entries[0].isIntersecting) return;
         glance.disconnect();
         shine(cover, 0.2);
-        nod(0.35);
       }, { threshold: 0.6 });
       glance.observe(node);
       return;
     }
 
-    var moved = [node].concat(art, chip ? [chip] : [], words, play ? [play] : []);
+    var moved = [node].concat(art, words, play ? [play] : []);
     gsap.set(node, { opacity: 0, y: 40 });
     gsap.set(art, { scale: 1.12 });
-    if (chip) gsap.set(chip, { opacity: 0, scale: 0.6 });
     gsap.set(words, { opacity: 0, y: 12 });
     // Buttons ease their own transform on hover (style.css); that would
     // fight the move, so it's paused until the move ends.
@@ -242,7 +227,6 @@
       var tl = gsap.timeline({ onComplete: function () { gsap.set(moved, { clearProps: "opacity,transform,transition" }); } });
       tl.to(node, { opacity: 1, y: 0, duration: 0.8 });
       if (art.length) tl.to(art, { scale: 1, duration: 1.4, ease: "power2.out" }, 0);
-      if (chip) tl.to(chip, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.6)" }, 0.25);
       if (words.length) tl.to(words, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08 }, 0.3);
       if (play) tl.to(play, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2)" }, 0.5);
       tl.add(function () { shine(cover, 0); }, 0.7);
@@ -254,8 +238,7 @@
     document.documentElement.dataset.motionHome = "on";
     var band = document.querySelector("[data-spotlight-band]");
     if (band && !band.hidden) {
-      card(document.querySelector("[data-spotlight]"), "spotlight");
-      card(document.querySelector("[data-pick]"), "pick");
+      card(document.querySelector("[data-spotlight]"));
     }
   }
 
@@ -426,7 +409,7 @@
   // their rows in, and Passport stamps land with a thunk.
   // ---------------------------------------------------------------
 
-  var PRESS = ".button, .spotlight__play, .pick__play";
+  var PRESS = ".button, .tile__play";
 
   // A button squashes a little under the finger and springs back when let
   // go. Its own CSS transition is paused meanwhile so the two don't fight.

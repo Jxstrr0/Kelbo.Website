@@ -947,7 +947,7 @@ function setUpBlueprint() {
     "</filter>";
   document.body.append(filter);
 
-  // The switch, in the bottom corner.
+  // The switch, in the corner of the sky.
   const button = el("button", "bp-toggle");
   button.type = "button";
   button.setAttribute("aria-pressed", "false");
@@ -956,8 +956,10 @@ function setUpBlueprint() {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
     '<path d="M3 21h18M3 21V3h4v14h14v4"/><path d="M7 7h3M7 11h3M11 17v-3M15 17v-3"/></svg>' +
     "<span>Blueprint</span>";
-  document.body.append(button);
+  (document.querySelector(".hero__stage") || document.body).append(button);
 
+  // The parts of the drawing: the featured game, then every tile
+  const PARTS = ".spotlight, .tiles--home .tile";
   let sheet = null;
   let layer = null;
   let still = false; // true after the first drawing: redraws don't replay the pen
@@ -999,13 +1001,13 @@ function setUpBlueprint() {
     const parts = el("table");
     const head = parts.insertRow();
     ["Item", "Part", "Type", "Rev", "Qty"].forEach((t) => head.append(el("th", "", t)));
-    document.querySelectorAll(".project-list--grid .project").forEach((card, i) => {
+    document.querySelectorAll(PARTS).forEach((card, i) => {
       const text = (sel) => {
         const n = card.querySelector(sel);
         return n ? n.textContent.trim() : "";
       };
       const row = parts.insertRow();
-      [String(i + 1), text(".project__title"), text(".project__status"), text(".project__version strong"), "1"].forEach((t, j) => {
+      [String(i + 1), text(".spotlight__title, .tile__title"), card.dataset.genre || "", card.dataset.version || "", "1"].forEach((t, j) => {
         row.append(el("td", j === 0 || j === 4 ? "num" : "", t));
       });
     });
@@ -1174,22 +1176,13 @@ function setUpBlueprint() {
       const r = range.getBoundingClientRect();
       dimV({ x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }, 14);
     }
-    const play = document.querySelector(".hero--home .button--start");
-    if (play && play.offsetParent) {
-      const b = box(play);
-      leader(b.x + 12, b.y + b.h, b.x + 4, b.y + b.h + 24, "START HERE");
-    }
     const spot = document.querySelector(".spotlight");
     if (spot && spot.offsetParent) {
       const b = box(spot);
       dimV(b, 8);
-      const chip = spot.querySelector(".spotlight__chip");
-      if (chip && chip.offsetParent) {
-        const c = box(chip);
-        leader(c.x + c.w, c.y + c.h / 2, b.x + b.w - 20, b.y - 12, "THE SPOTLIGHT GAME", "end");
-      }
+      leader(b.x + b.w - 60, b.y, b.x + b.w - 20, b.y - 12, "START HERE", "end");
     }
-    document.querySelectorAll(".project-list--grid .project").forEach((card, i) => {
+    document.querySelectorAll(PARTS).forEach((card, i) => {
       const b = box(card);
       if (b.w) balloon(b.x + b.w - 14, b.y + 14, i + 1, b.x + b.w - 30, b.y + 30);
     });
@@ -1236,7 +1229,7 @@ function setUpBlueprint() {
   };
   addEventListener("resize", later);
   if ("ResizeObserver" in window) new ResizeObserver(later).observe(document.getElementById("main"));
-  const grid = document.querySelector(".project-list--grid");
+  const grid = document.querySelector(".tiles--home");
   if (grid && "MutationObserver" in window) {
     new MutationObserver(() => {
       if (root.classList.contains("bp")) makeSheet();
