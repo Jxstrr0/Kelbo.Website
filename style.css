@@ -10178,6 +10178,13 @@ html.bp .horizon > .bp-hz {
 .lab-group__no { margin-right: 0.55em; font-style: italic; font-variant-caps: normal; color: var(--accent-ink); }
 .lab-group__count { color: var(--muted); font: italic 0.92rem "Lab Roman", Georgia, "Times New Roman", serif; white-space: nowrap; }
 .lab-paper__topic { color: var(--accent-ink); }
+/* A field's heading ("Part II Sociology", Kelbo, 21 Dec 2026), above its
+   topics' § headings: a step larger, over a double rule like the band's
+   running head. */
+.lab-group--part { padding-top: 2.4rem; border-bottom: 3px double var(--ink); }
+.lab-group--part:first-child { padding-top: 1rem; }
+.lab-group--part .lab-group__title { font-size: 1.6rem; }
+.lab-group--part + .lab-group { padding-top: 0.9rem; }
 
 /* Where a paper is on its way: Draft, Submitted, Published on
    one line joined by short rules. Stops it has passed have a filled dot,

@@ -307,6 +307,8 @@ if (lab !== undefined) {
       else seen.add(it.slug);
       if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
       // Sorting (Kelbo, 15 Dec 2026): "topic" is the area (a paper's project, one per Kelbo-Research folder; a tool's category), "stage" where it is on its way.
+      // "field" groups papers by type of research ("Mathematics", "Sociology"; Kelbo, 21 Dec 2026).
+      if (it.field !== undefined && (typeof it.field !== "string" || !it.field.trim() || it.field.length > 24)) error("lab.json", `${name}: "field" must be a short name (24 letters at most), like "Sociology", or left out.`);
       if (it.topic !== undefined && (typeof it.topic !== "string" || !it.topic.trim() || it.topic.length > 32)) error("lab.json", `${name}: "topic" must be a short area (32 letters at most), like "Constant-weight codes", or left out.`);
       const stages = it.kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
       if (it.stage !== undefined && !stages.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${stages.join(", ")}, or left out.`);

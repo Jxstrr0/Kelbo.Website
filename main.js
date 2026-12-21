@@ -1576,6 +1576,8 @@ function cleanLabItem(item) {
     // paper's LAB_STAGES, a tool's LAB_TOOL_STAGES) and a short line on
     // that ("Sent to Brouwer's table").
     topic: text(item.topic, 32),
+    // A paper's type of research ("Mathematics", "Sociology"); see labSorted.
+    field: text(item.field, 24),
     stage: labStagesFor(kind).some(([id]) => id === item.stage) ? item.stage : "",
     stageNote: text(item.stageNote, 60),
     // Who outside credits the result to Kelbo ("Brouwer's table"; Kelbo,
@@ -1784,21 +1786,30 @@ function setUpLabShelf(boxEl, items) {
 // means the same paper. Nothing reloads, and an item with no area goes
 // under "Other". The two shelves differ only in their words and in how
 // one item and one heading are drawn (LAB_SORT_PAPERS, LAB_SORT_TOOLS):
-// papers stay a journal, tools stay software.
+// papers stay a journal, tools stay software. Papers can also carry a
+// field (Kelbo, 21 Dec 2026): with two or more, a Field chip row comes
+// first and each field gets a "Part I" heading with its topics' §
+// headings under it, numbered on from one part to the next.
 const LAB_SORT_PAPERS = {
   look: "",
   area: "Topic",
   one: "paper",
   many: "papers",
-  item: (p, grouped) => labPaper(p.item, p.number, grouped ? "h4" : "h3", !grouped),
-  head: (topic, t, n) => {
-    const head = el("li", "lab-group");
-    const h = el("h3", "lab-group__title");
-    h.append(el("span", "lab-group__no", "\u00a7\u2009" + (t + 1)), topic);
-    head.append(h, el("span", "lab-group__count", n));
-    return head;
-  },
+  // deep: the list has Part headings too, so everything sits a level lower.
+  item: (p, grouped, deep) => labPaper(p.item, p.number, "h" + (3 + (grouped ? 1 : 0) + (deep ? 1 : 0)), !grouped),
+  head: (topic, t, n, deep) => labGroupHead("lab-group", deep ? "h4" : "h3", "\u00a7\u2009" + (t + 1), topic, n),
+  // A field's heading, like a part of a journal issue: "Part II Sociology".
+  part: (field, f, n) => labGroupHead("lab-group lab-group--part", "h3", "Part " + (["I", "II", "III", "IV", "V"][f] || f + 1), field, n),
 };
+// One heading row of the Research list: its number ("§ 1", "Part I"),
+// its name and how many papers sit under it.
+function labGroupHead(className, tag, no, name, n) {
+  const head = el("li", className);
+  const h = el(tag, "lab-group__title");
+  h.append(el("span", "lab-group__no", no), name);
+  head.append(h, el("span", "lab-group__count", n));
+  return head;
+}
 const LAB_SORT_TOOLS = {
   look: "tools",
   area: "Category",
@@ -1817,10 +1828,14 @@ const LAB_SORT_TOOLS = {
 
 function labSorted(listEl, items, how) {
   const count = (n) => n + " " + (n === 1 ? how.one : how.many);
-  const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other" }));
-  const topics = [...new Set(numbered.map((p) => p.topic))];
+  const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other", field: item.field || "Other" }));
+  // Fields only when the shelf draws parts and some item names one.
+  const fields = how.part && items.some((i) => i.field) ? [...new Set(numbered.map((p) => p.field))] : [];
+  // Topics in field order, so each part's § headings sit together.
+  const inOrder = fields.length ? fields.flatMap((f) => numbered.filter((p) => p.field === f)) : numbered;
+  const topics = [...new Set(inOrder.map((p) => p.topic))];
   const stages = labStagesFor(items[0] && items[0].kind).filter(([id]) => numbered.some((p) => p.item.stage === id));
-  const pick = { topic: "", stage: "", credit: "" };
+  const pick = { field: "", topic: "", stage: "", credit: "" };
 
   const old = listEl.previousElementSibling;
   if (old && old.classList.contains("lab-index")) old.remove();
@@ -1853,6 +1868,7 @@ function labSorted(listEl, items, how) {
     index.append(row);
   };
   const howMany = (fn) => numbered.filter(fn).length;
+  if (fields.length > 1) chipRow("field", "Field", fields.map((f) => [f, f, howMany((p) => p.field === f)]));
   if (topics.length > 1) chipRow("topic", how.area, topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
   if (stages.length > 1) chipRow("stage", "Stage", stages.map(([id, text]) => [id, text, howMany((p) => p.item.stage === id)]));
   // Credited (Kelbo, 16 Dec): All, or only the items an outside source
@@ -1862,22 +1878,32 @@ function labSorted(listEl, items, how) {
 
   function draw() {
     const keep = numbered.filter(
-      (p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage) && (!pick.credit || p.item.credit)
+      (p) =>
+        (!pick.field || p.field === pick.field) &&
+        (!pick.topic || p.topic === pick.topic) &&
+        (!pick.stage || p.item.stage === pick.stage) && (!pick.credit || p.item.credit)
     );
     listEl.replaceChildren();
     // Headings per area only when every area is showing and there is
-    // more than one; otherwise one plain list.
+    // more than one; otherwise one plain list. Part headings on top of
+    // those only when every field is showing too.
     const grouped = !pick.topic && topics.length > 1;
-    if (grouped) {
+    const deep = grouped && !pick.field && fields.length > 1;
+    (deep ? fields : [""]).forEach((field, f) => {
+      const inPart = field ? keep.filter((p) => p.field === field) : keep;
+      if (!inPart.length) return;
+      if (field) listEl.append(how.part(field, f, count(inPart.length)));
+      if (!grouped) {
+        inPart.forEach((p) => listEl.append(how.item(p, false, false)));
+        return;
+      }
       topics.forEach((topic, t) => {
-        const mine = keep.filter((p) => p.topic === topic);
+        const mine = inPart.filter((p) => p.topic === topic);
         if (!mine.length) return;
-        listEl.append(how.head(topic, t, count(mine.length)));
-        mine.forEach((p) => listEl.append(how.item(p, true)));
+        listEl.append(how.head(topic, t, count(mine.length), deep));
+        mine.forEach((p) => listEl.append(how.item(p, true, deep)));
       });
-    } else {
-      keep.forEach((p) => listEl.append(how.item(p, false)));
-    }
+    });
     if (!keep.length) {
       const none = el("li", "lab-none");
       none.append(el("p", "", "No " + how.many + " match all of those yet."));
@@ -1885,13 +1911,13 @@ function labSorted(listEl, items, how) {
       all.type = "button";
       all.addEventListener("click", () => {
         index.querySelectorAll(".lab-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === "")));
-        pick.topic = pick.stage = pick.credit = "";
+        pick.field = pick.topic = pick.stage = pick.credit = "";
         draw();
       });
       none.append(all);
       listEl.append(none);
     }
-    shown.textContent = pick.topic || pick.stage || pick.credit ? "Showing " + keep.length + " of " + count(numbered.length) : "";
+    shown.textContent = pick.field || pick.topic || pick.stage || pick.credit ? "Showing " + keep.length + " of " + count(numbered.length) : "";
   }
 
   if (index.childElementCount) {

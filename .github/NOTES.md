@@ -2317,6 +2317,25 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   starred rows 3c, 42a and 84a of Tao's optimization constants list; stage
   Note; the bounds are their authors' work). A new
   project gets its own topic; a new paper in an old project reuses its topic.
+- Fields (Kelbo, 21 Dec 2026: papers "organized, grouped, and separated by
+  type of research"): each Research item carries a `field` ("Mathematics"
+  or "Sociology", 24 letters at most, checked by `check-site.mjs`). With two
+  or more fields, `labSorted` adds a Field chip row above Topic, and the
+  full list shows a "Part I Mathematics" / "Part II Sociology" heading
+  (`.lab-group--part`, double rule) with that field's § topic headings under
+  it; § numbers run on across parts, topics sit in field order, and
+  headings drop a level (Part h3, § h4, paper h5). Picking a field or a
+  topic drops the Part headings. Same split as the Kelbo-Research index
+  (Mathematics / Sociology). A new kind of research gets a new field; tools
+  leave it out.
+- Then the first sociology paper (21 Dec 2026, "Polarization, not revival:
+  young Canadians and religion", free, slug `gen-z-religion-canada`,
+  `assets/lab/gen-z-religion-canada.pdf`, field Sociology, topic "Youth and
+  religion", stage Note, genre "Research · Sociology"; an evidence review
+  with new 2021 Census tables; cover `lab-gen-z-religion` drawn in code: a
+  dot chart of the no-religion share by age for men and women from the
+  paper's census table, the gap closing at the youngest ages). Its PDF
+  shows the studio email like the others.
 - Credit filter (Kelbo, 16 Dec 2026): under Topic and Stage, a third chip
   row "Credit" (All / Credited, with counts) shows only items whose `credit`
   is set (the Credited badge). `labSorted` in `main.js` adds it once at least
