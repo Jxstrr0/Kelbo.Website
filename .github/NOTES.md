@@ -1798,7 +1798,7 @@ spotlight, C) page and menu transitions.
 - Devlog Writer: `devlog-draft.yml` (Robot Timer, Sundays 17:20 UTC plus a 23:15 UTC
   pickup that skips if today's `devlog-draft/` branch exists and no batch
   is saved; `contents` and `pull-requests: write`) runs `devlog-draft.mjs`
-  (`claude-opus-5-5`, effort high, not batched since Nov 11, 2026; the
+  (`claude-opus-5-6`, effort high, not batched since Nov 11, 2026; the
   "Save the batch's place" step is left in but finds nothing to commit): last 7 days of merged PRs (body cut to `BODY_CHARS`) and
   releases for each projects.json game with a GitHub `code` link, plus the
   5 newest devlog posts and now.json. No activity: no call. Validates 0..4 posts, one
@@ -1834,7 +1834,7 @@ spotlight, C) page and menu transitions.
   Robot Timer at 17:35, 19:15 and a 23:45 pickup UTC Sunday = 11:35 am,
   1:15 pm and 5:45 pm; batched; a back-up that starts while a run is
   still waiting queues behind it, via the `concurrency` group)
-  runs `journal-grade.mjs` (`claude-opus-5-5`, effort high,
+  runs `journal-grade.mjs` (`claude-opus-5-6`, effort high,
   `MAX_SEARCHES` 20, `MAX_FETCHES` 15): the newest entry whose `gradeBy`
   has closed (past, or today after 4:00 pm New York), within
   `LOOK_BACK_DAYS` 21, with ungraded calls (any author). Nothing waiting:
@@ -1848,7 +1848,7 @@ spotlight, C) page and menu transitions.
   `pickSources`, `seenSources`, `sameAddress`) live at the bottom of
   `claude.mjs`.
 - Release Writer: `release-lines.yml` (cron `53 0,12 * * *`, twice a day; Kelbo's cap, 5 Dec 2026, was every 6 hours) runs
-  `release-lines.mjs` (`claude-sonnet-5-5`, effort high): each game's
+  `release-lines.mjs` (`claude-sonnet-5-6`, effort high): each game's
   latest release; keys `<repo>@<tag>` missing from `release-lines.json`
   go to Claude in one batched call (no new ones: no call). Lines are ≤ 90
   characters, no version number; stored as `{line, title, at}`, existing
@@ -2399,6 +2399,15 @@ left behind.
   stamp key `flarestack.passport`; a stamp kept under the old id `doghouse`
   is replaced the next time the bridge reads the game's new stamp) and the
   catalogue say Flare Stack. The game's own page moved with its slug.
+- **Cover and card clip** (21 Dec 2026): filmed from the live game at
+  `?at=19.5&gfx=full` (the rig lit at night), 1280x960 in headless
+  Playwright with the visit counter and PostHog blocked. Start your first
+  tour, pause, Photo mode, zoom out twice (`-`), pitch down once
+  (ArrowDown), then a slow drag turn (about 0.6 px a frame) with
+  `page.clock` installed before the page loads (`waitUntil: 'commit'`)
+  and stepped 1/30 s a frame. `assets/clips/flarestack-card.mp4` is 6 s,
+  640x480, silent, with the last half second blended into the lead-in so
+  it loops; the cover files are its first frame.
 - Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
   check; plain node:test, no packages, no network).
 
@@ -2432,7 +2441,7 @@ account Worker lists both addresses while players move over.
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game
   can read and write the same storage. Since 10 Dec 2026 the itch copies
-  (PEW, On the Record, Season Ticket, Scrapline: `itch: true` in `GAMES`)
+  (PEW, On the Record, Season Ticket, Scrapline, Flare Stack: `itch: true` in `GAMES`)
   keep no cloud code and only restore, so `ITCH_ORIGIN` may `GET`, never
   `PUT`, and only for those games.
 - **New codes a day**: 100 per game and 400 in all (counted in `usage`),

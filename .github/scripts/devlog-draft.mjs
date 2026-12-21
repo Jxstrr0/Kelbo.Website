@@ -28,7 +28,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { askClaude, logCost, readJson, setOutput, skDate, oneLine, asJson, badAnswerNote, plainText, DRY_RUN } from "./claude.mjs";
 
-const MODEL = "claude-opus-5-5"; // the bigger model (Sonnet 5.5 until Nov 9, 2026)
+const MODEL = "claude-opus-5-6"; // the bigger model (Opus 5.5 until Dec 21, 2026)
 const EFFORT = "high"; // written out so it stays high if the default changes
 const DAYS = 7; // how far back to look
 const MAX_POSTS = 4;

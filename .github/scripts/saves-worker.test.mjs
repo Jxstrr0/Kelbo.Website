@@ -76,6 +76,9 @@ test("the itch.io copy of a game can restore, never write (10 Dec 2026: itch cop
   assert.equal((await g.json()).code, backup());
   // A game with no itch copy doesn't answer itch at all.
   assert.equal((await call("GET", `/v1/funded/${CODE}`, { origin: ITCH })).status, 403);
+  // Flare Stack's itch copy restores too (21 Dec 2026).
+  const fs = await call("OPTIONS", `/v1/flarestack/${CODE}`, { origin: ITCH });
+  assert.equal(fs.headers.get("Access-Control-Allow-Origin"), ITCH);
   // the game's own address still gets its own answer, and other sites still don't get in
   assert.equal((await call("GET", `/v1/pew/${CODE}`)).headers.get("Access-Control-Allow-Origin"), PEW);
   assert.equal((await call("GET", `/v1/pew/${CODE}`, { origin: "https://other.itch.zone" })).status, 403);
