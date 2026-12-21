@@ -66,7 +66,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   check fails on anything else, and `sync-releases.mjs` skips a release
   whose tag isn't one to four short numbers. A release's title is tidied
   before use (`tidy`: control and text-flipping characters out, one line,
-  140 characters at most).
+  140 characters at most). A title that is only the game's name and a
+  number, or a bare word like "update" (`saysSomething`), gives way to the
+  first line of the release notes (`firstNote`); if that says nothing
+  either, `latest` is left blank and Lately skips the game.
   For games whose `code` repo has GitHub Releases, the deploy fills these
   in from the newest release (tag `v1.4.0.0` → `"1.4.0.0"`, release title →
   `latest`), so the live values can be newer than this file. Don't "fix"
@@ -1862,7 +1865,8 @@ spotlight, C) page and menu transitions.
   `SKIP_REPOS` (Season Ticket, Lombard, Frontier Lab; Kelbo,
   2026-11-11) are never sent: their cards show the release title as is.
   `sync-releases.mjs` uses that `line` for the exact repo@tag as `latest`,
-  else the cleaned release title (missing/broken file = old behaviour).
+  else the cleaned release title or the notes' first line
+  (missing/broken file = the same).
   `check-site.mjs` validates `lessons/latest.json` and
   `release-lines.json` (a missing file is only a warning).
 - **Untrusted text** (Nov 2026). A robot reads text it can't trust: web

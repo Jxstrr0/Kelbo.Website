@@ -13,7 +13,10 @@
 //       latest  = the player-friendly line for that exact release from
 //                 release-lines.json (written by release-lines.mjs), or
 //                 if there isn't one, the release title minus any
-//                 version at the front ("v1.2.0 - Night mode" -> "Night mode")
+//                 version at the front ("v1.2.0 - Night mode" -> "Night mode").
+//                 A title that says nothing ("Flare Stack 1.2.39.0",
+//                 "update") gives way to the first line of the release
+//                 notes; if that says nothing either, latest is left blank
 //   - projects.json has a NEWER version than the newest release (you
 //     bumped it by hand but didn't publish a release): keeps the hand
 //     version and prints a reminder.
@@ -92,9 +95,33 @@ function cleanTitle(title, tag) {
   // until none is left.
   for (let before = ""; before !== text; ) {
     before = text;
-    text = text.replace(/^\s*v?\d+(\.\d+)*\s*/i, "").replace(/^[\s\-–—:·|]+/, "");
+    text = text.replace(/^\s*v?\d+(\.\d+)*\s*/i, "").replace(/^[\s\-–—:·|,]+/, "");
   }
   return text.replace(/(\s*\((#\d+|v?\d+(\.\d+)+)\))+\s*$/i, "").trim();
+}
+
+// Whether a cleaned line tells a player anything. The game's own name (with
+// or without a version) and bare words like "update" don't, and neither does
+// a note about the repo's own files ("Reuse first in CLAUDE.md").
+function saysSomething(line, game) {
+  if (/\b[\w-]+\.(md|m?js|ts|json|ya?ml)\b/i.test(line)) return false;
+  const words = line.toLowerCase().replace(game.toLowerCase(), " ")
+    .replace(/v?\d+(\.\d+)+/g, " ")
+    .replace(/\b(a|the|new|small|minor|version|release|build|update[sd]?|hotfix|fix(es)?|bump)\b/g, " ");
+  return /\p{L}/u.test(words);
+}
+
+// The first line of a release's notes, without its Markdown. When it opens
+// with a bold headline ("**Night mode.** Kelbo asked...") that is the line.
+function firstNote(body, tag) {
+  const line = (typeof body === "string" ? body : "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .split(/\r?\n/).map((l) => l.replace(/^[\s#>*+-]+(?=\s)/, "").trim()).find(Boolean) || "";
+  const bold = line.match(/^\*\*(.+?)\*\*/);
+  const plain = (bold ? bold[1] : line)
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // a link keeps its words
+    .replace(/\*\*|__|`/g, "");
+  return cleanTitle(plain, tag).replace(/(?<!\.)\.$/, "");
 }
 
 // Player-friendly lines written by release-lines.mjs, keyed "<repo>@<tag>"
@@ -143,7 +170,8 @@ for (const p of projects) {
   const own = lines[`${m[2].replace(/\.git$/, "")}@${tag}`]?.line;
   // A release title is often a commit summary that starts lowercase, so the
   // fallback gets a capital first letter to read as a sentence on the card.
-  const fallback = tidy(cleanTitle(release.name, tag));
+  const fallback = [cleanTitle(release.name, tag), firstNote(release.body, tag)]
+    .map(tidy).find((line) => saysSomething(line, p.title)) || "";
   const title = typeof own === "string" && tidy(own)
     ? tidy(own)
     : fallback && fallback.charAt(0).toUpperCase() + fallback.slice(1);
@@ -154,7 +182,7 @@ for (const p of projects) {
   // the deploy copy, like everything else this script fills in.
   if (realDay(release.published_at)) p.released = realDay(release.published_at);
   if (title) p.latest = title;
-  // New version but the release has no title: blank "latest" rather than
+  // New version but the release says nothing useful: blank "latest" rather than
   // show the old version's description next to the new number.
   else if (versionMoved) p.latest = "";
   const after = `${p.version} · ${p.latest}`;
