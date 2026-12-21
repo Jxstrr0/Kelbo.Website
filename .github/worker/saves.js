@@ -57,7 +57,17 @@ const GAMES = {
   frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
   hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
   latecheckout: { origin: 'https://latecheckout.longlight.games', prefix: 'LC2:', maxBytes: 64 * KB },
+  // Flare Stack (called Doghouse until 18 December 2026, Kelbo): its three
+  // slots' codes joined with "$" (about 5 KB a tour). New codes start FLR1:,
+  // older ones DOG1:. `files` keeps its rows under the old name, so every
+  // copy made as Doghouse comes back at the new address with the same code.
+  flarestack: { origin: 'https://flarestack.longlight.games', prefix: ['FLR1:', 'DOG1:'], maxBytes: 256 * KB, files: 'doghouse' },
+  // The old address, kept while players move over (the game left it on 18 December 2026).
+  doghouse: { origin: 'https://doghouse.longlight.games', prefix: ['DOG1:', 'FLR1:'], maxBytes: 256 * KB },
 };
+// A game's copy may start with any of its prefixes (a list once a game is renamed).
+const startsRight = (game, code) =>
+  [].concat(game.prefix).some((p) => code.startsWith(p) && code.length > p.length);
 // itch.io plays an uploaded web game from this one address, inside a frame on
 // the game's itch page (9 December 2026, Kelbo: cloud backup in the itch
 // copies too, so a player can move a save between itch and longlight.games).
@@ -187,11 +197,13 @@ export default {
     const now = Date.now();
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
     if (!allowed(`${req.method} ${m[1]} ${ip}`, req.method, now)) return reply({ error: 'too many requests' }, 429, { 'Retry-After': '600' });
-    const id = await sha256(`${m[1]}:${key}`);
+    // The name its rows are filed under: the game's own, or its old one after a rename.
+    const files = game.files || m[1];
+    const id = await sha256(`${files}:${key}`);
 
     try {
       if (req.method === 'GET') {
-        const row = await env.DB.prepare('SELECT body FROM saves WHERE game = ?1 AND id = ?2').bind(m[1], id).first();
+        const row = await env.DB.prepare('SELECT body FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
         if (row) return new Response(row.body, { headers });
         return reply({ error: 'no save for this code' }, 404);
       }
@@ -208,7 +220,7 @@ export default {
       const at = isPlain(data) ? data.savedAt : null;
       if (typeof code === 'string' && code.length > game.maxBytes) return reply({ error: 'too big' }, 413);
       if (
-        typeof code !== 'string' || !code.startsWith(game.prefix) || code.length <= game.prefix.length ||
+        typeof code !== 'string' || !startsRight(game, code) ||
         !BACKUP_CHARS.test(code) ||
         !Number.isSafeInteger(at) || at < 0 || at > MAX_TIME
       ) {
@@ -220,7 +232,7 @@ export default {
       const stored = JSON.stringify({ savedAt: at, receivedAt: now, code });
       const hash = await sha256(code);
       const day = new Date(now).toISOString().slice(0, 10);
-      const had = await env.DB.prepare('SELECT hash, day FROM saves WHERE game = ?1 AND id = ?2').bind(m[1], id).first();
+      const had = await env.DB.prepare('SELECT hash, day FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
       if (had && had.hash === hash) return reply({ ok: true, savedAt: at, unchanged: true });
 
       const writes = [];
@@ -231,7 +243,7 @@ export default {
         const addr = 'a:' + (await sha256(`${day}|${ip}`)).slice(0, 32);
         const used = await env.DB.prepare(
           "SELECT COALESCE(SUM(CASE WHEN game NOT LIKE 'a:%' THEN new_saves END), 0) AS total, COALESCE(SUM(CASE WHEN game = ?2 THEN new_saves END), 0) AS mine, COALESCE(SUM(CASE WHEN game = ?3 THEN new_saves END), 0) AS me FROM usage WHERE day = ?1",
-        ).bind(day, m[1], addr).first();
+        ).bind(day, files, addr).first();
         const busy = () => reply({ error: 'busy, try again tomorrow' }, 429, { 'Retry-After': '3600' });
         if (used && used.me >= NEW_CODES_PER_ADDRESS_PER_DAY) return busy();
         if (used && (used.mine >= NEW_CODES_PER_GAME_PER_DAY || used.total >= NEW_CODES_PER_DAY)) {
@@ -241,9 +253,9 @@ export default {
         }
         writes.push(
           env.DB.prepare('INSERT INTO saves (game, id, day, saved_at, received_at, hash, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
-            .bind(m[1], id, day, at, now, hash, stored),
+            .bind(files, id, day, at, now, hash, stored),
           env.DB.prepare('INSERT INTO usage (day, game, new_saves) VALUES (?1, ?2, 1) ON CONFLICT (day, game) DO UPDATE SET new_saves = new_saves + 1')
-            .bind(day, m[1]),
+            .bind(day, files),
           env.DB.prepare('INSERT INTO usage (day, game, new_saves) VALUES (?1, ?2, 1) ON CONFLICT (day, game) DO UPDATE SET new_saves = new_saves + 1')
             .bind(day, addr),
         );
@@ -252,12 +264,12 @@ export default {
         writes.push(
           env.DB.prepare(
             'UPDATE saves SET prev = body, prev_day = day, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
-          ).bind(m[1], id, day, at, now, hash, stored),
+          ).bind(files, id, day, at, now, hash, stored),
         );
       } else {
         writes.push(
           env.DB.prepare('UPDATE saves SET day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2')
-            .bind(m[1], id, day, at, now, hash, stored),
+            .bind(files, id, day, at, now, hash, stored),
         );
       }
       noteSize(await env.DB.batch(writes));

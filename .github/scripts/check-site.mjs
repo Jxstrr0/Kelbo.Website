@@ -284,6 +284,9 @@ if (projects !== undefined) {
 //     games, each with what main.js (setUpLab) needs to show it.
 // ---------------------------------------------------------------------
 const LAB_PRICES = ["free", "supporter", "paid"];
+const LAB_RECORD_STATUS = ["in", "superseded"]; // a "records" row's standing; kept in step with LAB_RECORD_STATUS in main.js
+const LAB_STAGES = ["draft", "submitted", "published", "note", "superseded"]; // note and superseded: end points off the track (Kelbo, 16 Dec 2026)
+const LAB_TOOL_STAGES = ["prototype", "beta", "live"]; // a tool's stages (Kelbo, 15 Dec 2026)
 const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
 const lab = json["lab.json"];
 if (lab !== undefined) {
@@ -294,6 +297,7 @@ if (lab !== undefined) {
       const name = it && it.title ? `"${it.title}"` : `Item #${i + 1}`;
       if (!it || typeof it !== "object") return error("lab.json", `${name} isn't an object { ... }.`);
       if (!it.title) error("lab.json", `${name} has no "title".`);
+      else if (String(it.title).trim().length > 100) error("lab.json", `${name}: "title" is longer than 100 letters, so the page would cut it short.`);
       if (!/^[a-z0-9-]{1,40}$/.test(String(it.slug || ""))) error("lab.json", `${name}: "slug" must be small letters, numbers and dashes (it goes in the page address).`);
       else if (seen.has(it.slug)) error("lab.json", `${name}: the slug "${it.slug}" is used twice.`);
       // lab-<slug>.html is the item's own page, so "item" would land on lab-item.html itself.
@@ -302,6 +306,29 @@ if (lab !== undefined) {
       if (it.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(it.date))) error("lab.json", `${name}: "date" must be written like 2026-12-13, or left out.`);
       else seen.add(it.slug);
       if (it.needs !== undefined && (typeof it.needs !== "string" || !it.needs.trim() || it.needs.length > 20)) error("lab.json", `${name}: "needs" must be a short name (20 characters at most), or left out.`);
+      // Sorting (Kelbo, 15 Dec 2026): "topic" is the area (a paper's project, one per Kelbo-Research folder; a tool's category), "stage" where it is on its way.
+      if (it.topic !== undefined && (typeof it.topic !== "string" || !it.topic.trim() || it.topic.length > 32)) error("lab.json", `${name}: "topic" must be a short area (32 letters at most), like "Constant-weight codes", or left out.`);
+      const stages = it.kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
+      if (it.stage !== undefined && !stages.includes(it.stage)) error("lab.json", `${name}: "stage" must be one of ${stages.join(", ")}, or left out.`);
+      if (it.stageNote !== undefined && (typeof it.stageNote !== "string" || it.stageNote.length > 60)) error("lab.json", `${name}: "stageNote" must be a short line (60 letters at most), or left out.`);
+      // "credit" names who outside credits the result to Kelbo (Kelbo, 16 Dec 2026), e.g. "Brouwer's table".
+      if (it.credit !== undefined && (typeof it.credit !== "string" || !it.credit.trim() || it.credit.length > 40)) error("lab.json", `${name}: "credit" must name the source in 40 letters at most, like "Brouwer's table", or left out.`);
+      // "records": where each result of a paper stands (Kelbo, 19 Dec 2026).
+      if (it.records !== undefined) {
+        if (!Array.isArray(it.records)) error("lab.json", `${name}: "records" must be a list [ ... ], or left out.`);
+        else it.records.forEach((r, j) => {
+          const row = `${name}, record #${j + 1}`;
+          const isDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v));
+          if (!r || typeof r !== "object") return error("lab.json", `${row} isn't an object { ... }.`);
+          if (typeof r.code !== "string" || !r.code.trim() || r.code.length > 60) error("lab.json", `${row}: "code" must name the result in 60 letters at most, like "A(34, 10, 8) ≥ 186".`);
+          if (!LAB_RECORD_STATUS.includes(r.status)) error("lab.json", `${row}: "status" must be one of ${LAB_RECORD_STATUS.join(", ")}.`);
+          if (!isDay(r.found)) error("lab.json", `${row}: "found" must be written like 2026-12-16.`);
+          if (r.sent !== undefined && !isDay(r.sent)) error("lab.json", `${row}: "sent" must be written like 2026-12-18, or left out if it was never sent.`);
+          if (r.note !== undefined && (typeof r.note !== "string" || r.note.length > 160)) error("lab.json", `${row}: "note" must be a short line (160 letters at most), or left out.`);
+        });
+      }
+      if (it.recordsTitle !== undefined && (typeof it.recordsTitle !== "string" || it.recordsTitle.length > 40)) error("lab.json", `${name}: "recordsTitle" must be 40 letters at most, or left out.`);
+      if ((it.kind === "Research" || it.kind === "Tool") && !it.topic) warn("lab.json", `${name} has no "topic": it will sit under "Other" on the Lab page.`);
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
       if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
@@ -321,7 +348,7 @@ if (lab !== undefined) {
 }
 
 // ---------------------------------------------------------------------
-// 4. now.json: the "Now building" strip. Catch it going out of date.
+// 4. now.json: the Games line of the home "Lately" strip. Catch it going out of date.
 // ---------------------------------------------------------------------
 const now = json["now.json"];
 if (now !== undefined) {
@@ -340,13 +367,13 @@ if (now !== undefined) {
     if (Array.isArray(projects)) {
       for (const it of now.items) {
         const p = projects.find((p) => p.link && it && it.link === p.link);
-        if (p && /^(Complete|Released|Finished)/.test(p.status)) warn("now.json", `"Now building" still lists "${it.text}", but projects.json marks ${p.title} as "${p.status}".`);
+        if (p && /^(Complete|Released|Finished)/.test(p.status)) warn("now.json", `The Lately strip's Games line still lists "${it.text}", but projects.json marks ${p.title} as "${p.status}".`);
       }
     }
   }
   if (now.updated) {
     const days = Math.floor((Date.now() - new Date(now.updated)) / 86400000);
-    if (days > 21) warn("now.json", `The "Now building" strip was last updated ${days} days ago.`);
+    if (days > 21) warn("now.json", `The Lately strip's Games line was last updated ${days} days ago.`);
   }
 }
 
@@ -626,16 +653,23 @@ const isText = (f) => {
 const BEACON = new Set(allFiles.filter((f) => extname(f) === ".html").flatMap((f) => [...readFileSync(f, "utf8").matchAll(/data-cf-beacon='\{"token":\s*"([0-9a-f]{32})"/g)].map((m) => m[1])));
 // The patterns live in privacy-shapes.mjs, shared with the robots.
 const PRIVACY = privacyShapes(BEACON);
-// Outside libraries kept exactly as published (assets/vendor/). None right
-// now: PostHog's library and recorder went on 11 Dec 2026 when Kelbo
-// dropped screen recordings (analytics.js now sends its own notes).
+// Outside libraries kept exactly as published (assets/vendor/). Now just
+// GSAP, the animation library behind motion.js (Kelbo, 14 Dec 2026; free
+// under GSAP's standard licence, https://gsap.com/standard-license; keep
+// its notice at the top of the file). PostHog's library and recorder went
+// on 11 Dec 2026 when Kelbo dropped screen recordings.
 // Minified code is full of long numbers and a licence
 // names its authors, so the privacy scan skips these files, but only while
 // each one matches the fingerprint pinned here. Any other file in
 // assets/vendor/, or a pinned one that changed, is an error: a new or
 // updated library gets its fingerprint added here on purpose (sha256 of
 // the file, the same as "sha256sum" prints).
-const VENDOR = {};
+const VENDOR = {
+  // gsap@3.15.1 from npm, dist/gsap.min.js, unchanged.
+  "assets/vendor/gsap-3.15.1.min.js": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+  // gsap@3.15.1 from npm, dist/ScrollTrigger.min.js, unchanged.
+  "assets/vendor/scrolltrigger-3.15.1.min.js": "b5bb360661f478f0ff6ffa11500d8ce5e2b6aaf6f7288237cdca3aac9548035a",
+};
 const vendored = new Set();
 for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {
   const want = VENDOR[rel(f)];

@@ -1,0 +1,130 @@
+{
+  "updated": "2026-12-20T18:10:24.161Z",
+  "window": {
+    "from": "2026-11-23",
+    "to": "2026-12-20"
+  },
+  "cards": 19,
+  "lessons": [
+    {
+      "text": "For MU, when your newest pre-market print is from before 8:00 ET, keep labelling it stale, keep the range about one percentage point wider on each side, and keep the centre on the print with no lean for overnight drift or for which way recent opens landed.",
+      "evidence": {
+        "count": "16 of 19 MU gap calls hit (2 partial, 1 miss); opens landed below the print on 10 of 19 and above it on 9 of 19, and within 2 points of it on 14 of 19",
+        "dates": [
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, when the newest pre-market print is about 3.5% or more away from the prior close, keep the centre on the print but give the range about one more point of room on the far side (the side away from the prior close) than on the near side.",
+      "evidence": {
+        "count": "7 of 9 MU opens after a print 3.5% or more from the prior close landed beyond the print, 6 of them by 1.3 points or more (12-16 and 12-18 within 0.2 points of t",
+        "dates": [
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-16",
+          "2026-12-18"
+        ]
+      },
+      "status": "new"
+    },
+    {
+      "text": "For MU, when the latest pre-market print is within about 2.5% of the prior close, write the call line as a band from flat to about one point past the print (not capped at the print) instead of a single figure, and still do not lean on the last few hours of drift or on a single quote.",
+      "evidence": {
+        "count": "7 MU prints within 2.5% of the prior close: 3 opens landed within about 1.1% of the prior close and 4 landed 0.2 to 0.9 points past the print; the only partial ",
+        "dates": [
+          "2026-12-03",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, keep wording each support and resistance trigger around where price settles or closes, not the first trade through it, and keep telling the reader that pokes of two to three percent have been common before a level held and that a few have run to about five percent.",
+      "evidence": {
+        "count": "27 of 35 MU levels graded held were traded through before holding; with the 21 that broke, only 8 of 56 tested levels stopped price without a breach; 5 of the 2",
+        "dates": [
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-18"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, do not list a same-morning pre-market high, low or print by itself as first support or resistance; anchor each level to a prior session's close, high, low or open and mention the morning print only as a note beside it.",
+      "evidence": {
+        "count": "0 of 4 tested MU levels built only on that morning's pre-market prints held (4 broke, 2 more untested), against 35 of 56 tested levels held overall; the 5 teste",
+        "dates": [
+          "2026-11-24",
+          "2026-12-04",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18"
+        ]
+      },
+      "status": "new"
+    },
+    {
+      "text": "For MU, widen the gap range beyond the usual stale-print point only on a morning when CPI, PPI or PCE is due at 8:30 ET after your newest print (about two points on each side instead of one), and add nothing extra for payrolls, jobless claims, trade or productivity data.",
+      "evidence": {
+        "count": "Retired as fixed: the extra width for non-inflation data last appeared on 12-04 and 12-08, and 3 of 3 newest cards (12-16, 12-17, 12-18) carried only the usual ",
+        "dates": [
+          "2026-11-25",
+          "2026-12-04",
+          "2026-12-08",
+          "2026-12-10",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18"
+        ]
+      },
+      "status": "retired"
+    }
+  ]
+}

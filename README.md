@@ -28,7 +28,7 @@ from their releases, then publishes the files as they are (see
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
 | `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
-| `now.json` | **The "Now building" strip** on the home page. Edit this to say what you're working on |
+| `now.json` | **The Games line of the "Lately" strip** on the home page. Edit this to say what you're working on |
 | `style.css` | Colours, fonts, and layout for every page |
 | `main.js` | Reads `projects.json` and puts the projects on the page, and runs the live sun, the ☀/☾ button, and the "Continue?" card |
 | `assets/` | Images, game cover screenshots (`assets/covers/`), the screenshot strips (`assets/shots/`), the link preview picture, the browser-tab icon, and the home-screen icon |
@@ -187,10 +187,10 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (since 8 Dec 2026: On the Record,
-Prairie Engine Works, Season Ticket, Lombard, Bump Stop, Scrapline,
-Funded, Late Checkout; then the Supporter games Hull Down, Burn Rate and
-Frontier Lab; nothing hidden).
+bottom, so it's your own ranking (since 19 Dec 2026: Prairie Engine
+Works, On the Record, Flare Stack, Scrapline, Season Ticket, Lombard,
+Funded, Late Checkout; then the Supporter games Hull Down, Burn Rate,
+Frontier Lab and Bump Stop; nothing hidden).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -268,7 +268,7 @@ move the same game in the other two files too.
 - **supporters**: `true` puts a game in Level 2: off the Games page, the
   home page, the feed and the robots, and listed on the Workbench for
   Longlight Supporters instead. Its game page and Passport stamp stay.
-  Since the evening of 8 Dec 2026: Hull Down, Burn Rate and Frontier Lab. Delete the line to put a game back on the Games page.
+  Since 19 Dec 2026: Hull Down, Burn Rate, Frontier Lab and Bump Stop (Flare Stack was here from 17 Dec 2026, as Doghouse, until it went public on 19 Dec). Delete the line to put a game back on the Games page.
 - **hidden**: `true` takes a project off the site (cards, lists, the
   Workbench, its game page, the robots) but keeps its entry here. Delete
   the line to bring it back. Hull Down is hidden for now (still being
@@ -350,10 +350,18 @@ except the very last one. If the projects disappear and the page says
 comma or quote. Pasting the file into https://jsonlint.com will point to the
 exact spot.
 
-## The "Now building" strip
+## The "Lately" strip
 
-Under the home page sky there's a dark strip; its first two items are what
-you're working on this week (only the first two show). It comes from `now.json`:
+Under the home page sky there's a dark strip. Its top line, **Lately**, has
+two parts:
+
+- **Games:** what you're working on this week, from `now.json` (only the
+  first two items show).
+- **Lab:** the newest paper or tool in the Lab, filled in by itself from
+  `lab.json` (the newest `date`). Its title is cut at the first colon and
+  it links to its own Lab page. Nothing to edit: add a Lab item and it shows.
+
+`now.json` looks like this:
 
 ```json
 {
@@ -365,10 +373,9 @@ you're working on this week (only the first two show). It comes from `now.json`:
 }
 ```
 
-- Change `updated` to today's date whenever you edit it. The strip shows
-  "Updated today", "Updated 3 days ago", and so on.
-- Each item is a pill. `link` is optional.
-- To hide the strip, leave `items` as `[]`.
+- Change `updated` to today's date whenever you edit it.
+- Each item is a link on the Games line. `link` is optional.
+- To drop the Games line, leave `items` as `[]` (the Lab line stays).
 - Every Sunday the Devlog Writer suggests new lines for it from the
   week's game work, in the same pull request as its devlog drafts (see
   below). You can still edit it by hand any time.
@@ -479,13 +486,15 @@ Say you want a "Music" section next to Games, Trading, and Tools:
 ## Change colours or fonts
 
 The site uses the Longlight Interactive brand: five colours (Clay, Purple,
-Slate, Ivory, Lilac) and one font, Space Grotesk. Open `style.css`. The
+Slate, Ivory, Lilac) and one font, Schibsted Grotesk (Kelbo's pick,
+15 Dec 2026; it replaced Space Grotesk, which is still the face of the
+logo's letters and the studio pieces in the games). Open `style.css`. The
 brand colours are the `--ll-` lines at the very top. Under them are the
 light theme (daytime), then the dark theme (after sunset). Change a value
 like `#7B3FC4` (the purple) and every place that uses it updates.
 
 The font file lives on the site itself, in `assets/fonts/` (its free
-licence, `OFL.txt`, sits beside it), and the `@font-face` lines at the top
+licence, `SCHIBSTED-OFL.txt`, sits beside it), and the `@font-face` lines at the top
 of `style.css` set it up. Each page's `<head>` asks for the file early
 (`rel="preload"`) so the text shows in it sooner.
 

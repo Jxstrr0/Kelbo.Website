@@ -360,7 +360,7 @@ test("a stamp link waits for its game's bridge, and the Passport does nothing in
 });
 
 test("every game's stamp key starts with that game's storage prefix", () => {
-  const prefix = { pew: "pew2-", scrapline: "scr-", seasonticket: "seasonticket.", funded: "funded.", lombard: "lombard.", burnrate: "brn-", frontierlab: "frontierlab.", hulldown: "hulldown.", bumpstop: "bumpstop.", ontherecord: "otr.", latecheckout: "late-checkout-" };
+  const prefix = { pew: "pew2-", scrapline: "scr-", seasonticket: "seasonticket.", funded: "funded.", lombard: "lombard.", burnrate: "brn-", frontierlab: "frontierlab.", hulldown: "hulldown.", bumpstop: "bumpstop.", ontherecord: "otr.", latecheckout: "late-checkout-", flarestack: "flarestack." };
   for (const g of registry.games) assert.ok(prefix[g.id] && g.stampKey.startsWith(prefix[g.id]), `${g.id}: ${g.stampKey}`);
 });
 
@@ -371,10 +371,10 @@ const stampOf = (game, extra = {}) => ({ v: 1, game, ver: "1.0.0.0", updated: "2
 const stampsFor = (ids, extra = {}) => Object.fromEntries(ids.map((id) => [id, stampOf(id, extra[id])]));
 const earnedIds = (ctx) => Badges.evaluate(Badges.rules(badgeFile), { gameIds: SITE, updates: 0, ...ctx }).filter((b) => b.earned).map((b) => b.id);
 
-test("badges.json has Kelbo's eight starter badges, all valid", () => {
+test("badges.json has Kelbo's eight starter badges and the secret True North, all valid", () => {
   const list = Badges.rules(badgeFile);
-  assert.equal(list.length, 8, "every badge in the file passes the rule check");
-  assert.deepEqual(list.map((b) => b.name), ["First Light", "Three on the Horizon", "Long Light", "Full Sky", "Closing Time", "Thousand Horses", "Title Fight", "Regular"]);
+  assert.equal(list.length, 9, "every badge in the file passes the rule check");
+  assert.deepEqual(list.map((b) => b.name), ["First Light", "Three on the Horizon", "Long Light", "Full Sky", "Closing Time", "Thousand Horses", "Title Fight", "Regular", "True North"]);
   for (const b of list) {
     if (b.rule.game) assert.ok(IDS.includes(b.rule.game), `${b.id} names a game the registry knows`);
   }
@@ -382,6 +382,20 @@ test("badges.json has Kelbo's eight starter badges, all valid", () => {
 
 test("no stamps, no badges", () => {
   assert.deepEqual(earnedIds({ stamps: {} }), []);
+});
+
+test("True North: a secret, earned only by finding the maple leaf on the site", () => {
+  const leaf = Badges.rules(badgeFile).find((b) => b.id === "true_north");
+  assert.deepEqual(leaf.rule, { type: "found", find: "maple_leaf" });
+  assert.equal(leaf.secret, true);
+  assert.ok(leaf.hint.length > 0, "a secret badge has a hint");
+  assert.deepEqual(earnedIds({ stamps: {}, found: ["maple_leaf"] }), ["true_north"]);
+  assert.deepEqual(earnedIds({ stamps: {}, found: ["something_else"] }), []);
+  assert.deepEqual(earnedIds({ stamps: {}, found: "maple_leaf" }), [], "a found list that isn't a list counts for nothing");
+  const r = Badges.evaluate([leaf], { stamps: {} })[0];
+  assert.equal(r.secret, true);
+  assert.equal(r.earned, false);
+  assert.equal(Badges.rules({ badges: [{ id: "x", name: "X", rule: { type: "found", find: "Bad Id!" } }] }).length, 0, "a found rule needs a plain id");
 });
 
 test("game-count badges: 1, 3, 5 and every game on the site", () => {

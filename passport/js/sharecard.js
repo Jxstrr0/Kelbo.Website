@@ -26,7 +26,7 @@
   var HEIGHT = 630;
   var MAX_NAMES = 8; // past this, the last pill reads "+ N more"
   var LOGO_URL = "assets/press/longlight-logo-dark.png"; // light letters, for the purple card
-  var FONT = '"Space Grotesk", system-ui, sans-serif';
+  var FONT = '"Schibsted Grotesk", system-ui, sans-serif';
   var COLOURS = { purple: "#7B3FC4", ivory: "#FAF9F5", lilac: "#B48CE8", clay: "#D97757", ink: "#2A1A47" };
 
   function plural(n, one, many) {

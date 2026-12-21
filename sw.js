@@ -17,7 +17,7 @@
    its own folder and below. If it ever gets stuck, change CACHE below
    ("longlight-3") and the old copies are thrown away.
    ====================================================================== */
-const CACHE = "longlight-5";
+const CACHE = "longlight-6";
 
 // Saved as soon as the helper is installed, so these work offline even
 // if they haven't been opened yet.
@@ -68,7 +68,7 @@ const CORE = [
   "assets/favicon.svg",
   "assets/icon-180.png",
   "assets/icon-192.png",
-  "assets/fonts/space-grotesk-latin.woff2",
+  "assets/fonts/schibsted-grotesk-latin.woff2",
 ];
 
 self.addEventListener("install", (event) => {

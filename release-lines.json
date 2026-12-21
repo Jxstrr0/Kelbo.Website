@@ -448,5 +448,60 @@
     "line": "The drag strip now offers a daily brief.",
     "title": "v1.76.173.0 - a daily brief on the drag strip (#381)",
     "at": "2026-12-13T01:08:45.946Z"
+  },
+  "350Chev@v1.76.174.1": {
+    "line": "Event cards now show chips for your rivals and sponsors.",
+    "title": "v1.76.174.1 - rival and sponsor chips on the event cards (#384)",
+    "at": "2026-12-18T00:57:12.263Z"
+  },
+  "On-The-Record@v1.9.0.2": {
+    "line": "The home screen now shows a made in Canada leaf.",
+    "title": "v1.9.0.2: 1.9.0.2: made in Canada leaf on the home screen (#194)",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Scrapline@v0.1.77.1": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v0.1.77.1 - made in Canada leaf on the start screen (#153)",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "BumpStop@v1.48.0.2": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v1.48.0.2 - Made in Canada leaf on the start screen",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Funded@v0.14.0.1": {
+    "line": "The title screen now shows a made in Canada leaf.",
+    "title": "v0.14.0.1 - 0.14.0.1: made in Canada leaf on the title",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "Late-Checkout@v1.46.0.3": {
+    "line": "The start screen now shows a made in Canada leaf.",
+    "title": "v1.46.0.3 - 1.46.0.3: made in Canada leaf on the start screen",
+    "at": "2026-12-18T00:57:12.264Z"
+  },
+  "350Chev@v1.76.175.0": {
+    "line": "The Ultra setting looks just the same but asks less of your computer.",
+    "title": "v1.76.175.0 - Ultra draws the same picture for less work (#385)",
+    "at": "2026-12-18T12:57:06.544Z"
+  },
+  "350Chev@v1.76.176.0": {
+    "line": "Ultra shadows have been brought down a step.",
+    "title": "v1.76.176.0 - Ultra shadows a step down (#386)",
+    "at": "2026-12-19T00:56:58.147Z"
+  },
+  "Flare-Stack@v0.10.0.1": {
+    "line": "Fast x4 now speeds up trips, connections and casing runs.",
+    "title": "Flare Stack 0.10.0.1",
+    "at": "2026-12-20T00:58:37.098Z"
+  },
+  "Flare-Stack@v1.2.1.0": {
+    "line": "The crew and the camera shake now feel smoother.",
+    "title": "Flare Stack 1.2.1.0",
+    "at": "2026-12-20T12:57:33.508Z"
+  },
+  "Flare-Stack@v1.2.12.0": {
+    "line": "An empty job board now always shows you a way forward.",
+    "title": "Flare Stack 1.2.12.0",
+    "at": "2026-12-21T01:05:03.684Z"
   }
 }

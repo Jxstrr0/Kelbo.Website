@@ -58,6 +58,8 @@
                                "updates": how many times a newer stamp
                                           replaced an older one }
      kelbo.passport.seen   = [ ids of the badges whose toast has shown ]
+     kelbo.passport.found  = [ secrets found on the site: "maple_leaf",
+                               the flag by the sky's depot (main.js) ]
    Stamps read back from storage are checked again, since anyone can edit
    it. "Remove all stamps" clears kelbo.passport.* and nothing else.
 
@@ -73,6 +75,7 @@
   var STORE_KEY = "kelbo.passport.stamps";
   var STORE_PREFIX = "kelbo.passport.";
   var SEEN_KEY = "kelbo.passport.seen";
+  var FOUND_KEY = "kelbo.passport.found";
 
   // ---- 1. Take a stamp out of the address bar, before anything else -------
   // The part after # never reaches a server, but other scripts on the page
@@ -390,12 +393,23 @@
 
   // ---- 3b. Badges -------------------------------------------------------------------
 
+  // The secrets found around the site (the maple leaf), as short ids only.
+  function loadFound() {
+    try {
+      var list = JSON.parse(localStorage.getItem(FOUND_KEY) || "[]");
+      return Array.isArray(list) ? list.filter(function (x) { return typeof x === "string" && /^[a-z0-9_]{1,40}$/.test(x); }) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
   function badgeResults() {
     if (!Badges || !badgeList.length) return [];
     return Badges.evaluate(badgeList, {
       stamps: store.games,
       gameIds: games.map(function (g) { return g.id; }),
       updates: store.updates,
+      found: loadFound(),
     });
   }
 
@@ -412,15 +426,21 @@
     if (rule.type === "stat" && result.have !== null) {
       return "Best so far: " + n(result.have) + " of " + n(result.need);
     }
+    if (rule.type === "found") return "Not found yet";
     return "Not yet";
   }
 
+  // A secret badge keeps its name to itself until it's earned: the shelf
+  // shows "Secret badge" and its hint instead.
   function badgeTile(result) {
-    var tile = el("li", "pp-badge" + (result.earned ? " is-earned" : ""));
+    var hidden = result.secret && !result.earned;
+    var tile = el("li", "pp-badge" + (result.earned ? " is-earned" : "") + (result.secret ? " is-secret" : "") +
+      (result.id === "true_north" ? " pp-badge--leaf" : ""));
     tile.appendChild(el("span", "pp-badge__medal")).setAttribute("aria-hidden", "true");
     var words = el("div", "pp-badge__words");
-    words.appendChild(el("h3", "pp-badge__name", result.name));
-    if (result.line) words.appendChild(el("p", "pp-badge__line", result.line));
+    words.appendChild(el("h3", "pp-badge__name", hidden ? "Secret badge" : result.name));
+    var line = hidden ? result.hint : result.line;
+    if (line) words.appendChild(el("p", "pp-badge__line", line));
     words.appendChild(el("p", "pp-badge__state", result.earned ? "Earned" : badgeProgress(result)));
     tile.appendChild(words);
     return tile;

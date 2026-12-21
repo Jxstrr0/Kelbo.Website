@@ -598,3 +598,20 @@ test("every call to Stripe carries the pinned API version and the key, and tidy-
   assert.equal((await call("/api/nope")).status, 404);
   assert.equal((await call("/api/me", { method: "DELETE" })).status, 404);
 });
+
+test("Doghouse's address gets the same yes or no as the other games (17 Dec 2026)", async () => {
+  const DH = "https://doghouse.longlight.games";
+  const { cookie } = await signIn();
+  const res = await call("/api/me", { cookie, origin: DH });
+  assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), DH);
+});
+
+test("Flare Stack's new address (Doghouse until 18 Dec 2026) gets the same yes or no, and the old one still does", async () => {
+  const { cookie } = await signIn();
+  for (const site of ["https://flarestack.longlight.games", "https://doghouse.longlight.games"]) {
+    const res = await call("/api/me", { cookie, origin: site });
+    assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), site);
+  }
+});

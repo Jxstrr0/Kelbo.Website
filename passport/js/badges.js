@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Works out which badges a player has, from the stamps on this phone.
    The badges themselves are data in passport/badges.json (spec section 5);
-   this file only knows the four kinds of rule:
+   this file only knows these kinds of rule:
 
      { "type": "gamesStamped", "min": 3 }        stamps from at least 3 games
      { "type": "gamesStamped", "all": true }     a stamp from every game shown
@@ -14,6 +14,12 @@
      { "type": "flag", "game": "scrapline", "flag": "open_won" }
                                                  that flag in that one game's stamp
      { "type": "updates", "min": 5 }             stamps updated at least 5 times
+     { "type": "found", "find": "maple_leaf" }   a secret found on the site
+                                                 (main.js keeps the finds in
+                                                 kelbo.passport.found)
+
+   A badge may also be "secret": true with a "hint": until it's earned the
+   shelf shows "Secret badge" and the hint, not its name.
 
    Only games on the site count, so a hidden game's stamp never earns a
    badge (and "every game" means every game a visitor can see).
@@ -63,10 +69,13 @@
     if (rule.type === "updates") {
       return wholeNumber(rule.min) ? { type: "updates", min: rule.min } : null;
     }
+    if (rule.type === "found") {
+      return ID.test(String(rule.find)) ? { type: "found", find: rule.find } : null;
+    }
     return null;
   }
 
-  // badges.json → [{ id, name, line, rule }], skipping anything malformed
+  // badges.json → [{ id, name, line, rule, secret, hint }], skipping anything malformed
   // and any id used twice.
   function rules(json) {
     var list = json && Array.isArray(json.badges) ? json.badges : [];
@@ -79,7 +88,12 @@
       var rule = cleanRule(b.rule);
       if (!name || !rule) return;
       seen[b.id] = true;
-      out.push({ id: b.id, name: name, line: line, rule: rule });
+      var badge = { id: b.id, name: name, line: line, rule: rule };
+      if (b.secret === true) {
+        badge.secret = true;
+        badge.hint = text(b.hint, 80);
+      }
+      out.push(badge);
     });
     return out;
   }
@@ -115,19 +129,29 @@
       var n = Math.max(0, Math.floor(Number(context.updates) || 0));
       return { earned: n >= rule.min, have: n, need: rule.min };
     }
+    if (rule.type === "found") {
+      var found = Array.isArray(context.found) && context.found.indexOf(rule.find) >= 0;
+      return { earned: found, have: found ? 1 : 0, need: 1 };
+    }
     return { earned: false, have: 0, need: 0 };
   }
 
-  // evaluate(badges, { stamps, gameIds, updates }) →
-  //   [{ id, name, line, rule, earned, have, need }] in the file's order.
+  // evaluate(badges, { stamps, gameIds, updates, found }) →
+  //   [{ id, name, line, rule, secret, hint, earned, have, need }] in the file's order.
   //   stamps:  { "<game id>": checked stamp }
   //   gameIds: the ids of the games on the site (hidden ones left out)
   //   updates: how many times a newer stamp replaced an older one
+  //   found:   the secrets found on the site (["maple_leaf"])
   function evaluate(badges, context) {
     var ctx = context || {};
     return (badges || []).map(function (b) {
       var p = progress(b.rule, ctx);
-      return { id: b.id, name: b.name, line: b.line, rule: b.rule, earned: p.earned, have: p.have, need: p.need };
+      var r = { id: b.id, name: b.name, line: b.line, rule: b.rule, earned: p.earned, have: p.have, need: p.need };
+      if (b.secret) {
+        r.secret = true;
+        r.hint = b.hint || "";
+      }
+      return r;
     });
   }
 

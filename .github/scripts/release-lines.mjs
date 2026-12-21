@@ -57,7 +57,10 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // day), then came off it on 2026-12-05 (Kelbo). The workflow runs twice a
 // day (Kelbo's cap, 2026-12-05), so it's at most two calls a day in all.
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
-// when it went on the site (2026-12-05).
+// when it went on the site (2026-12-05). Flare Stack is not on it: Kelbo
+// chose robot-written lines for it when it went public (2026-12-19), in Bump
+// Stop's place; Bump Stop is Level 2 now, so the robot skips it by itself
+// and the bill stays the same.
 const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
 // Level 2 games ("supporters": true) are off the public lists too.
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden && p.supporters !== true);

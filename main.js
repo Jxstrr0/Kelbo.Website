@@ -20,8 +20,8 @@
      9. remembers the last game you opened and offers "Continue?"
     10. lights up "Market open" on the Trading desk card during NYSE hours
     11. warms the sky toward clay in the 20 minutes before sunset
-    12. fills the hero's ticker strip on the home page: Now building (from
-        now.json), the next thing in the sky, the badge count and, once
+    12. fills the hero's ticker strip on the home page: Lately (games from
+        now.json, the newest Lab paper from lab.json), the next thing in the sky, the badge count and, once
         you have a stamp, your Passport count, with Sky and Badges opening
         their full lists in dialogs (setUpDialogs)
     13. stretches the hero's ray with the season, and shows a badge on the
@@ -867,6 +867,11 @@ function setUpGame(box, projects) {
 
   // Devlog posts about this game go just above "More Longlight games".
   addGameDevlog(box, title, moreSection);
+
+  // Stage A of the GSAP motion: sections below the screen rise in as they
+  // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
+  loadMotion().then((motion) => motion.gamePage(box), () => {});
+  loadScroll().then((motion) => motion.scrollMoments(), () => {}); // the cover drifts as you scroll
 }
 
 /* ----------------------------------------------------------------------
@@ -1022,6 +1027,7 @@ function setUpDevlogSide(posts, items, games) {
   const filterHead = el("h2", "devlog-side__head", "Show posts about");
   filterHead.id = "devlog-side-filter";
   const filters = el("div", "filters devlog-side__filters");
+  motionPills();
   filters.setAttribute("role", "group");
   filters.setAttribute("aria-labelledby", filterHead.id);
   const status = el("p", "visually-hidden");
@@ -1391,6 +1397,7 @@ function setUpGameGrid(listEl, projects) {
     filtersEl.append(btn);
   });
   filtersEl.hidden = false;
+  motionPills();
 }
 
 // Section pages (Games, Trading, Tools): every project in one category, in
@@ -1498,6 +1505,40 @@ const LAB_PRICES = {
 };
 const LAB_CROWN = "M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z";
 
+// Where a paper is on its way (Kelbo, 15 Dec 2026), in order. lab.json's
+// "stage" is one of these ids; each paper shows the whole track with its
+// own stop filled in, and the Research list can be cut down by stage.
+// The last two (Kelbo, 16 Dec 2026) are end points off that track, marked
+// "end": a finished note that isn't going to a journal or a table (Note),
+// and a finished paper whose result someone else got in first
+// (Superseded). Those show as one stop on their own, not the whole track,
+// so they never look like a paper still on its way.
+const LAB_STAGES = [
+  ["draft", "Draft"],
+  ["submitted", "Submitted"],
+  ["published", "Published"],
+  ["note", "Note", "end"],
+  ["superseded", "Superseded", "end"],
+];
+// A tool's own way (Kelbo, 15 Dec 2026): from a rough first cut to
+// something anyone can rely on. Tools use these; everything else uses
+// the paper stages above.
+const LAB_TOOL_STAGES = [
+  ["prototype", "Prototype"],
+  ["beta", "Beta"],
+  ["live", "Live"],
+];
+// A result's standing in a "records" row on a paper's page: the words on
+// its chip. Kept in step with LAB_RECORD_STATUS in check-site.mjs.
+const LAB_RECORD_STATUS = {
+  in: "In the table",
+  superseded: "Superseded",
+};
+
+function labStagesFor(kind) {
+  return kind === "Tool" ? LAB_TOOL_STAGES : LAB_STAGES;
+}
+
 // Each item's own page is lab-<slug>.html, made by the deploy
 // (make-lab-pages.mjs) with its own link preview and search tags.
 // lab-item.html?p=<slug> still works too, and 404.html sends a
@@ -1514,10 +1555,11 @@ function cleanLabItem(item) {
   const slug = text(item.slug, 40);
   if (!/^[a-z0-9-]+$/.test(slug) || item.hidden === true) return null;
   const list = (v) => (Array.isArray(v) ? v.map((x) => text(x, 300)).filter(Boolean) : []);
+  const kind = text(item.kind, 20);
   return {
     slug,
-    title: text(item.title, 60) || "Untitled",
-    kind: text(item.kind, 20),
+    title: text(item.title, 100) || "Untitled", // longer is cut; check-site says so
+    kind,
     genre: text(item.genre, 32),
     tagline: text(item.tagline, 200),
     price: Object.prototype.hasOwnProperty.call(LAB_PRICES, item.price) ? item.price : "",
@@ -1528,6 +1570,17 @@ function cleanLabItem(item) {
     link: safeAddress(item.link),
     linkLabel: text(item.linkLabel, 40),
     author: text(item.author, 40),
+    // Its area (for a paper, its project, the same split as the
+    // Kelbo-Research folders: "Constant-weight codes"; for a tool, its
+    // category: "Learning"), where it is on its way (a
+    // paper's LAB_STAGES, a tool's LAB_TOOL_STAGES) and a short line on
+    // that ("Sent to Brouwer's table").
+    topic: text(item.topic, 32),
+    stage: labStagesFor(kind).some(([id]) => id === item.stage) ? item.stage : "",
+    stageNote: text(item.stageNote, 60),
+    // Who outside credits the result to Kelbo ("Brouwer's table"; Kelbo,
+    // 16 Dec 2026): shown as a Credited badge, named but never linked.
+    credit: text(item.credit, 40),
     // A file kept on the site, such as a paper (assets/lab/<name>.pdf).
     file: /^assets\/lab\/[a-z0-9-]+\.pdf$/.test(text(item.file, 80)) ? text(item.file, 80) : "",
     fileLabel: text(item.fileLabel, 40),
@@ -1535,6 +1588,22 @@ function cleanLabItem(item) {
     facts: text(item.facts, 160),
     insideTitle: text(item.insideTitle, 40),
     inside: list(item.inside),
+    // Where each result of a paper stands (Kelbo, 19 Dec 2026: "show record
+    // dates and superseded"): one row per result, with the day it was found,
+    // the day it was sent (left out if it never was), "in" or "superseded"
+    // (LAB_RECORD_STATUS) and a short line saying why.
+    recordsTitle: text(item.recordsTitle, 40),
+    records: Array.isArray(item.records)
+      ? item.records
+          .map((r) => ({
+            code: text(r && r.code, 60),
+            found: /^\d{4}-\d{2}-\d{2}$/.test(text(r && r.found, 10)) ? text(r.found, 10) : "",
+            sent: /^\d{4}-\d{2}-\d{2}$/.test(text(r && r.sent, 10)) ? text(r.sent, 10) : "",
+            status: r && Object.prototype.hasOwnProperty.call(LAB_RECORD_STATUS, r.status) ? r.status : "",
+            note: text(r && r.note, 160),
+          }))
+          .filter((r) => r.code && r.status)
+      : [],
     shots: Array.isArray(item.shots)
       ? item.shots.map((s) => ({ src: safeAddress(s && s.src), alt: text(s && s.alt, 200) })).filter((s) => s.src)
       : [],
@@ -1634,6 +1703,7 @@ function labFilters(boxEl, list, items) {
   // "Tool" -> "Tools"; "Research" stays as it is.
   const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
   const row = el("div", "lab-filters");
+  motionPills();
   row.setAttribute("role", "group");
   row.setAttribute("aria-label", "Show");
   const pick = (kind) => {
@@ -1665,22 +1735,36 @@ function setUpLabShelf(boxEl, items) {
   boxEl.replaceChildren();
   const section = boxEl.closest(".lab-section");
   if (section) section.hidden = mine.length === 0;
+  // The "On this page" strip at the top (phones): the count beside each
+  // link, and no link to a section that has nothing in it.
+  if (boxEl.dataset.kind) {
+    document.querySelectorAll('[data-lab-jump="' + boxEl.dataset.kind + '"]').forEach((n) => {
+      n.textContent = String(mine.length);
+      const link = n.closest("a");
+      if (link) link.hidden = mine.length === 0;
+    });
+  }
   if (mine.length === 0) {
     if (!section) boxEl.append(el("p", "project-list__note", "Nothing in the Lab yet."));
     return;
   }
   if (boxEl.dataset.kind === "Tool") {
-    mine.forEach((item) => boxEl.append(labApp(item)));
-    // The status bar of the Tools band counts the tools ("1 tool live").
+    // The status bar of the Tools band counts the tools: "1 tool live",
+    // or "3 tools · 2 live" once some are still a prototype or in beta.
     const count = section && section.querySelector("[data-lab-tool-count]");
-    if (count) count.textContent = mine.length + (mine.length === 1 ? " tool live" : " tools live");
+    if (count) {
+      const live = mine.filter((i) => (i.stage || "live") === "live").length;
+      const n = mine.length + (mine.length === 1 ? " tool" : " tools");
+      count.textContent = live === mine.length ? n + " live" : n + " \u00b7 " + live + " live";
+    }
+    labSorted(boxEl, mine, LAB_SORT_TOOLS);
     return;
   }
   if (boxEl.dataset.kind === "Research") {
-    mine.forEach((item, n) => boxEl.append(labPaper(item, n + 1)));
     // The foot of the Research band counts the papers ("3 papers").
     const count = section && section.querySelector("[data-lab-count]");
     if (count) count.textContent = mine.length + (mine.length === 1 ? " paper" : " papers");
+    labSorted(boxEl, mine, LAB_SORT_PAPERS);
     return;
   }
   const list = el("ul", "shelf__list");
@@ -1689,9 +1773,182 @@ function setUpLabShelf(boxEl, items) {
   if (!boxEl.hasAttribute("data-rest")) labFilters(boxEl, list, mine);
 }
 
-// A tool on the app shelf: a big cover, the name and line, its chips, and
-// Open (straight into the tool) with Details (its Lab page) beside it.
-function labApp(item) {
+// The Research list and the Tools shelf, sorted (Kelbo, 15 Dec 2026).
+// Above the items, a small contents box with two rows of chips: the
+// area (Topic for papers, Category for tools) and Stage, each with how
+// many items it holds. A row shows only when there are two or more to
+// pick from, so a shelf with one tool shows none until a second arrives.
+// With every area showing, the items sit under a heading per area; picking
+// an area or a stage just keeps the items that match. A paper keeps its
+// number (its place in lab.json) whatever is picked, so "No. 2" always
+// means the same paper. Nothing reloads, and an item with no area goes
+// under "Other". The two shelves differ only in their words and in how
+// one item and one heading are drawn (LAB_SORT_PAPERS, LAB_SORT_TOOLS):
+// papers stay a journal, tools stay software.
+const LAB_SORT_PAPERS = {
+  look: "",
+  area: "Topic",
+  one: "paper",
+  many: "papers",
+  item: (p, grouped) => labPaper(p.item, p.number, grouped ? "h4" : "h3", !grouped),
+  head: (topic, t, n) => {
+    const head = el("li", "lab-group");
+    const h = el("h3", "lab-group__title");
+    h.append(el("span", "lab-group__no", "\u00a7\u2009" + (t + 1)), topic);
+    head.append(h, el("span", "lab-group__count", n));
+    return head;
+  },
+};
+const LAB_SORT_TOOLS = {
+  look: "tools",
+  area: "Category",
+  one: "tool",
+  many: "tools",
+  item: (p, grouped) => labApp(p.item, grouped ? "h4" : "h3"),
+  // A category heading reads like a code comment: "// Learning".
+  head: (topic, t, n) => {
+    const head = el("li", "lab-group lab-group--tools");
+    const h = el("h3", "lab-group__title");
+    h.append(el("span", "lab-group__no", "//"), topic);
+    head.append(h, el("span", "lab-group__count", n));
+    return head;
+  },
+};
+
+function labSorted(listEl, items, how) {
+  const count = (n) => n + " " + (n === 1 ? how.one : how.many);
+  const numbered = items.map((item, n) => ({ item, number: n + 1, topic: item.topic || "Other" }));
+  const topics = [...new Set(numbered.map((p) => p.topic))];
+  const stages = labStagesFor(items[0] && items[0].kind).filter(([id]) => numbered.some((p) => p.item.stage === id));
+  const pick = { topic: "", stage: "", credit: "" };
+
+  const old = listEl.previousElementSibling;
+  if (old && old.classList.contains("lab-index")) old.remove();
+  const index = el("div", how.look ? "lab-index lab-index--" + how.look : "lab-index");
+  const shown = el("p", "lab-index__shown");
+  shown.setAttribute("aria-live", "polite");
+
+  // One row of chips: [value, label, how many]. "" is All.
+  const chipRow = (key, label, choices) => {
+    const row = el("div", "lab-index__row");
+    const name = el("p", "lab-index__label", label);
+    const chips = el("div", "lab-filters");
+    chips.setAttribute("role", "group");
+    chips.setAttribute("aria-label", label);
+    [["", "All", numbered.length], ...choices].forEach(([value, text, n]) => {
+      const b = el("button", "lab-filter", text);
+      b.type = "button";
+      b.dataset.value = value;
+      b.setAttribute("aria-pressed", String(value === ""));
+      b.append(el("span", "lab-filter__n", String(n)));
+      b.setAttribute("aria-label", text + ", " + count(n));
+      b.addEventListener("click", () => {
+        pick[key] = value;
+        chips.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === value)));
+        draw();
+      });
+      chips.append(b);
+    });
+    row.append(name, chips);
+    index.append(row);
+  };
+  const howMany = (fn) => numbered.filter(fn).length;
+  if (topics.length > 1) chipRow("topic", how.area, topics.map((t) => [t, t, howMany((p) => p.topic === t)]));
+  if (stages.length > 1) chipRow("stage", "Stage", stages.map(([id, text]) => [id, text, howMany((p) => p.item.stage === id)]));
+  // Credited (Kelbo, 16 Dec): All, or only the items an outside source
+  // credits (the Credited badge). Shown once at least one has a credit.
+  const credited = howMany((p) => p.item.credit);
+  if (credited) chipRow("credit", "Credit", [["yes", "Credited", credited]]);
+
+  function draw() {
+    const keep = numbered.filter(
+      (p) => (!pick.topic || p.topic === pick.topic) && (!pick.stage || p.item.stage === pick.stage) && (!pick.credit || p.item.credit)
+    );
+    listEl.replaceChildren();
+    // Headings per area only when every area is showing and there is
+    // more than one; otherwise one plain list.
+    const grouped = !pick.topic && topics.length > 1;
+    if (grouped) {
+      topics.forEach((topic, t) => {
+        const mine = keep.filter((p) => p.topic === topic);
+        if (!mine.length) return;
+        listEl.append(how.head(topic, t, count(mine.length)));
+        mine.forEach((p) => listEl.append(how.item(p, true)));
+      });
+    } else {
+      keep.forEach((p) => listEl.append(how.item(p, false)));
+    }
+    if (!keep.length) {
+      const none = el("li", "lab-none");
+      none.append(el("p", "", "No " + how.many + " match all of those yet."));
+      const all = el("button", "lab-none__all", "Show every " + how.one);
+      all.type = "button";
+      all.addEventListener("click", () => {
+        index.querySelectorAll(".lab-filter").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.value === "")));
+        pick.topic = pick.stage = pick.credit = "";
+        draw();
+      });
+      none.append(all);
+      listEl.append(none);
+    }
+    shown.textContent = pick.topic || pick.stage || pick.credit ? "Showing " + keep.length + " of " + count(numbered.length) : "";
+  }
+
+  if (index.childElementCount) {
+    index.append(shown);
+    listEl.before(index);
+    motionPills();
+  }
+  draw();
+}
+
+// An item's way from first cut to finished (a paper's draft to print, a
+// tool's prototype to live): every stop on one line, the ones it has
+// passed and its own filled in, its own named in bold, then the short
+// note ("Sent to Brouwer's table, 12 Dec") in italics. A tool's line is
+// set in the Tools band's code type (lab-stage--tools).
+function labStage(item) {
+  if (!item.stage) return null;
+  const all = labStagesFor(item.kind);
+  const here = all.find(([id]) => id === item.stage);
+  const label = here[1];
+  // An end point off the track (Note, Superseded) is drawn alone; any
+  // other stage shows the track's stops (the ones not marked "end").
+  const offTrack = here[2] === "end";
+  const stops = offTrack ? [here] : all.filter((s) => s[2] !== "end");
+  const at = stops.indexOf(here);
+  const wrap = el("div", item.kind === "Tool" ? "lab-stage lab-stage--tools" : "lab-stage");
+  if (offTrack) wrap.classList.add("lab-stage--end", "lab-stage--" + item.stage);
+  const track = el("ol", "lab-stage__track");
+  track.setAttribute("aria-label", offTrack ? "Stage: " + label : "Stage: " + label + ", step " + (at + 1) + " of " + stops.length);
+  stops.forEach(([id, text], i) => {
+    const stop = el("li", "lab-stage__stop", text);
+    if (i < at) stop.classList.add("is-done");
+    if (i === at) {
+      stop.classList.add("is-here");
+      stop.setAttribute("aria-current", "step");
+    }
+    track.append(stop);
+  });
+  wrap.append(track);
+  if (item.credit) wrap.append(labCredit(item));
+  if (item.stageNote) wrap.append(el("p", "lab-stage__note", item.stageNote));
+  return wrap;
+}
+
+// The Credited badge: an outside source (Brouwer's table) credits this
+// result to Kelbo. It names the source in words and doesn't link to it.
+function labCredit(item) {
+  const badge = el("p", "lab-credit");
+  badge.append(el("span", "lab-credit__mark", "Credited"));
+  badge.append(" by " + item.credit);
+  return badge;
+}
+
+// A tool on the app shelf: a big cover, the name and line, its chips, its
+// stage line, and Open (straight into the tool) with Details (its Lab
+// page) beside it. level is the heading tag (h4 under a category heading).
+function labApp(item, level) {
   const page = item.summary ? labItemPage(item) : "";
   const card = el("li", "lab-app");
   const pic = el(item.link || page ? "a" : "span", "lab-app__pic");
@@ -1716,7 +1973,7 @@ function labApp(item) {
 
   const body = el("div", "lab-app__body");
   if (item.genre) body.append(el("p", "lab-app__genre", item.genre));
-  const heading = el("h3", "lab-app__title");
+  const heading = el(level || "h3", "lab-app__title");
   if (page) {
     const name = el("a", "", item.title);
     name.href = page;
@@ -1731,8 +1988,11 @@ function labApp(item) {
   if (price) meta.append(price);
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
-  if (item.status) meta.append(statusPill(findStatus(item.status)));
+  // The stage line says where it is, so the status pill would repeat it.
+  if (item.status && !item.stage) meta.append(statusPill(findStatus(item.status)));
   body.append(meta);
+  const stage = labStage(item);
+  if (stage) body.append(stage);
 
   const actions = el("p", "lab-app__actions");
   if (item.link) {
@@ -1757,13 +2017,22 @@ function labApp(item) {
 // A paper in the journal list: its number, a line of facts (draft or not,
 // pages, date), the title in a serif, the author, the short abstract, and
 // links to its Lab page and its PDF.
-function labPaper(item, number) {
+function labPaper(item, number, level, withTopic) {
+  // Under its topic's heading a paper doesn't repeat the topic.
+  const topic = withTopic === false ? "" : item.topic;
   const page = item.summary ? labItemPage(item) : "";
   const entry = el("li", "lab-paper");
+  entry.dataset.stage = item.stage;
   entry.append(el("p", "lab-paper__no", "No. " + number));
   const body = el("div", "lab-paper__body");
-  if (item.facts) body.append(el("p", "lab-paper__meta", item.facts));
-  const heading = el("h3", "lab-paper__title");
+  if (topic || item.facts) {
+    const meta = el("p", "lab-paper__meta");
+    if (topic) meta.append(el("span", "lab-paper__topic", topic));
+    if (topic && item.facts) meta.append(" \u00b7 ");
+    if (item.facts) meta.append(item.facts);
+    body.append(meta);
+  }
+  const heading = el(level || "h3", "lab-paper__title");
   if (page) {
     const name = el("a", "", item.title);
     name.href = page;
@@ -1774,6 +2043,8 @@ function labPaper(item, number) {
   body.append(heading);
   body.append(el("p", "lab-paper__byline", item.author || "Kelbo"));
   if (item.tagline) body.append(el("p", "lab-paper__abstract", item.tagline));
+  const stage = labStage(item);
+  if (stage) body.append(stage);
   const links = el("p", "lab-paper__links");
   const price = labPrice(item);
   if (price) links.append(price);
@@ -1834,9 +2105,11 @@ function setUpLabItem(boxEl, items) {
   if (price) meta.append(price);
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
-  if (item.status) meta.append(statusPill(findStatus(item.status)));
-  if (item.kind) meta.append(el("span", "project__category", item.kind));
+  if (item.status && !item.stage) meta.append(statusPill(findStatus(item.status)));
+  if (item.kind) meta.append(el("span", "project__category", item.topic ? item.kind + " \u00b7 " + item.topic : item.kind));
   info.append(meta);
+  const stage = labStage(item);
+  if (stage) info.append(stage);
   info.append(el("p", "game__summary", item.summary));
   if (item.facts) info.append(el("p", "project__version", item.facts));
   if (item.link || item.file) {
@@ -1859,6 +2132,33 @@ function setUpLabItem(boxEl, items) {
   top.append(info);
   boxEl.append(top);
 
+  if (item.records.length) {
+    // One card per result: the bound, a chip with its standing (in words,
+    // never colour alone), the days it was found and sent, and why.
+    const section = el("section", "game__guide lab-records");
+    section.append(el("h2", null, item.recordsTitle || "Where each result stands"));
+    const ul = el("ul", "lab-records__list");
+    item.records.forEach((r) => {
+      const li = el("li", "lab-records__item");
+      const head = el("p", "lab-records__head");
+      head.append(el("span", "lab-records__code", r.code));
+      head.append(el("span", "lab-records__status lab-records__status--" + r.status, LAB_RECORD_STATUS[r.status]));
+      li.append(head);
+      // Day first ("16 December 2026"), the way the papers write dates.
+      const day = (date) => {
+        const [y, m, d] = date.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      };
+      const dates = [];
+      if (r.found) dates.push("Found " + day(r.found));
+      dates.push(r.sent ? "sent to the table " + day(r.sent) : "not sent to the table");
+      li.append(el("p", "lab-records__dates", dates.join(" \u00b7 ")));
+      if (r.note) li.append(el("p", "lab-records__note", r.note));
+      ul.append(li);
+    });
+    section.append(ul);
+    boxEl.append(section);
+  }
   if (item.inside.length) {
     const section = el("section", "game__guide");
     section.append(el("h2", null, item.insideTitle || "What's inside"));
@@ -1908,6 +2208,245 @@ async function setUpLab() {
   });
 }
 
+/* ---------- Trading page (Kelbo, 17 Dec 2026: "more like the lab page") ----------
+   trading.html is laid out like the Lab: The desk (a printed day sheet,
+   with the brief and the journal as numbered entries) and Robots (a dark
+   terminal window, with the robot projects as cards). Both lists come
+   from projects.json: every "category": "Trading" project, in its order;
+   one with "shelf": "robots" goes in the Robots column. A short "facts"
+   line in projects.json shows above an entry's title.
+   Figure 1 and the numbers on the entries come from files the robots
+   already publish (report-cards/, briefs/latest.json, options.json). They
+   only ever show counts, percentages and R, never a price paid, a size
+   or a balance. If a file can't be read, its numbers simply stay off. */
+const TRADE_GRADES = { hit: "Hit", partial: "Partly", miss: "Missed" };
+const TRADE_STAGES = [["In development", "Building"], ["Live", "Live"]];
+
+// "2026-12-16" -> "Wed 16 Dec" (or "Wednesday 16 December" with long).
+const TRADE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const TRADE_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function tradeDay(date, long) {
+  const d = new Date(String(date) + "T12:00:00Z");
+  if (Number.isNaN(d.getTime())) return "";
+  const day = TRADE_DAYS[d.getUTCDay()];
+  const month = TRADE_MONTHS[d.getUTCMonth()];
+  return long
+    ? day + " " + d.getUTCDate() + " " + month
+    : day.slice(0, 3) + " " + d.getUTCDate() + " " + month.slice(0, 3);
+}
+
+async function tradeJson(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } catch (err) {
+    console.warn("Trading page: couldn't load " + path, err);
+    return null;
+  }
+}
+
+// The latest report cards, oldest first: [{ date, grade }], up to 20.
+async function tradeCards(index) {
+  const months = index && Array.isArray(index.months) ? index.months.filter((m) => /^\d{4}-\d{2}$/.test(m)) : [];
+  const days = [];
+  for (const month of months.slice(0, 2)) {
+    const file = await tradeJson("report-cards/" + month + ".json");
+    if (!file || typeof file !== "object") continue;
+    Object.values(file).forEach((card) => {
+      if (!card || !/^\d{4}-\d{2}-\d{2}$/.test(card.date)) return;
+      const grade = card.gap && Object.prototype.hasOwnProperty.call(TRADE_GRADES, card.gap.grade) ? card.gap.grade : "";
+      days.push({ date: card.date, grade });
+    });
+    if (days.length >= 20) break;
+  }
+  days.sort((a, b) => (a.date < b.date ? -1 : 1));
+  return days.slice(-20);
+}
+
+// Figure 1: one square a day, with its grade in words for screen readers.
+function tradeFigure(days) {
+  const box = document.querySelector("[data-trade-grades]");
+  if (!box || days.length === 0) return;
+  box.replaceChildren();
+  days.forEach((d) => {
+    const sq = el("li", "trade-grade" + (d.grade ? " is-" + d.grade : ""));
+    const said = tradeDay(d.date) + ": " + (TRADE_GRADES[d.grade] || "not graded");
+    sq.title = said;
+    sq.append(el("span", "visually-hidden", said));
+    box.append(sq);
+  });
+  const caption = document.querySelector("[data-trade-fig]");
+  if (caption) {
+    caption.textContent = "The brief\u2019s gap call on the last " + days.length + " trading days, graded after the close.";
+  }
+}
+
+// A desk entry's little ledger: [label, value] pairs.
+function tradeStats(pairs) {
+  const list = el("dl", "trade-stats");
+  pairs.forEach(([label, value]) => {
+    if (value === "" || value === null || value === undefined) return;
+    const group = el("div");
+    group.append(el("dt", "", label), el("dd", "", value));
+    list.append(group);
+  });
+  return list.children.length ? list : null;
+}
+
+// Building -> Live, the Lab's stage line in small.
+function tradeStage(project) {
+  const at = TRADE_STAGES.findIndex(([status]) => status.toLowerCase() === String(project.status || "").toLowerCase());
+  if (at < 0) return project.status ? statusPill(findStatus(project.status)) : null;
+  const wrap = el("div", "lab-stage trade-stage");
+  const track = el("ol", "lab-stage__track");
+  track.setAttribute("aria-label", "Stage: " + TRADE_STAGES[at][1]);
+  TRADE_STAGES.forEach(([, label], i) => {
+    const stop = el("li", "lab-stage__stop", label);
+    if (i < at) stop.classList.add("is-done");
+    if (i === at) {
+      stop.classList.add("is-here");
+      stop.setAttribute("aria-current", "step");
+    }
+    track.append(stop);
+  });
+  wrap.append(track);
+  return wrap;
+}
+
+function tradeEntry(project, number, stats) {
+  const entry = el("li", "lab-paper trade-entry");
+  entry.append(el("p", "lab-paper__no", "No. " + number));
+  const body = el("div", "lab-paper__body");
+  if (typeof project.facts === "string" && project.facts.trim()) {
+    body.append(el("p", "lab-paper__meta", project.facts.trim().slice(0, 60)));
+  }
+  const heading = el("h3", "trade-entry__title");
+  if (project.link) {
+    const name = el("a", "", project.title);
+    name.href = project.link;
+    heading.append(name);
+  } else {
+    heading.textContent = project.title;
+  }
+  body.append(heading);
+  if (project.summary) body.append(el("p", "lab-paper__abstract", project.summary));
+  if (stats) body.append(stats);
+  const stage = tradeStage(project);
+  if (stage) body.append(stage);
+  if (project.link) {
+    const links = el("p", "lab-paper__links");
+    const open = el("a", "button button--play", "Open");
+    open.href = project.link;
+    open.setAttribute("aria-label", "Open " + project.title);
+    links.append(open);
+    body.append(links);
+  }
+  entry.append(body);
+  return entry;
+}
+
+function tradeCard(project) {
+  const card = labApp(
+    {
+      title: project.title,
+      genre: "Robots",
+      tagline: project.summary,
+      image: project.image,
+      link: project.link,
+      kind: "Tool",
+    },
+    "h3"
+  );
+  // The card's own "latest" line from projects.json, under the summary.
+  const line = card.querySelector(".lab-app__line");
+  if (line && typeof project.latest === "string" && project.latest.trim()) {
+    line.after(el("p", "trade-latest", "Latest: " + project.latest.trim()));
+  }
+  // Swap the empty chips row for the Building -> Live line.
+  const chips = card.querySelector(".lab-app__chips");
+  const stage = tradeStage(project);
+  if (chips && stage) chips.replaceWith(stage);
+  return card;
+}
+
+async function setUpTrading() {
+  const desk = document.querySelector('[data-trade="desk"]');
+  const robots = document.querySelector('[data-trade="robots"]');
+  if (!desk && !robots) return;
+
+  const [list, latest, index, options] = await Promise.all([
+    tradeJson("projects.json"),
+    tradeJson("briefs/latest.json"),
+    tradeJson("report-cards/index.json"),
+    tradeJson("options.json"),
+  ]);
+  const projects = Array.isArray(list)
+    ? list.map(cleanProject).filter((p) => p && !p.hidden && inCategory(p, "Trading"))
+    : [];
+  if (projects.length === 0) {
+    [desk, robots].forEach((box) => {
+      if (box) box.replaceChildren(el("li", "project-list__note", "The trading projects couldn't load right now. Please try again later."));
+    });
+    return;
+  }
+
+  // The running numbers. The gap score counts every graded day.
+  const gap = index && index.gap && typeof index.gap === "object" ? index.gap : null;
+  const graded = gap ? ["hit", "partial", "miss"].reduce((n, k) => n + (Number(gap[k]) || 0), 0) : 0;
+  const hits = gap ? Number(gap.hit) || 0 : 0;
+  const latestDay = latest && /^\d{4}-\d{2}-\d{2}$/.test(latest.date) ? latest.date : "";
+  const tickets = options && Array.isArray(options.tickets) ? options.tickets : [];
+  const rs = tickets.map((t) => Number(t && t.r)).filter((r) => Number.isFinite(r));
+  const wins = rs.filter((r) => r >= 0.005).length;
+  const totalR = rs.reduce((a, r) => a + r, 0);
+  const signedR = (n) => (n >= 0 ? "+" : "\u2212") + Math.abs(n).toFixed(2) + "R";
+
+  const head = document.querySelector("[data-trade-date]");
+  if (head && latestDay) head.textContent = "Latest brief: " + tradeDay(latestDay, true);
+  const score = document.querySelector("[data-trade-score]");
+  if (score && graded) {
+    score.textContent = hits + " of " + graded + " gap calls hit (" + Math.round((hits / graded) * 100) + "%)";
+  }
+
+  const statsFor = (p) => {
+    if (p.link === "briefs.html") {
+      return tradeStats([
+        ["Latest", latestDay ? tradeDay(latestDay).slice(4) : ""],
+        ["Days graded", graded ? String(graded) : ""],
+        ["Hit rate", graded ? Math.round((hits / graded) * 100) + "%" : ""],
+      ]);
+    }
+    if (p.link === "journal.html") {
+      return tradeStats([
+        ["Tickets", rs.length ? String(rs.length) : ""],
+        ["Wins", rs.length ? Math.round((wins / rs.length) * 100) + "%" : ""],
+        ["Total", rs.length ? signedR(totalR) : ""],
+      ]);
+    }
+    return null;
+  };
+
+  const onDesk = projects.filter((p) => p.shelf !== "robots");
+  const onRobots = projects.filter((p) => p.shelf === "robots");
+  if (desk) {
+    desk.replaceChildren();
+    onDesk.forEach((p, i) => desk.append(tradeEntry(p, i + 1, statsFor(p))));
+    if (!onDesk.length) desk.append(el("li", "project-list__note", "Nothing on the desk right now."));
+  }
+  if (robots) {
+    robots.replaceChildren();
+    onRobots.forEach((p) => robots.append(tradeCard(p)));
+    if (!onRobots.length) robots.append(el("li", "project-list__note", "No robot projects right now."));
+  }
+  document.querySelectorAll("[data-trade-jump]").forEach((b) => {
+    const n = b.dataset.tradeJump === "robots" ? onRobots.length : onDesk.length;
+    b.textContent = n ? String(n) : "";
+    b.closest("a").hidden = n === 0;
+  });
+
+  tradeFigure(await tradeCards(index));
+}
 
 // The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
 // marked "supporters": true in projects.json, in projects.json order, for
@@ -2586,7 +3125,8 @@ function overHere() {
   return YXE.home ? "over Saskatoon" : "over you";
 }
 const SUNRISE_ALT = -0.833; // the sun's top edge touches the horizon (with refraction)
-const TWILIGHT_MS = 20 * 60000; // the sky starts warming 20 minutes before sunset
+const GOLDEN_DEG = 7; // the sky starts warming as the sun drops under this height (degrees)
+let lastWarm = -1; // the last --warm handed to style.css
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 
@@ -2920,6 +3460,7 @@ function placeSun(scene, t) {
   const dip = LOGO_DIP * (1 - Math.max(0, Math.min(1, y / 0.92)));
   setLogoDip(`${dip.toFixed(2)}px`);
   placeOptics(scene, t, x);
+  placeTwilight(scene, t, x);
   placeShadow(scene, t);
   placeMoon(scene, t);
   placeEclipse(scene, t);
@@ -2977,6 +3518,15 @@ const SKY_VAR_USERS = {
   "--bow-x": ".horizon__rainbow",
   "--bow-d": ".horizon__rainbow",
   "--land-shadow": ".horizon__shadow",
+  "--tw-h": ".horizon__twilight",
+  "--tw-m": ".horizon__twilight",
+  "--tw-u": ".horizon__twilight",
+  "--tw-hot": ".horizon__twilight",
+  "--tw-x": ".horizon__twilight",
+  "--cloud-lit": ".horizon__clouds",
+  "--cloud-top": ".horizon__clouds",
+  "--cloud-glow": ".horizon__clouds",
+  "--star-dim": ".horizon__stars",
 };
 
 function skyVar(scene, name, value) {
@@ -3909,6 +4459,40 @@ function floatHeart(scene, x, y) {
     { duration: 1800, easing: "ease-out" }
   ).onfinish = () => heart.remove();
 }
+// The maple leaf (Kelbo, 17 Dec 2026): the same drawing as the footer's
+// "Made in Canada" stamp and each game's studio foot, in a 24 × 24 box.
+const LEAF_PATH = "m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z";
+
+// A small leaf that floats up from the hidden flag, like floatHeart.
+function floatLeaf(scene, x, y) {
+  if (REDUCE_MOTION || typeof Element.prototype.animate !== "function") return;
+  const box = scene.getBoundingClientRect();
+  const leaf = svgNode("svg", { class: "horizon__leaf", viewBox: "0 0 24 24", "aria-hidden": "true" });
+  leaf.append(svgNode("path", { d: LEAF_PATH }));
+  leaf.style.left = `${(x - box.left - 6).toFixed(1)}px`;
+  leaf.style.top = `${(y - box.top - 6).toFixed(1)}px`;
+  scene.append(leaf);
+  leaf.animate(
+    [{ transform: "translate(0, 0) rotate(0deg) scale(0.5)", opacity: 0 },
+     { transform: "translate(-3px, -10px) rotate(-12deg) scale(1)", opacity: 1, offset: 0.2 },
+     { transform: "translate(5px, -44px) rotate(18deg) scale(1.15)", opacity: 0 }],
+    { duration: 2000, easing: "ease-out" }
+  ).onfinish = () => leaf.remove();
+}
+
+// The hidden leaf is a Longlight Passport badge ("True North" in
+// passport/badges.json, rule type "found"). It's kept with the Passport's
+// own keys, so the Passport's "Remove all stamps" clears it too.
+const LEAF_FOUND_KEY = "kelbo.passport.found"; // ["maple_leaf"]
+function leafFound() {
+  const found = readJSON(LEAF_FOUND_KEY);
+  return Array.isArray(found) && found.includes("maple_leaf");
+}
+function findLeaf() {
+  if (leafFound()) return;
+  const found = readJSON(LEAF_FOUND_KEY);
+  writeJSON(LEAF_FOUND_KEY, (Array.isArray(found) ? found : []).concat("maple_leaf"));
+}
 const LIGHT_KM_S = 299792.458;
 const AU_KM = 149597870.7;
 
@@ -4066,6 +4650,17 @@ function setUpSkyTaps(scene, timeNow) {
     const pumpkin = scene.querySelector(".horizon__pumpkin");
     if (pumpkin && pumpkin.getBoundingClientRect().width) {
       list.push({ ...centre(pumpkin), r: 8, title: "Jack-o'-lantern", detail: "Happy Halloween from Longlight" });
+    }
+    // The hidden flag at the end of the platform (listed before the
+    // depot, and kept small, so it only wins a tap right on it)
+    if (scene.flag && scene.flag.getBoundingClientRect().width) {
+      const at = centre(scene.flag);
+      const before = leafFound();
+      list.push({
+        ...at, r: 5, title: "True North",
+        detail: before ? "Made in Canada" : "Maple leaf found · Passport badge",
+        onTap: () => { floatLeaf(scene, at.x, at.y); buzz(30); findLeaf(); },
+      });
     }
     if (scene.depot && scene.depot.getBoundingClientRect().width) {
       list.push({ ...centre(scene.depot), title: "Longlight Station", detail: scene.trainRunning ? "A freight train is rolling through" : "A freight train rolls through every few minutes" });
@@ -4589,7 +5184,7 @@ function setUpAlert() {
     const sky = pill.closest(".horizon");
     if (!live.length) {
       pill.hidden = true;
-      sky?.style.removeProperty("--alert-room");
+      sky?.classList.remove("horizon--alert");
       return;
     }
     const top = live[0];
@@ -4608,14 +5203,10 @@ function setUpAlert() {
     );
     pill.setAttribute("aria-label", `Environment Canada: ${live.map((a) => a.name).join(", ")} in effect${until ? `, ${until}` : ""}. Opens their forecast page.`);
     pill.hidden = false;
-    // On phones the pill shares the ground strip with the readout, so the
-    // readout keeps clear of it (its width plus a small gap; style.css)
-    sky?.style.setProperty("--alert-room", `${pill.offsetWidth + 12}px`);
+    // On phones the pill gets its own row under the readout, so the
+    // ground strip grows to hold it (style.css, .horizon--alert)
+    sky?.classList.add("horizon--alert");
   };
-  // The pill is a different width on phones (no "until" part), so measure again
-  addEventListener("resize", () => {
-    if (!pill.hidden) pill.closest(".horizon")?.style.setProperty("--alert-room", `${pill.offsetWidth + 12}px`);
-  });
   // One quick second try if the first check didn't get through
   loadAlerts().then(() => (alerts ? show() : new Promise((go) => setTimeout(go, 30000)).then(loadAlerts).then(show)));
   setInterval(() => {
@@ -5020,6 +5611,128 @@ function placeOptics(scene, t, sunX) {
   skyVar(scene, "--bow-d", (sunAltitude(t) / 42).toFixed(3));
 }
 
+/* ---------- Living skies: dawn, dusk and the long prairie twilight ----------
+   Saskatchewan is the land of living skies, and its best colour comes
+   while the sun is low or just under the flat horizon. At 52° N the sun
+   slides down at a shallow angle, so golden hour and twilight last a long
+   time: about 40 minutes of bright twilight in December, and in June the
+   sky never gets fully dark at all (the sun only reaches about 14.5°
+   under, so a glow sits on the horizon through the night).
+   twilightSky(t) gives the colours for the sun's real height, so the
+   timing is always true to the date and place: a gold band low in the
+   sky as the sun nears the line, then orange at the horizon with rose
+   above it and violet above that once it touches, the deep orange-red
+   band and the purple light a few degrees after sunset, the blue hour
+   with a thin red line, and the last faint glow. Dawn runs the same way
+   back, a little cleaner and pinker. Snow on the ground (cold, dry air)
+   makes them pastel, rose and lavender; wildfire smoke makes them red;
+   a cloud deck mutes the sky but lights its own underside, like the
+   evenings when only the gap at the horizon glows. Colours are
+   [r, g, b, alpha] laid over the plain sky (purple by day, slate after
+   sunset). Rows: sun altitude, horizon band, middle, upper wash, the
+   bright patch over the sun. */
+const TWILIGHT_KEYS = [
+  [10, [242, 196, 107, 0], [240, 160, 120, 0], [190, 120, 200, 0], [255, 214, 140, 0]],
+  [6, [244, 190, 100, 0.26], [240, 160, 120, 0.07], [190, 120, 200, 0], [255, 210, 130, 0.3]],
+  [3, [245, 165, 80, 0.5], [236, 140, 120, 0.18], [190, 120, 200, 0.06], [255, 190, 110, 0.5]],
+  [0.5, [240, 128, 60, 0.72], [226, 118, 130, 0.32], [150, 90, 190, 0.12], [255, 165, 80, 0.7]],
+  [-1.5, [232, 104, 48, 0.82], [205, 100, 140, 0.42], [110, 70, 170, 0.24], [250, 140, 60, 0.72]],
+  [-3.5, [214, 84, 44, 0.78], [160, 80, 150, 0.45], [70, 55, 140, 0.34], [235, 115, 55, 0.55]],
+  [-6, [178, 64, 44, 0.62], [96, 60, 140, 0.4], [42, 40, 100, 0.36], [200, 90, 50, 0.35]],
+  [-9, [120, 48, 48, 0.4], [50, 44, 104, 0.3], [28, 30, 70, 0.26], [140, 64, 48, 0.16]],
+  [-12, [70, 44, 76, 0.26], [34, 34, 80, 0.16], [22, 24, 52, 0.1], [90, 50, 50, 0]],
+  // June: the sun never gets below about -14.5 here, so a faint indigo
+  // glow sits on the northern horizon all night
+  [-15, [50, 42, 92, 0.2], [28, 30, 66, 0.08], [20, 22, 46, 0], [60, 40, 50, 0]],
+  [-18, [36, 30, 60, 0], [24, 26, 56, 0], [20, 22, 46, 0], [60, 40, 50, 0]],
+];
+// What dawn, snow and smoke pull the colours toward (rgb only)
+const DAWN_TINT = [[250, 172, 112], [232, 150, 172], [150, 130, 205], [255, 196, 140]];
+const SNOW_TINT = [[240, 150, 120], [236, 160, 190], [168, 150, 214], [255, 186, 150]];
+const SMOKE_TINT = [[196, 58, 30], [150, 70, 60], [80, 60, 56], [224, 72, 32]];
+const IVORY_RGB = [250, 249, 245];
+
+function mixRgb(a, b, k) {
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k);
+}
+
+function rgba(c, alpha) {
+  const a = Math.max(0, Math.min(1, alpha == null ? c[3] : alpha));
+  return a < 0.005 ? "transparent" : `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${a.toFixed(2)})`;
+}
+
+// The twilight colours for moment t, or null when the sun is too high
+// (or too far down) to colour the sky.
+function twilightSky(t) {
+  const alt = sunAltitude(t);
+  const top = TWILIGHT_KEYS[0][0], end = TWILIGHT_KEYS[TWILIGHT_KEYS.length - 1][0];
+  if (alt >= top || alt <= end) return null;
+  let i = 0;
+  while (TWILIGHT_KEYS[i + 1][0] > alt) i++;
+  const [a0, ...c0] = TWILIGHT_KEYS[i];
+  const [a1, ...c1] = TWILIGHT_KEYS[i + 1];
+  const k = (a0 - alt) / (a0 - a1);
+  let cols = c0.map((c, n) => [...mixRgb(c, c1[n], k), c[3] + (c1[n][3] - c[3]) * k]);
+  // Morning or evening: the sun is climbing if it's higher a minute on
+  const dawn = sunAltitude(new Date(+t + 60000)) > alt;
+  const tint = (to, amt) => { cols = cols.map((c, n) => [...mixRgb(c, to[n], amt), c[3]]); };
+  if (dawn) tint(DAWN_TINT, 0.35);
+  if (snowOnGround(t)) tint(SNOW_TINT, 0.3);
+  const smoke = smokeStrength();
+  if (smoke) {
+    tint(SMOKE_TINT, 0.55 * smoke);
+    cols[0][3] = Math.min(1, cols[0][3] * (1 + 0.25 * smoke));
+    cols[3][3] = Math.min(1, cols[3][3] * (1 + 0.3 * smoke));
+  }
+  // Weather: falling rain or snow and fog wash most of it out; a full
+  // cloud deck mutes the open sky (its underside still glows, below).
+  const kind = weather ? weatherKind(weather.code) : "";
+  const veil = kind === "fog" ? 0.25 : kind ? 0.4 : weather && weather.cloud >= 85 ? 0.55 : 1;
+  const [h, m, u, hot] = cols;
+  // Clouds catch it from below most strongly with the sun from 3° up to
+  // 4° under; after that they darken into silhouettes.
+  const glow = Math.max(0, Math.min(1, (alt + 7) / 3, (6 - alt) / 3));
+  return {
+    alt,
+    h: rgba(h, h[3] * veil),
+    m: rgba(m, m[3] * veil),
+    u: rgba(u, u[3] * veil),
+    hot: rgba(hot, hot[3] * (veil < 1 ? veil * 0.8 : 1)),
+    lit: rgba(mixRgb(mixRgb(h, m, 0.3), IVORY_RGB, 0.25), 1),
+    cloudTop: rgba(mixRgb(IVORY_RGB, [128, 104, 168], Math.max(0, Math.min(1, (3 - alt) / 9))), 1),
+    glow: glow * (kind && kind !== "fog" ? 0.5 : kind === "fog" ? 0.3 : 1),
+  };
+}
+
+// Paints the twilight layer, the light on the clouds and how faint the
+// stars still are. The bright patch sits over the sun (given as a share
+// of the screen's width, since the layer runs edge to edge).
+function placeTwilight(scene, t, sunX) {
+  if (!scene.twilight) return;
+  const sky = twilightSky(t);
+  skyVar(scene, "--tw-h", sky ? sky.h : "transparent");
+  skyVar(scene, "--tw-m", sky ? sky.m : "transparent");
+  skyVar(scene, "--tw-u", sky ? sky.u : "transparent");
+  skyVar(scene, "--tw-hot", sky ? sky.hot : "transparent");
+  skyVar(scene, "--cloud-lit", sky ? sky.lit : "var(--ll-ivory)");
+  skyVar(scene, "--cloud-top", sky ? sky.cloudTop : "var(--ll-ivory)");
+  skyVar(scene, "--cloud-glow", sky ? sky.glow.toFixed(2) : "0");
+  // Stars come out as the twilight deepens: the bright ones around 5°
+  // under, all of them by about 9°.
+  const alt = sky ? sky.alt : sunAltitude(t);
+  const dim = alt >= SUNRISE_ALT || alt <= -9 ? 0 : Math.min(1, (alt + 9) / 6);
+  skyVar(scene, "--star-dim", dim.toFixed(2));
+  if (!sky) return;
+  if (!scene.twBox) {
+    const box = scene.getBoundingClientRect();
+    const sun = scene.querySelector(".horizon__sun");
+    scene.twBox = { left: box.left, w: box.width, sun: sun ? sun.offsetWidth : 0, vw: innerWidth || 1 };
+  }
+  const { left, w, sun, vw } = scene.twBox;
+  const at = left + Math.max(0, Math.min(1, sunX)) * (w - sun) + sun / 2;
+  skyVar(scene, "--tw-x", (at / vw).toFixed(3));
+}
+
 /* ---------- The grain elevator ----------
    A prairie grain elevator stands on the horizon about where the sun is
    at noon (due south). Its shadow lies on the ground and follows the
@@ -5150,6 +5863,15 @@ function setUpLand(scene) {
     svgNode("rect", { class: "elevator__light", x: 4.4, y: 15.6, width: 3.2, height: 3.2 }),
     svgNode("rect", { class: "elevator__light", x: 16, y: 15.6, width: 3.2, height: 3.2 })
   );
+  // A secret (Kelbo, 17 Dec 2026): a tiny flag on a pole at the end of the
+  // platform. Tapping it finds the hidden maple leaf, a Longlight Passport
+  // badge (setUpSkyTaps, findLeaf). The pole is in the silhouette colour.
+  const flag = svgNode("g", { class: "depot__flag" });
+  flag.append(
+    svgNode("path", { d: "M41.3 1.6H42.2V22H41.3Z" }), // the pole
+    (scene.flag = svgNode("path", { class: "depot__cloth", d: "M42.2 1.6H49.6L48.6 3.9L49.6 6.2H42.2Z" }))
+  );
+  depot.append(flag);
   const track = el("div", "horizon__track");
   const shadow = svgNode("svg", { class: "horizon__shadow" });
   scene.shadowShape = svgNode("polygon", {});
@@ -5185,7 +5907,7 @@ function setUpLand(scene) {
   ground.after(shadow, lanterns, windmill, wheel, elevator, depot, pumpkin, track, el("div", "horizon__wheat"), el("div", "horizon__stubble"), crocuses);
   skyVarsAgain(scene); // the shadow is new: give it the numbers set so far
   scene.land = null; // measured on the first paint, and again whenever the sky or window changes size
-  const remeasure = () => { scene.land = null; scene.sky = null; };
+  const remeasure = () => { scene.land = null; scene.sky = null; scene.twBox = null; };
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(scene);
   // The shadow strip is 100vw wide, so its left edge moves with the window
   // even when the (capped) sky stays the same size
@@ -5288,13 +6010,15 @@ function setUpWeather(scene) {
     if (before) sky.before(node); else sky.after(node);
     return node;
   };
+  // The dawn and dusk colours sit behind everything else in the sky
+  scene.twilight = layer("horizon__twilight", true);
   scene.aurora = layer("horizon__aurora", true);
   scene.clouds = layer("horizon__clouds");
   scene.precip = layer("horizon__precip");
   // Smoke haze, the rainbow and sun dogs, under the clouds and rain
   scene.optics = layer("horizon__optics");
   scene.optics.append(el("div", "horizon__belt"), el("div", "horizon__pillar"), el("div", "horizon__rainbow"), el("div", "horizon__sundogs"));
-  skyVarsAgain(scene); // these four are new: give them the numbers set so far
+  skyVarsAgain(scene); // these (and the twilight layer) are new: give them the numbers set so far
   scene.snowline = el("div", "horizon__snowline");
   scene.querySelector(".horizon__ground").after(scene.snowline);
   // Winter ground: frost glitter over the snow, and snow blowing along the line
@@ -6039,14 +6763,36 @@ function takeTurns(lines) {
 }
 
 // Swaps a readout line's text, fading the new one in (style.css,
-// .is-new) unless it's being moved every frame by a swipe.
+// .is-new) unless it's being moved every frame by a swipe. Says whether
+// the text changed.
 function setLine(node, text, quiet) {
-  if (node.textContent === text) return;
+  if (node.textContent === text) return false;
   node.textContent = text;
-  if (quiet) return;
+  if (quiet) return true;
   node.classList.remove("is-new");
   void node.offsetWidth; // restart the fade
   node.classList.add("is-new");
+  return true;
+}
+
+// The readout's lines stay on one line each (style.css), because the
+// ground strip only has room for two. A line too long for the strip
+// (a long fact on a narrow phone) gets smaller letters until it fits,
+// never below READOUT_MIN_PX; past that its end is cut with "…".
+const READOUT_MIN_PX = 9.5;
+
+function fitReadout(readout) {
+  if (!readout) return;
+  for (const line of readout.children) line.style.fontSize = "";
+  for (const line of readout.children) {
+    // Usually one try; a couple more if rounding left it a pixel over
+    for (let i = 0; i < 3 && line.scrollWidth > line.clientWidth; i++) {
+      const size = parseFloat(getComputedStyle(line).fontSize);
+      if (size <= READOUT_MIN_PX) break;
+      const fit = Math.floor(size * (line.clientWidth / line.scrollWidth) * 10) / 10 - 0.1 * i;
+      line.style.fontSize = `${Math.max(READOUT_MIN_PX, fit)}px`;
+    }
+  }
 }
 
 // The "See your sky" / "Back to Saskatoon" switch in the home hero.
@@ -6984,11 +7730,17 @@ function setUpHorizon() {
       }
     }
 
-    // Twilight warming: over the last 20 minutes before sunset, --warm
-    // climbs from 0 to 1 and style.css blends the sky toward clay.
-    const toSet = day.set ? day.set - t : Infinity;
-    const warm = isDay && toSet > 0 && toSet < TWILIGHT_MS ? 1 - toSet / TWILIGHT_MS : 0;
-    document.documentElement.style.setProperty("--warm", warm.toFixed(3));
+    // Golden hour warming: as the sun comes down through GOLDEN_DEG
+    // (and back up after sunrise) --warm climbs from 0 to 1 and style.css
+    // blends the sky toward clay. It goes by the sun's height, not the
+    // clock, so it lasts as long as the real golden hour: longer in
+    // winter, when the sun at 52° N slides along the horizon. Set only
+    // when it changes, in small steps, because it sits on the whole page.
+    const warm = isDay ? Math.round(Math.max(0, Math.min(1, 1 - alt / GOLDEN_DEG)) * 50) / 50 : 0;
+    if (warm !== lastWarm) {
+      lastWarm = warm;
+      document.documentElement.style.setProperty("--warm", warm.toFixed(2));
+    }
 
     // While the opening spin is playing, it moves the sun instead.
     if (scene && (!spinning || swiped)) placeSun(scene, t);
@@ -7017,8 +7769,8 @@ function setUpHorizon() {
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
         r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : "Sun's back tomorrow";
       }
-      setLine(left, l, swiped);
-      setLine(right, r, true);
+      const changed = setLine(left, l, swiped);
+      if (setLine(right, r, true) || changed) fitReadout(readout);
     }
   }
 
@@ -7055,6 +7807,9 @@ function setUpHorizon() {
   }
   setUpThemeToggle(tick);
   setInterval(tick, READOUT_TURN_MS);
+  // A turned phone or a font arriving late changes what fits
+  addEventListener("resize", () => fitReadout(readout));
+  document.fonts?.ready.then(() => fitReadout(readout));
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) tick();
   });
@@ -7474,57 +8229,76 @@ function setUpContinue() {
   box.classList.add("is-on");
 }
 
-/* ---------- "Now building" strip ----------
-   What's on the bench this week, from now.json: a short list of items
-   (each can have a "link") and an "updated" date. The strip stays hidden
-   if the file is missing or has no items. */
-function daysAgoText(ms) {
-  const days = Math.round(ms / 86400000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 14) return `${days} days ago`;
-  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
-  return "a while ago";
+/* ---------- "Lately" strip (the home ticker) ----------
+   One Games line and one Lab line (Kelbo, 16 Dec 2026; it was "Now
+   building" with games only). Games: the items in now.json (each can have
+   a "link"), joined on one line. Lab: the newest item in lab.json with a
+   "date" (the later one in the file on a tie), its title up to the first
+   colon, linking to its own page. Each line shows if its file loads; the
+   strip hides only if neither does. */
+async function fetchJson(path) {
+  try {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } catch (err) {
+    // Most likely a typo in the file. That line just stays out.
+    console.error("Couldn't load " + path + ":", err);
+    return null;
+  }
+}
+
+// "Erdős proofs checked, vol. 4: #786, #1002 ..." -> "Erdős proofs checked, vol. 4"
+function labShortTitle(title) {
+  const head = String(title).replace(/\u00a0/g, " ").split(": ")[0].trim();
+  const letters = Array.from(head);
+  return letters.length > 70 ? letters.slice(0, 69).join("").trimEnd() + "\u2026" : head;
+}
+
+function newestLabItem(raw) {
+  if (!Array.isArray(raw)) return null;
+  let best = null;
+  raw.forEach((entry) => {
+    const date = entry && typeof entry.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : "";
+    const item = date ? cleanLabItem(entry) : null;
+    if (item && (!best || date >= best.date)) best = { item, date };
+  });
+  return best && best.item;
 }
 
 async function setUpNow() {
   const box = document.querySelector("[data-now]");
   if (!box) return;
-  let data;
-  try {
-    const response = await fetch("now.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    data = await response.json();
-  } catch (err) {
-    // Most likely a typo in now.json. The strip just stays hidden.
-    console.error("Couldn't load now.json:", err);
+  const list = box.querySelector("[data-now-list]");
+  const [now, lab] = await Promise.all([fetchJson("now.json"), fetchJson("lab.json")]);
+
+  const line = (key, links) => {
+    const item = el("li", "ticker__line");
+    item.append(el("span", "ticker__key", key));
+    links.forEach((it, i) => {
+      if (i > 0) item.append(el("span", "ticker__sep", " \u00b7 "));
+      const href = safeAddress(it.link);
+      if (href) {
+        const link = el("a", null, it.text);
+        link.href = href;
+        item.append(link);
+      } else {
+        item.append(el("span", null, it.text));
+      }
+    });
+    list.append(item);
+  };
+
+  // The games line has room for the first two
+  const games = now && Array.isArray(now.items) ? now.items.filter((it) => it && typeof it.text === "string" && it.text).slice(0, 2) : [];
+  if (games.length) line("Games", games);
+  const paper = newestLabItem(lab);
+  if (paper) line("Lab", [{ text: labShortTitle(paper.title), link: labItemPage(paper) }]);
+
+  if (list.children.length === 0) {
+    box.hidden = true;
     return;
   }
-  // The hero's ticker has room for the first two
-  const items = Array.isArray(data.items) ? data.items.filter((it) => it && it.text).slice(0, 2) : [];
-  if (items.length === 0) return;
-
-  const list = box.querySelector("[data-now-list]");
-  items.forEach((it) => {
-    const item = el("li", "now__item");
-    const href = safeAddress(it.link);
-    if (href) {
-      const link = el("a", null, it.text);
-      link.href = href;
-      item.append(link);
-    } else {
-      item.textContent = it.text;
-    }
-    list.append(item);
-  });
-
-  // "Updated 3 days ago". The date in now.json is a plain "2026-10-15",
-  // read as midday in Saskatoon so it never lands on the wrong day.
-  const updated = box.querySelector("[data-now-updated]");
-  const when = Date.parse(String(data.updated || "") + "T12:00:00-06:00");
-  if (updated && !Number.isNaN(when)) updated.textContent = "Updated " + daysAgoText(Date.now() - when);
-
-  box.hidden = false;
   reveal(box);
 }
 
@@ -7797,6 +8571,9 @@ function toastBadges(fresh) {
   void toast.offsetWidth; // restart the slide-in
   toast.classList.add("is-shown");
   confetti(toast);
+  // Once the motion files are in (they load after the page), the badge's
+  // name lands with a stamp's thunk.
+  if (window.LLMotion) window.LLMotion.thunk(toast.firstChild, 0.15, 1.2);
   const hide = () => {
     toast.classList.remove("is-shown");
     window.removeEventListener("scroll", onScroll);
@@ -8202,7 +8979,9 @@ function stingRise() {
 }
 
 function setUpSound() {
-  const line = document.querySelector(".site-footer p");
+  // the footer's copyright line (not the Made in Canada stamp or the
+  // Supporter crown above it)
+  const line = document.querySelector(".site-footer p:not(.made-in):not(.supporter-mark)");
   if (!line || !AudioEngine) return;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -8523,6 +9302,71 @@ function loadExtras() {
   return extrasLoading;
 }
 
+// ---------------------------------------------------------------------
+// Motion (Kelbo, 14 Dec 2026): GSAP, the animation library, and motion.js,
+// the site's moves built on it. loadMotion() adds both next to main.js, but
+// only once the page has finished loading and the phone has a quiet
+// moment, so they never slow the first paint, and never at all with
+// "reduce motion" on. It gives back a promise for window.LLMotion:
+//   loadMotion().then((motion) => motion.gamePage(box));
+// motion.js hides nothing until it has run, so if it can't load the page
+// just shows as before. The GSAP file is pinned in check-site.mjs (VENDOR);
+// a new GSAP version is a new file name. See .github/NOTES.md, "Motion".
+const GSAP_SRC = "assets/vendor/gsap-3.15.1.min.js";
+const SCROLL_SRC = "assets/vendor/scrolltrigger-3.15.1.min.js";
+let motionLoading = null;
+function loadMotion() {
+  if (REDUCE_MOTION) return Promise.reject(new Error("reduce motion is on"));
+  if (!motionLoading) {
+    motionLoading = new Promise((resolve, reject) => {
+      const go = () => {
+        const base = new URL(MAIN_SRC, location.href);
+        let left = 2;
+        // Both download at once; async = false still runs them in order.
+        [GSAP_SRC, "motion.js"].forEach((src) => {
+          const tag = document.createElement("script");
+          tag.src = new URL(src, base).href;
+          tag.async = false;
+          tag.onload = () => {
+            if (--left === 0) (window.LLMotion ? resolve(window.LLMotion) : reject(new Error("motion.js didn't start")));
+          };
+          tag.onerror = () => reject(new Error(src + " didn't load"));
+          document.head.append(tag);
+        });
+      };
+      const quiet = () => ("requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 300));
+      if (document.readyState === "complete") quiet();
+      else window.addEventListener("load", quiet, { once: true });
+    });
+    motionLoading.catch(() => {}); // a failed load is quiet; the page shows as it is
+  }
+  return motionLoading;
+}
+
+// Round two, part 3: ScrollTrigger, GSAP's scroll add-on (about 18 KB),
+// loaded after GSAP and motion.js only on the pages with a scroll moment
+// (the home sky, a game page's cover, the Work page's steps).
+let scrollLoading = null;
+function loadScroll() {
+  if (!scrollLoading) {
+    scrollLoading = loadMotion().then((motion) => new Promise((resolve, reject) => {
+      const tag = document.createElement("script");
+      tag.src = new URL(SCROLL_SRC, new URL(MAIN_SRC, location.href)).href;
+      tag.onload = () => (window.ScrollTrigger ? resolve(motion) : reject(new Error("ScrollTrigger didn't start")));
+      tag.onerror = () => reject(new Error(SCROLL_SRC + " didn't load"));
+      document.head.append(tag);
+    }));
+    scrollLoading.catch(() => {});
+  }
+  return scrollLoading;
+}
+
+// Stage C: a tapped filter's pill springs over (motion.js, pills). Called
+// wherever a filter row is made; safe to call more than once.
+function motionPills() {
+  loadMotion().then((motion) => motion.pills(), () => {});
+}
+
 async function init() {
   setUpLens();
   setUpHorizon();
@@ -8536,6 +9380,16 @@ async function init() {
   setUpFx();
   setUpBriefAlert();
   setUpPickers();
+  if (document.querySelector("[data-options-filters]")) motionPills(); // the journal's options filters
+  // Side pages (About, Other, Work, Devlog, Lab, Press) mark their <main>
+  // data-motion="reveal": their parts below the screen rise in as they arrive.
+  if (document.querySelector('main[data-motion="reveal"]')) loadMotion().then((motion) => motion.pageReveals(), () => {});
+  if (document.querySelector(".hero--home [data-horizon], .work-steps")) loadScroll().then((motion) => motion.scrollMoments(), () => {});
+  // Small touches on any page with something to press, a sheet or the
+  // Passport: buttons spring, sheets deal their rows in, stamps press on.
+  if (document.querySelector(".button, .spotlight__play, .pick__play, dialog.sheet-dialog, [data-pp-book]")) {
+    loadMotion().then((motion) => motion.micro(), () => {});
+  }
   setUpContactForm();
   setUpUpdatesForm();
   setUpNow();
@@ -8572,6 +9426,8 @@ async function init() {
 
   // The Lab reads its own list (lab.json), not projects.json.
   setUpLab();
+  // The Trading page builds its own two columns (setUpTrading).
+  setUpTrading();
 
   const lists = document.querySelectorAll("[data-projects]");
   if (lists.length === 0) return;
@@ -8611,6 +9467,9 @@ async function init() {
   fillGameCount(projects);
   setUpSpotlight(projects);
   setUpPick(projects);
+  // Stage B of the GSAP motion: the Featured and pick cards, and the Now
+  // strip (motion.js, home). Only on the home page, after it has loaded.
+  if (document.querySelector("[data-spotlight]")) loadMotion().then((motion) => motion.home(), () => {});
   setUpStudioRow(projects);
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.

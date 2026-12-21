@@ -30,12 +30,13 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Kelbo's lineup (2026-12-08), in three levels: everyone, On the
-  Record (the home spotlight, the first `featured` game), Prairie Engine
-  Works, Season Ticket, Lombard, Bump Stop, Scrapline, Funded, Late
-  Checkout (Kelbo's lineup of that evening, after their real traffic);
-  Supporters (`"supporters": true`, the Workbench), Hull Down, Burn Rate,
-  Frontier Lab; hidden, none. `genre` (32 letters at most) is
+  first. Kelbo's lineup (2026-12-19), in three levels: everyone, Prairie
+  Engine Works (the home spotlight, the first `featured` game), On the
+  Record, Flare Stack, Scrapline, Season Ticket, Lombard, Funded, Late
+  Checkout; Supporters (`"supporters": true`, the Workbench), Hull Down,
+  Burn Rate, Frontier Lab, Bump Stop; hidden, none. Flare Stack (added
+  17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
+  19 Dec in Bump Stop's place, and Bump Stop moved to Supporters. `genre` (32 letters at most) is
   the small line at the foot of each Games page card (`shelfRow`,
   `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
@@ -151,9 +152,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   the tab title and description in JS; link-preview crawlers don't run JS, so
   only the `game-<slug>.html` copies show the game's own link preview.
   `game.html` itself is not in `sitemap.xml`; it is in `sw.js` `CORE`.
-- `now.json` feeds the "Now building" strip under the home hero (`updated`
-  date plus `items`, each `text` with an optional `link`). Empty items hide
-  the strip. The Devlog Writer proposes new lines weekly in its draft PR;
+- The "Lately" strip under the home hero (Kelbo, 16 Dec 2026; it was
+  "Now building", games only) has two lines, filled by `setUpNow` in
+  `main.js`: **Games**, the first two `now.json` items joined on one line,
+  and **Lab**, the newest `lab.json` item with a `date` (the later one in
+  the file on a tie), its title up to the first ": " (cut at 70
+  characters), linked to `lab-<slug>.html`. A line whose file fails stays
+  out; the strip hides only when both do. It sits above the chip row, so
+  a phone never cuts it off. `now.json` has an `updated` date plus
+  `items`, each `text` with an optional `link`; empty items drop the
+  Games line. The Devlog Writer proposes new lines weekly in its draft PR;
   also refresh it when Kelbo says what he's working on. Once now.json is a
   week old (`KEEP_DAYS` 7), the deploy fills the `_site` copy from the two
   newest releases of games on the site (`.github/scripts/make-now.mjs`,
@@ -170,10 +178,15 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - The look is the Longlight Interactive "Horizon" brand: a half-set clay
   sun on a long horizon line. Five colours only (Clay #D97757, Purple
   #7B3FC4, Slate #141413, Ivory #FAF9F5, Lilac #B48CE8) as `--ll-*` tokens at
-  the top of `style.css`; one font, Space Grotesk 500/700, self-hosted (the
-  variable woff2 files in `assets/fonts/`, `@font-face` at the top of
-  `style.css`, the latin file preloaded in every page's `<head>`; no Google
-  Fonts, no other font host). One exception, the Lab's Research section
+  the top of `style.css`; one font, Schibsted Grotesk (body 500, headings
+  700, page titles 800, heading tracking -0.022em), self-hosted (the
+  variable woff2 files in `assets/fonts/`, licence `SCHIBSTED-OFL.txt`,
+  `@font-face` at the top of `style.css`, the latin file preloaded in every
+  page's `<head>`; no Google Fonts, no other font host). Kelbo picked it on
+  15 Dec 2026 to replace Space Grotesk (close to it, less generic). Space
+  Grotesk's files stay in `assets/fonts/` (`OFL.txt`) because it is still
+  the face of the logo's letters and the games' studio pieces, but the
+  site no longer loads it. One exception, the Lab's Research section
   (13 Dec 2026): "Lab Roman", a cut-down, renamed Latin Modern Roman 12
   (the TeX typeface the papers use; `assets/fonts/lab-roman*.woff2`, GUST
   Font License, `LAB-ROMAN.txt`), so it reads like the papers. Only pages
@@ -205,6 +218,94 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   brief (dawn sky, candles rising off the horizon, clay sun), AI Trading
   Journal (notebook with results bars and a running line), Agent Fleet
   (a V of small bots over the sun). Brief sits above the journal.
+### Motion (GSAP)
+
+Kelbo, 14 Dec 2026: GSAP motion in three stages, each its own pull request
+so any one can be rolled back: A) scroll reveals on game pages, B) the home
+spotlight, C) page and menu transitions.
+
+- **The library:** `assets/vendor/gsap-3.15.1.min.js`, `dist/gsap.min.js`
+  from the npm package, unchanged (about 28 KB gzipped). Free under GSAP's
+  standard licence (https://gsap.com/standard-license): keep its notice at
+  the top. Pinned by fingerprint in `VENDOR` in `check-site.mjs`; `shrink.mjs`
+  leaves `assets/vendor/` alone. A new version gets a new file name, a new
+  `GSAP_SRC` in `main.js` and a new `VENDOR` line. No plugins yet.
+- **Loading:** `loadMotion()` in `main.js` adds the library and `motion.js`
+  next to `main.js` once the page has loaded and the phone is idle, so
+  neither touches the first paint. Never with "reduce motion" on. Neither is
+  in `sw.js` `CORE`; they are saved the first time a page loads them.
+- **The rule:** nothing is hidden before `motion.js` runs. A part already on
+  screen or scrolled past is left alone; only parts still below the screen
+  are tucked (see-through and a little low, never `visibility: hidden`, so a
+  keyboard can still tab in) and slid up as they arrive. When a move ends,
+  GSAP's inline styles come off (`clearProps`). If the files never load,
+  the page simply shows as before.
+- **Stage A, game pages** (`LLMotion.gamePage`, called at the end of
+  `setUpGame`): each section rises in, heading first, then its paragraphs,
+  video and list items one after another; screenshots slide in along their
+  strip; the "Under the hood" numbers count up (a screen reader gets the
+  final number at once). "From the devlog", added later, is picked up by a
+  MutationObserver.
+- **Stage B, home page** (`LLMotion.home`, called after `setUpPick`): the
+  Featured card and the pick card, if still below the screen, build
+  themselves as they arrive (card rises, cover settles from a slight zoom,
+  chip pops, words, then Play), then a soft band of light (`.motion-shine`
+  in `style.css`) sweeps the cover once. Already on screen (the Featured
+  card on most phones), nothing is hidden: the cover catches the light once
+  and the chip nods (a heartbeat for the GF's pick chip). The Play button's
+  own hover transition is paused during its move. (The Now building peek
+  went with the Lately strip, 16 Dec 2026: Lately is never cut off.)
+- **Stage C, menus and pages.** GSAP can't run across a page change, so
+  moving between pages stays the browser's own page transition (fade,
+  hold-and-slide swipe, the cover hop; "view-transition" in `style.css`).
+  New there: the menu's filled pill (`.nav a[aria-current]`, named
+  `nav-pill`) glides from the old tab to the new one with a small
+  overshoot. On the page, `LLMotion.pills` (loaded by `motionPills()` in
+  `main.js` wherever a filter row is made: the home games, the Lab, the
+  devlog, the journal's options) makes a tapped filter's filled pill spring
+  over from the old choice, using hold and slide's `.pill-glide` stand-in.
+  It reads the old choice in a capture-phase click listener (before the
+  row's own handler) and glides after it; a hold and slide (row already
+  `is-gliding`) is left to move its own pill.
+- **Round two, side pages** (Kelbo, 14 Dec 2026). About, Other, Work,
+  Devlog, Lab and Press mark their `<main data-motion="reveal">`; `init`
+  then calls `LLMotion.pageReveals`. Every piece (headings, paragraphs,
+  list items, `dl` rows, FAQ `details`, figures, forms, the Lab's
+  `.lab-band` headers; only the outermost match, so a card's text rides
+  with its card) still below the screen is tucked and rises in as it
+  arrives; pieces that arrive in the same frame are staggered top to
+  bottom. Parts that already use the CSS `.reveal` (About's party, the
+  devlog posts, Press's game cards) are left to it. Pieces added later from
+  JSON (the quest log, the Lab's last shelf) are picked up for 15 s by a
+  MutationObserver. A new side page only needs the attribute on `<main>`.
+- **Round two, small touches** (`LLMotion.micro`, loaded by `init` on any
+  page with a `.button`, a Play link, a `dialog.sheet-dialog` or the
+  Passport book). Buttons (`.button`, `.spotlight__play`, `.pick__play`)
+  squash to 0.94 under a finger and spring back when let go or slid off;
+  their CSS transition is paused meanwhile and cleared after. The home
+  page's Sky this week and Your badges sheets deal their rows in when they
+  open (a MutationObserver on `open`; the CSS `sheet-in` still slides the
+  sheet), and earned badges pop. A new-badge toast's title lands with
+  `LLMotion.thunk` when motion has already loaded (`toastBadges`). On the
+  Passport, inked stamps on screen give a small thunk; ones off screen
+  (the next pages of the swipe, or below) are tucked and pressed on, from
+  bigger and more tilted down to their -6deg, as they come into view.
+- **Round two, scroll moments** (`LLMotion.scrollMoments`). Uses
+  ScrollTrigger, GSAP's scroll add-on (`assets/vendor/scrolltrigger-3.15.1.min.js`,
+  about 18 KB gzipped, pinned in `check-site.mjs` `VENDOR`), loaded by
+  `loadScroll()` in `main.js` after GSAP and motion.js, only on the home
+  page, game pages and Work. Every moment is scrubbed (it follows the
+  scroll both ways) and starts from where the page already is
+  (`startHere`), so nothing jumps when it switches on.
+  - Game pages (`coverDrift`): the big cover's picture grows to 1.08 and
+    drifts down 5% inside its frame as the cover scrolls away.
+  - Work (`stepsLine`): a clay line (`.motion-steps-line`, style.css) runs
+    down through the How it works numbers; each step nods as it's reached.
+  - Home (`skySink`): the sun, moon and ray sink by `--sink` (a
+    `margin-top` in style.css, up to 30% of the sky's height) as the hero
+    scrolls away, going down behind the ground. A margin, so the sun's own
+    placing, translate, wobble and the opening spin are untouched.
+
 ## The live sky (the horizon)
 
 - Page-head size: `--hz` on `.page-head .horizon` (style.css) scales the
@@ -257,7 +358,23 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - The live horizon (`[data-horizon]` in the home hero, every page head and
   the 404) puts the sun where the real sun is over Saskatoon (`YXE` in
   `main.js`, no network; only the optional weather, air quality, aurora, ISS orbit, forecast and alert fetches; the Trading page's USD/CAD line is the one other outside call), switches to the dark theme at real sunset, and
-  warms the sky toward clay over the last 20 minutes before it (`--warm`).
+  warms the sky toward clay as the sun drops under 7° (`GOLDEN_DEG`, by
+  altitude, so morning and evening alike and longer in winter; `--warm`).
+  Living skies (Kelbo, 14 Dec 2026): `placeTwilight` (called from
+  `placeSun`) paints `.horizon__twilight`, a full-bleed layer of
+  horizon, middle and upper colour bands plus a hot glow over the sun
+  (`--tw-h`, `--tw-m`, `--tw-u`, `--tw-hot`, `--tw-x`), looked up by sun
+  altitude in `TWILIGHT_KEYS` (10° to -18°: gold, orange, rose, violet,
+  then indigo). It runs from golden hour through nautical twilight, so
+  a June night keeps a faint northern glow (the sun only gets to about
+  -14.5° here) and a December dusk lasts. Dawn is pinker (`DAWN_TINT`),
+  snow on the ground gives pastel skies (`SNOW_TINT`), smoke turns them
+  red (`SMOKE_TINT`), fog, falling weather and overcast veil them.
+  `twilightSky` also lights the clouds from below (`--cloud-lit`,
+  `--cloud-top`, `--cloud-glow`, on `.horizon__clouds`) and fades the
+  stars in through twilight (`--star-dim`). All of it is set only on
+  those layers (`SKY_VAR_USERS`); outside the band the colours sit at
+  transparent and the clouds go back to ivory.
   Preview any time with `?at=noon|sunrise|sunset|dusk|night` or
   `?at=2026-06-21T21:30` (years 1900 to 2200 only, `PREVIEW_FROM` and
   `PREVIEW_TO`; anything else shows the real time, since a date at the edge
@@ -661,6 +778,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
     the elevator so it wins the tap) only in the dark theme on the home
     page (`[data-badges]`). Its `onTap` floats a heart and calls
     `spot("home")` (hidden Home Base badge). Preview `?at=night`.
+  - True North (Kelbo's made-in-Canada pick, 17 Dec 2026): `setUpLand`
+    puts a small flag on a pole at the end of the depot's platform in
+    every sky (`.depot__flag`, its clay cloth `scene.flag`, rippling in CSS,
+    still with reduce motion). `targets` lists it (r 5, before the depot).
+    Its `onTap` floats a clay leaf (`floatLeaf`, `LEAF_PATH`, the same leaf
+    as the footer stamp) and `findLeaf` adds `"maple_leaf"` to
+    `kelbo.passport.found`, which earns the secret Passport badge True
+    North (`found` rule, `passport/badges.json`).
   - Wish twist: in `wish`, after the milestone label, a wish past the
     first has a `WISH_TRUE_CHANCE` (1 in 12) of "Wish granted" and a
     heart. `?wish=true` forces it. No badge, not in the README.
@@ -1075,7 +1200,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   are no gaps (restyle: Kelbo, 8 Dec 2026). In
   `sitemap.xml` and `sw.js` `CORE`. **The footer is short on purpose**: the
   copyright line, then Work with me, Support the studio, Other pages and
-  the Sound switch. A new side page gets a card on `other.html`, not a
+  the Sound switch. Above it sits a small "Made in Canada" pill with a
+  maple leaf (`.made-in`, Kelbo, 17 Dec 2026; plain HTML in every page's
+  footer, the same leaf drawing as the games' studio foot), so
+  `setUpSound` skips that `p` and the Supporter crown. A new side page gets a card on `other.html`, not a
   footer link. (8 Dec 2026: Kelbo picked "Work with me" for the footer, and
   "Say hello" left it so the links still fit one row at 360px; Say hello
   stays on Other. At 320px "Other pages" wraps to a second line.)
@@ -1352,7 +1480,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - Passport badges (PR 4, 25 Nov 2026): the rules are data in
   `passport/badges.json` (types `gamesStamped` with `min` or `all`, `stat`
   with `game`/`stat`/`gte`, `flag` with `game` or `minGames`, `updates`
-  with `min`). `passport/js/badges.js` tidies the file (`rules`; a broken
+  with `min`, `found` with `find`: a secret found on the site, kept in
+  `kelbo.passport.found`; a `secret` badge shows "Secret badge" and its
+  `hint` until earned). `passport/js/badges.js` tidies the file (`rules`; a broken
   badge is dropped) and works out each badge (`evaluate`, with `have`/`need`
   for the progress line). Only games on the site count. `passport.js` draws
   the shelf (`[data-pp-badges]`, `renderBadges`) and toasts each badge once
@@ -1379,6 +1509,25 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 
 ## Trading: journal, options, scan, brief, report card
 
+- The Trading page (`trading.html`, Kelbo, 17 Dec 2026: "more like the
+  Lab page") is laid out like `lab.html`: `.page-wide` + `data-motion=
+  "reveal"`, the `.lab-jump` strip on phones, and from 62rem the `.lab-duo`
+  grid (The desk wide on the left, Robots narrow on the right).
+  `setUpTrading` in `main.js` fills it from `projects.json` (Trading
+  projects; `"shelf": "robots"` sends one to the Robots column, the rest go
+  to The desk), `briefs/latest.json`, `report-cards/index.json` plus the
+  last two months' report cards, and `options.json`. The desk band
+  (`.trade-band--desk`, a printed sheet) draws Figure 1, one square per
+  graded day (the brief's gap call: hit / partly / missed, last 20 days),
+  and the hit count. Desk entries are numbered like Lab papers, with a
+  `facts` line (optional, up to 60 characters), small stats (brief: latest
+  day, days graded, hit rate; journal: closed tickets, win share, total R
+  from `options.json`) and a Building → Live line. Robots is the dark app
+  window with the robot timetable (Saskatoon time; keep it in step with
+  the workflow schedules) and the robot cards. Only grades, counts, % and
+  R ever reach this page: never prices, sizes or balances (report cards
+  and `journal.json` hold prices; this page reads only `gap.grade` and
+  does not fetch `journal.json`).
 - The AI Trading Journal is `journal.html` + `journal.js` + `journal.css`,
   with entries in `journal.json` (a list, newest first by `date`). The
   record is calculated from each call's `grade` (hit/partial/miss, null =
@@ -2077,6 +2226,41 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `labItemPage` links to `lab-<slug>.html`; `lab-item.html?p=<slug>` still
   works, and `404.html` sends a missing `lab-<slug>.html` there (so links
   work on a local copy too). `date` (YYYY-MM-DD) is the paper's date.
+- Paper stages (`LAB_STAGES` in `main.js`, checked by `check-site.mjs`):
+  Draft, Submitted, Published are a track, shown with every stop. Note and
+  Superseded (Kelbo, 16 Dec 2026, "based on true statuses") are end points
+  off the track, shown as one stop on their own: Note is a finished paper
+  that won't be sent to a journal or a table; Superseded is a finished
+  paper whose result someone else got in first (Superseded is set in ink,
+  not clay). `stageNote` says why in a few words. Since then: the cap set
+  paper and both constant-weight codes are Superseded (Brouwer's table
+  credits 377 and 77 to other submissions), the Erdős volumes and the
+  #366 search are Notes. "Not refereed" stays in `facts`; the word Draft
+  isn't repeated there.
+- `credit` (Kelbo, 16 Dec 2026, 40 letters at most) names an outside
+  source that credits the result to Kelbo, such as "Brouwer's table".
+  `labCredit` draws a ticked clay "Credited" chip with "by <source>" in
+  the stage line, on the list and the item page. It names the source and
+  never links to it: the source may file the result under a name the site
+  must not show. The 627/693 paper has one ("Brouwer’s table"), and so has
+  the five-code note since 18 Dec 2026. Since 17
+  Dec 2026 (Kelbo: "can you add these to the site?") the four Erdős volumes
+  carry "Erdős Problem a Day" (that site lists all 22 checks as exposition,
+  a check of someone else's proof, not a new one, so their `stageNote` says
+  so) and the Tao's list note carries "Tao’s list, row 3c" (row 3c records
+  the 3c check as a second independent replay; the bound stays Bronder's and
+  42a and 84a have no credit). Both sources show his real name, which is
+  why the badge never links. A verification credit always says in its
+  `stageNote` that it is a check, not the result.
+- `records` (Kelbo, 19 Dec 2026: "show record dates and superseded") lists
+  where each result of a paper stands, drawn on its page as "Where each
+  result stands" (`recordsTitle` renames it): one row per result with
+  `code` (the bound, 60 letters at most), `found` and `sent` (YYYY-MM-DD;
+  leave `sent` out if it never went), `status` ("in" = In the table, or
+  "superseded", `LAB_RECORD_STATUS` in `main.js` and `check-site.mjs`) and
+  a short `note` (160 at most) on why. Name other contributors' codes by
+  size only ("150, from another contributor"), never a table label that
+  could point at Kelbo's real name. The five-code note is the first user.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
@@ -2084,8 +2268,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
   Claude), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
-  says the bound isn't a record). In the PDF, the author's contact
-  points to `longlight.games/contact.html`, not an email (Kelbo's pick). Covers in `assets/covers/`
+  says the bound isn't a record). Every Lab PDF shows the studio email,
+  the Longlight support address, on its title page and in its availability line
+  (Kelbo, 16 Dec 2026; from 12 to 16 Dec they pointed to `contact.html`
+  instead). Byline "Kelbo" on every paper. Covers in `assets/covers/`
   (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
   Then Kelbo's constant-weight code paper ("A bigger constant-weight code:
   A(31, 6, 5) ≥ 377", 13 Dec 2026, free, `assets/lab/constant-weight-31-6-5.pdf`,
@@ -2094,6 +2280,66 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Then the A(24, 10, 10) ≥ 77 paper (13 Dec 2026, free,
   `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
   contact lines swapped the same way).
+  Then the Erdős #1201 verification (15 Dec 2026), replaced the same day by
+  Kelbo's five-problem note ("Five Erdős proofs, checked: #671,
+  #836, #956, #1133 and #1201", free, `assets/lab/erdos-verifications.pdf`,
+  topic "Erdős problems"; it keeps the slug `erdos-1201` so the first link
+  still works; cover `lab-erdos-verifications` drawn in code: five problem
+  cards, each with a tick; contact lines swapped the same way, mailto links
+  dropped). Lab Roman gained ő and a few Polish letters for it.
+  Then volume 2 (15 Dec 2026, "Seven more Erdős proofs, checked:
+  #252, #260, #306, #486, #634, #1016 and #1095", free, slug
+  `erdos-verifications-2`, `assets/lab/erdos-verifications-2.pdf`, same
+  topic; cover `lab-erdos-verifications-2`: seven problem cards, #634's tick
+  left open because it proves only the prime case; contact lines swapped the
+  same way, mailto links dropped).
+  Then volumes 3 and 4 (15 Dec 2026, "Five more Erdős proofs,
+  checked: #327, #521, #788, #809 and #906" and "Another five
+  Erdős proofs, checked: #786, #1002, #1039, #1040 and #1070", free, slugs
+  `erdos-verifications-3` and `erdos-verifications-4`,
+  `assets/lab/erdos-verifications-3.pdf` and `-4.pdf`, same topic; covers
+  `lab-erdos-verifications-3` and `-4`: five problem cards each, every tick
+  filled; contact lines swapped the same way, mailto links dropped).
+  All four were retitled the same day to one series (Kelbo's pick):
+  "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
+  covers to "Erdős proofs, vol. 1" to "vol. 4". Keep that pattern for
+  volume 5 on. No "AI-written" or "AI-assisted" label in a Lab title,
+  tagline or cover (Kelbo, 16 Dec 2026): cover subtitles read "Proofs of
+  open problems, each checked step by step". The one line each summary
+  ends with, saying the checks were AI-assisted, stays as the disclosure.
+- Topics are projects (Kelbo, 15 Dec 2026): each Research `topic` is one
+  project, the same split as the folders of Kelbo's research repo, so the
+  page's § headings and filter chips read as projects: "Cap sets",
+  "Constant-weight codes" and "Erdős problems" (the first two were
+  "Combinatorics" and "Coding theory"; "Erdős problems" stays because it
+  holds the four verification volumes and the #366 search note), and
+  "Tao’s list" (16 Dec 2026: one note, `taolist-confirmations`, checking the
+  starred rows 3c, 42a and 84a of Tao's optimization constants list; stage
+  Note; the bounds are their authors' work). A new
+  project gets its own topic; a new paper in an old project reuses its topic.
+- Credit filter (Kelbo, 16 Dec 2026): under Topic and Stage, a third chip
+  row "Credit" (All / Credited, with counts) shows only items whose `credit`
+  is set (the Credited badge). `labSorted` in `main.js` adds it once at least
+  one item has a credit, so it appears on its own for a new credited paper.
+- Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
+  slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
+  stage Note with the line "In Brouwer’s table since 15 December 2026";
+  cover `lab-constant-weight-33` drawn in code: a 33-cycle with one starting
+  word and its fixed point, a turned copy dashed; contact lines swapped the
+  same way, mailto links dropped).
+- Then the five-code note (16 Dec 2026, "Five bigger constant-weight codes,
+  each with one long cycle": A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296,
+  A(29, 10, 10) ≥ 270, A(34, 14, 14) ≥ 136 and A(35, 14, 14) ≥ 170; free,
+  slug `constant-weight-five-codes`, `assets/lab/constant-weight-five-codes.pdf`,
+  first stage Draft with the line "Not yet in Brouwer’s table"; since 18 Dec
+  2026 (Kelbo: "check and update papers on the site") stage Note with
+  "Three added to the table on 18 December 2026" and the "Brouwer’s table"
+  credit: Brouwer added 186, 296 and 136, and the other two cells were not
+  sent because others already listed 276 and 184 there; since 19 Dec 2026 (Kelbo: "show record
+  dates and superseded") stageNote "Two in the table; three since beaten by others", a 9-page PDF
+  with a record-status table, and a `records` list on its page (below); cover `lab-constant-weight-five` drawn in code: a 31-cycle
+  with three fixed points, one starting word of the 186 code and a turned
+  copy dashed; contact lines swapped the same way, mailto links dropped).
 
 ## Sky feed (the sky Worker)
 
@@ -2121,6 +2367,41 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `sky.longlight.games` (Cloudflare makes its DNS record; don't list it in
   `dns/records.json`), workers.dev off.
 
+## Moved games (the moved Worker)
+
+Doghouse became **Flare Stack** on 18 Dec 2026 (Kelbo: a Steam name
+clash), moving from `doghouse.longlight.games` to
+`flarestack.longlight.games`. Browsers file saves per address, so the old
+address keeps answering through a small Worker, so nobody's tours are
+left behind.
+
+- **The Worker**: `.github/worker/moved.js` is the reference copy; the
+  live one is `longlight-moved` (module `moved.js`, no bindings,
+  workers.dev off) on the custom domain `doghouse.longlight.games`.
+  `MOVED` lists each old address with its new one, its storage prefix,
+  IndexedDB database and cache prefix; another renamed game is one more
+  line there and one more custom domain.
+- **What it serves**: `/move.html`, a hand-over page the new game opens in
+  a hidden frame (only the new address may frame it, and only it receives
+  the message): it reads the old `doghouse.*` keys and IndexedDB slots and
+  posts them; the game runs every tour through its own save checks. It
+  never deletes or changes the old saves. `/sw.js` is a last service
+  worker for phones that installed the old address: it drops `doghouse-`
+  caches, signs off and reloads. Everything else is a 301 to the same path
+  at the new address.
+- **Deploying**: PR here first, then (Kelbo's yes typed in words) upload
+  the script with the Cloudflare API, take the old `doghouse` CNAME out
+  (Cloudflare dashboard or API, and its line in longlight-assets
+  `dns/records.json`), then add the Worker's custom domain (Cloudflare
+  makes its DNS record; don't list it in `dns/records.json`).
+- **Elsewhere on the site** (18 Dec 2026): the listing, cover files
+  (`assets/covers/flarestack*`), the Passport registry (id `flarestack`,
+  stamp key `flarestack.passport`; a stamp kept under the old id `doghouse`
+  is replaced the next time the bridge reads the game's new stamp) and the
+  catalogue say Flare Stack. The game's own page moved with its slug.
+- Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
+  check; plain node:test, no packages, no network).
+
 ## Cloud saves (the saves Worker)
 
 Built 8 Dec 2026 (Kelbo: tidier save screens and free cloud saves in every
@@ -2129,6 +2410,16 @@ Longlight game. Late Checkout joined on 11 Dec 2026 (Kelbo); its older
 Worker (`late-checkout-saves`, D1 `late-checkout-saves`) stays up as a
 read-only fallback in the game while players move over, and turning it
 off is a separate yes from Kelbo. Cloud saves stay free (Kelbo, 8 Dec).
+Doghouse joined in the code on 17 Dec 2026 (milestone 7 of its build):
+`doghouse`, prefix `DOG1:`, 256 KB, its three slots joined by `$`. Both
+this Worker and the account Worker (whose `GAMES` lists its address too,
+for the Supporter yes or no) were uploaded with it the same day (Kelbo's
+yes), and Doghouse 0.7.0.1 switched its Cloud backup group on
+(`CLOUD_LIVE` in its `src/game/save/cloud.ts`). On 18 Dec 2026 Doghouse
+became Flare Stack: `flarestack` (new codes `FLR1:`, old `DOG1:` still
+taken) keeps its rows under `doghouse` (`files` in `GAMES`), so a cloud
+code made as Doghouse brings its copy back at the new address. The
+account Worker lists both addresses while players move over.
 
 - **The Worker**: `.github/worker/saves.js` is the reference copy; the
   live one is `longlight-saves` at `https://saves.longlight.games`, with
@@ -2219,6 +2510,11 @@ recordings, a stored id or a consent bar back without asking him.
   the off switch at the top. Keep it true: a new event, a new outside
   service or a change to what is sent needs its paragraph changed in the same
   pull request, and the "Last updated" line moved.
+- **The games** each send their own notes the same way (no SDK, the same
+  project token, only from their own address, off on itch.io, a Play counts
+  switch on the phone). Flare Stack (17 Dec 2026, as Doghouse) has its switch on the pause
+  card, `flarestack.analytics`, and sends `game_ready`, `game_started` and
+  `tour_finished`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.

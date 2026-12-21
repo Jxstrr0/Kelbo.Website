@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The look follows the Longlight Interactive brand: a half-set sun on a
    long horizon line. Five colours only (Clay, Purple, Slate, Ivory, Lilac),
-   one typeface (Space Grotesk), no gradients on the mark. The logo is the
+   one typeface (Schibsted Grotesk), no gradients on the mark. The logo is the
    horizon lockup (sun + line under the name); the sun's ray now lives only
    in the hero's live horizon.
 
@@ -19,27 +19,32 @@
    new palette, so the journal page restyles itself automatically.
    ========================================================================== */
 
-/* ---------- Font: Space Grotesk ----------
-   Kept on this site in assets/fonts/ (free to share under its licence,
-   OFL.txt beside it), so pages don't wait on another website. It's a
-   "variable" font: one file covers every weight from 300 to 700. The
-   latin file has all the letters the site uses; the latin-ext one (accented
-   letters like ā or ł) only downloads if a page ever shows one. */
+/* ---------- Font: Schibsted Grotesk ----------
+   The site's typeface since 15 Dec 2026 (Kelbo picked it to replace Space
+   Grotesk: close to it, but less like every other tech site). Kept on this
+   site in assets/fonts/ (free to share under its licence, SCHIBSTED-OFL.txt
+   beside it), so pages don't wait on another website. It's a "variable"
+   font: one file covers every weight from 400 to 900. The latin file has
+   all the letters the site uses; the latin-ext one (accented letters like
+   ā or ł) only downloads if a page ever shows one.
+   Space Grotesk's files stay in assets/fonts/ (OFL.txt): it is still the
+   studio's brand face for the logo letters and the studio pieces in the
+   games, which copy it from here. The site itself no longer loads it. */
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Schibsted Grotesk";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("assets/fonts/space-grotesk-latin.woff2") format("woff2");
+  src: url("assets/fonts/schibsted-grotesk-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Space Grotesk";
+  font-family: "Schibsted Grotesk";
   font-style: normal;
-  font-weight: 300 700;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("assets/fonts/space-grotesk-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("assets/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 /* ---------- Font: Lab Roman (the Lab's research pages only) ----------
@@ -70,9 +75,9 @@
   --ll-ivory:  #FAF9F5;
   --ll-lilac:  #B48CE8;
 
-  --font-display: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-body: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-pixel: "Space Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif; /* kept for journal.css */
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-pixel: "Schibsted Grotesk", "Helvetica Neue", Arial, system-ui, sans-serif; /* kept for journal.css */
 
   --wrap: 72rem;
   --gutter: 1.25rem;
@@ -165,9 +170,11 @@
   --on-field-accent: var(--ll-lilac);
 }
 
-/* Twilight warming. In the 20 minutes before sunset main.js raises
-   --warm from 0 to 1, and the purple sky blends a little toward clay, so
-   anyone on the site at the right moment watches the sun go down. The
+/* Golden hour warming. As the sun drops under 7° (and after sunrise until
+   it climbs past it) main.js raises --warm from 0 to 1, and the purple
+   sky blends a little toward clay, so anyone on the site at the right
+   moment watches the light change. The dawn and dusk colours themselves
+   are .horizon__twilight. The
    pale text on the sky brightens to ivory at the same time so it stays
    easy to read. Older browsers just skip this and keep the purple. */
 @supports (color: color-mix(in srgb, red, blue)) {
@@ -237,8 +244,15 @@ h3 {
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.03em;
+  /* Schibsted Grotesk needs a little less squeezing than Space Grotesk
+     did (-0.03em), or words start to run together. */
+  letter-spacing: -0.022em;
   margin: 0 0 0.75rem;
+}
+
+/* Page titles one step heavier (Schibsted Grotesk goes up to 900). */
+h1 {
+  font-weight: 800;
 }
 
 h2 {
@@ -530,8 +544,9 @@ picture {
    with the screen (cqi = 1% of the header's width) from 0.25rem up to the
    usual 0.6rem. The sums, at 360px: 336 inside the gutters, minus 46 logo,
    34 button and 8 of gaps leaves 248; the five words take 176 in the
-   stand-in font (172 in Space Grotesk), 13 for the gaps, and the
-   rest is the pills' padding, with a few px spare. */
+   stand-in font (about 180 in Schibsted Grotesk, 172 in the old Space
+   Grotesk), 13 for the gaps, and the rest is the pills' padding, with a
+   few px spare. */
 @container site-header (min-width: 22.21rem) and (max-width: 39.99rem) {
   .site-header__inner {
     padding-inline: 0.75rem;
@@ -706,8 +721,10 @@ picture {
   z-index: 1;
 }
 
-.hero__top {
-  z-index: 2; /* above the cloud veil reaching up from the sky */
+/* `.hero .hero__top`, not `.hero__top`: `.hero .wrap` above is stronger and
+   used to win, so the cloud veil and twilight dimmed the words. */
+.hero .hero__top {
+  z-index: 2; /* above the cloud veil and twilight reaching up from the sky */
   padding-block: clamp(2rem, 7vw, 4rem) 0;
 }
 
@@ -798,7 +815,7 @@ picture {
 .hero__name--promise {
   font-size: clamp(2.5rem, 5.2vw, 4.75rem);
   line-height: 0.98;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.022em;
   max-width: 13ch;
   margin-bottom: 0.9rem;
 }
@@ -883,6 +900,25 @@ picture {
   max-width: 36rem;
   margin: 0 0 2rem;
   color: var(--sky-muted);
+}
+
+/* "Independent studio, made in Canada" under the About intro (Kelbo,
+   17 Dec 2026), with the footer's maple leaf. It takes over the intro's
+   bottom gap, so the page head keeps its height. */
+.page-head__line:has(+ .page-head__made) {
+  margin-bottom: 0.5rem;
+}
+.page-head__made {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 2rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--sky-muted);
+}
+@media (max-width: 39.99rem) {
+  .page-head__made { margin-bottom: 1.25rem; }
 }
 
 /* USD/CAD under the Trading intro (main.js fills it in). It pulls up
@@ -1516,7 +1552,9 @@ picture {
 }
 
 :root[data-theme="dark"] .horizon__stars {
-  opacity: 1;
+  /* Faint in the bright part of twilight, out in full by 9° under
+     (main.js --star-dim) */
+  opacity: calc(1 - var(--star-dim, 0) * 0.8);
 }
 
 .page-head .horizon {
@@ -1581,6 +1619,11 @@ picture {
   --sun-c2: color-mix(in srgb, color-mix(in srgb, #EEA275, #DD6B47 var(--sun-k)), #A8452F var(--sun-smoke));
   --sun-c3: color-mix(in srgb, color-mix(in srgb, var(--ll-clay), #C9553A var(--sun-k)), #96402D var(--sun-smoke));
   --sun-c4: color-mix(in srgb, color-mix(in srgb, #B85E44, #A63E2B var(--sun-k)), #7E3527 var(--sun-smoke));
+  /* The "atmosphere" look (Kelbo, 17 Dec 2026): a near-white, hot middle
+     that only gives way to the warm colours near the rim, so the sun reads
+     as light rather than a painted ball. Smoke still dulls it. */
+  --sun-hot: color-mix(in srgb, #FFFBF4, var(--sun-c0) var(--sun-smoke));
+  --sun-hot2: color-mix(in srgb, #FFF0DC, var(--sun-c0) var(--sun-smoke));
   --sun-glow: calc(var(--sun-show, 1) * (1 - 0.8 * var(--smoke, 0)));
   background-color: var(--accent);
   /* Two layers: haze bands of sky colour across the bottom of a low sun
@@ -1591,7 +1634,7 @@ picture {
       color-mix(in srgb, var(--sky) calc(var(--sun-flat, 0) * 45%), transparent) 0 calc(var(--sun-size) * 0.022),
       transparent calc(var(--sun-size) * 0.022) calc(var(--sun-size) * 0.08)),
     radial-gradient(circle,
-      var(--sun-c0) 0%, var(--sun-c1) 30%, var(--sun-c2) 62%, var(--sun-c3) 86%, var(--sun-c4) 100%);
+      var(--sun-hot) 0%, var(--sun-hot2) 40%, var(--sun-c0) 70%, var(--sun-c1) 100%);
   background-size: 100% 46%, 100% 100%;
   background-position: bottom, center;
   background-repeat: no-repeat;
@@ -1599,8 +1642,9 @@ picture {
      wide glow is ::before). The sunset bloom (--bloom from main.js, the
      last half hour before sunset) makes both bigger and brighter. */
   box-shadow:
-    0 0 calc(var(--sun-size) * 0.06) calc(var(--sun-size) * 0.02) rgba(255, 214, 170, calc(0.4 * var(--sun-glow))),
-    0 0 calc(var(--sun-size) * (0.28 + 0.14 * var(--bloom, 0))) calc(var(--sun-size) * 0.1) rgba(242, 168, 119, calc((0.35 + 0.2 * var(--bloom, 0)) * var(--sun-glow)));
+    0 0 calc(var(--sun-size) * 0.25) calc(var(--sun-size) * 0.06) rgba(255, 240, 220, calc(0.75 * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * (1.1 + 0.3 * var(--bloom, 0))) calc(var(--sun-size) * 0.3) rgba(255, 205, 165, calc((0.35 + 0.15 * var(--bloom, 0)) * var(--sun-glow))),
+    0 0 calc(var(--sun-size) * 2.6) calc(var(--sun-size) * 0.6) rgba(242, 168, 119, calc(0.18 * var(--sun-glow)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease);
 }
 
@@ -1653,6 +1697,8 @@ picture {
     rgba(242, 168, 119, 0) calc(var(--sun-size) * 0.84));
   opacity: calc(var(--sun-show, 1) * (1 - var(--smoke, 0)));
   pointer-events: none;
+  /* The bloom (box-shadow above) does this job in the atmosphere look */
+  display: none;
 }
 
 /* The sun's soft glow. --sun-low (set by main.js) is 0 when the sun is
@@ -1666,7 +1712,7 @@ picture {
   /* The sunset bloom (--bloom) swells it further and warms its middle */
   inset: calc(var(--sun-size) * (-0.4 - 0.4 * var(--sun-low, 0) - 0.4 * var(--bloom, 0)));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
+  background: radial-gradient(closest-side, rgba(217, 119, 87, calc(0.5 * min(1, 0.5 + 0.3 * var(--sun-low, 0) + 0.2 * var(--bloom, 0)) * var(--sun-show, 1) * (1 - 0.7 * var(--smoke, 0)))), rgba(217, 119, 87, 0));
   /* A hole over the middle of the disc, so the glow doesn't muddy its
      pale centre. It is a little smaller than the disc, so the glow still
      meets the rim when it breathes bigger (motion block). */
@@ -1689,6 +1735,9 @@ picture {
   transform-origin: left center;
   transform: scaleX(var(--ray, 1));
   transition: top 1200ms var(--ease), left 1200ms var(--ease), transform 1200ms var(--ease), opacity 600ms;
+  /* Retired with the atmosphere look (Kelbo, 17 Dec 2026): it read as a
+     stray line across the sky. Kept in the page so main.js needn't change. */
+  display: none;
 }
 
 /* The moon: clay, with a soft glow, showing tonight's real phase. It's
@@ -1707,7 +1756,7 @@ picture {
     drop-shadow(0 0 18px rgba(217, 119, 87, calc(0.5 * var(--glow-k))));
   /* main.js: 1 at night, faint by day (only while the real moon is up),
      changing over around sunset and sunrise */
-  opacity: var(--moon-show, 0);
+  opacity: calc(var(--moon-show, 0) * (1 - 0.65 * var(--moon-day, 0)));
   transition: top 1200ms var(--ease), left 1200ms var(--ease), opacity 1200ms var(--ease);
 }
 
@@ -1926,6 +1975,17 @@ picture {
   color: var(--sky-ink);
 }
 
+/* Each line stays on one line: the strip only has room for two. main.js
+   (fitReadout) shrinks a line that's too long for it, and "…" cuts what
+   still won't fit, so the words never spill out of the strip. */
+.horizon__readout span {
+  min-width: 0;
+  letter-spacing: 0.12em; /* again here, so it shrinks with the letters */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .horizon__readout span:last-child {
   color: var(--sky-muted);
 }
@@ -2007,7 +2067,7 @@ picture {
   overflow: hidden;
   -webkit-mask: linear-gradient(to bottom, transparent, #000 var(--cloud-reach));
   mask: linear-gradient(to bottom, transparent, #000 var(--cloud-reach));
-  opacity: 0.45;
+  opacity: 0.45; /* raised while the low sun lights them, below */
   transition: opacity 1.2s var(--ease);
   pointer-events: none;
 }
@@ -2016,33 +2076,34 @@ picture {
   opacity: 0.08;
 }
 
+/* Clouds catch the low sun from below (main.js --cloud-glow, --cloud-lit
+   and --cloud-top, from twilightSky): orange and rose undersides at
+   sunset and sunrise, and for a while after the sun is down they glow
+   brighter than the sky around them before going dark. */
+.horizon__clouds {
+  opacity: calc(0.7 + var(--cloud-glow, 0) * 0.25);
+}
+
+:root[data-theme="dark"] .horizon__clouds {
+  opacity: calc(0.08 + var(--cloud-glow, 0) * 0.7);
+}
+
 .cloud {
+  /* Soft cloud volumes (the atmosphere look, Kelbo, 17 Dec 2026): a few
+     overlapping lumps, lit on top (--cloud-top) with a lilac-shaded base
+     (--cloud-lit, warm when the low sun lights it), blurred so the edges
+     melt into the sky. */
   position: absolute;
-  height: var(--h);
-  width: calc(var(--h) * 3.2);
+  height: calc(var(--h) * 1.7);
+  width: calc(var(--h) * 5);
   left: var(--x, 0);
-  border-radius: 999px;
-  background: var(--ll-ivory);
-}
-
-.cloud::before,
-.cloud::after {
-  content: "";
-  position: absolute;
-  bottom: 35%;
-  border-radius: 50%;
-  background: inherit;
-  aspect-ratio: 1;
-}
-
-.cloud::before {
-  left: 16%;
-  width: 46%;
-}
-
-.cloud::after {
-  left: 50%;
-  width: 34%;
+  background:
+    radial-gradient(ellipse 30% 42% at 34% 48%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 26% 46% at 55% 40%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 22% 34% at 74% 56%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%),
+    radial-gradient(ellipse 46% 24% at 52% 76%, color-mix(in srgb, var(--cloud-lit, var(--ll-ivory)), var(--ll-lilac) 45%) 0%, transparent 100%),
+    radial-gradient(ellipse 20% 26% at 18% 66%, var(--cloud-top, var(--ll-ivory)) 0%, transparent 100%);
+  filter: blur(3px);
 }
 
 /* Overcast: a pale veil over the whole sky; the stars and sun dim */
@@ -2053,6 +2114,11 @@ picture {
   inset: 0;
   background: var(--ll-ivory);
   opacity: 0.45;
+}
+
+/* A low sun lights the cloud deck from underneath */
+.horizon--overcast .horizon__clouds::before {
+  background: linear-gradient(to top, var(--cloud-lit, var(--ll-ivory)), var(--cloud-top, var(--ll-ivory)) 70%);
 }
 
 /* Fog sits low, thickest at the horizon */
@@ -2543,6 +2609,51 @@ picture {
   background: linear-gradient(to bottom, rgba(217, 119, 87, 0), rgba(217, 119, 87, 0.28));
 }
 
+/* Living skies: the dawn and dusk colours (main.js twilightSky). A
+   full-bleed layer behind everything else in the sky, reaching up past
+   it like the clouds: a band at the horizon (--tw-h), rose or purple
+   above it (--tw-m), a violet or deep blue wash higher up (--tw-u), and
+   a bright patch over the sun (--tw-hot at --tw-x, a share of the
+   screen's width). Each colour carries its own strength, so the layer
+   is see-through all day and only shows while the sun is low. */
+.horizon__twilight {
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  top: calc(-1 * var(--cloud-reach));
+  height: calc(var(--sky-height) + var(--cloud-reach));
+  background:
+    radial-gradient(ellipse 34% 62% at calc(var(--tw-x, 0.5) * 100%) 100%, var(--tw-hot, transparent), transparent),
+    linear-gradient(to top, var(--tw-h, transparent), var(--tw-m, transparent) 26%, var(--tw-u, transparent) 58%, transparent);
+  pointer-events: none;
+}
+
+/* Haze (the atmosphere look, Kelbo, 17 Dec 2026): the sky is always a
+   little paler and warmer low down, as real air is, day or night. */
+.horizon__twilight::before,
+.horizon__twilight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.horizon__twilight::before {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 100%, rgba(255, 226, 200, 0.16), transparent 70%),
+    linear-gradient(to top, rgba(255, 232, 220, 0.34), rgba(240, 220, 255, 0.16) 18%, rgba(240, 220, 255, 0.05) 45%, transparent 75%);
+}
+
+/* A fine film grain low in the sky, so the gradients don't band */
+.horizon__twilight::after {
+  opacity: 0.07;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask: linear-gradient(to top, #000 30%, transparent 60%);
+  mask: linear-gradient(to top, #000 30%, transparent 60%);
+}
+
 /* The Belt of Venus (main.js beltStrength): just after sunset (and
    before sunrise) on a clear day, a pink band low on the far side of
    the sky from the sun, with the Earth's own blue-grey shadow under it,
@@ -2869,6 +2980,36 @@ picture {
   overflow: visible;
   fill: var(--ll-lilac);
   filter: drop-shadow(0 0 3px rgba(180, 140, 232, 0.8));
+  pointer-events: none;
+}
+
+/* The hidden flag at the end of the depot's platform (Kelbo, 17 Dec
+   2026): a clay cloth that ripples a little in the wind. Tapping it finds
+   the maple leaf, a secret Longlight Passport badge (findLeaf, main.js). */
+:root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) {
+  fill: var(--ll-clay);
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: flag-ripple 3.2s ease-in-out infinite;
+}
+
+@keyframes flag-ripple {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(-7deg) scaleX(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) { animation: none; }
+}
+
+/* The maple leaf that floats up from the flag (floatLeaf in main.js) */
+.horizon__leaf {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  overflow: visible;
+  fill: var(--ll-clay);
+  filter: drop-shadow(0 0 3px rgba(217, 119, 87, 0.8));
   pointer-events: none;
 }
 
@@ -3517,23 +3658,21 @@ picture {
 }
 
 /* "Fog advisory · until 5:39 PM": Environment Canada's alert for the
-   spot under the sky (main.js setUpAlert). On phones it sits in the
-   ground strip on the right, beside the readout, which leaves it room
-   (--alert-room, set by main.js to the pill's width). From 40rem the
-   readout spreads across the strip, so the pill goes back above the
-   horizon line on the left. Warnings are solid clay. */
+   spot under the sky (main.js setUpAlert). On phones it gets its own row
+   at the bottom of the ground strip, under the readout, and the strip
+   grows to hold it (.horizon--alert, below), so the readout keeps the
+   whole width. From 40rem the readout spreads across the strip, so the
+   pill goes back above the horizon line on the left. Warnings are solid
+   clay. */
 .horizon__alert {
   position: absolute;
-  right: 0;
-  top: calc(var(--sky-height) + 3.5px + 10px + 0.35rem);
-  bottom: 0;
-  margin: auto 0;
-  height: max-content;
+  left: 0;
+  bottom: 0.5rem;
   z-index: 3;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  max-width: calc(100% - 1rem);
+  max-width: 100%;
   padding: 0.4rem 0.8rem;
   border-radius: 999px;
   background: var(--sky-ink);
@@ -3544,6 +3683,13 @@ picture {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* A very long alert name is cut with "…" rather than run off the pill */
+.horizon__alert > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .horizon__alert::before {
@@ -3583,19 +3729,22 @@ picture {
   display: none;
 }
 
+/* The pill's row on phones: the pill (1.8rem tall) and a little room
+   around it, added to the ground strip. The readout keeps its two lines
+   above it. */
 @media (max-width: 39.99rem) {
-  .horizon__readout {
-    right: var(--alert-room, 0px);
+  .hero--home .horizon.horizon--alert {
+    --ground-height: calc(var(--home-ground) + 2.6rem);
+  }
+
+  .horizon--alert .horizon__readout {
+    bottom: 2.6rem;
   }
 }
 
 @media (min-width: 40rem) {
   .horizon__alert {
-    right: auto;
-    left: 0;
-    top: auto;
     bottom: calc(var(--ground-height) + 0.75rem);
-    margin: 0;
   }
 
   .horizon__alert-extra {
@@ -3735,8 +3884,8 @@ picture {
 }
 
 /* ---------- The ticker (home hero) ----------
-   One strip along the bottom of the home hero, under the ground: Now
-   building, "Sky:" and "Badges", the last two opening dialogs (main.js,
+   One strip along the bottom of the home hero, under the ground: Lately
+   on its own line, then "Sky:" and "Badges", the last two opening dialogs (main.js,
    setUpDialogs). A deeper shade of the ground with a line on top like the
    horizon's, so it follows the theme and the sunset warm-up. Wraps on a
    computer; one sideways-scrolling row on a phone. */
@@ -3771,14 +3920,19 @@ picture {
   }
 }
 
-.ticker__now {
+/* Lately (Kelbo, 16 Dec 2026): a Games line and a Lab line (main.js,
+   setUpNow), above the chips so a phone never cuts it off. The lines
+   keep room for their text from the first frame, so nothing below moves
+   when they fill in. On a computer the two lines share one row. */
+.ticker__lately {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  padding-top: 0.75rem;
 }
 
-.ticker__now[hidden] {
+.ticker__lately[hidden] {
   display: none;
 }
 
@@ -3788,18 +3942,59 @@ picture {
   white-space: nowrap;
 }
 
-.ticker__list {
+.ticker__lines {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.25rem 0;
+  min-height: 1.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
-/* The Now building links and the Sky and Badges buttons share one look:
-   a pill on the dark band, at least 44px tall for a thumb. */
-.ticker .now__item,
+.ticker__line .ticker__key {
+  margin-right: 0.4rem;
+}
+
+.ticker__line a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-color: var(--ll-clay);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.ticker__sep,
+.ticker__line + .ticker__line::before {
+  color: var(--sky-muted);
+}
+
+.ticker__line + .ticker__line::before {
+  content: "\00b7"; /* · */
+  margin-inline: 0.6rem;
+}
+
+/* On a phone: each line on its own row, under the label */
+@media (max-width: 39.99rem) {
+  .ticker__lately {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .ticker__lines {
+    flex-direction: column;
+    min-height: 4.2rem;
+  }
+
+  .ticker__line + .ticker__line::before {
+    content: none;
+  }
+}
+
+/* The Sky, Passport and Badges buttons share one look: a pill on the
+   dark band, at least 44px tall for a thumb. */
 .ticker__chip {
   display: inline-flex;
   align-items: center;
@@ -3814,11 +4009,6 @@ picture {
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
-}
-
-.ticker .now__item a {
-  color: inherit;
-  text-decoration-color: var(--ll-clay);
 }
 
 .ticker__chip {
@@ -3893,12 +4083,6 @@ a.ticker__chip {
     display: none;
   }
 
-  .ticker__now,
-  .ticker__list {
-    flex-wrap: nowrap;
-  }
-
-  .ticker__now,
   .ticker__chip {
     flex: none;
   }
@@ -3999,9 +4183,9 @@ a.ticker__chip {
   }
 }
 
-/* ---------- "Now building" (in the ticker) ----------
-   The label and pills of what's on the bench this week, from now.json
-   (main.js setUpNow). The ticker (above) restyles them for its strip. */
+/* ---------- "Lately" label (in the ticker) ----------
+   The label of the Lately strip (main.js setUpNow); the ticker (above)
+   styles the lines under it. */
 .now__label {
   display: flex;
   align-items: center;
@@ -4037,23 +4221,6 @@ a.ticker__chip {
   border-radius: 50%;
   background: rgba(217, 119, 87, 0.45);
   opacity: 0;
-}
-
-.now__item {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--secondary-soft);
-  color: var(--secondary);
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.now__item a {
-  color: inherit;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
 }
 
 /* ---------- Sky this week (the Sky dialog) ----------
@@ -7317,6 +7484,31 @@ a.quest__top:focus-visible .quest__name {
   text-decoration-color: var(--accent);
 }
 
+/* The "Made in Canada" stamp (Kelbo, 17 Dec 2026): a small pill with a
+   one-colour maple leaf, above the copyright line on every page. The
+   same leaf drawing is used on About, in the sky's hidden flag and in
+   each game's studio foot. */
+.site-footer .made-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0 0 0.9rem;
+  padding: 0.2em 0.75em 0.2em 0.6em;
+  border: 1px solid color-mix(in srgb, var(--sky-ink) 45%, transparent);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sky-ink);
+}
+.made-in__leaf {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: currentColor;
+}
+
 /* The Supporter thanks line (setUpSupporterMark in main.js): only on a
    Supporter's own phone. Small, no box, and a crown that slowly fades
    through the Longlight colours: clay, purple, lilac. Still (clay) for
@@ -7381,6 +7573,7 @@ a.quest__top:focus-visible .quest__name {
     flex-direction: row;
     justify-content: space-between;
     align-items: baseline;
+    column-gap: 1.5rem;
   }
 
   .horizon__readout span:last-child {
@@ -7579,7 +7772,6 @@ html.bp .pick,
 html.bp .project,
 html.bp .studio-card,
 html.bp .ticker__chip,
-html.bp .ticker__now,
 html.bp .continue__card,
 html.bp .button,
 html.bp .game-filters button {
@@ -8437,6 +8629,26 @@ html.bp .horizon > .bp-hz {
     animation-timing-function: var(--ease);
   }
 
+  /* The menu's filled pill (the page you're on) glides from the old tab to
+     the new one as the page changes, instead of blinking across (GSAP
+     motion stage C, Kelbo 14 Dec 2026; GSAP can't run across a page change,
+     so this one is the browser's). A page with no tab of its own (home,
+     404) has no pill, so it just fades in or out there. */
+  .nav a[aria-current="page"] {
+    view-transition-name: nav-pill;
+  }
+
+  ::view-transition-group(nav-pill) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  ::view-transition-old(nav-pill),
+  ::view-transition-new(nav-pill) {
+    height: 100%;
+    animation-duration: 200ms;
+  }
+
   /* The cover hop: a tapped game card's cover grows into the big cover on
      the game's page (main.js setUpCoverHop gives the tapped cover the
      same name just before the page changes). */
@@ -8668,7 +8880,7 @@ html.bp .horizon > .bp-hz {
   }
 
   @keyframes cloud-drift {
-    from { transform: translateX(calc(var(--h) * -4)); }
+    from { transform: translateX(calc(var(--h) * -5.5)); }
     to { transform: translateX(100vw); }
   }
 
@@ -9449,6 +9661,40 @@ html.bp .horizon > .bp-hz {
    and dark mode (the research paper only dims a little at night). */
 .lab-section { padding-block: 1.25rem 0.5rem; }
 .lab-section + .lab-section { padding-top: 1.75rem; }
+/* Research first (Kelbo, 15 Dec 2026). The two sections sit in .lab-duo:
+   stacked on a phone, Research on top; side by side on a computer (below).
+   The jump strip under the page head takes a phone straight to either. */
+.lab-section--research, .lab-section--tools { scroll-margin-top: 5rem; }
+.lab-duo > .lab-section { max-width: none; padding-inline: 0; padding-bottom: 0.5rem; }
+.lab-duo { padding-bottom: clamp(1rem, 3vw, 2rem); }
+.lab-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-top: 1.1rem; }
+.lab-jump__label {
+  margin-right: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lab-jump__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.lab-jump__link b { font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.75; }
+.lab-jump__link b:empty { display: none; }
+.lab-jump__link--main { background: var(--ll-purple); border-color: var(--ll-purple); color: var(--ll-ivory); }
+.lab-jump__link:hover { border-color: var(--ll-purple); }
+.lab-jump__link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.lab-jump__link[hidden] { display: none; }
 .lab-foot { padding-top: 0.5rem; }
 
 .lab-band {
@@ -9878,6 +10124,228 @@ html.bp .horizon > .bp-hz {
   border: 2px solid currentColor;
   border-radius: 2px 6px 2px 2px;
 }
+/* The Research contents box (Kelbo, 15 Dec 2026): Topic and Stage chips
+   above the papers, each chip with its count, and a quiet line that says
+   how many are showing once something is picked. The labels are set like
+   a journal's contents page: Lab Roman small caps. */
+.lab-index { display: grid; gap: 0.55rem; margin: 0 0 1rem; }
+/* On a phone the label sits over its chips; from 40rem beside them */
+.lab-index__row { display: grid; gap: 0.3rem; }
+@media (min-width: 40rem) {
+  .lab-index__row { grid-template-columns: 3.6rem minmax(0, 1fr); align-items: start; gap: 0.5rem; }
+  .lab-index__label { padding-top: 0.6rem; }
+}
+.lab-index__label {
+  margin: 0;
+  font: 1.02rem/1.2 "Lab Roman", Georgia, "Times New Roman", serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+  color: var(--accent-ink);
+}
+.lab-index .lab-filters { margin: 0; }
+.lab-index .lab-filter { padding: 0 0.8rem; }
+.lab-filter__n {
+  margin-left: 0.45em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.lab-index__shown {
+  margin: 0;
+  min-height: 1.3em;
+  font: italic 0.95rem/1.3 "Lab Roman", Georgia, "Times New Roman", serif;
+  color: var(--muted);
+}
+.lab-index__shown:empty { display: none; }
+
+/* A topic's heading in the list, like a section of a journal issue:
+   "§ 1 Coding theory" over a rule, with its count on the right. */
+.lab-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.6rem 0.25rem 0.45rem;
+  border-bottom: 1px solid var(--ink);
+}
+.lab-group:first-child { padding-top: 1rem; }
+.lab-group__title {
+  margin: 0;
+  font: 400 1.3rem/1.2 "Lab Roman", Georgia, "Times New Roman", serif;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+.lab-group__no { margin-right: 0.55em; font-style: italic; font-variant-caps: normal; color: var(--accent-ink); }
+.lab-group__count { color: var(--muted); font: italic 0.92rem "Lab Roman", Georgia, "Times New Roman", serif; white-space: nowrap; }
+.lab-paper__topic { color: var(--accent-ink); }
+
+/* Where a paper is on its way: Draft, Submitted, Published on
+   one line joined by short rules. Stops it has passed have a filled dot,
+   its own stop a clay dot and bold clay words, the rest a hollow dot. The
+   state is also in the words read out (aria-label), never colour alone. */
+.lab-stage { margin: 0 0 0.85rem; }
+.lab-stage__track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0;
+  margin: 0;
+  /* Room for the current stop's ring (4px past its dot) on every side. */
+  padding: 4px 0 4px 4px;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.lab-stage__stop { display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+.lab-stage__stop::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-sizing: border-box;
+}
+/* The joining rule stops short of the next dot's ring, so they never touch. */
+.lab-stage__stop + .lab-stage__stop {
+  padding-left: 1.4rem;
+  background: linear-gradient(currentColor, currentColor) 0.3rem 55% / 0.7rem 1px no-repeat;
+}
+.lab-stage__stop.is-done { color: var(--ink); }
+.lab-stage__stop.is-done::before { background: currentColor; }
+.lab-stage__stop.is-here { color: var(--accent-ink); font-weight: 700; }
+.lab-stage__stop.is-here::before { background: currentColor; box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px currentColor; }
+.lab-stage__note {
+  margin: 0.3rem 0 0;
+  font: italic 0.95rem/1.35 "Lab Roman", Georgia, "Times New Roman", serif;
+  color: var(--muted);
+}
+.game__info .lab-stage { margin: 0.2rem 0 0.9rem; }
+/* Where each result of a paper stands ("records" in lab.json; Kelbo,
+   19 Dec 2026): one row per result, the bound in bold, a chip with its
+   standing in words (clay for "In the table", plain ink for "Superseded"),
+   then the days it was found and sent and a short line on why. */
+.lab-records { margin-bottom: 1rem; }
+.lab-records__list { margin: 0; padding: 0; list-style: none; }
+.lab-records .lab-records__list { padding-left: 0; }
+.lab-records__item { padding: 0.7rem 0; border-top: 1px solid var(--rule); }
+.lab-records__item:first-child { border-top: 0; padding-top: 0.2rem; }
+.lab-records .lab-records__item + .lab-records__item { margin-top: 0; }
+.lab-records__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+}
+.lab-records__code { font-weight: 700; }
+.lab-records__status {
+  padding: 0.05rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lab-records__status--in { color: var(--accent-ink); }
+.lab-records__status--superseded { color: var(--muted); }
+.game__guide .lab-records__dates,
+.game__guide .lab-records__note { margin: 0.25rem 0 0; font-size: 0.9rem; }
+.lab-records__dates { color: var(--muted); }
+/* Credited badge (Kelbo, 16 Dec 2026): an outside source credits the
+   result to Kelbo. A ticked clay chip, then the source in plain words. */
+.lab-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.45rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.lab-credit__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.1rem 0.55rem 0.1rem 0.45rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+/* The tick, drawn with two borders so no font has to carry it. */
+.lab-credit__mark::before {
+  content: "";
+  width: 0.32em;
+  height: 0.6em;
+  margin-top: -0.15em;
+  border: solid currentColor;
+  border-width: 0 0.13em 0.13em 0;
+  transform: rotate(45deg);
+}
+/* An end point off the track (Note, Superseded) is one stop on its own.
+   Superseded is set in plain ink, not clay, so it doesn't read as news. */
+.lab-stage--superseded .lab-stage__stop.is-here { color: var(--ink); }
+
+/* Nothing matches both picks */
+.lab-none { padding: 1.4rem 0.25rem; border-bottom: 1px solid var(--rule); }
+.lab-none p { margin: 0 0 0.4rem; font: italic 1.05rem "Lab Roman", Georgia, "Times New Roman", serif; }
+.lab-none__all {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--secondary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lab-none__all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The same sorting on the Tools shelf (Kelbo, 15 Dec 2026), set as
+   software rather than a journal: the labels, the category headings and
+   the stage line are in the band's code type, a heading reads like a code
+   comment ("// Learning"), and a tool's own stop is purple, not clay. The
+   chips are the same chips. Headings and the "none" note span the grid. */
+.lab-index--tools .lab-index__label {
+  font: 600 0.82rem/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-variant-caps: normal;
+  letter-spacing: 0.02em;
+  text-transform: lowercase;
+  color: var(--secondary);
+}
+@media (min-width: 40rem) {
+  .lab-index--tools .lab-index__row { grid-template-columns: 5.6rem minmax(0, 1fr); }
+  .lab-index--tools .lab-index__label { padding-top: 0.8rem; }
+}
+.lab-index--tools .lab-index__label::before { content: "--"; color: var(--muted); }
+.lab-index--tools .lab-index__shown,
+.lab-group--tools .lab-group__count {
+  font: 0.85rem/1.3 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-style: normal;
+}
+.lab-apps > .lab-group, .lab-apps > .lab-none { grid-column: 1 / -1; }
+.lab-group--tools { padding-top: 0.9rem; border-bottom: 1px dashed var(--rule); }
+.lab-group--tools:first-child { padding-top: 0.25rem; }
+.lab-group--tools .lab-group__title {
+  font: 700 1.05rem/1.2 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-variant-caps: normal;
+  letter-spacing: 0;
+}
+.lab-group--tools .lab-group__no { font-style: normal; color: var(--muted); }
+.lab-apps > .lab-none { border: 1px dashed var(--rule); border-radius: 1.1rem; padding: 1.2rem 1.25rem; }
+.lab-apps > .lab-none p { font: 0.95rem/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
+
+.lab-stage--tools .lab-stage__track {
+  font: 0.78rem/1.3 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+.lab-stage--tools .lab-stage__stop::before { border-radius: 2px; }
+.lab-stage--tools .lab-stage__stop.is-here { color: var(--secondary); }
+.lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--card), 0 0 0 4px currentColor; }
+.game__info .lab-stage--tools .lab-stage__stop.is-here::before { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4px currentColor; }
+.lab-app .lab-stage { margin: -0.3rem 0 1.25rem; }
+
 .lab-more__title { font-size: 1.3rem; }
 
 /* The cursor blinks, unless the visitor asks for less motion */
@@ -9936,6 +10404,298 @@ html.bp .horizon > .bp-hz {
   .lab-app:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .lab-app:only-child .lab-app__pic { aspect-ratio: auto; min-height: 100%; }
   .lab-app:only-child .lab-app__body { align-self: center; padding: 1.5rem 1.75rem; }
+}
+
+/* Side by side on a computer (Kelbo picked it, 15 Dec 2026): Research in
+   the wide column, Tools in a narrow one beside it. The Tools band drops
+   its code pane, and the tools stack one above the other. The jump strip
+   isn't needed when both are on screen. */
+@media (min-width: 62rem) {
+  .lab-jump { display: none; }
+  .lab-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .lab-duo > .lab-section { padding-top: 1.25rem; }
+  .lab-duo .lab-band--tools { grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "text" "status"; }
+  .lab-duo .lab-band--tools .lab-band__text { padding: 1.5rem 1.5rem 0; }
+  .lab-duo .lab-band--tools .lab-band__title { font-size: 2.1rem; }
+  .lab-duo .lab-ide__pane { display: none; }
+  .lab-duo .lab-ide__status { padding-inline: 1.5rem; }
+  .lab-duo .lab-apps { grid-template-columns: minmax(0, 1fr); }
+  .lab-duo .lab-app:only-child { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .lab-duo .lab-app__pic, .lab-duo .lab-app:only-child .lab-app__pic { aspect-ratio: 16 / 9; min-height: 0; }
+  .lab-duo .lab-app:only-child .lab-app__body { padding: 1rem 1.1rem 1.1rem; }
+}
+/* Just past the switch the Research column is narrow: a smaller figure
+   leaves the title and abstract room to breathe. */
+@media (min-width: 62rem) and (max-width: 75rem) {
+  .lab-duo .lab-band--research { grid-template-columns: minmax(0, 1fr) 12rem; column-gap: 1.5rem; padding-inline: 1.5rem; }
+  .lab-duo .lab-band--research .lab-band__title { font-size: 2.8rem; }
+}
+
+/* ---------- Trading page (Kelbo, 17 Dec 2026: "more like the lab page") ----------
+   The Lab's layout with its own two looks. The desk is a printed day
+   sheet: a masthead between a thick and a thin rule, a bold title, ledger
+   lines behind Figure 1 (the last gap calls, one square a day) and a foot
+   line with the running score. Robots reuse the Lab's dark Tools window,
+   with a timetable in the pane, which stays on screen on a computer too.
+   The grades use purple for a hit and clay for a miss (no green on the
+   site), and each square has its own mark as well: full, half or an x. */
+.trade-section { scroll-margin-top: 5rem; }
+.trade-band--desk {
+  --sheet: #FCFAF4;
+  --sheet-edge: rgba(20, 20, 19, 0.14);
+  --sheet-ink: #1F1D1A;
+  --sheet-muted: #55524B;
+  --sheet-rule: rgba(31, 29, 26, 0.22);
+  --sheet-ledger: rgba(123, 63, 196, 0.12);
+  --g-hit: #7B3FC4;
+  --g-miss: #B4502F;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "text" "fig" "foot";
+  gap: 0;
+  margin: 0 0 1.5rem;
+  padding: 0 1.25rem 1.1rem;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  border-radius: 0.35rem;
+  box-shadow: 0 0 0 1px var(--sheet-edge), 0 18px 30px -22px rgba(20, 20, 19, 0.45);
+}
+/* A tear-off edge along the foot, like a ticket off a pad */
+.trade-band--desk::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  background: radial-gradient(circle at 6px 5px, var(--bg) 3.2px, transparent 3.6px) 0 0 / 12px 10px repeat-x;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .trade-band--desk {
+  --sheet: #1F1D19;
+  --sheet-edge: rgba(239, 233, 221, 0.16);
+  --sheet-ink: #EFE9DD;
+  --sheet-muted: #BDB6A8;
+  --sheet-rule: rgba(239, 233, 221, 0.24);
+  --sheet-ledger: rgba(180, 140, 232, 0.14);
+  --g-hit: #B48CE8;
+  --g-miss: #E8967A;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .trade-band--desk {
+    --sheet: #1F1D19;
+    --sheet-edge: rgba(239, 233, 221, 0.16);
+    --sheet-ink: #EFE9DD;
+    --sheet-muted: #BDB6A8;
+    --sheet-rule: rgba(239, 233, 221, 0.24);
+    --sheet-ledger: rgba(180, 140, 232, 0.14);
+    --g-hit: #B48CE8;
+    --g-miss: #E8967A;
+  }
+}
+.trade-sheet__head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin: 0 0 1.3rem;
+  padding: 0.55rem 0 0.45rem;
+  border-top: 4px solid var(--sheet-ink);
+  border-bottom: 1px solid var(--sheet-ink);
+  font: 600 0.72rem/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sheet-muted);
+}
+.trade-sheet__head span:first-child { color: var(--accent-ink); }
+.trade-band--desk .lab-band__text { grid-area: text; }
+.trade-band--desk .lab-band__title {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.section .trade-band--desk h2.lab-band__title::after { display: none; }
+.trade-sheet__sub {
+  margin: 0.5rem 0 1rem;
+  font: 600 0.8rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.trade-band--desk .lab-band__line {
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--sheet-rule);
+  color: var(--sheet-ink);
+}
+/* Figure 1 on ledger lines that fade out at the edges */
+.trade-sheet__fig { grid-area: fig; position: relative; margin: 1.2rem 0 0; padding: 0.6rem 0 0; }
+.trade-sheet__fig::before {
+  content: "";
+  position: absolute;
+  inset: -0.4rem -0.75rem 1.6rem;
+  background: linear-gradient(var(--sheet-ledger) 1px, transparent 1px) 0 0 / 100% 16px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  pointer-events: none;
+}
+.trade-grades {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.32rem;
+  max-width: 16rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.trade-grade {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  border: 1.5px dashed var(--sheet-rule);
+}
+.trade-grade.is-hit { border: 1.5px solid var(--g-hit); background: var(--g-hit); }
+.trade-grade.is-partial {
+  border: 1.5px solid var(--g-hit);
+  background: linear-gradient(135deg, var(--g-hit) 50%, transparent 50%);
+}
+.trade-grade.is-miss { border: 1.5px solid var(--g-miss); }
+.trade-grade.is-miss::before,
+.trade-grade.is-miss::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: calc(50% - 0.75px);
+  height: 1.5px;
+  background: var(--g-miss);
+  transform: rotate(45deg);
+}
+.trade-grade.is-miss::after { transform: rotate(-45deg); }
+.trade-key {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1rem;
+  margin: 0.75rem 0 0;
+  font: 0.75rem/1.2 var(--mono);
+  color: var(--sheet-muted);
+}
+.trade-key span { display: inline-flex; align-items: center; gap: 0.4em; }
+.trade-key .trade-grade { width: 0.8rem; }
+.trade-sheet__fig figcaption {
+  position: relative;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--sheet-muted);
+}
+.trade-sheet__fig figcaption > span:first-child { font-weight: 700; color: var(--sheet-ink); }
+.trade-sheet__foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  margin: 1rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--sheet-rule);
+  font: 0.78rem/1.4 var(--mono);
+  color: var(--sheet-muted);
+}
+.trade-sheet__foot span:first-child { color: var(--sheet-ink); font-weight: 600; }
+
+/* The desk's entries: the Lab's numbered list, set in the site's own type */
+.trade-entry__title {
+  margin: 0 0 0.45rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.trade-entry__title a { color: inherit; text-decoration: none; }
+.trade-entry__title a:hover, .trade-entry__title a:focus-visible { text-decoration: underline; }
+.trade-entry .lab-paper__no { font: 700 0.95rem/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-style: normal; }
+.trade-stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 0.5rem 0;
+  margin: 0 0 0.9rem;
+}
+.trade-stats > div { padding: 0 1rem; border-left: 1px solid var(--rule); }
+.trade-stats > div:first-child { padding-left: 0; border-left: 0; }
+.trade-stats dt, .trade-stats dd { white-space: nowrap; }
+.trade-stats dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.trade-stats dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.trade-entry .lab-paper__links { margin-top: 0.2rem; }
+.trade-stage { margin-bottom: 0.9rem; }
+
+/* Robots: the timetable in the window's pane */
+.trade-cron {
+  margin-bottom: 0;
+  padding: 0.65rem 0.95rem;
+  color: var(--ide-ink);
+  white-space: pre;
+  overflow-x: auto;
+}
+.trade-cron .c { color: var(--ide-dim); font-style: italic; }
+.trade-cron .t { color: var(--ide-muted); }
+.trade-cron .f { color: #C9A8F2; }
+.trade-latest { margin: -0.4rem 0 0.75rem; font-size: 0.9rem; font-style: italic; color: var(--muted); }
+.trade-apps .lab-stage { margin: 0 0 1rem; }
+
+@media (max-width: 22.5rem) {
+  .trade-band--desk { padding: 0 1rem 1rem; }
+  .trade-band--desk .lab-band__title { font-size: 2.2rem; }
+  .trade-stats > div { padding: 0 0.6rem; }
+  .trade-stats dt { font-size: 0.64rem; letter-spacing: 0.06em; }
+  .trade-stats dd { font-size: 1.02rem; }
+  .trade-cron { font-size: 0.72rem; }
+}
+@media (min-width: 40rem) {
+  .trade-band--desk {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-areas: "head head" "text fig" "foot foot";
+    column-gap: 2rem;
+    padding: 0 2rem 1.1rem;
+  }
+  .trade-band--desk .lab-band__title { font-size: 3.2rem; }
+  .trade-sheet__fig { margin-top: 0; align-self: center; }
+  .trade-entry__title { font-size: 1.65rem; }
+}
+/* On a computer the timetable stays (the Lab hides its code pane there),
+   stacked under the words in the narrow column. */
+@media (min-width: 62rem) {
+  .lab-duo .trade-band--robots { grid-template-areas: "bar" "text" "pane" "status"; }
+  .lab-duo .trade-cron { display: block; margin: 1.1rem 1.5rem 0; }
+}
+@media (min-width: 62rem) and (max-width: 75rem) {
+  .lab-duo .trade-band--desk { grid-template-columns: minmax(0, 1fr) 12.5rem; column-gap: 1.5rem; padding-inline: 1.5rem; }
+  .lab-duo .trade-band--desk .lab-band__title { font-size: 2.8rem; }
 }
 
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
@@ -10060,4 +10820,49 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 
 .privacy__text li {
   margin-bottom: 0.4rem;
+}
+
+/* GSAP motion (motion.js, stage B, Kelbo 14 Dec 2026): the soft band of
+   light that sweeps once across the Featured and pick covers. motion.js
+   adds it, moves it across and takes it away; it is never in the page
+   otherwise, and never with "reduce motion" (motion.js doesn't load). */
+.motion-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(250 249 245 / 0.32) 50%, transparent 70%);
+  transform: translateX(-100%);
+}
+
+/* Round two of the motion (motion.js, stepsLine): the line that runs down
+   through the Work page's step numbers as they scroll past. Only there
+   once GSAP's ScrollTrigger has loaded (never with reduce motion). */
+.work-steps.has-motion-line {
+  position: relative;
+}
+
+.motion-steps-line {
+  position: absolute;
+  left: calc(2.15rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: top center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.work-steps.has-motion-line li::before {
+  z-index: 2;
+}
+
+/* The home sun sinking as the hero scrolls away (motion.js, skySink):
+   --sink is set only by GSAP's ScrollTrigger, so it's 0 otherwise. A
+   margin, so the sun's own top, translate, scale and wobble are untouched;
+   the ground is drawn after the sun, so the sun goes down behind it. */
+.hero--home .horizon__sun,
+.hero--home .horizon__moon,
+.hero--home .horizon__ray {
+  margin-top: var(--sink, 0px);
 }

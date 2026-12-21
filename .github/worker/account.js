@@ -59,6 +59,9 @@ const GAMES = [
   "https://latecheckout.longlight.games",
   "https://frontierlab.longlight.games",
   "https://hulldown.longlight.games",
+  "https://flarestack.longlight.games",
+  // Flare Stack's old address (Doghouse until 18 Dec 2026), kept while players move over.
+  "https://doghouse.longlight.games",
 ];
 const STRIPE_API = "https://api.stripe.com/v1";
 const STRIPE_VERSION = "2026-11-18.endive";

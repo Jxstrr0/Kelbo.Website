@@ -276,7 +276,9 @@ test("a database error says nothing about why", async () => {
 test("every game in the table has an HTTPS longlight.games origin and a prefix", () => {
   for (const [id, g] of Object.entries(worker.limits.GAMES)) {
     assert.match(g.origin, /^https:\/\/[a-z]+\.longlight\.games$/, id);
-    assert.ok(g.prefix.length >= 2 && g.maxBytes > 0 && g.maxBytes < 1.9e6, id);
+    for (const p of [].concat(g.prefix)) assert.ok(typeof p === "string" && p.length >= 2, id);
+    assert.ok(g.maxBytes > 0 && g.maxBytes < 1.9e6, id);
+    if (g.files) assert.ok(Object.hasOwn(worker.limits.GAMES, g.files), id);
   }
 });
 
@@ -293,4 +295,46 @@ test("Late Checkout's LC2: backup goes up from its own address and comes back (1
   assert.equal(old.status, 400);
   const elsewhere = await call("PUT", `/v1/latecheckout/${key}`, { body: { savedAt: Date.now(), code }, ip: "203.0.113.77" });
   assert.notEqual(elsewhere.status, 200);
+});
+
+test("Doghouse's slots (DOG1: codes joined with $) go up from its own address and come back (17 Dec 2026)", async () => {
+  const DH = "https://doghouse.longlight.games";
+  const code = "DOG1:z" + "Ab9_-".repeat(4) + ".abc1234$1$DOG1:y" + "Cd8_-".repeat(4) + ".def5678$3";
+  const key = "DGHS2345MDGH2345";
+  const up = await call("PUT", `/v1/doghouse/${key}`, { body: { savedAt: Date.now(), code }, origin: DH, ip: "203.0.113.78" });
+  assert.equal(up.status, 200);
+  const down = await call("GET", `/v1/doghouse/${key}`, { origin: DH, ip: "203.0.113.78" });
+  assert.equal(down.status, 200);
+  assert.equal((await down.json()).code, code);
+  const other = await call("PUT", `/v1/doghouse/${key}`, { body: { savedAt: Date.now(), code: "HD1:" + code.slice(5) }, origin: DH, ip: "203.0.113.78" });
+  assert.equal(other.status, 400);
+  const elsewhere = await call("PUT", `/v1/doghouse/${key}`, { body: { savedAt: Date.now(), code }, ip: "203.0.113.78" });
+  assert.notEqual(elsewhere.status, 200);
+});
+
+test("Flare Stack (Doghouse until 18 Dec 2026) brings back copies made as Doghouse, and takes FLR1: codes", async () => {
+  const FS = "https://flarestack.longlight.games";
+  const DH = "https://doghouse.longlight.games";
+  const old = "DOG1:z" + "Ab9_-".repeat(4) + ".abc1234$1";
+  const key = "FXRS2345MFXR2345";
+  const up = await call("PUT", `/v1/doghouse/${key}`, { body: { savedAt: Date.now(), code: old }, origin: DH, ip: "203.0.113.79" });
+  assert.equal(up.status, 200);
+  // The same cloud code at the new address finds the copy made as Doghouse.
+  const down = await call("GET", `/v1/flarestack/${key}`, { origin: FS, ip: "203.0.113.79" });
+  assert.equal(down.status, 200);
+  assert.equal(down.headers.get("Access-Control-Allow-Origin"), FS);
+  assert.equal((await down.json()).code, old);
+  // New codes start FLR1:, and the old address can still read them back.
+  const fresh = "FLR1:y" + "Cd8_-".repeat(4) + ".def5678$2";
+  const up2 = await call("PUT", `/v1/flarestack/${key}`, { body: { savedAt: Date.now(), code: fresh }, origin: FS, ip: "203.0.113.79" });
+  assert.equal(up2.status, 200);
+  const back = await call("GET", `/v1/doghouse/${key}`, { origin: DH, ip: "203.0.113.79" });
+  assert.equal((await back.json()).code, fresh);
+  // Another game's code, another site, or a bare prefix are still refused.
+  const other = await call("PUT", `/v1/flarestack/${key}`, { body: { savedAt: Date.now(), code: "HD1:" + fresh.slice(5) }, origin: FS, ip: "203.0.113.79" });
+  assert.equal(other.status, 400);
+  const bare = await call("PUT", `/v1/flarestack/${key}`, { body: { savedAt: Date.now(), code: "FLR1:" }, origin: FS, ip: "203.0.113.79" });
+  assert.equal(bare.status, 400);
+  const wrong = await call("GET", `/v1/flarestack/${key}`, { origin: "https://hulldown.longlight.games", ip: "203.0.113.79" });
+  assert.equal(wrong.status, 403);
 });

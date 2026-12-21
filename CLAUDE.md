@@ -222,13 +222,16 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic). Kelbo's lineup of that evening: everyone = On the
-  Record, Prairie Engine Works, Season Ticket, Lombard, Bump Stop,
-  Scrapline, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab; hidden = none. That evening's order also put On the
-  Record back first, so it's the home spotlight (first `featured` game)
-  and Prairie Engine Works is second; `projects.json` is the order to go
-  by. Each game's card on
+  real traffic). Kelbo's lineup since 19 Dec 2026: everyone = Prairie
+  Engine Works, On the Record, Flare Stack, Scrapline, Season Ticket,
+  Lombard, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
+  Frontier Lab, Bump Stop; hidden = none. Flare Stack (added 17 Dec 2026
+  as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
+  went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
+  Supporters (Kelbo). Prairie Engine Works is first, so it's the home
+  spotlight (first `featured` game) and On the Record is second (Kelbo,
+  17 Dec 2026; On the Record had led since 8 Dec); `projects.json` is
+  the order to go by. Each game's card on
   the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
@@ -255,10 +258,17 @@ that part, and update it when how something works changes. The short map:
 - **Game pages:** `game.html?g=<slug>`; the deploy writes the
   `game-<slug>.html` copies (`make-game-pages.mjs`), which never exist in the
   repo. `game.html` is in `sw.js` `CORE`, not in `sitemap.xml`.
-- **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted Space
-  Grotesk at the top of `style.css`. No green anywhere (the aurora and young
+- **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted
+  Schibsted Grotesk at the top of `style.css` (Kelbo, 15 Dec 2026; it
+  replaced Space Grotesk, which stays only as the logo's and the games'
+  studio face). No green anywhere (the aurora and young
   wheat use lilac). Covers in `assets/covers/` (640×480 + `@2x`), all through
   `setPicture`. Notes: "The look and covers".
+- **Motion:** GSAP (`assets/vendor/`, pinned in `check-site.mjs`) and
+  `motion.js`, loaded by `loadMotion()` in `main.js` after the page has
+  loaded, never with reduce motion. Nothing is hidden before it runs.
+  Its ScrollTrigger add-on (same folder) loads only on the home page,
+  game pages and Work (`loadScroll()`). Notes: "Motion (GSAP)".
 - **Live sky:** `[data-horizon]` on the home hero, page heads and the 404,
   all in `main.js` (`setUpHorizon`, `placeSun`, weather, moon, stars,
   critters, taps; the critters, ISS maths, Blueprint mode and the
@@ -269,8 +279,9 @@ that part, and update it when how something works changes. The short map:
   `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
   directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
   feed".
-- **Home page:** the live sky, the ticker strip under it (Now building
-  from `now.json`, Sky and Badges chips that open dialogs), the Featured
+- **Home page:** the live sky, the ticker strip under it (Lately: games
+  from `now.json` and the newest Lab item from `lab.json`; Sky and Badges
+  chips that open dialogs), the Featured
   card for the spotlight game (first `featured` game; under the sky so it
   never covers the sun, Kelbo, 19 Nov 2026), the small pick card beside it
   (first other listed game with a `pick` label, "GF's pick"; `setUpPick`,
@@ -344,3 +355,12 @@ that part, and update it when how something works changes. The short map:
 - **Studio catalogue:** `.github/LONGLIGHT-STUDIO.md` is the master; update
   it here first, then recopy to the game repos.
 - **`README.md`** is Kelbo's editing guide; keep it up to date.
+
+## Reuse first, keep it lean
+
+A preference, not a hard rule (Kelbo, 20 December 2026: fewer tokens spent and less code to look after).
+
+- Before writing something new, look for what the repo already has: an existing helper, table or module, the language's standard library, or a built-in browser or platform feature.
+- Add no new dependency, package, CDN script or outside service without a reason written in the PR.
+- Make the smallest change that does the job. Don't refactor or tidy beyond the task.
+- For bigger changes (a new feature, or edits across several files, not a one-liner), run `/simplify` on the diff before opening the PR.

@@ -36,10 +36,10 @@
   <link rel="alternate" type="application/rss+xml" title="Longlight Interactive" href="feed.xml">
   <meta name="theme-color" content="#7B3FC4">
 
-  <!-- Font: Space Grotesk, the Longlight brand face. The file lives on
+  <!-- Font: Schibsted Grotesk, the site's typeface. The file lives on
        this site (assets/fonts/) and style.css sets it up; asking for it
        here gets it downloading before the page needs it. -->
-  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="style.css">
   <!-- If the visitor has chosen a theme with the ☀/☾ button, apply it
@@ -104,16 +104,15 @@
     </div>
   </header>
 
-  <main id="main" class="page-wide">
+  <main id="main" class="page-wide" data-motion="reveal">
     <section class="page-head">
       <div class="wrap">
         <!-- The studio name. It also shows in the games' own credits. -->
         <p class="eyebrow">Longlight Interactive</p>
         <h1>Lab</h1>
         <p class="page-head__line">
-          Things I make that aren't games: tools and research.
-          Some are free, some come with being a Supporter, and some cost
-          a little.
+          Things I make that aren't games: research first, and a few
+          small tools.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -133,56 +132,31 @@
       </div>
     </section>
 
+    <!-- Research comes first (Kelbo, 15 Dec 2026: "I value that more than
+         the tools"). On a phone the two sections stack, Research on top, and
+         this strip jumps between them; main.js fills in the counts
+         (data-lab-jump) and hides a link whose section is empty. On a
+         computer (.lab-duo, 62rem and up) Tools sit in a narrow column
+         beside Research, so the strip hides itself. -->
+    <nav class="lab-jump wrap" aria-label="On this page">
+      <span class="lab-jump__label">On this page</span>
+      <a class="lab-jump__link lab-jump__link--main" href="#research">Research <b data-lab-jump="Research"></b></a>
+      <a class="lab-jump__link" href="#tools">Tools <b data-lab-jump="Tool"></b></a>
+    </nav>
+
     <!-- The Lab in sections (Kelbo, 12 Dec 2026). main.js (setUpLab) fills
          each box from lab.json: a box with data-kind gets the items of that
          kind, in lab.json's order; the last box (data-rest) gets anything
          else. A section with nothing in it hides itself. The words and the
          pictures in each band are plain HTML: edit them here. -->
 
-    <!-- Tools: the band is an app window (Kelbo, 13 Dec 2026). A title bar
-         with three dots, an open tab and an address pill (the "tab" the
-         title talks about), a code comment as the eyebrow, the title and
-         line, a small editor with a run panel, and a status bar whose
-         count main.js fills in (data-lab-tool-count). The code is only a
-         picture: screen readers skip it. -->
-    <section class="section wrap lab-section" aria-labelledby="lab-tools">
-      <header class="lab-band lab-band--tools">
-        <div class="lab-ide__bar" aria-hidden="true">
-          <span class="lab-ide__dots"><i></i><i></i><i></i></span>
-          <span class="lab-ide__tab">tools<b>&times;</b></span>
-          <span class="lab-ide__url">longlight.games/lab</span>
-        </div>
-        <div class="lab-band__text">
-          <p class="lab-band__eyebrow"><span aria-hidden="true">// </span>Tools</p>
-          <h2 id="lab-tools" class="lab-band__title">Open it in a tab</h2>
-          <p class="lab-band__line">Small apps that teach or help. Nothing to install: they run right in your browser.</p>
-        </div>
-        <div class="lab-ide__pane" aria-hidden="true">
-          <pre class="lab-ide__code"><span class="n">1</span><span class="c"># your first program</span>
-<span class="n">2</span>name <span class="o">=</span> <span class="s">"world"</span>
-<span class="n">3</span><span class="f">print</span>(<span class="s">"Hello, "</span> <span class="o">+</span> name)</pre>
-          <div class="lab-ide__run">
-            <span class="lab-ide__runbtn">&#9654; Run</span>
-            <pre class="lab-ide__out">Hello, world
-<span class="p">&gt;&gt;&gt;</span> <span class="lab-ide__cursor"></span></pre>
-          </div>
-        </div>
-        <p class="lab-ide__status">
-          <span><i class="lab-ide__live"></i><span data-lab-tool-count>Tools</span></span>
-          <span>Runs in your browser</span>
-        </p>
-      </header>
-      <ul class="lab-apps" data-lab="shelf" data-kind="Tool">
-        <li class="project-list__note is-loading">Loading the Lab&hellip;</li>
-      </ul>
-    </section>
-
+    <div class="lab-duo wrap">
     <!-- Research: the first page of a journal issue. A running head over a
          double rule, the title set in Lab Roman (the TeX typeface the papers
          use), an abstract, a numbered figure with its caption, and a foot
          line whose count main.js fills in (data-lab-count). The graph paper
          shows only behind the figure. -->
-    <section class="section wrap lab-section" aria-labelledby="lab-research">
+    <section id="research" class="section wrap lab-section lab-section--research" aria-labelledby="lab-research">
       <header class="lab-band lab-band--research">
         <p class="lab-journal__head">
           <span>Longlight Lab</span>
@@ -190,7 +164,7 @@
         </p>
         <div class="lab-band__text">
           <h2 id="lab-research" class="lab-band__title">Research</h2>
-          <p class="lab-journal__sub">Combinatorics and coding theory, worked out in the open</p>
+          <p class="lab-journal__sub">Combinatorics, coding theory, Erdős problems and Tao’s list, worked out in the open</p>
           <p class="lab-band__line"><span class="lab-journal__abs">Abstract.</span> Maths I&rsquo;m working on, written up with every step shown so anyone can follow it and check it.</p>
         </div>
         <!-- Figure 1: a bound creeping up on a limit. Points on a rising
@@ -212,13 +186,52 @@
         </figure>
         <p class="lab-journal__foot">
           <span data-lab-count>Papers</span>
-          <span>Drafts, not refereed &middot; free to read</span>
+          <span>Not refereed &middot; free to read</span>
         </p>
       </header>
       <ol class="lab-papers" data-lab="shelf" data-kind="Research">
         <li class="project-list__note is-loading">Loading the Lab&hellip;</li>
       </ol>
     </section>
+
+    <!-- Tools: the band is an app window (Kelbo, 13 Dec 2026). A title bar
+         with three dots, an open tab and an address pill, a code comment
+         ("// Longlight Lab") as the eyebrow, the title "Tools" and
+         line, a small editor with a run panel, and a status bar whose
+         count main.js fills in (data-lab-tool-count). The code is only a
+         picture: screen readers skip it. -->
+    <section id="tools" class="section wrap lab-section lab-section--tools" aria-labelledby="lab-tools">
+      <header class="lab-band lab-band--tools">
+        <div class="lab-ide__bar" aria-hidden="true">
+          <span class="lab-ide__dots"><i></i><i></i><i></i></span>
+          <span class="lab-ide__tab">tools<b>&times;</b></span>
+          <span class="lab-ide__url">longlight.games/lab</span>
+        </div>
+        <div class="lab-band__text">
+          <p class="lab-band__eyebrow"><span aria-hidden="true">// </span>Longlight Lab</p>
+          <h2 id="lab-tools" class="lab-band__title">Tools</h2>
+          <p class="lab-band__line">Small apps that teach or help. Nothing to install: they run right in your browser.</p>
+        </div>
+        <div class="lab-ide__pane" aria-hidden="true">
+          <pre class="lab-ide__code"><span class="n">1</span><span class="c"># your first program</span>
+<span class="n">2</span>name <span class="o">=</span> <span class="s">"world"</span>
+<span class="n">3</span><span class="f">print</span>(<span class="s">"Hello, "</span> <span class="o">+</span> name)</pre>
+          <div class="lab-ide__run">
+            <span class="lab-ide__runbtn">&#9654; Run</span>
+            <pre class="lab-ide__out">Hello, world
+<span class="p">&gt;&gt;&gt;</span> <span class="lab-ide__cursor"></span></pre>
+          </div>
+        </div>
+        <p class="lab-ide__status">
+          <span><i class="lab-ide__live"></i><span data-lab-tool-count>Tools</span></span>
+          <span>Runs in your browser</span>
+        </p>
+      </header>
+      <ul class="lab-apps" data-lab="shelf" data-kind="Tool">
+        <li class="project-list__note is-loading">Loading the Lab&hellip;</li>
+      </ul>
+    </section>
+    </div>
 
     <!-- Anything that isn't a tool or research: plain rows, as on the Games page -->
     <section class="section wrap lab-section" aria-labelledby="lab-more" hidden>
@@ -260,6 +273,8 @@
           <use class="logo__sub" href="#ll-sub"/>
         </svg>
       </a>
+      <!-- Made in Canada (Kelbo, 17 Dec 2026): one maple leaf, the same drawing in every game -->
+      <p class="made-in"><svg class="made-in__leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z"/></svg>Made in Canada</p>
       <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
         <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
     </div>
