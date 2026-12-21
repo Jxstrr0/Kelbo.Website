@@ -2441,7 +2441,7 @@ account Worker lists both addresses while players move over.
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game
   can read and write the same storage. Since 10 Dec 2026 the itch copies
-  (PEW, On the Record, Season Ticket, Scrapline: `itch: true` in `GAMES`)
+  (PEW, On the Record, Season Ticket, Scrapline, Flare Stack: `itch: true` in `GAMES`)
   keep no cloud code and only restore, so `ITCH_ORIGIN` may `GET`, never
   `PUT`, and only for those games.
 - **New codes a day**: 100 per game and 400 in all (counted in `usage`),
