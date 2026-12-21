@@ -65,6 +65,8 @@ for (const p of projects) {
   html = swap(html, /(<link rel="canonical" href=")[^"]*/, (_, start) => start + url, "the canonical link");
   html = swap(html, /(<h1 data-game-title>)[^<]*/, (_, start) => start + esc(p.title), "the <h1>");
   html = swap(html, /data-projects="game"/, () => `data-projects="game" data-game="${s}"`, "the game box");
+  // A public game's page wears its own colours (game-look.css) from the first frame.
+  if (p.supporters !== true) html = swap(html, /<body>/, () => `<body data-look="${s}">`, "<body>");
   // The cover (640x480) replaces the studio picture. No cover: keep the studio card.
   if (p.image) {
     html = swap(html, /(<meta property="og:image" content=")[^"]*/, (_, start) => start + SITE + esc(p.image), "og:image");

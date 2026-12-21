@@ -256,7 +256,8 @@ that part, and update it when how something works changes. The short map:
   `check-site.mjs`. Notes: "Projects, cards and game pages".
 - **Game pages:** `game.html?g=<slug>`; the deploy writes the
   `game-<slug>.html` copies (`make-game-pages.mjs`), which never exist in the
-  repo. `game.html` is in `sw.js` `CORE`, not in `sitemap.xml`.
+  repo. Each public game's page wears its own colours under the sky
+  (`game-look.css`, one block per game; Kelbo, 21 Dec 2026). `game.html` is in `sw.js` `CORE`, not in `sitemap.xml`.
 - **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted
   Schibsted Grotesk at the top of `style.css` (Kelbo, 15 Dec 2026; it
   replaced Space Grotesk, which stays only as the logo's and the games'

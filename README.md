@@ -28,6 +28,7 @@ from their releases, then publishes the files as they are (see
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
 | `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
+| `game-look.css` | **Each game page's own colours.** One block per game: change a colour there and only that game's page changes |
 | `now.json` | **The Games line of the "Lately" strip** on the home page. Edit this to say what you're working on |
 | `style.css` | Colours, fonts, and layout for every page |
 | `main.js` | Reads `projects.json` and puts the projects on the page, and runs the live sun, the ☀/☾ button, and the "Continue?" card |
@@ -277,7 +278,8 @@ move the same game in the other two files too.
   **Lineup** page has three groups: everyone, Supporters and hidden.
 - **genre**: an optional short label (32 letters at most), shown on
   the game's card in place of "Released" ("Robot combat"). A game that
-  isn't finished yet keeps its status, with the genre under it.
+  isn't finished yet keeps its status, with the genre under it. The
+  game's page says it as a plain line above Play.
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
   `"pick": "GF's pick"` on Late Checkout. The first listed game with one

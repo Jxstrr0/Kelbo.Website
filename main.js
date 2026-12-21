@@ -684,6 +684,11 @@ function setUpGame(box, projects) {
   setMeta('meta[property="og:title"]', title + " · Longlight Interactive");
   setMeta('meta[property="og:description"]', project.summary);
 
+  // A public game's page wears that game's own colours (game-look.css).
+  // The deploy's game-<slug>.html copies already say so in their <body>.
+  const look = project.supporters !== true;
+  if (look) document.body.dataset.look = projectSlug(title);
+
   box.replaceChildren();
   const top = el("div", "game__top");
 
@@ -705,19 +710,28 @@ function setUpGame(box, projects) {
     cover.append(el("span", "project__initials", initials(title)));
   }
 
-  // The lead: the pills, the one-line tagline and Play come first, so Play
-  // is on the first screen (Kelbo, 21 Dec 2026). style.css puts the cover
-  // under it on a phone and beside it on a computer; the rest follows.
+  // The lead: the one-line tagline and Play come first, so Play is on the
+  // first screen (Kelbo, 21 Dec 2026). The styles put the cover under it on
+  // a phone and beside it on a computer; the rest follows.
   const lead = el("div", "game__info game__lead");
-  const meta = el("p", "project__meta");
-  meta.append(statusPill(status));
-  const pick = pickTag(project);
-  if (pick) meta.append(pick);
-  if (project.category) meta.append(el("span", "project__category", project.category));
-  if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser, no download"));
-  lead.append(meta);
   const tagline = String(project.tagline || "").trim();
-  if (tagline) lead.append(el("p", "game__tagline", tagline));
+  const pick = pickTag(project);
+  if (look) {
+    // One plain line in place of the pills: "Hotel management · GF's pick.
+    // Free, nothing to download." A game still in the works says so first.
+    if (tagline) lead.append(el("p", "game__tagline", tagline));
+    const facts = [status.stage === "out" ? "" : status.label, gameGenre(project), pick ? pick.textContent : ""];
+    const line = facts.filter(Boolean).join(" · ");
+    lead.append(el("p", "game__genre", (line ? line + ". " : "") + "Free, nothing to download."));
+  } else {
+    const meta = el("p", "project__meta");
+    meta.append(statusPill(status));
+    if (pick) meta.append(pick);
+    if (project.category) meta.append(el("span", "project__category", project.category));
+    if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser, no download"));
+    lead.append(meta);
+    if (tagline) lead.append(el("p", "game__tagline", tagline));
+  }
 
   const info = el("div", "game__info");
   if (project.summary) info.append(el("p", "game__summary", project.summary));
@@ -732,12 +746,14 @@ function setUpGame(box, projects) {
     info.append(note);
   }
 
-  const field = el("div", "field is-waiting");
-  field.setAttribute("aria-hidden", "true");
-  field.style.setProperty("--progress", status.spot);
-  field.dataset.stage = status.stage;
-  field.append(el("span", "field__drive"), el("span", "field__ball"));
-  info.append(field);
+  if (!look) {
+    const field = el("div", "field is-waiting");
+    field.setAttribute("aria-hidden", "true");
+    field.style.setProperty("--progress", status.spot);
+    field.dataset.stage = status.stage;
+    field.append(el("span", "field__drive"), el("span", "field__ball"));
+    info.append(field);
+  }
 
   const links = el("p", "project__links");
   // A Level 2 game ("supporters": true) shows a lock instead of Play until
@@ -754,8 +770,9 @@ function setUpGame(box, projects) {
     addPlayButtons(links, project, title);
   }
   if (links.children.length) lead.append(links);
-  top.append(lead, cover, info);
+  top.append(lead, cover);
   box.append(top);
+  (look ? box : top).append(info); // under the coloured band, or beside the cover
 
   // The longer write-up, if projects.json has a "story" for this game
   const story = String(project.story || "").trim();

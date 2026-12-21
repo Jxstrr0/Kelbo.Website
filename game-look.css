@@ -1,0 +1,283 @@
+/* =====================================================================
+   GAME LOOK: each public game's page in that game's own colours
+   ---------------------------------------------------------------------
+   Loaded only by game.html (and the game-<slug>.html copies the deploy
+   makes). The sky, the menu, the logo and the font stay Longlight's;
+   everything under the sky takes the game's colours (Kelbo, 21 Dec 2026).
+
+   How it works: <body data-look="flare-stack"> says which game. The
+   deploy writes it into each game's page (make-game-pages.mjs) and
+   main.js setUpGame sets it for game.html?g=. Level 2 (Supporter) games
+   have no data-look, so their pages keep the site's own look.
+
+   To change a game's colours, change its block below. To add a game, copy
+   a block; without one it gets the site's colours from the first block.
+     --b-*  the dark band at the top: bg, ink, acc (button and line), on
+            (words on that button)
+     --l-*  the page under it, light theme: bg, card, ink, muted, rule,
+            btn, on (words on that button), text (links, small headings)
+     --d-*  the same for the dark theme
+     --look-radius  corners
+   Words need at least 4.5:1 against what they sit on.
+   ===================================================================== */
+[data-look] {
+  --look-radius: 12px;
+  --b-bg: #1C1B19; --b-ink: #FAF9F5; --b-acc: #D97757; --b-on: #141413;
+  --l-bg: #FAF9F5; --l-card: #FFFFFF; --l-ink: #141413; --l-muted: #5F5C56; --l-rule: #E2DED5;
+  --l-btn: #D97757; --l-on: #141413; --l-text: #7B3FC4;
+  --d-bg: #141413; --d-card: #1F1E1B; --d-ink: #FAF9F5; --d-muted: #B6B2AA; --d-rule: #2E2C29;
+  --d-btn: #D97757; --d-on: #141413; --d-text: #B48CE8;
+}
+
+/* Doghouse steel, sodium light, safety yellow */
+[data-look="flare-stack"] {
+  --look-radius: 6px;
+  --b-bg: #1A1816; --b-ink: #F1E8D8; --b-acc: #F2C230; --b-on: #1A1816;
+  --l-bg: #F1E8D8; --l-card: #FAF4E8; --l-ink: #241A0C; --l-muted: #5C5142; --l-rule: #D8CBB3;
+  --l-btn: #F2C230; --l-on: #1A1816; --l-text: #7A4E00;
+  --d-bg: #24211D; --d-card: #2E2A25; --d-ink: #F1E8D8; --d-muted: #BFB29C; --d-rule: #4A4236;
+  --d-btn: #F2C230; --d-on: #1A1816; --d-text: #F2C230;
+}
+
+/* Gunmetal and engine-enamel orange */
+[data-look="prairie-engine-works"] {
+  --look-radius: 6px;
+  --b-bg: #131519; --b-ink: #F0ECE2; --b-acc: #F26A1B; --b-on: #131519;
+  --l-bg: #F0ECE2; --l-card: #FAF7F0; --l-ink: #1A1C20; --l-muted: #56534C; --l-rule: #D3CCBC;
+  --l-btn: #F26A1B; --l-on: #131519; --l-text: #A33F06;
+  --d-bg: #1A1D22; --d-card: #23272D; --d-ink: #F0ECE2; --d-muted: #B3AEA3; --d-rule: #363B43;
+  --d-btn: #F26A1B; --d-on: #131519; --d-text: #FF8F4D;
+}
+
+/* Courthouse ink, parchment and brass */
+[data-look="on-the-record"] {
+  --look-radius: 2px;
+  --b-bg: #0F141B; --b-ink: #F2ECDF; --b-acc: #C9A45C; --b-on: #0F141B;
+  --l-bg: #F2ECDF; --l-card: #FBF7EE; --l-ink: #0F141B; --l-muted: #575349; --l-rule: #D5CBB6;
+  --l-btn: #0F141B; --l-on: #F2ECDF; --l-text: #6F5116;
+  --d-bg: #131A23; --d-card: #1A2330; --d-ink: #F2ECDF; --d-muted: #B9B4A8; --d-rule: #2E3947;
+  --d-btn: #C9A45C; --d-on: #0F141B; --d-text: #D9B974;
+}
+
+/* Paper tags, worn plastic, a red stamp */
+[data-look="lombard"] {
+  --look-radius: 4px;
+  --b-bg: #2A2723; --b-ink: #EFE7D4; --b-acc: #EFE7D4; --b-on: #2A241C;
+  --l-bg: #EFE7D4; --l-card: #F8F2E4; --l-ink: #2A241C; --l-muted: #5C5243; --l-rule: #D3C6A8;
+  --l-btn: #9E2B1F; --l-on: #FAF9F5; --l-text: #9E2B1F;
+  --d-bg: #1F1D1A; --d-card: #2F2B25; --d-ink: #EFE7D4; --d-muted: #BFB5A2; --d-rule: #443E34;
+  --d-btn: #EFE7D4; --d-on: #2A241C; --d-text: #DDBB80;
+}
+
+/* Floodlit night green and programme cream */
+[data-look="season-ticket"] {
+  --look-radius: 4px;
+  --b-bg: #0C130F; --b-ink: #F3F0E6; --b-acc: #EDE0BC; --b-on: #0C130F;
+  --l-bg: #F3F0E6; --l-card: #FBF9F2; --l-ink: #0C130F; --l-muted: #4F5A52; --l-rule: #CFD3C3;
+  --l-btn: #1C5A3A; --l-on: #F3F0E6; --l-text: #1C5A3A;
+  --d-bg: #121C16; --d-card: #1A2820; --d-ink: #F3F0E6; --d-muted: #AEB8AF; --d-rule: #2C3D32;
+  --d-btn: #EDE0BC; --d-on: #0C130F; --d-text: #8CC7FF;
+}
+
+/* Anthracite and signal yellow */
+[data-look="scrapline"] {
+  --look-radius: 4px;
+  --b-bg: #121518; --b-ink: #ECEFF1; --b-acc: #FFC21A; --b-on: #121518;
+  --l-bg: #F3F4F2; --l-card: #FFFFFF; --l-ink: #181C20; --l-muted: #535B61; --l-rule: #D5DAD8;
+  --l-btn: #FFC21A; --l-on: #121518; --l-text: #7A5400;
+  --d-bg: #1D2226; --d-card: #272D32; --d-ink: #ECEFF1; --d-muted: #A2AAB1; --d-rule: #3A4249;
+  --d-btn: #FFC21A; --d-on: #121518; --d-text: #FFC21A;
+}
+
+/* Lobby walnut, cream and mustard */
+[data-look="late-checkout"] {
+  --look-radius: 14px;
+  --b-bg: #4E3D31; --b-ink: #F6EFE0; --b-acc: #E0AF4B; --b-on: #2B2019;
+  --l-bg: #F6EFE0; --l-card: #FCF8EF; --l-ink: #4E3D31; --l-muted: #6A5848; --l-rule: #DDD0B8;
+  --l-btn: #D6A441; --l-on: #2B2019; --l-text: #934231;
+  --d-bg: #2F251E; --d-card: #3B2F26; --d-ink: #F6EFE0; --d-muted: #CDBFAC; --d-rule: #55463A;
+  --d-btn: #D6A441; --d-on: #2B2019; --d-text: #E6B95C;
+}
+
+/* A trading screen at night, and the green of an up day */
+[data-look="funded"] {
+  --look-radius: 6px;
+  --b-bg: #0A1424; --b-ink: #FAF9F5; --b-acc: #2FBF71; --b-on: #0A1424;
+  --l-bg: #F2F4F1; --l-card: #FFFFFF; --l-ink: #0A1424; --l-muted: #505A66; --l-rule: #D3D9D5;
+  --l-btn: #2FBF71; --l-on: #0A1424; --l-text: #136B3C;
+  --d-bg: #101B2D; --d-card: #17243A; --d-ink: #FAF9F5; --d-muted: #A9B2C0; --d-rule: #2A3850;
+  --d-btn: #2FBF71; --d-on: #0A1424; --d-text: #2FBF71;
+}
+
+/* ---------- The page takes the colours ----------
+   The site's own colour names (--ink, --card, --rule...) are pointed at
+   the game's, so everything style.css already draws follows along. Only
+   the sections under the sky: the page head keeps the site's colours. */
+[data-look] main { background: var(--l-bg); }
+[data-look] .site-footer { margin-top: 0; }
+
+[data-look] main > .section {
+  --bg: var(--l-bg);
+  --surface: var(--l-card);
+  --card: var(--l-card);
+  --ink: var(--l-ink);
+  --muted: var(--l-muted);
+  --rule: var(--l-rule);
+  --accent: var(--l-btn);
+  --on-accent: var(--l-on);
+  --accent-ink: var(--l-text);
+  --secondary: var(--l-text);
+  --secondary-soft: var(--l-card);
+  --focus: var(--l-text);
+  --radius: var(--look-radius);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] [data-look] {
+  --l-bg: var(--d-bg); --l-card: var(--d-card); --l-ink: var(--d-ink); --l-muted: var(--d-muted);
+  --l-rule: var(--d-rule); --l-btn: var(--d-btn); --l-on: var(--d-on); --l-text: var(--d-text);
+}
+
+/* Before main.js sets data-theme, follow the phone's setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) [data-look] {
+    --l-bg: var(--d-bg); --l-card: var(--d-card); --l-ink: var(--d-ink); --l-muted: var(--d-muted);
+    --l-rule: var(--d-rule); --l-btn: var(--d-btn); --l-on: var(--d-on); --l-text: var(--d-text);
+  }
+}
+
+[data-look] main .button { border-radius: var(--look-radius); }
+
+/* One flat button colour, no shine */
+[data-look] main .button--play,
+[data-look] main .button--send {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
+/* ---------- The band: tagline, genre, Play, cover ---------- */
+[data-look] .page-head { margin-bottom: 0; }
+[data-look] .page-head + .section { margin-top: 0; padding-top: 0; }
+
+[data-look] .game {
+  gap: 2.5rem;
+  margin-top: 0;
+}
+
+/* Edge to edge, whatever the column's width */
+[data-look] .game__top {
+  --ink: var(--b-ink);
+  --accent: var(--b-acc);
+  --on-accent: var(--b-on);
+  --focus: var(--b-acc);
+  gap: 0;
+  margin-inline: calc(50% - 50vw);
+  border-bottom: 4px solid var(--b-acc);
+  background: var(--b-bg);
+  color: var(--b-ink);
+}
+
+[data-look] .game__lead {
+  padding: 1.5rem var(--gutter) 1.4rem;
+}
+
+[data-look] .game__tagline {
+  font-size: 1.5rem;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+.game__genre {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-look] .game__top .button--play {
+  min-height: 3.1rem;
+  padding-inline: 1.7rem;
+  font-size: 1.08rem;
+}
+
+/* "Play here" is the quieter of the two: underlined words */
+[data-look] .game__top .button--here {
+  padding-inline: 0.6rem;
+  border-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--b-acc);
+  text-underline-offset: 0.25em;
+}
+
+[data-look] .game__cover {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The cover hop's stand-in (game.html): it waits about where the cover
+   lands once the words and Play are above it. */
+@media (max-width: 47.99rem) {
+  [data-look] [data-projects="game"] .game__cover:first-child { margin-top: 15rem; }
+}
+
+/* ---------- Under the band ---------- */
+[data-look] .game__info:not(.game__lead) { max-width: 40rem; }
+
+[data-look] .game__summary {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+[data-look] .game h2 { font-size: 1.5rem; }
+
+/* The size and the space say "new part"; no line under the heading */
+[data-look] main > .section h2::after { display: none; }
+
+/* How to play is plain words, not a box */
+[data-look] .game__guide {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 1.6;
+}
+
+[data-look] .game__guide h3 { color: var(--accent-ink); }
+
+[data-look] .game__guide li::marker {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* A computer: words on the left, the cover on the right */
+@media (min-width: 48rem) {
+  [data-look] .game__top,
+  [data-look] .game__top:has(> .game__lead) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 0;
+    padding-inline: max(var(--gutter), calc(50vw - var(--wrap) / 2 + var(--gutter)));
+  }
+
+  [data-look] .game__lead {
+    grid-column: 1;
+    padding: 2rem 2rem 2rem 0;
+  }
+
+  [data-look] .game__cover {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  [data-look] .game__tagline { font-size: clamp(1.6rem, 3.2vw, 2.3rem); }
+}
+
+/* A laptop's short window: words at the top of the band, so Play is on the
+   first screen */
+@media (min-width: 48rem) and (max-height: 56rem) {
+  [data-look] .game__lead {
+    align-self: start;
+    padding-top: 1.75rem;
+  }
+}
