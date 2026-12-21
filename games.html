@@ -56,6 +56,10 @@
       if (localStorage.getItem("kelbo.sound") === "on" && sessionStorage.getItem("kelbo.stingPlayed") !== "1")
         document.documentElement.classList.add("logo--sting", "logo--hold");
     } catch (e) {}
+    // JavaScript is on: show the badges and Sky this week boxes straight
+    // away (style.css), so the page doesn't jump down when main.js fills
+    // them in a moment later.
+    document.documentElement.classList.add("js");
   </script>
   <script src="main.js" defer></script>
   <script src="analytics.js" defer></script>
@@ -104,7 +108,7 @@
     </div>
   </header>
 
-  <main id="main" class="page-wide">
+  <main id="main" class="page-wide games-look">
     <section class="page-head">
       <div class="wrap">
         <!-- The studio name. It also shows in the games' own credits. -->
@@ -133,14 +137,29 @@
       </div>
     </section>
 
+    <!-- The featured game, big, with the page's one loud button. main.js
+         fills it in (setUpSpotlight; the home page has the same card);
+         without JavaScript it stays hidden. -->
+    <div class="wrap spotlight-band" data-spotlight-band>
+      <article class="spotlight" data-spotlight aria-label="Featured game">
+        <a class="spotlight__cover" data-spotlight-cover href="games.html" tabindex="-1" aria-hidden="true"></a>
+        <div class="spotlight__body">
+          <h2 class="spotlight__title"><a data-spotlight-title href="games.html"></a></h2>
+          <p class="spotlight__line" data-spotlight-line></p>
+          <p class="spotlight__free">Free, nothing to download.</p>
+          <a class="button button--play spotlight__play" data-spotlight-link href="games.html">Play</a>
+        </div>
+      </article>
+    </div>
+
     <section class="section wrap" aria-labelledby="games-heading">
-      <h2 id="games-heading" class="visually-hidden">All games</h2>
-      <!-- main.js (setUpShelf) fills this with every game in projects.json,
-           one short row each, in projects.json's order (Kelbo's lineup).
-           To add a game, add it there. -->
-      <div class="shelf" data-projects="shelf">
-        <p class="project-list__note is-loading">Loading games&hellip;</p>
-      </div>
+      <h2 id="games-heading" class="visually-hidden">More games</h2>
+      <!-- main.js (setUpTiles) fills this with every other game in
+           projects.json, in its order (Kelbo's lineup). To add a game,
+           add it there. -->
+      <ul class="tiles tiles--games" data-projects="tiles">
+        <li class="project-list__note is-loading">Loading games&hellip;</li>
+      </ul>
       <noscript>
         <p>Turn on JavaScript to see the games, or <a href="projects.json">view the raw project list</a>.</p>
       </noscript>

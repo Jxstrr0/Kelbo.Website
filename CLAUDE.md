@@ -106,8 +106,8 @@ alt text, file names, screenshots, logs):
   on the site they may be mentioned, unnamed, using only details already
   written on the character sheet; never add a new detail about them.
   The one exception Kelbo made himself (2026-12-05): Late Checkout's card
-  carries the label "GF's pick" (`pick` in `projects.json`), and the home
-  page has a small "GF's pick" card beside the spotlight (`setUpPick`).
+  carries the label "GF's pick" (`pick` in `projects.json`), on its tile on
+  the home and Games pages and on its game page.
   Keep his wording; add nothing more about her.
 - Money: broker and bank names, account numbers, account sizes or
   balances, deposits, dollar profit or loss, number of contracts or shares,
@@ -279,16 +279,16 @@ that part, and update it when how something works changes. The short map:
   `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
   directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
   feed".
-- **Home page:** the live sky, the ticker strip under it (Lately: games
-  from `now.json` and the newest Lab item from `lab.json`; Sky and Badges
-  chips that open dialogs), the Featured
-  card for the spotlight game (first `featured` game; under the sky so it
-  never covers the sun, Kelbo, 19 Nov 2026), the small pick card beside it
-  (first other listed game with a `pick` label, "GF's pick"; `setUpPick`,
-  Kelbo, 5 Dec 2026), Continue card, the "Pick a
-  game" grid (every game, `tagline`, filter chips),
-  then the studio row (Trading desk card with the market light, the
-  newest devlog post). The contact form is on `contact.html` ("Say hello"
+- **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky, the
+  featured game big right under it (first `featured` game; `setUpSpotlight`;
+  never over the sun, Kelbo, 19 Nov 2026), Continue card, "Pick a game"
+  (every other game as a large picture tile with its own `colour` stripe,
+  genre as plain text; `setUpTiles`), the ticker strip (Lately: games from
+  `now.json` and the newest Lab item from `lab.json`; Sky and Badges chips
+  that open dialogs), then "From the studio" as two plain lines (Trading
+  desk with the market light, the newest devlog post). The Games page has
+  the same featured card and tiles. One clay button per screen on both:
+  the featured game's Play. The contact form is on `contact.html` ("Say hello"
   on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).

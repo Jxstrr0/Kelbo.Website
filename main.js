@@ -20,7 +20,7 @@
      9. remembers the last game you opened and offers "Continue?"
     10. lights up "Market open" on the Trading desk card during NYSE hours
     11. warms the sky toward clay in the 20 minutes before sunset
-    12. fills the hero's ticker strip on the home page: Lately (games from
+    12. fills the home page's ticker: Lately (games from
         now.json, the newest Lab paper from lab.json), the next thing in the sky, the badge count and, once
         you have a stamp, your Passport count, with Sky and Badges opening
         their full lists in dialogs (setUpDialogs)
@@ -383,22 +383,18 @@ function renderProject(project) {
 }
 
 // Put a list of projects into a <ul>, replacing what was there.
-// Cards fade in as they scroll into view, unless "animateCard" is
-// given, in which case that does the animating instead.
-function fillList(listEl, projects, emptyMessage, animateCard) {
+// Cards fade in as they scroll into view.
+function fillList(listEl, projects, emptyMessage) {
   listEl.replaceChildren();
   if (projects.length === 0) {
     listEl.append(el("li", "project-list__note", emptyMessage));
     return;
   }
-  // The home page's grid uses the short game card (renderGameCard).
-  const render = listEl.dataset.projects === "grid" ? renderGameCard : renderProject;
   projects.forEach((p, i) => {
-    const card = render(p);
+    const card = renderProject(p);
     card.style.setProperty("--i", i % 4); // stagger each row of cards
     listEl.append(card);
-    if (animateCard) animateCard(card);
-    else reveal(card);
+    reveal(card);
   });
 }
 
@@ -535,60 +531,6 @@ function playClip(cover) {
 function pauseClip(cover) {
   const video = cover.querySelector("video");
   if (video) video.pause();
-}
-
-/* ---------- Smooth filtering ----------
-   When a filter button is tapped, cards that are leaving fade out, cards
-   that stay glide to their new spots, and new cards rise in. This is the
-   "FLIP" trick: note where each card was, rebuild the list, then animate
-   each card from its old spot to its new one. */
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)"; // same curve as --ease in style.css
-
-async function refilter(listEl, projects, emptyMessage, isStillCurrent) {
-  const staying = new Set(projects.map((p) => p.title || "Untitled"));
-  const oldCards = [...listEl.querySelectorAll(".project")];
-  const oldSpots = new Map(oldCards.map((c) => [c.dataset.key, c.getBoundingClientRect()]));
-
-  // 1. Fade out the cards that are leaving, and wait for them.
-  const leaving = oldCards.filter((c) => !staying.has(c.dataset.key));
-  await Promise.all(
-    leaving.map(
-      (c) =>
-        c.animate(
-          [{ opacity: 1 }, { opacity: 0, transform: "scale(0.94)" }],
-          { duration: 180, easing: "ease-in", fill: "forwards" }
-        ).finished
-    )
-  ).catch(() => {});
-
-  // A quicker second tap already took over, so stop here.
-  if (!isStillCurrent()) return;
-
-  // 2. Rebuild the list. 3. Move every card from where it was.
-  let newcomers = 0;
-  fillList(listEl, projects, emptyMessage, (card) => {
-    const oldSpot = oldSpots.get(card.dataset.key);
-    if (!oldSpot) {
-      // New card: rise in, one after another, then fill its bar.
-      card.animate(
-        [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
-        { duration: 500, delay: newcomers++ * 70, easing: EASE, fill: "backwards" }
-      );
-      showNow(card);
-      return;
-    }
-    // Same card as before: its bar is already full, so skip the fill.
-    card.querySelectorAll(".field").forEach((f) => f.classList.remove("is-waiting"));
-    const newSpot = card.getBoundingClientRect();
-    const dx = oldSpot.left - newSpot.left;
-    const dy = oldSpot.top - newSpot.top;
-    if (dx || dy) {
-      card.animate(
-        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
-        { duration: 450, easing: EASE }
-      );
-    }
-  });
 }
 
 /* ---- Supporter games stay behind the Supporter tier (Kelbo, 11 Dec 2026) --
@@ -1333,109 +1275,96 @@ function gameTagline(project) {
   return first ? first[0] : summary;
 }
 
-// A short game card for the home grid: the normal card (renderProject)
-// with the title as the card's main link (to the game's own page), the
-// one-line tagline under the genre, and Play with the version in the
-// bottom row. style.css (.project-list--grid) hides the long parts, and
-// on a phone the version too.
-function renderGameCard(project) {
-  const card = renderProject(project);
+// The game that opens the home and Games pages: the first one in
+// projects.json with "featured": true, or the first game if none is. To
+// change it, move a featured game higher in projects.json, or flip
+// "featured".
+function featuredGame(projects) {
+  const games = projects.filter((p) => isGame(p) && p.link);
+  return games.find((p) => p.featured === true) || games[0];
+}
+
+// What a game's big card and tile share: its own colour for the stripe
+// under the picture ("colour" in projects.json; style.css falls back to
+// clay), and the two facts Blueprint mode's parts list reads.
+function dressGame(node, project) {
+  if (/^#[0-9a-f]{6}$/i.test(project.colour || "")) node.style.setProperty("--stripe", project.colour);
+  node.dataset.genre = gameGenre(project);
+  node.dataset.version = String(project.version || "").trim().replace(/^v/i, "");
+}
+
+// One game on the home page ("Pick a game") and the Games page: a big
+// picture with the game's colour under it, the name, the genre as plain
+// words, and a quiet Play (Kelbo, 21 Dec 2026: one loud button a page,
+// the featured game's). The picture and the name open the game's own page.
+// A game still in the works says so in front of its genre.
+function gameTile(project) {
   const title = project.title || "Untitled";
+  const tile = el("li", "tile");
+  dressGame(tile, project);
+  const pic = el("a", "tile__pic");
+  pic.href = gamePage(title);
+  pic.tabIndex = -1; // the name right below is the same link
+  pic.setAttribute("aria-hidden", "true");
+  if (project.image) {
+    const img = el("img");
+    setPicture(img, project.image);
+    img.alt = "";
+    img.width = 640;
+    img.height = 480;
+    img.loading = "lazy";
+    img.decoding = "async";
+    pic.append(img);
+    // On a computer the game's card clip plays over the cover while the
+    // tile is on screen (see "Moving covers"). Phones keep the still
+    // picture, so the page stays light on mobile data.
+    if (project.cardClip) {
+      pic.dataset.clipWide = "";
+      watchClip(pic, project.cardClip);
+    }
+  } else {
+    pic.append(el("span", "project__initials", initials(title)));
+  }
 
-  // Title → the game's page. Its stretched layer makes the whole card
-  // tappable (.project__main in style.css); "About this game" goes.
-  const heading = card.querySelector(".project__title");
-  const page = el("a", "project__main", title);
-  page.href = gamePage(title);
-  heading.replaceChildren(page);
-  card.querySelectorAll(".project__links .project__main").forEach((a) => a.remove());
+  const words = el("div", "tile__words");
+  const heading = el("h3", "tile__title");
+  const name = el("a", "", title);
+  name.href = gamePage(title);
+  heading.append(name);
+  const genre = gameGenre(project);
+  const status = findStatus(project.status).label;
+  const line = el("p", "tile__genre", showsGenrePill(project) || !status ? genre : [status, genre].filter(Boolean).join(" \u00b7 "));
+  const pick = pickTag(project);
+  if (pick) line.append(" ", el("span", "tile__pick", pick.textContent));
+  words.append(heading, line);
+  tile.append(pic, words);
 
-  const line = gameTagline(project);
-  if (line) card.querySelector(".project__meta").after(el("p", "project__tagline", line));
-
-  const play = card.querySelector(".project__links .button--play");
-  if (play) {
-    play.textContent = "Play";
+  if (project.link) {
+    const play = el("a", "tile__play", "Play");
+    play.href = project.link;
     play.setAttribute("aria-label", "Play " + title);
+    play.dataset.title = title;
+    play.dataset.image = project.image || "";
+    tile.append(play);
   }
-  const version = String(project.version || "").trim().replace(/^v/i, "");
-  const links = card.querySelector(".project__links");
-  if (version && links) links.append(el("span", "project__ver", "v" + version));
-  return card;
+  return tile;
 }
 
-// Which filter chip a game belongs to, from its status (STATUSES above):
-// out or live → Released; Polishing → Polishing; In development,
-// Prototype and Concept → Early builds. Anything else only shows in All.
-const GAME_GROUPS = ["Released", "Polishing", "Early builds"];
-function gameGroup(project) {
-  const status = findStatus(project.status);
-  if (status.stage === "out" || status.stage === "live") return "Released";
-  if (status.label === "Polishing") return "Polishing";
-  if (["In development", "Prototype", "Concept"].includes(status.label)) return "Early builds";
-  return "";
-}
-
-// Home page "Pick a game": every game in projects.json order (Kelbo's
-// ranking) as a grid of short cards, two across on a phone, with filter
-// chips over it ("All · 6", "Released · 3" ...). The counts come from the
-// data, a chip with nothing in it is left out, and the choice isn't
-// remembered. Tapping a chip filters with the Projects page's smooth
-// slide (refilter).
-function setUpGameGrid(listEl, projects) {
+// Fills a list with every game but the featured one, which has the big
+// card above it, in projects.json's order: Kelbo's lineup, top to bottom.
+// Used by "Pick a game" on the home page and by the Games page.
+function setUpTiles(listEl, projects) {
   const games = projects.filter(isGame);
-  fillList(listEl, games, "No games yet.");
-  // Cards already on the first screen show at once: the scroll fade waits
-  // until a card is 8% up the screen, and the first row only peeks in.
-  [...listEl.children].forEach((card) => {
-    if (card.getBoundingClientRect().top < window.innerHeight) {
-      if (revealObserver) revealObserver.unobserve(card);
-      showNow(card);
-    }
+  const top = featuredGame(projects);
+  const tiles = games.filter((p) => p !== top).map(gameTile);
+  listEl.replaceChildren(...tiles);
+  if (!tiles.length && !top) listEl.append(el("li", "project-list__note", "No games yet."));
+  // Tiles fade in as they scroll into view. The ones already on the first
+  // screen show at once.
+  tiles.forEach((tile, i) => {
+    tile.style.setProperty("--i", i % 4); // stagger each row
+    if (tile.getBoundingClientRect().top >= window.innerHeight) reveal(tile);
   });
-  const filtersEl = document.querySelector("[data-game-filters]");
-  const statusEl = document.querySelector("[data-game-filter-status]");
-  if (!filtersEl || !games.length) return;
-
-  const choices = ["All"].concat(GAME_GROUPS).filter(
-    (choice) => choice === "All" || games.some((g) => gameGroup(g) === choice)
-  );
-  if (choices.length < 3) return; // one group only: All already says it all
-
-  let taps = 0; // a quick second tap cancels the first one's animation
-  let current = "All";
-  function show(choice) {
-    if (choice === current) return;
-    current = choice;
-    const shown = choice === "All" ? games : games.filter((g) => gameGroup(g) === choice);
-    const tap = ++taps;
-    if (!REDUCE_MOTION && "animate" in Element.prototype) {
-      refilter(listEl, shown, "No games here yet.", () => tap === taps);
-    } else {
-      fillList(listEl, shown, "No games here yet.");
-    }
-    filtersEl.querySelectorAll("button").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.group === choice));
-    });
-    if (statusEl) {
-      const noun = shown.length === 1 ? "game" : "games";
-      statusEl.textContent =
-        choice === "All" ? `Showing all ${shown.length} ${noun}.` : `Showing ${shown.length} ${noun}: ${choice}.`;
-    }
-  }
-
-  choices.forEach((choice) => {
-    const count = choice === "All" ? games.length : games.filter((g) => gameGroup(g) === choice).length;
-    const btn = el("button");
-    btn.type = "button";
-    btn.dataset.group = choice;
-    btn.setAttribute("aria-pressed", String(choice === "All"));
-    btn.append(choice + " ", el("span", "game-filters__count", "· " + count));
-    btn.addEventListener("click", () => show(choice));
-    filtersEl.append(btn);
-  });
-  filtersEl.hidden = false;
-  motionPills();
 }
 
 // Section pages (Games, Trading, Tools): every project in one category, in
@@ -1447,15 +1376,9 @@ function setUpCategory(listEl, projects) {
   fillList(listEl, inThis, "Nothing here yet. Check back soon.");
 }
 
-// Games page (games.html): every game as one short row (small cover, name,
-// tagline, status, Play) in one list, in projects.json's order: Kelbo's
-// ranking from his Games Lineup page (Kelbo, 8 Dec 2026: the Released /
-// Still being polished headings went, so the page shows his lineup top to
-// bottom; each row's status chip still says how finished the game is).
-// The name and the picture open the game's own page, where the long
-// description, screenshots, what's new and the code link live (Kelbo,
-// 8 Dec 2026: it replaced one big card per game, about eight phone
-// screens of scrolling).
+// The Workbench (workbench.html): one short row per Supporter game (small
+// cover, name, tagline, status, Play). The name and the picture open the
+// game's own page.
 // options.note (the Workbench): also show Kelbo's optional "workbench"
 // note from projects.json (plain text) under the tagline.
 function shelfRow(project, options) {
@@ -1517,21 +1440,10 @@ function shelfRow(project, options) {
   }
   return row;
 }
-function setUpShelf(boxEl, projects) {
-  const games = projects.filter(isGame);
-  boxEl.replaceChildren();
-  if (games.length === 0) {
-    boxEl.append(el("p", "project-list__note", "No games yet."));
-    return;
-  }
-  const list = el("ul", "shelf__list");
-  games.forEach((p) => list.append(shelfRow(p)));
-  boxEl.append(list);
-}
 // ---------------------------------------------------------------------
 // The Lab (lab.html and lab-<slug>.html / lab-item.html?p=<slug>; Kelbo, 12 Dec 2026):
 // things that aren't games (tools and research), from lab.json,
-// in its order. Same short rows as the Games page (.shelf-row), with a
+// in its order. Same short rows as the Workbench (.shelf-row), with a
 // price chip (Free, Supporter or Paid) beside the status chip, a filter
 // row once there are two or more kinds, and a page per item that has a
 // "summary". An item with no summary and no link shows "Soon" and no page.
@@ -8098,7 +8010,7 @@ function showWishes(node) {
 }
 
 // The full list lives in the "Sky this week" dialog; its first line also
-// shows in the hero's ticker strip ("Sky: Tonight: Saturn is up after
+// shows in the home page's ticker ("Sky: Tonight: Saturn is up after
 // dark"), which opens the dialog. (The old folding box remembered open or
 // closed in "kelbo.skyWeekOpen"; that's no longer read.)
 function setUpSkyWeek() {
@@ -8210,7 +8122,7 @@ function isOurPicture(src) {
 
 function rememberPlays() {
   document.addEventListener("click", (event) => {
-    const link = event.target.closest("a.button--play");
+    const link = event.target.closest("a.button--play, a.tile__play");
     if (!link || !isOurLink(link.href)) return;
     const card = link.closest(".project");
     const titleEl = card && card.querySelector(".project__title");
@@ -8662,7 +8574,7 @@ function showBadges() {
   if (!box) return;
   const earned = readJSON(BADGES_KEY) || {};
   const got = BADGES.filter((b) => earned[b.id]).length;
-  // The count in the hero's ticker strip: "Badges 2 of 16"
+  // The count in the home page's ticker: "Badges 2 of 16"
   const count = document.querySelector("[data-badges-count]");
   if (count) count.textContent = `${got} of ${BADGES.length}`;
   const list = box.querySelector("[data-badges-list]");
@@ -9117,7 +9029,7 @@ function setUpSound() {
 }
 
 // The home page's two dialogs, Sky this week and Your badges, opened from
-// the chips in the hero's ticker strip (data-dialog-open="sky-week" opens
+// the chips in the home page's ticker (data-dialog-open="sky-week" opens
 // the <dialog data-dialog="sky-week">). The close button, Esc and a tap
 // outside the box all close it, and the chip gets the focus back.
 function setUpDialogs() {
@@ -9169,47 +9081,27 @@ async function setUpStudioRow(projects) {
   const first = String(post.body || "").trim().split(/\n\s*\n/)[0] || "";
   const sentence = first.match(/^.*?[.!?](?=\s|$)/);
   card.querySelector("[data-devlog-latest-line]").textContent = sentence ? sentence[0] : first;
-  const game = post.game && games.find((g) => g.title === post.game);
-  const cover = card.querySelector("[data-devlog-latest-cover]");
-  if (game && game.image && cover) {
-    const img = el("img");
-    setPicture(img, game.image);
-    img.alt = ""; // decoration: the post title says what it's about
-    img.width = 640;
-    img.height = 480;
-    img.loading = "lazy";
-    img.decoding = "async";
-    cover.replaceChildren(img);
-    cover.hidden = false;
-  }
 }
 
-// The spotlight: one Featured game card under the home hero's sky, with
-// its cover, version, latest update and a Play button, and the hero's
-// Play button pointed at it. Which game: the first one in projects.json
-// with "featured": true (or the first game, if none is featured). To
-// change it, move a featured game higher in projects.json, or flip
-// "featured".
-// On a phone the hero's button just says "Play" (or the game's
-// "shortTitle", if projects.json gives it one).
+// The featured game's big card (featuredGame), at the top of the home and
+// Games pages: a large picture, the name, its tagline and the page's one
+// loud button.
 function setUpSpotlight(projects) {
   const card = document.querySelector("[data-spotlight]");
-  const band = document.querySelector("[data-spotlight-band]");
-  const games = projects.filter((p) => isGame(p) && p.link);
-  const game = games.find((p) => p.featured === true) || games[0];
-  const heroGame = document.querySelector("[data-hero-game]");
   if (!card) return;
-  // No game to show: take the empty cards away instead of leaving gaps.
+  const game = featuredGame(projects);
+  // No game to show: take the empty card away instead of leaving a gap.
   if (!game) {
-    if (band) band.hidden = true;
-    if (heroGame) heroGame.hidden = true;
+    card.closest("[data-spotlight-band]").hidden = true;
     return;
   }
   const title = game.title || "Untitled";
+  dressGame(card, game);
 
   // The cover (image, else the art), with its clip playing while it's on
-  // screen, like the game cards (see "Moving covers").
+  // screen (see "Moving covers").
   const cover = card.querySelector("[data-spotlight-cover]");
+  cover.href = gamePage(title);
   const picture = game.image || game.art;
   if (picture) {
     const img = el("img");
@@ -9224,119 +9116,15 @@ function setUpSpotlight(projects) {
     cover.append(el("span", "project__initials", initials(title)));
   }
 
-  card.querySelector("[data-spotlight-title]").textContent = title;
-  const version = String(game.version || "").trim().replace(/^v/i, "");
-  card.querySelector("[data-spotlight-version]").textContent = version ? "v" + version : "";
-  // "Lately: <latest>" from the game's newest release, else the first
-  // sentence of its summary.
-  const latest = String(game.latest || "").trim();
-  const summary = String(game.summary || "").trim();
-  const firstSentence = (summary.match(/^.*?[.!?](?=\s|$)/) || [summary])[0];
-  card.querySelector("[data-spotlight-latest]").textContent = latest ? "Lately: " + latest : firstSentence;
-
-  const page = card.querySelector("[data-spotlight-page]");
-  page.href = gamePage(title);
-  // No aria-label: a screen reader reads what the card shows ("Featured,
-  // <title>, <version>, Lately: ...") plus a hidden ". About this game" in
-  // index.html, so the spoken name always matches the visible words.
-  page.removeAttribute("aria-label");
+  const name = card.querySelector("[data-spotlight-title]");
+  name.textContent = title;
+  name.href = gamePage(title);
+  card.querySelector("[data-spotlight-line]").textContent = gameTagline(game);
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;
-  play.setAttribute("aria-label", "Play it: " + title);
-
-  // The hero's own Play button
-  const heroPlay = document.querySelector("[data-spotlight-play]");
-  if (heroPlay) {
-    heroPlay.href = game.link;
-    heroPlay.setAttribute("aria-label", "Play " + title);
-    const short = String(game.shortTitle || "").trim();
-    heroPlay.replaceChildren(
-      el("span", "hero__play-long", "Play " + title),
-      el("span", "hero__play-short", short ? "Play " + short : "Play")
-    );
-  }
-
-  // On a phone, the game's picture and name above that button (style.css
-  // hides the row on wider screens, and a lazy picture in a hidden row
-  // never downloads).
-  if (heroGame) {
-    heroGame.href = game.link;
-    heroGame.querySelector("[data-hero-game-title]").textContent = title;
-    heroGame.querySelector("[data-hero-game-genre]").textContent = gameGenre(game);
-    if (picture) {
-      const img = el("img");
-      img.loading = "lazy";
-      img.alt = ""; // decoration: the title is beside it
-      img.width = 640;
-      img.height = 480;
-      setPicture(img, picture);
-      heroGame.querySelector("[data-hero-game-cover]").append(img);
-    }
-  }
-}
-
-// The pick: a small card beside the spotlight for the first listed game
-// with a "pick" label in projects.json (Kelbo's "GF's pick", 5 Dec 2026).
-// Hidden games are already gone from the list, so a hidden pick keeps the
-// card away and it appears by itself once the game is listed. The spotlight
-// game itself is skipped (its own card is already there).
-function setUpPick(projects) {
-  const card = document.querySelector("[data-pick]");
-  const band = document.querySelector("[data-spotlight-band]");
-  if (!card) return;
-  const games = projects.filter((p) => isGame(p) && p.link);
-  const spot = games.find((p) => p.featured === true) || games[0];
-  const game = games.find((p) => p !== spot && pickTag(p));
-  if (!game) {
-    card.hidden = true;
-    if (band) band.classList.remove("has-pick");
-    return;
-  }
-  const title = game.title || "Untitled";
-  const label = pickTag(game).textContent;
-
-  const cover = card.querySelector("[data-pick-cover]");
-  const picture = game.image || game.art;
-  if (picture) {
-    const img = el("img");
-    setPicture(img, picture);
-    img.alt = ""; // decoration: the title is right beside it
-    img.width = 640;
-    img.height = 480;
-    img.decoding = "async";
-    cover.replaceChildren(img);
-  } else {
-    cover.replaceChildren(el("span", "project__initials", initials(title)));
-  }
-
-  card.querySelector("[data-pick-chip]").textContent = label;
-  card.querySelector("[data-pick-title]").textContent = title;
-  card.querySelector("[data-pick-line]").textContent = String(game.tagline || "").trim();
-  card.setAttribute("aria-label", label + ": " + title);
-  const page = card.querySelector("[data-pick-page]");
-  page.href = gamePage(title);
-  page.removeAttribute("aria-label"); // reads the card's own words, like the spotlight
-  const play = card.querySelector("[data-pick-link]");
-  play.href = game.link;
-  play.setAttribute("aria-label", "Play it: " + title);
-  card.hidden = false;
-  if (band) band.classList.add("has-pick");
-}
-
-// The home hero's button says how many games there are ("Browse all 6
-// games"), counted from projects.json (games that aren't hidden), so it
-// never needs editing. Without JavaScript it keeps "Browse all games".
-// [data-game-count-line] is filled too if a page has one; the home hero's
-// line under the headline no longer does (Kelbo, 13 Dec 2026).
-const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
-  "Eight", "Nine", "Ten", "Eleven", "Twelve"];
-function fillGameCount(projects) {
-  const count = projects.filter(isGame).length;
-  if (!count) return;
-  const line = document.querySelector("[data-game-count-line]");
-  if (line) line.textContent = (NUMBER_WORDS[count] || String(count)) + (count === 1 ? " browser game" : " browser games");
-  const button = document.querySelector("[data-game-count-button]");
-  if (button) button.textContent = count === 1 ? "See the game" : "Browse all " + count + " games";
+  play.setAttribute("aria-label", "Play " + title);
+  play.dataset.title = title;
+  play.dataset.image = game.image || "";
 }
 
 
@@ -9449,7 +9237,7 @@ async function init() {
   if (document.querySelector(".hero--home [data-horizon], .work-steps")) loadScroll().then((motion) => motion.scrollMoments(), () => {});
   // Small touches on any page with something to press, a sheet or the
   // Passport: buttons spring, sheets deal their rows in, stamps press on.
-  if (document.querySelector(".button, .spotlight__play, .pick__play, dialog.sheet-dialog, [data-pp-book]")) {
+  if (document.querySelector(".button, .tile__play, dialog.sheet-dialog, [data-pp-book]")) {
     loadMotion().then((motion) => motion.micro(), () => {});
   }
   setUpContactForm();
@@ -9515,11 +9303,9 @@ async function init() {
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
     console.error("Couldn't load projects.json:", err);
-    // The home page's Featured card has nothing to show: take it away.
+    // The featured game's card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
-    const heroGame = document.querySelector("[data-hero-game]");
-    if (heroGame) heroGame.hidden = true;
     lists.forEach((listEl) => {
       listEl.replaceChildren(
         el("li", "project-list__note", "Projects couldn't load right now. Please try again later.")
@@ -9528,12 +9314,10 @@ async function init() {
     return;
   }
 
-  fillGameCount(projects);
   setUpSpotlight(projects);
-  setUpPick(projects);
-  // Stage B of the GSAP motion: the Featured and pick cards, and the Now
-  // strip (motion.js, home). Only on the home page, after it has loaded.
-  if (document.querySelector("[data-spotlight]")) loadMotion().then((motion) => motion.home(), () => {});
+  // Stage B of the GSAP motion: the featured game's card (motion.js, home).
+  // Only on the home page, after it has loaded.
+  if (document.querySelector(".hero--home")) loadMotion().then((motion) => motion.home(), () => {});
   setUpStudioRow(projects);
   setUpPassportChip(projects);
   // For the Completionist badge: how many games there are to play.
@@ -9543,9 +9327,8 @@ async function init() {
   // whenever the Kp index was 4 or more, or a link carried ?kp=).
   try { checkBadges(); } catch (err) { console.error("Badges not checked:", err); }
   lists.forEach((listEl) => {
-    if (listEl.dataset.projects === "grid") setUpGameGrid(listEl, projects);
+    if (listEl.dataset.projects === "tiles") setUpTiles(listEl, projects);
     else if (listEl.dataset.projects === "category") setUpCategory(listEl, projects);
-    else if (listEl.dataset.projects === "shelf") setUpShelf(listEl, projects);
     else if (listEl.dataset.projects === "workbench") setUpWorkbench(listEl, supporterGames);
     else if (listEl.dataset.projects === "news") setUpNews(listEl, projects);
     else if (listEl.dataset.projects === "press") setUpPress(listEl, projects);

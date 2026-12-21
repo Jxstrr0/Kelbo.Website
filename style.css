@@ -816,9 +816,9 @@ picture {
 }
 
 /* ----- The home hero ("Horizon" layout) -----
-   The headline is the promise ("Long games for short breaks."), with
+   The headline is the promise ("Built in the long light."), with
    the studio name in the small kicker above it. On a phone the whole hero
-   is kept short so the first games show on the first screen. */
+   is kept short so the featured game shows on the first screen. */
 .hero__name--promise {
   font-size: clamp(2.5rem, 5.2vw, 4.75rem);
   line-height: 0.98;
@@ -835,12 +835,6 @@ picture {
 /* The "·" between the studio name and the place in the kicker */
 .eyebrow__dot {
   margin-inline: 0.15rem;
-}
-
-/* The game row in the hero is for phones (below): a wider screen's Play
-   button already names the game. */
-.hero__game {
-  display: none;
 }
 
 /* On a computer the words keep to a readable column on the left, which
@@ -863,61 +857,6 @@ picture {
   .hero--home .hero__line {
     font-size: 1rem;
     margin-bottom: 1rem;
-  }
-
-  /* The spotlight game's picture and name, above the buttons. The fixed
-     cover size keeps the row's height while main.js fills it in. */
-  :root.js .hero__game:not([hidden]) {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.75rem;
-    color: var(--sky-ink);
-    text-decoration: none;
-  }
-
-  .hero__game-cover {
-    flex: none;
-    width: 6.5rem;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border: 1.5px solid rgba(250, 249, 245, 0.45);
-    border-radius: 10px;
-    background: rgba(250, 249, 245, 0.1);
-  }
-
-  .hero__game-cover img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .hero__game-words {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-
-  .hero__game-title {
-    font-size: 1.25rem;
-    line-height: 1.2;
-  }
-
-  .hero--home .hero__actions {
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-  }
-
-  /* 48px buttons: easy to hit with a thumb. Slimmer side padding so the
-     two can sit side by side on most phones (they stack when they can't). */
-  .hero--home .hero__actions .button {
-    min-height: 3rem;
-    padding-inline: 0.95rem;
-    font-size: 0.95rem;
-    gap: 0.45rem;
   }
 
   /* A lower sky and a thinner ground than on a computer (--home-ground,
@@ -1050,16 +989,16 @@ picture {
   pointer-events: auto;
 }
 
-/* ----- The spotlight game, under the home hero's sky -----
-   One Featured card (main.js, setUpSpotlight) between the ticker and
-   "Pick a game", so it never covers the sun or the sky's extras. The
-   cover sits on the left, the words and a Play button on the right.
-   A slate card in the light theme, the usual dark card after sunset.
+/* ----- The featured game, right under the sky (home and Games) -----
+   One big card (main.js, setUpSpotlight): the picture, the name, one
+   line and Play. A stripe in the game's own colour ("colour" in
+   projects.json) sits between the picture and the words, like the small
+   tiles below it. It's the only filled button on these pages.
    Without JavaScript the whole band is hidden. While projects.json loads
-   the empty card holds its height (min-height), so the games below don't
-   jump down when it fills in; main.js hides it if there's no game. */
+   the empty card holds its height, so the games below don't jump down
+   when it fills in; main.js hides it if there's no game. */
 .spotlight-band {
-  padding-top: clamp(1.5rem, 5vw, 2.5rem);
+  padding-top: clamp(1.25rem, 4vw, 2.25rem);
 }
 
 :root:not(.js) .spotlight-band,
@@ -1068,51 +1007,19 @@ picture {
 }
 
 .spotlight {
-  --spot-bg: var(--ll-slate);
-  --spot-ink: #FAF9F5;
-  --spot-body: #C9C5BC;
-  --spot-cover: 8.5rem; /* the cover's width */
-  --spot-pad: 0.85rem;
   position: relative;
-  min-height: 12rem; /* about a filled card's height on a phone */
+  overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: var(--spot-bg);
-  color: var(--spot-ink);
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  background: var(--card);
 }
 
-:root[data-theme="dark"] .spotlight {
-  --spot-bg: var(--card);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .spotlight {
-    --spot-bg: var(--card);
-  }
-}
-
-.spotlight__main {
-  display: grid;
-  grid-template-columns: var(--spot-cover) 1fr;
-  min-height: inherit;
-  color: inherit;
-  text-decoration: none;
-}
-
-.spotlight__main:focus-visible,
-.spotlight__play:focus-visible {
-  outline: 3px solid var(--ll-lilac);
-  outline-offset: -3px;
-}
-
-/* The cover fills the left column, as tall as the card */
 .spotlight__cover {
   position: relative;
   display: block;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: var(--ll-purple);
+  background: var(--secondary-soft); /* shows while the picture loads */
 }
 
 .spotlight__cover img,
@@ -1125,263 +1032,97 @@ picture {
 }
 
 /* The game's clip fades in over the picture once it plays (see
-   "Moving covers"; it uses the cards' .project__clip) */
-.spotlight__cover.is-playing .project__clip {
+   "Moving covers"; .project__clip is shared by every cover) */
+.spotlight__cover.is-playing .project__clip,
+.tile__pic.is-playing .project__clip {
   opacity: 1;
 }
 
-/* The words. The bottom padding leaves room for the Play button, which
-   sits over this corner (it's its own link, not inside the card's). */
+/* A phone: the name and Play share a row, the line sits under them */
 .spotlight__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: var(--spot-pad) var(--spot-pad) calc(var(--spot-pad) + 3.25rem);
-}
-
-.spotlight__chip {
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: #E8967A; /* light clay */
-  color: var(--ll-slate);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 1.1rem 1.15rem 1.25rem;
+  border-top: 5px solid var(--stripe, var(--accent));
 }
 
 .spotlight__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
+  min-height: 1.15em; /* one line, held while it loads */
+  margin: 0;
+  font-size: 1.75rem;
   line-height: 1.15;
-  letter-spacing: -0.01em;
 }
 
-.spotlight__version {
-  color: var(--ll-lilac);
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.spotlight__version:empty,
-.spotlight__latest:empty {
-  display: none;
-}
-
-/* The latest update, cut to two lines on a phone (three on a computer) */
-.spotlight__latest {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  color: var(--spot-body);
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.spotlight__play {
-  position: absolute;
-  left: calc(var(--spot-cover) + var(--spot-pad));
-  bottom: var(--spot-pad);
-  min-height: 2.75rem;
-}
-
-/* On a computer: a bigger 4:3 cover and bigger words */
-@media (min-width: 64rem) {
-  .spotlight {
-    --spot-cover: 22rem;
-    --spot-pad: 1.5rem;
-    min-height: 16.5rem; /* the 4:3 cover's height */
-  }
-
-  .spotlight__body {
-    gap: 0.4rem;
-    max-width: 44rem;
-  }
-
-  .spotlight__chip {
-    font-size: 0.7rem;
-  }
-
-  .spotlight__title {
-    font-size: 1.75rem;
-  }
-
-  .spotlight__version {
-    font-size: 0.85rem;
-  }
-
-  .spotlight__latest {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    font-size: 1rem;
-  }
-}
-
-/* ----- The pick, beside the spotlight -----
-   A small card (main.js, setUpPick) for the first listed game with a
-   "pick" label in projects.json ("GF's pick"). On a phone it sits under
-   the spotlight as one row: a small cover, the label, title and tagline,
-   and a Play button. On a computer it stands in a narrow column to the
-   spotlight's right. Hidden (and the band stays one column) when there's
-   no listed pick. */
-.pick[hidden] {
-  display: none;
-}
-
-.pick {
-  position: relative;
-  margin-top: 0.75rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card);
+.spotlight__title a {
   color: var(--ink);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.pick__main {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr;
-  min-height: 5.5rem;
-  color: inherit;
   text-decoration: none;
 }
 
-.pick__main:focus-visible,
-.pick__play:focus-visible {
-  outline: 3px solid var(--ll-lilac);
-  outline-offset: -3px;
+.spotlight__title a:hover {
+  text-decoration: underline;
 }
 
-.pick__cover {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  background: var(--ll-purple);
+.spotlight__line,
+.spotlight__free {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
-.pick__cover img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.spotlight__line {
+  min-height: 2.9em; /* two lines, held while it loads */
+  font-size: 1.05rem;
+  line-height: 1.45;
 }
 
-/* The right padding leaves room for the Play button over that edge */
-.pick__body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.2rem;
-  min-width: 0;
-  padding: 0.6rem 5.5rem 0.6rem 0.75rem;
-}
-
-.pick__chip {
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px var(--ll-lilac);
-  color: var(--secondary);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.pick__title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.2;
-}
-
-.pick__line {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+.spotlight__free {
   color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
+  font-size: 0.95rem;
 }
 
-.pick__line:empty {
-  display: none;
+.spotlight__play {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 3rem;
+  padding-inline: 1.6rem;
 }
 
-.pick__play {
-  position: absolute;
-  right: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-  min-height: 2.75rem;
-  padding-inline: 0.9rem;
-}
-
-/* On a computer: a narrow column to the spotlight's right, the cover on
-   top, the words under it and the Play button at the bottom */
-@media (min-width: 64rem) {
-  .spotlight-band.has-pick {
+/* A computer: a wide picture with the words in a column beside it */
+@media (min-width: 56.25rem) {
+  .spotlight {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem;
-    gap: 1rem;
-    align-items: stretch;
+    grid-template-columns: 1.35fr 1fr;
   }
 
-  .spotlight-band.has-pick .spotlight {
-    --spot-cover: 18rem;
+  .spotlight__cover {
+    width: 100%;
+    max-height: 26rem;
   }
 
-  .pick {
-    margin-top: 0;
+  .spotlight__body {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 2.5rem;
+    border-top: 0;
+    border-left: 6px solid var(--stripe, var(--accent));
   }
 
-  .pick__main {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+  .spotlight__title {
+    font-size: 2.6rem;
   }
 
-  .pick__cover {
-    height: 7.5rem;
-    flex: none;
+  .spotlight__line {
+    min-height: 0;
+    font-size: 1.2rem;
   }
 
-  .pick__body {
-    justify-content: flex-start;
-    padding: 0.8rem 1rem 4.25rem;
-  }
-
-  .pick__play {
-    top: auto;
-    right: auto;
-    left: 1rem;
-    bottom: 0.9rem;
-    transform: none;
-  }
-}
-
-/* The hero's Play button names the spotlight game; a phone gets "Play" */
-.hero__play-short {
-  display: none;
-}
-
-@media (max-width: 39.99rem) {
-  .hero__play-long {
-    display: none;
-  }
-
-  .hero__play-short {
-    display: inline;
+  .spotlight__play {
+    order: 1; /* after the "Free" line */
+    margin-top: 1.4rem;
   }
 }
 
@@ -3943,8 +3684,8 @@ picture {
   color: var(--accent-ink);
 }
 
-/* ---------- The ticker (home hero) ----------
-   One strip along the bottom of the home hero, under the ground: Lately
+/* ---------- The ticker (home page) ----------
+   One full-width strip under the games: Lately
    on its own line, then "Sky:" and "Badges", the last two opening dialogs (main.js,
    setUpDialogs). A deeper shade of the ground with a line on top like the
    horizon's, so it follows the theme and the sunset warm-up. Wraps on a
@@ -3952,6 +3693,7 @@ picture {
 .ticker {
   position: relative;
   z-index: 1;
+  margin-top: clamp(1.75rem, 5vw, 3rem);
   border-top: 3px solid var(--horizon);
   background: color-mix(in srgb, var(--ground), var(--ll-slate) 30%);
   color: var(--sky-ink);
@@ -4801,187 +4543,195 @@ a.ticker__chip {
   scroll-snap-align: start;
 }
 
-/* ---------- Home page: the "Pick a game" grid ----------
-   Every game as a short card (main.js setUpGameGrid, renderGameCard):
-   cover, title, status, one tagline, then Play and the version. Two
-   across on a phone, where the tagline and version step aside. The
-   filter chips sit right of the heading and wrap under it on a phone;
-   they borrow the Projects page's .filters buttons. */
-.section__head--games {
-  align-items: center;
+/* ---------- Game tiles (home and the Games page) ----------
+   Every game but the featured one (main.js, setUpTiles): a picture with a
+   stripe in the game's own colour under it, the name, the genre and Play.
+   No box round them, so the pictures do the work. Home shows them small
+   (two across on a phone, four on a computer), the Games page large (one
+   and three across). */
+.tiles {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.filters.game-filters {
-  margin: 0 0 0 auto; /* .filters' own margin is for the Projects page */
-  gap: 0.4rem;
-}
-
-/* Less air above the grid on the home page, so the first cards make
-   the first screen of a phone */
-.section__head--games ~ .project-list--grid {
-  margin-top: 1rem;
-}
-
-.game-filters[hidden] {
-  display: none;
-}
-
-/* While the games load, keep an invisible stand-in for the chips, the
-   size of the real row (about 306 px wide, one 2.75rem button high).
-   On a phone the chips wrap onto a row of their own under the heading;
-   without this, that row appears only once projects.json arrives and
-   pushes the whole grid down. On a wider screen the stand-in sits beside
-   the heading, as the chips do, so nothing changes there. If the chips
-   never come (an error, or only one kind of game), the space goes when
-   the "Loading games..." note does. */
-.js .section:has(.project-list__note--loading) .game-filters[hidden] {
+.tile {
   display: flex;
-  visibility: hidden;
-  width: 19rem;
-  max-width: 100%;
-  min-height: 2.75rem;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.filters.game-filters button {
-  min-height: 2.75rem;
-  padding: 0.4rem 0.9rem;
+.tile__pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-bottom: 5px solid var(--stripe, var(--accent));
+  border-radius: 12px 12px 0 0;
+  background: var(--secondary-soft); /* shows while the picture loads */
 }
 
-.game-filters__count {
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  opacity: 0.9; /* 0.8 left the count just under 4.5:1 on the purple chosen chip */
+.tile__pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.project-list.project-list--grid {
-  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
-  gap: 1rem;
+.tile__title {
+  margin: 0.7rem 0 0.2rem;
+  font-size: 1.12rem;
+  line-height: 1.2;
 }
 
-/* While projects.json loads, hold about the height of the finished grid
-   (four rows on a phone, two on a computer) so the studio row below
-   doesn't jump down when the cards arrive. Only the "Loading games..."
-   note carries --loading; an error message clears it. */
-.js .project-list--grid:has(> .project-list__note--loading) {
-  min-height: 51rem;
-}
-
-/* Without JavaScript nothing will load, so only the noscript line shows */
-:root:not(.js) .project-list__note--loading {
-  display: none;
-}
-
-.project-list--grid .project__body {
-  flex: 1;
-  gap: 0.5rem;
-  padding: 0.8rem 0.9rem 0.95rem;
-}
-
-.project-list--grid .project__title {
-  font-size: 1.15rem;
-}
-
-.project-list--grid .project__title a {
-  color: inherit;
+.tile__title a {
+  color: var(--ink);
   text-decoration: none;
 }
 
-.project-list--grid .project__title a:focus-visible {
-  outline: none; /* the whole card shows focus (.project:focus-within) */
+.tile__title a:hover {
+  text-decoration: underline;
 }
 
-.project-list--grid .project:focus-within {
+.tile__genre {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+/* "GF's pick" (a game's "pick" in projects.json) */
+.tile__pick {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* Plain text on the home page, so the featured Play is the one button */
+.tile__play {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  margin-top: auto; /* lines up along the bottom of each row */
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tile__play:hover {
+  text-decoration: underline;
+}
+
+.tile__play::before {
+  content: "\25B6"; /* the play triangle */
+  color: var(--accent);
+  font-size: 0.7em;
+}
+
+.tile a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.project__tagline {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.4;
+.tiles--home {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1rem;
+  margin-block: 1.25rem 0;
 }
 
-.project-list--grid .project__links {
-  align-items: center;
-  margin-top: auto; /* Play lines up along the bottom of every card */
-  padding-top: 0.3rem;
-  gap: 0.5rem 0.8rem;
+.tiles--home .tile__pick {
+  display: block;
 }
 
-.project__ver {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
+.tiles--games {
+  gap: 2.25rem 1.5rem;
+  margin-top: 0.5rem;
 }
 
-.project-list--grid .project__summary,
-.project-list--grid .project__version,
-.project-list--grid .project__category,
-.project-list--grid .project__instant,
-.project-list--grid .field,
-.project-list--grid .shots {
+.tiles--games .tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: 1rem;
+}
+
+.tiles--games .tile__pic {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+
+.tiles--games .tile__title {
+  font-size: 1.4rem;
+}
+
+.tiles--games .tile__genre {
+  font-size: 1.02rem;
+}
+
+.tiles--games .tile__pick::before {
+  content: "\00B7\00A0"; /* a dot between the genre and the label */
+}
+
+.tiles--games .tile__play {
+  align-self: start;
+  margin-top: 0.8rem;
+  padding: 0 1.05rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+}
+
+.tiles--games .tile__play:hover {
+  border-color: var(--ink);
+  text-decoration: none;
+}
+
+/* Room for the tiles while projects.json loads, so nothing below jumps */
+.js .tiles--home:has(> .project-list__note--loading) {
+  min-height: 60rem;
+}
+
+.js .tiles--games:has(> .project-list__note--loading) {
+  min-height: 150rem;
+}
+
+@media (min-width: 40rem) {
+  .tiles--games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .js .tiles--games:has(> .project-list__note--loading) {
+    min-height: 80rem;
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .tiles--home {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tiles--games {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .js .tiles--home:has(> .project-list__note--loading) {
+    min-height: 40rem;
+  }
+
+  .js .tiles--games:has(> .project-list__note--loading) {
+    min-height: 66rem;
+  }
+}
+
+/* The home and Games pages leave out the little sun under each heading:
+   the colour there belongs to the games. */
+.games-look .section h2::after {
   display: none;
 }
 
-/* Phone: two across, cover + title + genre + tagline, Play under them */
-@media (max-width: 39.99rem) {
-  .section:has(> .section__head--games) {
-    padding-top: 1.5rem;
-  }
-
-  .section__head--games {
-    row-gap: 0.6rem;
-  }
-
-  .filters.game-filters {
-    order: 3;
-    flex-basis: 100%;
-    margin-left: 0;
-  }
-
-  .section__head--games ~ .project-list--grid {
-    margin-top: 0.85rem;
-  }
-
-  .project-list.project-list--grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .js .project-list--grid:has(> .project-list__note--loading) {
-    min-height: 86rem;
-  }
-
-  .project-list--grid .project__body {
-    gap: 0.45rem;
-    padding: 0.6rem 0.65rem 0.7rem;
-  }
-
-  .project-list--grid .project__title {
-    font-size: 1rem;
-    line-height: 1.2;
-  }
-
-  .project-list--grid .project__meta {
-    font-size: 0.72rem;
-  }
-
-  .project-list--grid .project__tagline {
-    font-size: 0.85rem;
-    line-height: 1.35;
-  }
-
-  .project-list--grid .project__ver {
-    display: none;
-  }
-
-  .project-list--grid .button--play {
-    width: 100%;
-    min-height: 2.75rem;
-    justify-content: center;
-  }
+.games-look > .section {
+  padding-top: 2.25rem;
 }
 
 /* ---------- What's new page ----------
@@ -6035,158 +5785,65 @@ a.quest__top:focus-visible .quest__name {
   }
 }
 
-/* ---------- Home page: the studio row ----------
-   Two cards under "Pick a game" (main.js setUpStudioRow): the Trading
-   desk on slate in both themes, and the newest devlog post on a white
-   card with its game's cover. Side by side from 40rem, stacked on a
-   phone. The market light keeps the old tile's dot. */
-.studio-row {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.25rem;
+/* ---------- Home page: the studio lines ----------
+   Two plain links under "From the studio" (main.js setUpStudioRow): the
+   trading desk with its market light, and the newest devlog post. */
+.studio-lines {
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--rule);
 }
 
-@media (min-width: 40rem) {
-  .studio-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.studio-card {
-  position: relative;
+.studio-line {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  min-height: 9rem;
-  padding: 1.15rem 1.25rem 1.2rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--ink);
+  gap: 0.2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
   text-decoration: none;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform 260ms var(--ease), box-shadow 260ms var(--ease), border-color 260ms;
 }
 
-.studio-card:focus-visible {
+.studio-line__title {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.studio-line:hover .studio-line__title {
+  text-decoration: underline;
+}
+
+.studio-line:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-@media (hover: hover) {
-  .studio-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lift);
-    border-color: var(--secondary);
-  }
-}
-
-.studio-card__kicker {
-  color: var(--secondary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.studio-card__title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.studio-card__line {
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-/* Trading desk: slate in both themes, with a clay line along the top */
-.studio-card--trading {
-  border-color: color-mix(in srgb, var(--ll-ivory) 14%, var(--ll-slate)); /* shows on a dark page too */
-  border-top: 3px solid var(--ll-clay);
-  background: var(--ll-slate);
-  color: var(--ll-ivory);
-}
-
-.studio-card--trading .studio-card__kicker {
-  color: var(--ll-lilac);
-}
-
-.studio-card--trading .studio-card__line {
-  color: color-mix(in srgb, var(--ll-ivory) 78%, transparent);
-}
-
-.studio-card__live {
+.studio-line__live {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  margin-top: auto;
-  padding-top: 0.4rem;
-  color: color-mix(in srgb, var(--ll-ivory) 70%, transparent);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
-.studio-card__live:empty {
+.studio-line__live:empty {
   display: none;
 }
 
-.studio-card__live::before {
+.studio-line__live::before {
   content: "";
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--ll-ivory) 35%, transparent);
+  background: var(--muted);
 }
 
-.studio-card__live.is-open {
-  color: var(--ll-ivory);
+.studio-line__live.is-open {
+  color: var(--ink);
 }
 
-.studio-card__live.is-open::before {
-  background: var(--ll-clay);
-}
-
-/* Devlog: the game's cover beside the words (above them on a phone) */
-.studio-card--devlog {
-  flex-direction: row;
-  align-items: stretch;
-  gap: 1rem;
-}
-
-.studio-card__cover {
-  flex: 0 0 8.5rem;
-  aspect-ratio: 4 / 3;
-  align-self: flex-start;
-  border-radius: calc(var(--radius) / 2);
-  overflow: hidden;
-  background: var(--secondary-soft);
-}
-
-.studio-card__cover[hidden] {
-  display: none;
-}
-
-.studio-card__cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.studio-card__text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-}
-
-@media (max-width: 29.99rem) {
-  .studio-card__cover {
-    flex-basis: 6rem;
-  }
+.studio-line__live.is-open::before {
+  background: var(--accent);
 }
 
 /* The contact page: the form on its own (it was on the home page) */
@@ -6380,6 +6037,15 @@ a.quest__top:focus-visible .quest__name {
 
 .other-support p {
   margin: 0;
+}
+
+/* On the home page: the same words without the box */
+/* Doubled up so it beats the padding .other-support gets on a computer. */
+.other-support.other-support--plain {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .other-support__action {
@@ -7115,6 +6781,13 @@ a.quest__top:focus-visible .quest__name {
   font-size: 0.9rem;
 }
 
+/* A chip's count (the devlog's filters) */
+.game-filters__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.9; /* 0.8 left the count just under 4.5:1 on the purple chosen chip */
+}
+
 /* ---------- About ---------- */
 .prose {
   max-width: 40rem;
@@ -7709,7 +7382,7 @@ a.quest__top:focus-visible .quest__name {
 
 /* ---------- Blueprint mode (home page) ----------
    main.js (setUpBlueprint) puts "bp" on <html> when the Blueprint button
-   in the corner (or the B key) is pressed: the page is redrawn as a
+   in the sky (or the B key) is pressed: the page is redrawn as a
    white-line engineering drawing on blueprint paper. Nothing here applies
    without html.bp, so the normal site is untouched.
    Two papers: classic blueprint blue (below), or Longlight purple
@@ -7733,34 +7406,31 @@ html.bp--purple {                  /* the Longlight purple paper */
   --bp-grid-major: rgba(243, 236, 255, 0.14);
 }
 
-/* The switch in the bottom corner (kept clear of the scroll sun on the
-   right edge) */
+/* The switch, in the top right corner of the home page's sky */
 .bp-toggle {
-  position: fixed;
-  z-index: 60;
-  right: max(1.75rem, calc(env(safe-area-inset-right) + 1.75rem));
-  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  right: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   min-height: 44px;
   padding: 0.55rem 0.9rem;
-  border: 2px solid var(--ll-slate);
+  border: 1px solid rgba(250, 249, 245, 0.45);
   border-radius: 999px;
-  background: var(--ll-ivory);
-  color: var(--ll-slate);
+  background: rgba(20, 20, 19, 0.35);
+  color: var(--ll-ivory);
   font: 600 0.8rem/1 var(--font-body);
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(20, 20, 19, 0.25);
 }
 .bp-toggle svg {
   width: 16px;
   height: 16px;
   flex: none;
 }
-/* On phones the word took the button over the spotlight card's Play
-   button on the first screen, so there it shrinks to a round icon. The
-   word stays for screen readers (and in the title). */
+/* A phone's sky is short, so there it's a round icon beside the headline.
+   The word stays for screen readers (and in the title). */
 @media (max-width: 640px) {
   .bp-toggle {
     width: 44px;
@@ -7868,37 +7538,19 @@ html.bp .site-header {
   border-bottom: 1px solid var(--bp-faint) !important;
 }
 html.bp .spotlight,
-html.bp .pick,
-html.bp .project,
-html.bp .studio-card,
+html.bp .tile__pic,
 html.bp .ticker__chip,
 html.bp .continue__card,
-html.bp .button,
-html.bp .game-filters button {
+html.bp .button {
   border: 1px solid var(--bp-ink) !important;
   border-radius: 3px !important;
 }
-html.bp .button--start,
-html.bp .spotlight__play,
 html.bp .button--play {
   border-width: 2px !important;
 }
-html.bp .project__cover,
-html.bp .spotlight__cover,
-html.bp .pick__cover,
-html.bp .studio-card__cover {
+html.bp .spotlight__cover {
   outline: 1px dashed var(--bp-faint);
   outline-offset: -1px;
-}
-html.bp .game-filters button[aria-pressed="true"] {
-  border-style: double !important;
-  border-width: 3px !important;
-}
-html.bp .project__status,
-html.bp .project__pick,
-html.bp .pick__chip,
-html.bp .spotlight__chip {
-  border: 1px solid var(--bp-faint) !important;
 }
 html.bp a:focus-visible,
 html.bp button:focus-visible {
@@ -7921,7 +7573,6 @@ html.bp body section.section h2 {
   }
 }
 html.bp .eyebrow,
-html.bp .studio-card__kicker,
 html.bp .horizon__readout,
 html.bp .ticker__label {
   font-family: var(--bp-mono) !important;
@@ -8459,7 +8110,6 @@ html.bp .horizon > .bp-hz {
   .continue__card,
   .project,
   .news,
-  .studio-card--devlog,
   .facts li,
   .post,
   .press-game,
@@ -8509,8 +8159,7 @@ html.bp .horizon > .bp-hz {
   }
 
   .project:hover,
-  .project:focus-within,
-  .studio-card--devlog:hover {
+  .project:focus-within {
     box-shadow: var(--pane-edge), var(--shadow-lift);
   }
 
@@ -8522,7 +8171,6 @@ html.bp .horizon > .bp-hz {
   :root[data-lens] .continue__card,
   :root[data-lens] .project,
   :root[data-lens] .news,
-  :root[data-lens] .studio-card--devlog,
   :root[data-lens] .post,
   :root[data-lens] .press-game,
   :root[data-lens] .horizon__tip,
@@ -8601,7 +8249,6 @@ html.bp .horizon > .bp-hz {
   .continue__card,
   .project,
   .news,
-  .studio-card--devlog,
   .facts li,
   .post,
   .press-game,
@@ -9600,8 +9247,9 @@ html.bp .horizon > .bp-hz {
 .gallery__note { margin-top: 1.5rem; font-size: 0.9rem; }
 .games-more { margin-top: 1.5rem; }
 
-/* Games page shelf (main.js, setUpShelf): one short row per game, in
-   Kelbo's lineup order. Picture | name, tagline, status | Play. */
+/* Short rows (main.js, shelfRow and the Lab): one per Supporter game on
+   the Workbench, one per tool or paper in the Lab.
+   Picture | name, tagline, status | Play. */
 .shelf { display: grid; gap: 1.75rem; }
 .shelf__list {
   list-style: none;
@@ -10939,7 +10587,7 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 }
 
 /* GSAP motion (motion.js, stage B, Kelbo 14 Dec 2026): the soft band of
-   light that sweeps once across the Featured and pick covers. motion.js
+   light that sweeps once across the featured game's cover. motion.js
    adds it, moves it across and takes it away; it is never in the page
    otherwise, and never with "reduce motion" (motion.js doesn't load). */
 .motion-shine {

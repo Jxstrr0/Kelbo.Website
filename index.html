@@ -112,9 +112,8 @@
     </div>
   </header>
 
-  <main id="main">
-    <!-- 1. Hero, with the live horizon at the bottom and the ticker along
-         its foot. main.js moves the sun to match the real sun over
+  <main id="main" class="games-look">
+    <!-- 1. Hero, with the live horizon at the bottom. main.js moves the sun to match the real sun over
          Saskatoon and flips the theme at sunset. Without JavaScript the
          sun just sits mid-sky.
          The headline is the promise; the studio name sits in the small
@@ -125,29 +124,9 @@
              let the sky follow the phone's tilt and compass -->
         <p class="eyebrow"><span class="eyebrow__studio">Longlight Interactive</span> <span class="eyebrow__dot" aria-hidden="true">&middot;</span> <span data-sky-place>Saskatoon, SK</span> <button type="button" class="eyebrow__switch" data-sky-switch hidden>See your sky</button> <button type="button" class="eyebrow__switch" data-motion-switch aria-pressed="false" hidden>Tilt sky</button></p>
         <h1 id="hero-name" class="hero__name hero__name--promise">Built in the long light.</h1>
-        <!-- Kelbo's wording, 13 Dec 2026. It has no game count in it (the
-             "Browse all games" button still counts them). "Kelbo" is the
-             one "by Kelbo" link on the site. -->
+        <!-- Kelbo's wording, 13 Dec 2026. "Kelbo" is the one "by Kelbo"
+             link on the site. -->
         <p class="hero__line">Browser games, tools and research, made in Saskatoon by <a href="about.html">Kelbo</a>.</p>
-        <!-- Phones only: the spotlight game's picture and name, so the
-             first screen shows a game. main.js (setUpSpotlight) fills it in;
-             it keeps its height until then. A tap plays, like the button. -->
-        <a class="hero__game" href="#games-heading" data-hero-game>
-          <span class="hero__game-cover" data-hero-game-cover></span>
-          <span class="hero__game-words">
-            <strong class="hero__game-title" data-hero-game-title></strong>
-            <span data-hero-game-genre></span>
-            <span>Free, nothing to download</span>
-          </span>
-        </a>
-        <div class="hero__actions">
-          <!-- main.js (setUpSpotlight) points this at the spotlight game:
-               "Play Flare Stack" (just "Play" on a phone, where the game's
-               name is right above, or the game's "shortTitle" if
-               projects.json gives it one). -->
-          <a class="button button--start" href="#games-heading" data-spotlight-play><span class="hero__play-long">Play a game</span><span class="hero__play-short">Play</span></a>
-          <a class="button button--ghost" href="#games-heading"><span data-game-count-button>Browse all games</span> <span aria-hidden="true">&rarr;</span></a>
-        </div>
       </div>
       <div class="wrap hero__stage">
         <div class="horizon" data-horizon aria-hidden="true">
@@ -172,45 +151,12 @@
           <a class="horizon__alert" data-horizon-alert href="https://weather.gc.ca/" target="_blank" rel="noopener" hidden></a>
         </div>
       </div>
-
-      <!-- The ticker: one strip along the bottom of the hero, under the
-           ground. Lately (the games line from now.json, the Lab line from
-           the newest paper in lab.json) on its own line, then the next
-           thing in the sky and your badges. Sky and Badges open their
-           full lists in the two dialogs below the hero. It needs
-           JavaScript, so it's hidden without it (style.css). On a phone
-           the chips are one row you can scroll sideways; Lately sits
-           above them so it's never cut off. -->
-      <div class="ticker" data-ticker>
-        <!-- Lately (Kelbo, 16 Dec 2026): one Games line and one Lab line,
-             filled by main.js (setUpNow). It hides only if both fail. -->
-        <div class="wrap ticker__lately" data-now>
-          <h2 class="now__label ticker__label" id="now-heading">Lately</h2>
-          <ul class="ticker__lines" data-now-list aria-labelledby="now-heading"></ul>
-        </div>
-        <div class="wrap ticker__row">
-          <!-- The Long Night: shown by main.js (setUpLongNightChip) on the
-               shortest day of the year only, first so phones see it. -->
-          <a class="ticker__chip ticker__chip--long-night" href="devlog.html" data-long-night-chip hidden>The Long Night</a>
-          <button type="button" class="ticker__chip" data-dialog-open="sky-week" aria-haspopup="dialog">
-            <span class="ticker__key">Sky:</span> <span data-sky-week-next></span>
-          </button>
-          <!-- Your Passport: shown by main.js (setUpPassportChip) only once
-               this phone has a stamp from a game on the site. -->
-          <a class="ticker__chip" href="passport.html" data-passport-chip hidden>
-            <span class="ticker__key">Passport</span> <span data-passport-count></span>
-          </a>
-          <button type="button" class="ticker__chip ticker__chip--badges" data-dialog-open="badges" aria-haspopup="dialog">
-            <span class="ticker__key">Badges</span> <span data-badges-count></span>
-          </button>
-        </div>
-      </div>
     </section>
 
     <!-- Sky this week: what's coming up in the sky, worked out by main.js
          (setUpSkyWeek), plus the cloud and northern lights forecasts when
          they load and the shooting-star wish counter. Opened from "Sky:" in
-         the ticker above. -->
+         the ticker below. -->
     <dialog class="sheet-dialog" data-sky-week data-dialog="sky-week" aria-labelledby="sky-week-heading">
       <div class="sheet-dialog__inner">
         <div class="sheet-dialog__head">
@@ -239,51 +185,26 @@
       </div>
     </dialog>
 
-    <!-- The spotlight game: one Featured card under the sky, so the sun,
-         the farm and the sky's extras are never covered. main.js fills it
-         in (setUpSpotlight); without JavaScript it stays hidden. -->
+    <!-- The featured game, big, right under the sky, with the page's one
+         loud button. main.js fills it in (setUpSpotlight; the Games page
+         has the same card); without JavaScript it stays hidden. -->
     <div class="wrap spotlight-band" data-spotlight-band>
       <article class="spotlight" data-spotlight aria-label="Featured game">
-        <a class="spotlight__main" data-spotlight-page href="games.html">
-          <span class="spotlight__cover" data-spotlight-cover></span>
-          <span class="spotlight__body">
-            <span class="spotlight__chip">Featured</span>
-            <span class="spotlight__title" data-spotlight-title></span>
-            <span class="spotlight__version" data-spotlight-version></span>
-            <span class="spotlight__latest" data-spotlight-latest></span>
-            <span class="visually-hidden">. About this game</span>
-          </span>
-        </a>
-        <a class="button button--play spotlight__play" data-spotlight-link href="games.html">Play</a>
+        <a class="spotlight__cover" data-spotlight-cover href="games.html" tabindex="-1" aria-hidden="true"></a>
+        <div class="spotlight__body">
+          <h2 class="spotlight__title"><a data-spotlight-title href="games.html"></a></h2>
+          <p class="spotlight__line" data-spotlight-line></p>
+          <p class="spotlight__free">Free, nothing to download.</p>
+          <a class="button button--play spotlight__play" data-spotlight-link href="games.html">Play</a>
+        </div>
       </article>
-
-      <!-- The pick: a small card beside the spotlight (under it on a phone)
-           for the first listed game with a "pick" label in projects.json
-           (Kelbo's "GF's pick"). main.js fills it in (setUpPick); it stays
-           hidden while that game is hidden, and shows by itself once it's
-           listed. -->
-      <aside class="pick" data-pick aria-label="A pick" hidden>
-        <a class="pick__main" data-pick-page href="games.html">
-          <span class="pick__cover" data-pick-cover></span>
-          <span class="pick__body">
-            <span class="pick__chip" data-pick-chip></span>
-            <span class="pick__title" data-pick-title></span>
-            <span class="pick__line" data-pick-line></span>
-            <span class="visually-hidden">. About this game</span>
-          </span>
-        </a>
-        <a class="button button--ghost pick__play" data-pick-link href="games.html">Play</a>
-      </aside>
     </div>
 
-    <!-- 2. Games: a grid of every game in projects.json, in its order
-         there, with filter chips (All, Released, Polishing, Early builds)
-         whose counts come from the data. main.js fills both
-         (setUpGameGrid). -->
+    <!-- 2. Games: every other game in projects.json, in its order there.
+         main.js fills it (setUpTiles). -->
     <section class="section wrap" aria-labelledby="games-heading">
-      <div class="section__head section__head--games">
+      <div class="section__head">
         <h2 id="games-heading">Pick a game</h2>
-        <div class="filters game-filters" role="group" aria-label="Filter games" data-game-filters hidden></div>
         <a class="more-link" href="games.html">All games <span aria-hidden="true">&rarr;</span></a>
       </div>
 
@@ -298,51 +219,78 @@
             <p class="continue__when" data-continue-when></p>
           </div>
           <div class="continue__actions">
-            <a class="button button--play" data-continue-link href="#">Continue</a>
+            <a class="button button--ghost" data-continue-link href="#">Continue</a>
             <button class="button button--ghost" type="button" data-continue-clear>Pick another</button>
           </div>
         </div>
       </div>
 
-      <ul class="project-list project-list--grid" data-projects="grid">
+      <ul class="tiles tiles--home" data-projects="tiles">
         <li class="project-list__note project-list__note--loading">Loading games&hellip;</li>
       </ul>
-      <p class="visually-hidden" data-game-filter-status aria-live="polite"></p>
       <noscript>
         <p>Turn on JavaScript to see the games, or <a href="games.html">open the games page</a>.</p>
       </noscript>
     </section>
 
-    <!-- 3. Studio row: the trading desk and the newest devlog post, side
-         by side on a computer, stacked on a phone. main.js fills in the
-         trading project names (setUpStudioRow), the market light
-         (setUpMarketLight) and the devlog post. -->
+    <!-- The ticker: one strip between the games and the studio's news.
+       Lately (the games line from now.json, the Lab line from the newest
+       paper in lab.json) on its own line, then the next thing in the sky
+       and your badges. Sky and Badges open their full lists in the two
+       dialogs above. It needs JavaScript, so it's hidden without it
+       (style.css). On a phone the chips are one row you can scroll
+       sideways; Lately sits above them so it's never cut off. -->
+    <div class="ticker" data-ticker>
+      <!-- Lately (Kelbo, 16 Dec 2026): one Games line and one Lab line,
+           filled by main.js (setUpNow). It hides only if both fail. -->
+      <div class="wrap ticker__lately" data-now>
+        <h2 class="now__label ticker__label" id="now-heading">Lately</h2>
+        <ul class="ticker__lines" data-now-list aria-labelledby="now-heading"></ul>
+      </div>
+      <div class="wrap ticker__row">
+        <!-- The Long Night: shown by main.js (setUpLongNightChip) on the
+             shortest day of the year only, first so phones see it. -->
+        <a class="ticker__chip ticker__chip--long-night" href="devlog.html" data-long-night-chip hidden>The Long Night</a>
+        <button type="button" class="ticker__chip" data-dialog-open="sky-week" aria-haspopup="dialog">
+          <span class="ticker__key">Sky:</span> <span data-sky-week-next></span>
+        </button>
+        <!-- Your Passport: shown by main.js (setUpPassportChip) only once
+             this phone has a stamp from a game on the site. -->
+        <a class="ticker__chip" href="passport.html" data-passport-chip hidden>
+          <span class="ticker__key">Passport</span> <span data-passport-count></span>
+        </a>
+        <button type="button" class="ticker__chip ticker__chip--badges" data-dialog-open="badges" aria-haspopup="dialog">
+          <span class="ticker__key">Badges</span> <span data-badges-count></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. From the studio: the trading desk and the newest devlog post, as
+         plain lines. main.js fills in the trading project names
+         (setUpStudioRow), the market light (setUpMarketLight) and the
+         devlog post. -->
     <section class="section wrap" aria-labelledby="studio-heading">
       <h2 id="studio-heading">From the studio</h2>
-      <div class="studio-row">
-        <a class="studio-card studio-card--trading" href="trading.html">
-          <span class="studio-card__kicker">Trading desk</span>
-          <span class="studio-card__title">Tools for my trading day</span>
-          <span class="studio-card__line" data-trading-names>The pre-market brief, the trading journal and more.</span>
-          <span class="studio-card__live" data-market></span>
+      <div class="studio-lines">
+        <a class="studio-line" href="trading.html">
+          <span class="studio-line__title">Tools for my trading day</span>
+          <span class="studio-line__line" data-trading-names>The pre-market brief, the trading journal and more.</span>
+          <span class="studio-line__live" data-market></span>
         </a>
-        <a class="studio-card studio-card--devlog" href="devlog.html" data-devlog-latest>
-          <span class="studio-card__cover" data-devlog-latest-cover hidden></span>
-          <span class="studio-card__text">
-            <span class="studio-card__kicker">Devlog<span data-devlog-latest-date></span></span>
-            <span class="studio-card__title" data-devlog-latest-title>Notes from the workshop</span>
-            <span class="studio-card__line" data-devlog-latest-line>What changed in the games, and why.</span>
-          </span>
+        <a class="studio-line" href="devlog.html" data-devlog-latest>
+          <span class="studio-line__title" data-devlog-latest-title>Notes from the workshop</span>
+          <span class="studio-line__line" data-devlog-latest-line>What changed in the games, and why.</span>
+          <span class="studio-line__line">Devlog<span data-devlog-latest-date></span></span>
         </a>
       </div>
     </section>
 
-    <!-- 4. Support Longlight (Kelbo, 7 Dec 2026): one quiet card at the foot
-         of the page, the same card as on the Other page. It links to
+    <!-- 4. Support Longlight (Kelbo, 7 Dec 2026): one quiet note at the foot
+         of the page, the same words as the card on the Other page. It links to
          support.html, never straight to a payment page (the Site check
          only allows the payment link there). No pop-ups, no nagging. -->
     <section class="section wrap" aria-labelledby="home-support-heading">
-      <div class="other-support">
+      <div class="other-support other-support--plain">
         <div class="other-support__words">
           <h2 id="home-support-heading">Enjoying the games?</h2>
           <p>
@@ -352,7 +300,7 @@
           </p>
         </div>
         <p class="other-support__action">
-          <a class="button button--send" href="support.html">Support Longlight</a>
+          <a class="button button--ghost" href="support.html">Support Longlight</a>
           <span class="other-support__note">Any amount from C$2, paid through Stripe.</span>
         </p>
       </div>
