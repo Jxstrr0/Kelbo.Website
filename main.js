@@ -8584,9 +8584,13 @@ function toastBadges(fresh) {
   const label = fresh.length === 1 ? "Badge earned" : `${fresh.length} badges earned`;
   toast.replaceChildren(el("strong", null, label), el("span", null, fresh.map((b) => b.name).join(", ")));
   // On a phone it sits just under the header (style.css), which can
-  // wrap to two rows, so measure where the header ends.
+  // wrap to two rows, so measure where the header ends. On the home page
+  // it drops into the sky, so a first visit can read the headline and
+  // reach Play (or as low as fits, on a short screen).
   const header = document.querySelector(".site-header");
-  const below = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  const sky = document.querySelector(".hero--home .horizon");
+  const skyTop = sky ? Math.min(sky.getBoundingClientRect().top, window.innerHeight - 88) : 0;
+  const below = Math.max(0, header ? header.getBoundingClientRect().bottom : 0, skyTop);
   toast.style.setProperty("--toast-top", `${Math.round(below + 8)}px`);
   toast.classList.remove("is-shown");
   void toast.offsetWidth; // restart the slide-in
@@ -9176,10 +9180,12 @@ function setUpSpotlight(projects) {
   const band = document.querySelector("[data-spotlight-band]");
   const games = projects.filter((p) => isGame(p) && p.link);
   const game = games.find((p) => p.featured === true) || games[0];
+  const heroGame = document.querySelector("[data-hero-game]");
   if (!card) return;
-  // No game to show: take the empty card away instead of leaving a gap.
+  // No game to show: take the empty cards away instead of leaving gaps.
   if (!game) {
     if (band) band.hidden = true;
+    if (heroGame) heroGame.hidden = true;
     return;
   }
   const title = game.title || "Untitled";
@@ -9231,6 +9237,24 @@ function setUpSpotlight(projects) {
       el("span", "hero__play-long", "Play " + title),
       el("span", "hero__play-short", short ? "Play " + short : "Play")
     );
+  }
+
+  // On a phone, the game's picture and name above that button (style.css
+  // hides the row on wider screens, and a lazy picture in a hidden row
+  // never downloads).
+  if (heroGame) {
+    heroGame.href = game.link;
+    heroGame.querySelector("[data-hero-game-title]").textContent = title;
+    heroGame.querySelector("[data-hero-game-genre]").textContent = gameGenre(game);
+    if (picture) {
+      const img = el("img");
+      img.loading = "lazy";
+      img.alt = ""; // decoration: the title is beside it
+      img.width = 640;
+      img.height = 480;
+      setPicture(img, picture);
+      heroGame.querySelector("[data-hero-game-cover]").append(img);
+    }
   }
 }
 
@@ -9477,6 +9501,8 @@ async function init() {
     // The home page's Featured card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
+    const heroGame = document.querySelector("[data-hero-game]");
+    if (heroGame) heroGame.hidden = true;
     lists.forEach((listEl) => {
       listEl.replaceChildren(
         el("li", "project-list__note", "Projects couldn't load right now. Please try again later.")
