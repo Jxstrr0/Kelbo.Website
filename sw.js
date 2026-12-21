@@ -55,6 +55,7 @@ const CORE = [
   "passport.html",
   "404.html",
   "style.css",
+  "game-look.css",
   "main.js",
   "extras.js",
   "supporter.js",

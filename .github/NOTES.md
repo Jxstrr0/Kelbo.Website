@@ -143,7 +143,16 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   link to it ("About this game →"). It opens with the
   status, tagline and Play buttons (`.game__lead`, so Play is on the first
   screen; Kelbo, 21 Dec 2026), then the cover (beside them from 48rem), the
-  summary and version. "Play here" (`openPlayer`: the game's
+  summary and version. Since 21 Dec 2026 (Kelbo) a public game's page wears
+  that game's own colours under the sky: `game-look.css`, loaded only by
+  `game.html`, one block per game keyed on `<body data-look="<slug>">`
+  (written by `make-game-pages.mjs`, set by `setUpGame` for `?g=`). There
+  the tagline, one genre line and Play sit in a full-width dark band with the
+  cover, with no pills and no progress field, and the summary follows on the
+  tinted page. The sky, menu, logo and font stay the site's. Level 2 games
+  get no `data-look`, so they keep the site's look. A new game works without
+  a block (site colours); copy one to give it its own, words at 4.5:1 or
+  better in both themes. "Play here" (`openPlayer`: the game's
   `link` in a full-screen `.player` iframe with a slate bar of Full screen
   where `requestFullscreen` exists, New tab and Close; it pushes a history
   step so Back closes it, and removing the frame stops the game), an optional `story` (paragraphs split
