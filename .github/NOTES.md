@@ -1798,7 +1798,7 @@ spotlight, C) page and menu transitions.
 - Devlog Writer: `devlog-draft.yml` (Robot Timer, Sundays 17:20 UTC plus a 23:15 UTC
   pickup that skips if today's `devlog-draft/` branch exists and no batch
   is saved; `contents` and `pull-requests: write`) runs `devlog-draft.mjs`
-  (`claude-opus-5-5`, effort high, not batched since Nov 11, 2026; the
+  (`claude-opus-5-6`, effort high, not batched since Nov 11, 2026; the
   "Save the batch's place" step is left in but finds nothing to commit): last 7 days of merged PRs (body cut to `BODY_CHARS`) and
   releases for each projects.json game with a GitHub `code` link, plus the
   5 newest devlog posts and now.json. No activity: no call. Validates 0..4 posts, one
@@ -1834,7 +1834,7 @@ spotlight, C) page and menu transitions.
   Robot Timer at 17:35, 19:15 and a 23:45 pickup UTC Sunday = 11:35 am,
   1:15 pm and 5:45 pm; batched; a back-up that starts while a run is
   still waiting queues behind it, via the `concurrency` group)
-  runs `journal-grade.mjs` (`claude-opus-5-5`, effort high,
+  runs `journal-grade.mjs` (`claude-opus-5-6`, effort high,
   `MAX_SEARCHES` 20, `MAX_FETCHES` 15): the newest entry whose `gradeBy`
   has closed (past, or today after 4:00 pm New York), within
   `LOOK_BACK_DAYS` 21, with ungraded calls (any author). Nothing waiting:
@@ -1848,7 +1848,7 @@ spotlight, C) page and menu transitions.
   `pickSources`, `seenSources`, `sameAddress`) live at the bottom of
   `claude.mjs`.
 - Release Writer: `release-lines.yml` (cron `53 0,12 * * *`, twice a day; Kelbo's cap, 5 Dec 2026, was every 6 hours) runs
-  `release-lines.mjs` (`claude-sonnet-5-5`, effort high): each game's
+  `release-lines.mjs` (`claude-sonnet-5-6`, effort high): each game's
   latest release; keys `<repo>@<tag>` missing from `release-lines.json`
   go to Claude in one batched call (no new ones: no call). Lines are ≤ 90
   characters, no version number; stored as `{line, title, at}`, existing

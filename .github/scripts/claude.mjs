@@ -25,8 +25,8 @@ import { privacyShapes, MINE, MONEY } from "./privacy-shapes.mjs";
 // cheap re-reads; cache writes cost 1.25x.
 export const PRICES = {
   "claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 }, // the top model, 2x Opus
-  "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
+  "claude-opus-5-6": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  "claude-sonnet-5-6": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
 };
 
 // Today's date in Saskatchewan (no daylight saving), like "2026-11-07".

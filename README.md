@@ -1090,7 +1090,7 @@ same robot key (`LL_ROBOT_KEY`) as the brief:
   to US$1 a run (batch price, below).
 - **Scorekeeper** (Sunday around noon, 11:35 am, back-up at 1:15 pm and a
   5:45 pm pickup for a slow batch, so Friday's close is graded before the next forecast):
-  Claude Opus 5.5 on high effort (Sonnet 5.5 until Nov 9, 2026), with web search, grades each call hit,
+  Claude Opus 5.6 on high effort (Opus 5.5 until Dec 21, 2026), with web search, grades each call hit,
   partial or miss with a one-line "What happened", then writes the recap,
   the AI coach note and the lesson. It grades your own hand-written
   entries too, if their `gradeBy` day has passed and a call is still
@@ -1321,8 +1321,8 @@ you can see how good the calls really are over time.
   list to update), days with no brief, and any run before the 4:00 pm New
   York close (3:00 pm Saskatoon in winter, 2:00 pm in summer). A skipped
   run stops before asking Claude, so it costs nothing.
-- **Cost:** it uses Opus 5.5 at high effort (`MODEL` at the
-  top of the script; Sonnet 5.5 until Nov 6, 2026), up to 18 web searches (`MAX_SEARCHES`) and 15 page
+- **Cost:** it uses Claude Fable 5.2 at high effort (`MODEL` at the
+  top of the script; Opus 5.5 until Nov 24, 2026), up to 18 web searches (`MAX_SEARCHES`) and 15 page
   reads (`MAX_FETCHES`). It uses the same `LL_ROBOT_KEY` secret as the
   brief. The last line of each run's log is "Estimated cost: US$0.xx".
 - **Run it now:** Actions tab → Grader (after-close report card) → Run workflow
@@ -1430,7 +1430,7 @@ back on).
   straight away if the draft is already there).
 - **What it does:** looks at every game with a GitHub `code` link in
   `projects.json`, collects the last 7 days of merged pull requests and
-  releases, and asks Opus 5.5 (high effort) to draft 0 to 4 devlog posts (at most one
+  releases, and asks Opus 5.6 (high effort) to draft 0 to 4 devlog posts (at most one
   per game) as Longlight, to players: only real changes, no code words,
   no PR numbers, no names. In the same call (no extra cost) it writes 1
   to 3 new lines for the "Now building" strip, one per game that had
@@ -1454,7 +1454,7 @@ back on).
 - **When:** twice a day, at 6:53 AM and 6:53 PM Saskatoon (12:53 and 00:53 UTC, `release-lines.yml`). It was every 6 hours; Kelbo capped it at twice a day (5 Dec 2026), so it makes at most two paid calls a day for all the games together. Until it runs, a new release shows its plain title.
 - **What it does:** checks each game's newest GitHub Release. If
   `release-lines.json` has no line for it yet (keyed like
-  `"350Chev@v1.2.0"`), it asks Sonnet 5.5 to rewrite the release title and
+  `"350Chev@v1.2.0"`), it asks Sonnet 5.6 to rewrite the release title and
   notes as one line for players: 90 characters at most, no version number,
   nothing the notes don't say ("fix sim tick drift" → "Races no longer
   slow down late in a season."). All new releases go in one call; no new
