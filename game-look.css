@@ -99,14 +99,14 @@
   --d-btn: #D6A441; --d-on: #2B2019; --d-text: #E6B95C;
 }
 
-/* A trading screen at night, and the green of an up day */
+/* White office forms, form blue and the yellow "sign here" flag */
 [data-look="funded"] {
-  --look-radius: 6px;
-  --b-bg: #0A1424; --b-ink: #FAF9F5; --b-acc: #2FBF71; --b-on: #0A1424;
-  --l-bg: #F2F4F1; --l-card: #FFFFFF; --l-ink: #0A1424; --l-muted: #505A66; --l-rule: #D3D9D5;
-  --l-btn: #2FBF71; --l-on: #0A1424; --l-text: #136B3C;
-  --d-bg: #101B2D; --d-card: #17243A; --d-ink: #FAF9F5; --d-muted: #A9B2C0; --d-rule: #2A3850;
-  --d-btn: #2FBF71; --d-on: #0A1424; --d-text: #2FBF71;
+  --look-radius: 0px;
+  --b-bg: #0A1226; --b-ink: #F4F6F8; --b-acc: #FFD84A; --b-on: #14213A;
+  --l-bg: #F4F6F8; --l-card: #FFFFFF; --l-ink: #14213A; --l-muted: #505C70; --l-rule: #CFD6DF;
+  --l-btn: #FFD84A; --l-on: #14213A; --l-text: #2347A0;
+  --d-bg: #0F1A33; --d-card: #172442; --d-ink: #F4F6F8; --d-muted: #A9B4C6; --d-rule: #2B3A5C;
+  --d-btn: #FFD84A; --d-on: #14213A; --d-text: #FFD84A;
 }
 
 /* ---------- The page takes the colours ----------

@@ -1279,14 +1279,14 @@ spotlight, C) page and menu transitions.
   cover is a live trading day's chart, captured from the game, and its clip
   and screenshots were recorded from the live game at a phone size. Its
   `publish-release.yml` (from 0.8.0.0) publishes a release whenever
-  `VERSION` in its `js/config.js` changes. Its card clip and cover
-  (2026-12-08, Kelbo) are a buy-the-dip morning on day 1 of a Tier 1
-  eval: the live game at 432x768 with `?speed=3`, the tutorial marked done
-  in a fresh `funded.meta.v1`, `Math.random` seeded (seed 7) so the day
-  repeats, `page.clock` stepped one thirtieth of a second per frame, BUY
-  pressed 1.5 s in, the monitor cropped at 420x315 CSS px (x 6, y 142) at
-  device scale 3.05 (1280x960). The clip is 9.5 s, its last half second
-  blended into the lead-in; the cover is its first frame.
+  `VERSION` in its `js/config.js` changes. Its card clip, cover, tall clip
+  and four phone screenshots (2026-12-21) are the "Office paper" look of
+  0.16.0.0, filmed from a local copy of the real game with Playwright:
+  `page.clock.install()` before `goto`, then `pauseAt` once it has loaded
+  (install alone lets real time run) and `runFor` one thirtieth of a second
+  per frame. The card clip is a news jump bought, flattened for +$1,040 and
+  bought again, 1280x960 and 8.5 s, turned so it opens on the climb; the
+  cover is its first frame. The tall clip is day 4 to the bell and the pass.
   Bump Stop (the rally-raid truck builder, bumpstop.longlight.games, repo
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
