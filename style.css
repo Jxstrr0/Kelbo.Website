@@ -113,6 +113,9 @@
   --horizon: var(--ll-ivory);
   --logo-line: var(--ll-ivory);  /* the logo's horizon line */
   --ground: #6A33AD;
+  --nav-pill: rgba(52, 18, 99, 0.32);       /* menu pills: deeper purple, so the ivory
+                                              words pass contrast even at sunset */
+  --nav-pill-hover: rgba(52, 18, 99, 0.46);
 
   --shadow: 0 6px 22px rgba(20, 20, 19, 0.08);
   --shadow-lift: 0 14px 34px rgba(123, 63, 196, 0.18);
@@ -155,6 +158,8 @@
   --horizon: var(--ll-purple);
   --logo-line: var(--ll-purple);
   --ground: #0E0E0D;
+  --nav-pill: rgba(250, 249, 245, 0.08);
+  --nav-pill-hover: rgba(250, 249, 245, 0.18);
 
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   --shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.55);
@@ -204,6 +209,8 @@
     --horizon: var(--ll-purple);
     --logo-line: var(--ll-purple);
     --ground: #0E0E0D;
+    --nav-pill: rgba(250, 249, 245, 0.08);
+    --nav-pill-hover: rgba(250, 249, 245, 0.18);
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     --shadow-lift: 0 16px 40px rgba(0, 0, 0, 0.55);
     --pylon-text: #E8967A;
@@ -492,8 +499,8 @@ picture {
 }
 
 /* The menu links are slim frosted-glass pills, thinner cousins of the home
-   page's "Browse all games" button (Kelbo, 12 Dec 2026): a faint ivory
-   wash, a thin light outline and a bright top-left rim. The ring is drawn
+   page's "Browse all games" button (Kelbo, 12 Dec 2026): a faint wash
+   (--nav-pill: ivory in the dark theme, deeper purple in the light one), a thin light outline and a bright top-left rim. The ring is drawn
    with box-shadow, not a border, so it takes no width from the tight row.
    The page you're on is a filled ivory pill with purple text (about 6:1). */
 .nav a {
@@ -501,7 +508,7 @@ picture {
   display: inline-block;
   padding: 0.22rem 0.6rem;
   border-radius: 999px;
-  background: rgba(250, 249, 245, 0.08);
+  background: var(--nav-pill);
   box-shadow:
     inset 0 0 0 1px rgba(250, 249, 245, 0.3),
     inset 1px 1px 0 1px rgba(250, 249, 245, 0.12);
@@ -524,7 +531,7 @@ picture {
 
 .nav a:hover {
   color: var(--sky-ink);
-  background: rgba(250, 249, 245, 0.18);
+  background: var(--nav-pill-hover);
   box-shadow:
     inset 0 0 0 1px rgba(250, 249, 245, 0.45),
     inset 1px 1px 0 1px rgba(250, 249, 245, 0.16);
@@ -7581,10 +7588,11 @@ a.quest__top:focus-visible .quest__name {
    same leaf drawing is used on About, in the sky's hidden flag and in
    each game's studio foot. */
 .site-footer .made-in {
-  display: inline-flex;
+  display: flex; /* its own centred line, never beside the logo */
+  width: fit-content;
   align-items: center;
   gap: 0.4em;
-  margin: 0 0 0.9rem;
+  margin: 0 auto 0.9rem;
   padding: 0.2em 0.75em 0.2em 0.6em;
   border: 1px solid color-mix(in srgb, var(--sky-ink) 45%, transparent);
   border-radius: 999px;

@@ -85,13 +85,13 @@
     "guide": {
       "start": [
         "Tap Career on the first screen; on your first visit a short First Fire run has you tap Start, then Run, to break and fix an engine.",
-        "When the tour opens on the Team tab, tap Sign with… on an offer, then on Build pick a green-tagged Starter engine within its class rules and budget.",
-        "Tap Run for a dyno pull to certify it, then on the Team tab tap Close week or To race week until Race round 1 appears."
+        "When the tour opens on the Race tab, tap Sign with… on an offer, then on Build pick a green-tagged Starter engine within its class rules and budget.",
+        "Tap Run for a dyno pull to certify it, then on the Race tab tap Close week or To race week until Race round 1 appears."
       ],
       "tips": [
         "If the dyno breaks something, open the Analysis tab: the teardown names one change that fixes the failed part, and Use it fits it for you.",
         "For more help, tap the Settings button, then Lessons, for 17 short guided tours that run on a scratch engine and put your own build back.",
-        "Autosave only keeps your game on this device, so open Settings, then Save, and tap Back up to get a code you can Restore on any phone."
+        "Autosave only keeps your game on this device, so open Settings, tap Backup code, then Back up to get a code you can Restore on any phone."
       ],
       "mistake": "If you tap Close week on race week with no engine built for the team, the team sits the round out. The game asks first, so cancel and certify an engine with a clean dyno pull."
     }
@@ -195,7 +195,7 @@
     ],
     "guide": {
       "start": [
-        "On the title screen, tap an empty slot under Careers, name your shop or keep Lombard No. 7, then tap Next.",
+        "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
         "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
         "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
       ],
@@ -283,7 +283,7 @@
       "tips": [
         "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
         "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
-        "To keep a backup, tap your club's name at the top left to open the menu, tap Save code, then Copy or Save backup file."
+        "To keep a backup, tap your club's name at the top left to open the menu, tap Backup code, then Copy or Save backup file."
       ],
       "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
     }
@@ -325,13 +325,13 @@
     "guide": {
       "start": [
         "Tap Career on the home screen, then Show me for a coached first fight of about five minutes on a loaner bot that leaves your workshop alone.",
-        "When it ends, tap Back to my workshop, then Start a career on the Career tab; you begin with €2,500, hand tools and a rented corner.",
+        "When it ends, tap Back to my workshop. Your career is already going, with €2,500, hand tools and a rented corner.",
         "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
       ],
       "tips": [
         "Sparring on the Fight tab is free practice, even in a career: nothing is charged and nothing is kept, so try ideas there first.",
         "After a fight, read the post-mortem and tap its Fix it button to jump straight to the Build row that needs changing.",
-        "To keep a backup, open Settings, find Saves and tap Back up to get a code you can paste into Restore on another phone."
+        "To keep a backup, open Settings, tap Backup code, then Back up to get a code you can paste into Restore on another phone."
       ],
       "mistake": "Changing parts only edits a draft, and the bot you fitted is the one that goes to an event, damage and all. Tap Fit, then Fit again on the bill, before you enter."
     }
