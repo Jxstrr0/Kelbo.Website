@@ -10,7 +10,7 @@
     "link": "https://flarestack.longlight.games/",
     "code": "https://github.com/Jxstrr0/Flare-Stack",
     "image": "assets/covers/flarestack.jpg",
-    "featured": false,
+    "featured": true,
     "shots": [
       {
         "src": "assets/shots/flarestack-1.jpg",
