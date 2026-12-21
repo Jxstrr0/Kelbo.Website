@@ -37,8 +37,11 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Burn Rate, Frontier Lab, Bump Stop; hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters. `genre` (32 letters at most) is
-  the small line at the foot of each Games page card (`shelfRow`,
-  `.shelf-row__genre`); check-site refuses an empty or long one. A `supporters` game is treated like a
+  the pill on each finished game's card, on home and the Games page, in
+  place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
+  works keeps its status pill, with the genre as the small line at the
+  foot of its row (`.shelf-row__genre`). check-site refuses an empty or
+  long genre. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
   the feed, the Now strip, the Release Writer, the Devlog Writer, the
   gallery and the press fact sheet) but keeps its game page and its
@@ -134,8 +137,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   needs no fingerprint for them. They never exist
   in the repo, so test them with a `_site` copy; the Site check makes them
   too. `404.html` sends a missing `game-<slug>.html` to `game.html?g=`. Cards
-  link to it ("About this game →"). It shows the cover, status, summary,
-  version, the Play and code buttons, "Play here" (`openPlayer`: the game's
+  link to it ("About this game →"). It opens with the
+  status, tagline and Play buttons (`.game__lead`, so Play is on the first
+  screen; Kelbo, 21 Dec 2026), then the cover (beside them from 48rem), the
+  summary and version. "Play here" (`openPlayer`: the game's
   `link` in a full-screen `.player` iframe with a slate bar of Full screen
   where `requestFullscreen` exists, New tab and Close; it pushes a history
   step so Back closes it, and removing the frame stops the game), an optional `story` (paragraphs split
@@ -1098,10 +1103,10 @@ spotlight, C) page and menu transitions.
   Trading, Tool). `games.html` is the exception since 8 Dec 2026 (Kelbo):
   `data-projects="shelf"` (`setUpShelf`, `shelfRow` in `main.js`, `.shelf`
   in `style.css`) shows each game as one short row (small cover, name,
-  tagline, status, Play) in one list in projects.json order (Kelbo, 8 Dec
-  2026: the status groups went so the page shows his lineup exactly; the
-  status chip on each row stays); the name and cover open the game's own
-  page. From 64rem wide
+  tagline, genre, Play) in one list in projects.json order (Kelbo, 8 Dec
+  2026: the status groups went so the page shows his lineup exactly). The
+  whole tagline always shows; below 64rem Play sits under the picture; the
+  name and cover open the game's own page. From 64rem wide
   (Kelbo, 8 Dec 2026: too much empty space on a computer) `.page-wide` on
   the page's `<main>` widens it to 86rem and each row becomes a tile (big
   cover on top), four across; `workbench.html` does the same. `projects.html` ("All") was taken off the site on 8 Dec 2026
@@ -1255,8 +1260,8 @@ spotlight, C) page and menu transitions.
   a normal `renderProject` card whose title becomes the card's main link
   (the game page; "About this game" goes), with `gameTagline` (the
   optional `tagline`, ≤ 80 characters, else the summary's first sentence)
-  under the status and the version (`.project__ver`) beside Play. CSS
-  hides the rest; on a phone (two across) the tagline and version too.
+  under the genre pill and the version (`.project__ver`) beside Play. CSS
+  hides the rest; on a phone (two across) the version too.
   `auto-fill, minmax(15.5rem, 1fr)` from 40rem. Filter chips
   (`[data-game-filters]`, `.filters` buttons with `aria-pressed`) from
   `gameGroup`: stage out/live → Released, Polishing, and In development /
@@ -2500,7 +2505,9 @@ recordings, a stored id or a consent bar back without asking him.
   removes the keys the old posthog-js version left (`kelbo.analytics`,
   `ph_kelbo.posthog`).
 - **What is sent**: `$pageview` and `$pageleave`, plus `game_opened {game,
-  from}` (a tap on a link to a game's address), `support_tapped {from}`
+  from}` (a tap on a link to a game's address, or on "Play here", whose
+  button carries it in `data-play-here`; links inside the open player
+  don't count again), `support_tapped {from}`
   and `checkout_started {kind, from}`. Each note also carries the kind of
   device, browser, screen size, language, time zone and referrer. Every
   address is cut to its path before it leaves (`cleanUrl`; only `?g=` on

@@ -152,10 +152,11 @@
     const from = location.pathname.replace(/^.*\//, "") || "index.html";
     const buy = target.closest("[data-supporter-buy]");
     if (buy) { track("checkout_started", { kind: buy.dataset.supporterBuy === "monthly" ? "supporter_monthly" : "supporter_once", from }); return; }
-    const link = target.closest("a[href]");
-    if (!link) return;
+    // A game page's "Play here" is a button, with the game's address in data-play-here.
+    const link = target.closest("a[href], [data-play-here]");
+    if (!link || link.closest(".player")) return;   // the open player's "New tab" is the same play
     let url;
-    try { url = new URL(link.href, location.href); } catch (e) { return; }
+    try { url = new URL(link.href || link.dataset.playHere, location.href); } catch (e) { return; }
     const game = url.hostname.match(/^([a-z0-9-]+)\.longlight\.games$/);
     if (game && !NOT_GAMES.has(game[1])) track("game_opened", { game: game[1], from });
     else if (url.hostname === location.hostname && /(^|\/)support\.html$/.test(url.pathname) && from !== "support.html") track("support_tapped", { from });

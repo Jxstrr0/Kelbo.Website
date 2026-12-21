@@ -275,9 +275,9 @@ move the same game in the other two files too.
   built). A game can't be both hidden and supporters. Hidden and Level 2
   games' pictures drop out of the Gallery by themselves. Your private
   **Lineup** page has three groups: everyone, Supporters and hidden.
-- **genre**: an optional short label (32 letters at most), shown as a
-  small line at the foot of the game's card on the Games page ("Robot
-  combat").
+- **genre**: an optional short label (32 letters at most), shown on
+  the game's card in place of "Released" ("Robot combat"). A game that
+  isn't finished yet keeps its status, with the genre under it.
 - **pick**: an optional short label (24 letters at most) shown as a pill
   beside the status on the game's card and page, for example
   `"pick": "GF's pick"` on Late Checkout. The first listed game with one

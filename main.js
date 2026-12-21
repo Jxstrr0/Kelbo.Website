@@ -84,6 +84,20 @@ function statusPill(status) {
   return pill;
 }
 
+// The pill on a game's card. "Released" on every card says nothing, so a
+// finished game shows its "genre" from projects.json instead ("Drilling
+// sim"; Kelbo, 21 Dec 2026). A game still in the works keeps its status.
+function gameGenre(project) {
+  return typeof project.genre === "string" ? project.genre.trim().slice(0, 32) : "";
+}
+function showsGenrePill(project) {
+  return isGame(project) && findStatus(project.status).stage === "out" && gameGenre(project) !== "";
+}
+function cardPill(project) {
+  if (showsGenrePill(project)) return el("span", "project__status", gameGenre(project));
+  return statusPill(findStatus(project.status));
+}
+
 // An optional short label on a game's card and page ("pick" in
 // projects.json, for example "GF's pick"). Plain text, at most 24 letters.
 function pickTag(project) {
@@ -279,9 +293,9 @@ function renderProject(project) {
   const body = el("div", "project__body");
   body.append(el("h3", "project__title", title));
 
-  // Status pill + category
+  // Status (or genre) pill + category
   const meta = el("p", "project__meta");
-  meta.append(statusPill(status));
+  meta.append(cardPill(project));
   const pick = pickTag(project);
   if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
@@ -629,6 +643,7 @@ function addPlayButtons(links, project, title) {
   const here = el("button", "button button--ghost button--here", "Play here");
   here.type = "button";
   here.setAttribute("aria-label", "Play here: " + title + ", on this page");
+  here.dataset.playHere = project.link; // analytics.js counts it like a tap on Play it
   here.addEventListener("click", () => openPlayer(project, here));
   links.append(here);
 }
@@ -689,16 +704,22 @@ function setUpGame(box, projects) {
   } else {
     cover.append(el("span", "project__initials", initials(title)));
   }
-  top.append(cover);
 
-  const info = el("div", "game__info");
+  // The lead: the pills, the one-line tagline and Play come first, so Play
+  // is on the first screen (Kelbo, 21 Dec 2026). style.css puts the cover
+  // under it on a phone and beside it on a computer; the rest follows.
+  const lead = el("div", "game__info game__lead");
   const meta = el("p", "project__meta");
   meta.append(statusPill(status));
   const pick = pickTag(project);
   if (pick) meta.append(pick);
   if (project.category) meta.append(el("span", "project__category", project.category));
   if (playsInBrowser(project)) meta.append(el("span", "project__instant", "Plays in your browser, no download"));
-  info.append(meta);
+  lead.append(meta);
+  const tagline = String(project.tagline || "").trim();
+  if (tagline) lead.append(el("p", "game__tagline", tagline));
+
+  const info = el("div", "game__info");
   if (project.summary) info.append(el("p", "game__summary", project.summary));
 
   const version = String(project.version || "").trim().replace(/^v/i, "");
@@ -723,7 +744,7 @@ function setUpGame(box, projects) {
   // the account Worker says this visitor is a Supporter (supporterLock).
   if (project.link && project.supporters === true) {
     const lock = supporterLock("p", title);
-    info.append(lock);
+    lead.append(lock);
     askSupporter().then((yes) => {
       if (!yes) return;
       addPlayButtons(links, project, title);
@@ -732,8 +753,8 @@ function setUpGame(box, projects) {
   } else if (project.link) {
     addPlayButtons(links, project, title);
   }
-  if (links.children.length) info.append(links);
-  top.append(info);
+  if (links.children.length) lead.append(links);
+  top.append(lead, cover, info);
   box.append(top);
 
   // The longer write-up, if projects.json has a "story" for this game
@@ -1297,9 +1318,9 @@ function gameTagline(project) {
 
 // A short game card for the home grid: the normal card (renderProject)
 // with the title as the card's main link (to the game's own page), the
-// one-line tagline under the status, and Play with the version in the
+// one-line tagline under the genre, and Play with the version in the
 // bottom row. style.css (.project-list--grid) hides the long parts, and
-// on a phone the tagline and version too.
+// on a phone the version too.
 function renderGameCard(project) {
   const card = renderProject(project);
   const title = project.title || "Untitled";
@@ -1423,7 +1444,7 @@ function setUpCategory(listEl, projects) {
 function shelfRow(project, options) {
   const withNote = Boolean(options && options.note);
   const title = project.title || "Untitled";
-  const row = el("li", "shelf-row");
+  const row = el("li", "shelf-row shelf-row--game");
   const pic = el("a", "shelf-row__pic");
   pic.href = gamePage(title);
   pic.tabIndex = -1;
@@ -1461,14 +1482,14 @@ function shelfRow(project, options) {
   const note = withNote && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
   if (note) body.append(el("p", "shelf-row__note", note));
   const meta = el("p", "shelf-row__meta");
-  meta.append(statusPill(findStatus(project.status)));
+  meta.append(cardPill(project));
   const pick = pickTag(project);
   if (pick) meta.append(pick);
   body.append(meta);
-  // The genre sub-footer (Kelbo, 8 Dec 2026): a small line at the foot of
-  // the card, from "genre" in projects.json ("Robot combat").
-  const genre = typeof project.genre === "string" ? project.genre.trim().slice(0, 32) : "";
-  if (genre) body.append(el("p", "shelf-row__genre", genre));
+  // A game that still shows its status gets its genre as a small line at
+  // the foot of the card instead (Kelbo, 8 Dec 2026).
+  const genre = gameGenre(project);
+  if (genre && !showsGenrePill(project)) body.append(el("p", "shelf-row__genre", genre));
   row.append(body);
 
   if (project.link) {
