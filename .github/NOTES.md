@@ -706,7 +706,8 @@ spotlight, C) page and menu transitions.
   play and after a wish, and `toastBadges` shows the "Badge earned" note,
   above the Play here frame; on a phone it drops in just under the header
   (`--toast-top`, measured from where the header ends, since it can wrap
-  to two rows; 9 Dec 2026, it had covered the About page's Backstory),
+  to two rows; 9 Dec 2026, it had covered the About page's Backstory), or
+  into the sky on the home page (21 Dec 2026, it had covered the headline),
   bottom right from 64rem, so it stays off the page's words; a tap puts it
   away, and so does scrolling more than 40 px) and the NYSE market light on the Trading tile.
   The Trading page head has `[data-fx]` (`setUpFx`): the Bank of Canada
@@ -1042,7 +1043,12 @@ spotlight, C) page and menu transitions.
   Kelbo, so it never covers the sun or the sky's extras): `setUpSpotlight`
   fills `[data-spotlight]`, the first game with `featured: true` (else the
   first game), and points the hero's `[data-spotlight-play]` at its `link`
-  ("Play <title>", or "Play"/"Play <shortTitle>" under 40rem). The card is
+  ("Play <title>", or "Play"/"Play <shortTitle>" under 40rem). Under
+  40rem it also fills `[data-hero-game]`, a row above the hero's buttons
+  with the same game's cover, title, `genre` and "Free, nothing to
+  download" (21 Dec 2026, so a phone's first screen shows a game; a tap
+  plays). Those words are true because the spotlight is always a public
+  game: Supporters-only games are never in this list. The card is
   in `.spotlight-band` between the hero and "Pick a game": cover on the
   left (`--spot-cover`, 8.5rem; 22rem and 4:3 from 64rem), then the chip,
   title, version, the latest line (two lines, three from 64rem) and a Play

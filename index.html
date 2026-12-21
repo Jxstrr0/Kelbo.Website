@@ -129,11 +129,23 @@
              "Browse all games" button still counts them). "Kelbo" is the
              one "by Kelbo" link on the site. -->
         <p class="hero__line">Browser games, tools and research, made in Saskatoon by <a href="about.html">Kelbo</a>.</p>
+        <!-- Phones only: the spotlight game's picture and name, so the
+             first screen shows a game. main.js (setUpSpotlight) fills it in;
+             it keeps its height until then. A tap plays, like the button. -->
+        <a class="hero__game" href="#games-heading" data-hero-game>
+          <span class="hero__game-cover" data-hero-game-cover></span>
+          <span class="hero__game-words">
+            <strong class="hero__game-title" data-hero-game-title></strong>
+            <span data-hero-game-genre></span>
+            <span>Free, nothing to download</span>
+          </span>
+        </a>
         <div class="hero__actions">
           <!-- main.js (setUpSpotlight) points this at the spotlight game:
-               "Play Prairie Engine Works" (just "Play" on a phone, or the
-               game's "shortTitle" if projects.json gives it one). -->
-          <a class="button button--start" href="#games-heading" data-spotlight-play>Play a game</a>
+               "Play Flare Stack" (just "Play" on a phone, where the game's
+               name is right above, or the game's "shortTitle" if
+               projects.json gives it one). -->
+          <a class="button button--start" href="#games-heading" data-spotlight-play><span class="hero__play-long">Play a game</span><span class="hero__play-short">Play</span></a>
           <a class="button button--ghost" href="#games-heading"><span data-game-count-button>Browse all games</span> <span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
