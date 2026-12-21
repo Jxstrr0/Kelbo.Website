@@ -998,7 +998,7 @@ function setUpBlueprint() {
 
     const parts = el("table");
     const head = parts.insertRow();
-    ["Item", "Part", "Stage", "Rev", "Qty"].forEach((t) => head.append(el("th", "", t)));
+    ["Item", "Part", "Type", "Rev", "Qty"].forEach((t) => head.append(el("th", "", t)));
     document.querySelectorAll(".project-list--grid .project").forEach((card, i) => {
       const text = (sel) => {
         const n = card.querySelector(sel);

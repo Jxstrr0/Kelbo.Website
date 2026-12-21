@@ -1595,6 +1595,12 @@ picture {
   .page-head + .section {
     padding-top: 1.5rem;
   }
+
+  /* The cover hop's stand-in (game.html) waits about where the cover
+     lands once Play and the tagline are above it. */
+  [data-projects="game"] .game__cover:first-child {
+    margin-top: 13rem;
+  }
 }
 
 .horizon__sun {
@@ -4799,7 +4805,7 @@ a.ticker__chip {
 }
 
 /* While projects.json loads, hold about the height of the finished grid
-   (three rows on a phone, two on a computer) so the studio row below
+   (four rows on a phone, two on a computer) so the studio row below
    doesn't jump down when the cards arrive. Only the "Loading games..."
    note carries --loading; an error message clears it. */
 .js .project-list--grid:has(> .project-list__note--loading) {
@@ -4865,7 +4871,7 @@ a.ticker__chip {
   display: none;
 }
 
-/* Phone: two across, cover + title + status, Play under them */
+/* Phone: two across, cover + title + genre + tagline, Play under them */
 @media (max-width: 39.99rem) {
   .section:has(> .section__head--games) {
     padding-top: 1.5rem;
@@ -4890,6 +4896,10 @@ a.ticker__chip {
     gap: 12px;
   }
 
+  .js .project-list--grid:has(> .project-list__note--loading) {
+    min-height: 86rem;
+  }
+
   .project-list--grid .project__body {
     gap: 0.45rem;
     padding: 0.6rem 0.65rem 0.7rem;
@@ -4904,7 +4914,11 @@ a.ticker__chip {
     font-size: 0.72rem;
   }
 
-  .project-list--grid .project__tagline,
+  .project-list--grid .project__tagline {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
   .project-list--grid .project__ver {
     display: none;
   }
@@ -5096,6 +5110,13 @@ a.ticker__chip {
   flex-direction: column;
   gap: 0.8rem;
   min-width: 0;
+}
+
+.game__tagline {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .game__summary {
@@ -5417,6 +5438,30 @@ a.ticker__chip {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 1.75rem;
+  }
+
+  /* A game page: cover on the left, Play first on the right, words under it */
+  .game__top:has(> .game__lead) {
+    grid-template-rows: auto 1fr;
+    row-gap: 1.1rem;
+  }
+
+  .game__lead ~ .game__cover {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .game__lead ~ .game__info {
+    grid-column: 2;
+  }
+
+  .game__lead {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .page-head + .section:has(> [data-projects="game"]) {
+    padding-top: 1.5rem;
   }
 }
 
@@ -9560,6 +9605,21 @@ html.bp .horizon > .bp-hz {
 }
 .shelf-row__meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.1rem 0 0; font-size: 0.75rem; }
 .shelf-row__play { flex: none; padding-inline: 0.95rem; }
+/* A game's whole tagline shows, never cut (Kelbo, 21 Dec 2026). */
+.shelf-row--game .shelf-row__line { display: block; }
+/* On a phone or tablet Play sits under the picture, so the words get the
+   rest of the row. */
+@media (max-width: 63.99rem) {
+  .shelf-row--game {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem 0.8rem;
+    align-items: start;
+  }
+  .shelf-row--game .shelf-row__body { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .shelf-row--game .shelf-row__play { grid-column: 1; min-height: 2.75rem; justify-content: center; }
+}
 /* The genre sub-footer: a quiet small-caps line under the status chip. */
 .shelf-row__genre {
   margin: 0.15rem 0 0;

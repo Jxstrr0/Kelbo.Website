@@ -230,8 +230,8 @@ that part, and update it when how something works changes. The short map:
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
   Supporters (Kelbo). Since 21 Dec 2026 Flare Stack is first
   and `featured`, so it's the home spotlight (Kelbo; Prairie Engine Works,
-  second, led before); `projects.json` is the order to go by. Each game's card on
-  the Games page ends with its `genre` line (Kelbo, 2026-12-08). Older history: Frontier Lab
+  second, led before); `projects.json` is the order to go by. A finished
+  game's card shows its `genre` in place of "Released" (Kelbo, 2026-12-21). Older history: Frontier Lab
   was hidden (see below), and so is
   Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
