@@ -220,7 +220,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
 | On the Record | `otr.*` + IndexedDB `otr` (reserved) | `otr-` (reserved; no service worker yet) | `OTR1:` (backup file `on-the-record-backup-YYYY-MM-DD.txt`) |
 | Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | `LC2:` (old `LC1:` still loads; backup file `late-checkout-backup-YYYY-MM-DD.txt`) |
-| Flare Stack | `flarestack.*` (`flarestack.tour.v1`, `flarestack.settings.v1`, `flarestack.analytics`, `flarestack.cloud`, `flarestack.supporter`, `flarestack.passport`, `flarestack.moved.v1`) + IndexedDB `flarestack` (save slots); its old `doghouse.*` and IndexedDB `doghouse` stay reserved (read once to move Doghouse saves over) | `flarestack-<version>-<hash>` (old `doghouse-` caches are cleared) | `FLR1:`, Doghouse's `DOG1:` still loads (cloud copy: the slots' codes joined by `$`; backup file `flarestack-backup-YYYY-MM-DD.txt`; audio and line ids keep the game code `DOG-`, already recorded) |
+| Flare Stack | `flarestack.*` (`flarestack.tour.v1`, `flarestack.settings.v1`, `flarestack.analytics`, `flarestack.cloud`, `flarestack.supporter`, `flarestack.passport`, `flarestack.moved.v1`, `flarestack.board.v1`) + IndexedDB `flarestack` (save slots); its old `doghouse.*` and IndexedDB `doghouse` stay reserved (read once to move Doghouse saves over) | `flarestack-<version>-<hash>` (old `doghouse-` caches are cleared) | `FLR1:`, Doghouse's `DOG1:` still loads (cloud copy: the slots' codes joined by `$`; backup file `flarestack-backup-YYYY-MM-DD.txt`; audio and line ids keep the game code `DOG-`, already recorded) |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -781,6 +781,7 @@ Pick the source that matches your stack.
 | Street outside a window (sprites, weather) | Lombard | `src/render/street/` | |
 | Scripted low-poly people | Lombard | `art/customers/build.py` | Blender script; commit the output. |
 | Quality tiers by render resolution + `?perf=1` overlay | Lombard | `src/render/perf.ts` | Auto steps down on the median frame rate. |
+| Daily leaderboard with typed names and a word filter | Flare Stack | `src/game/board.ts` + `src/ui/board.ts`; Worker in Kelbo.Website `.github/worker/scores.js` | One score a day per player, joined by choice. A new game is a line in the Worker's `GAMES`. |
 | Loading screen | Lombard | `#loading` in `index.html` + `src/ui/loading.ts` | |
 
 ---

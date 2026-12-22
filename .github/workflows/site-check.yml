@@ -38,6 +38,11 @@ jobs:
       # node:sqlite, no packages, no network; .github/NOTES.md "Cloud saves").
       - name: Test the cloud saves Worker
         run: node --test .github/scripts/saves-worker.test.mjs
+      # The leaderboard Worker's tests: one score a day, the name filter, the
+      # limits and leaving (plain node:test and node:sqlite, no packages, no
+      # network; .github/NOTES.md "Leaderboards").
+      - name: Test the leaderboard Worker
+        run: node --test .github/scripts/scores-worker.test.mjs
       # The moved-games Worker's tests: the old address of a renamed game
       # (Doghouse, now Flare Stack) redirects, hands its saves to the new
       # address only, and its last service worker never touches saves.
