@@ -71,6 +71,9 @@ const DAILY_CAP = 50;
 // count, apart from the contact form's), so the box can't be used to flood
 // strangers' inboxes from the studio's address.
 const UPDATES_DAILY_CAP = 40;
+// And at most this many a day to any one address, so nobody can fill a
+// stranger's inbox with them.
+const UPDATES_PER_PERSON = 2;
 // How long a confirm link works.
 const CONFIRM_DAYS = 7;
 const WORKER_URL = "https://contact.longlight.games";
@@ -248,11 +251,11 @@ async function readUpTo(request, max) {
 // exact even when messages arrive at the same moment. If SENDS isn't set up
 // or can't be reached, the message is let through: Turnstile is still the
 // main guard, and a storage hiccup shouldn't break the form.
-async function underDailyCap(env, day, name = "contact-form", cap = DAILY_CAP) {
+async function underDailyCap(env, day, name = "contact-form", cap = DAILY_CAP, who = "", each = 0) {
   if (!env.SENDS) return true;
   try {
     const counter = env.SENDS.get(env.SENDS.idFromName(name));
-    return await counter.take(day, cap);
+    return await counter.take(day, cap, who, each);
   } catch (err) {
     console.error("Daily cap check failed:", err && err.message);
     return true;
@@ -262,11 +265,11 @@ async function underDailyCap(env, day, name = "contact-form", cap = DAILY_CAP) {
 // Hands back the place a message took when its email then failed to send. If
 // the counter can't be reached the place just stays used: the cap can end up
 // a little stricter that day, never looser.
-async function giveSlotBack(env, day, name = "contact-form") {
+async function giveSlotBack(env, day, name = "contact-form", who = "") {
   if (!env.SENDS) return;
   try {
     const counter = env.SENDS.get(env.SENDS.idFromName(name));
-    await counter.giveBack(day);
+    await counter.giveBack(day, who);
   } catch (err) {
     console.error("Daily cap hand-back failed:", err && err.message);
   }
@@ -279,21 +282,28 @@ async function giveSlotBack(env, day, name = "contact-form") {
 export class SendCounter extends DurableObject {
   // Takes one of the day's slots. True if there was one left, false at the
   // cap. Other calls wait while this one reads and writes the count.
-  async take(day, cap) {
+  // `who` (a fingerprint, never an address) may take at most `each` of them:
+  // past that the answer is "enough" and nothing is counted. The
+  // fingerprints go when the next day's count starts.
+  async take(day, cap, who = "", each = 0) {
     let today = await this.ctx.storage.get("today");
     if (!today || today.day !== day) today = { day, count: 0 };
+    const mine = who ? (today.who?.[who] || 0) : 0;
+    if (who && mine >= each) return "enough";
     if (today.count >= cap) return false;
     today.count += 1;
+    if (who) today.who = { ...today.who, [who]: mine + 1 };
     await this.ctx.storage.put("today", today);
     return true;
   }
 
   // Hands one place back (the email it was taken for never went out). Only
   // for the day it was taken on, and the count never goes below zero.
-  async giveBack(day) {
+  async giveBack(day, who = "") {
     const today = await this.ctx.storage.get("today");
     if (!today || today.day !== day || today.count < 1) return;
     today.count -= 1;
+    if (who && today.who?.[who]) today.who[who] -= 1;
     await this.ctx.storage.put("today", today);
   }
 }
@@ -320,6 +330,7 @@ async function passedCheck(token, request, env, host) {
 // ---------------------------------------------------------------------
 // Game update emails (see the top of this file)
 // ---------------------------------------------------------------------
+const ALMOST_DONE = "Almost done: check your inbox for a confirm link.";
 const EMAIL_SHAPE = /^[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+$/u;
 
 // Step 1: someone typed their address in the box. Email them a signed link.
@@ -334,7 +345,12 @@ async function askToConfirm(rawEmail, env, reply, refuse) {
     return reply(false, "That email address doesn't look right.", 400);
   }
   const day = new Date().toISOString().slice(0, 10);
-  if (!(await underDailyCap(env, day, "updates", UPDATES_DAILY_CAP))) {
+  // Counted by a fingerprint of the address (without any +tag), new each day.
+  const who = (await sign(env.SIGNUP_SECRET, `person|${day}|${email.replace(/\+[^@]*@/, "@")}`)).slice(0, 22);
+  const place = await underDailyCap(env, day, "updates", UPDATES_DAILY_CAP, who, UPDATES_PER_PERSON);
+  // They have their links already: the same answer, and no third email.
+  if (place === "enough") return reply(true, ALMOST_DONE, 200);
+  if (!place) {
     return refuse("updates daily cap", "Lots of people signed up today. Please try again tomorrow.", 429);
   }
   const until = Math.floor(Date.now() / 1000) + CONFIRM_DAYS * 86400;
@@ -351,10 +367,10 @@ async function askToConfirm(rawEmail, env, reply, refuse) {
       "Longlight Interactive, Saskatoon\nhttps://longlight.games/",
   });
   if (!ok) {
-    await giveSlotBack(env, day, "updates");
+    await giveSlotBack(env, day, "updates", who);
     return reply(false, "That didn't send. Please try again in a minute.", 502);
   }
-  return reply(true, "Almost done: check your inbox for a confirm link.", 200);
+  return reply(true, ALMOST_DONE, 200);
 }
 
 // Step 2: the link from the email. GET shows a page with a "Yes" button

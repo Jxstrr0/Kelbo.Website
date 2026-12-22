@@ -68,6 +68,18 @@ function allowed(key, method, now) {
   return h.n <= RATE[method];
 }
 
+// Who an address belongs to, for counting. A home or a phone on IPv6 has
+// billions of addresses of its own (everything under one /64), so those
+// count as one; an IPv4 address counts as itself.
+function network(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  if (tail !== undefined) while (start.length + end.length < 8) start.push('0');
+  return [...start, ...end].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+}
+
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const isPlain = (o) => o != null && typeof o === 'object' && !Array.isArray(o);
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -79,7 +91,7 @@ const whole = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
 // ANYWHERE is refused even inside a longer word; ALONE only as a word of its
 // own, because it also sits inside ordinary ones.
 const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 84) % 26) + 97));
-const ANYWHERE = rot13('shpx shx spx cuhpx fuvg phag ovgpu ovngpu nffubyr nefrubyr chffl juber fyhg avttre avttn snttbg ergneq uvgyre cravf intvan cbea gjng onfgneq wvmm qvyqb xvxr genaal jrgonpx cnrqb crqbcuvyr zbyrfg vaprfg fhvpvqr xvyyhefrys xvyylbh urvy fdhnj erqfxva obbo zvys betnfz pbpxfhpx oybjwbo unaqwbo rwnphy fnybcr raphyr pbaaneq chgnva').split(' ');
+const ANYWHERE = rot13('shpx sipx shx spx cuhpx fuvg phag ovgpu ovngpu nffubyr nefrubyr chffl juber fyhg avttre avttn snttbg ergneq uvgyre cravf intvan cbea gjng onfgneq wvmm qvyqb xvxr genaal jrgonpx cnrqb crqbcuvyr zbyrfg vaprfg fhvpvqr xvyyhefrys xvyylbh urvy fdhnj erqfxva obbo zvys betnfz pbpxfhpx oybjwbo unaqwbo rwnphy fnybcr raphyr pbaaneq chgnva').split(' ');
 const ALONE = rot13('nff nefr qvpx pbpx phz gvg gvggl snt qlxr fcvp puvax tbbx cnxv pbba encr encrq encre encvfg frk frkl frkr nany nahf xlf xxx ubr crqb chgr cevpx obyybpx uragnv ahqr ahqrf arteb wnc encrl anmv jnax jnaxre nqzva zbqrengbe ybatyvtug').split(' ');
 // Each letter may be drawn out ("sooo"), and a word on its own may take an s.
 const drawnOut = (w) => [...w].map((c) => c + '+').join('');
@@ -175,7 +187,7 @@ export default {
     if (origin ? origin !== game.origin : req.method === 'POST') return reply({ error: 'wrong site' }, 403);
 
     const now = Date.now();
-    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const ip = network(req.headers.get('CF-Connecting-IP') || 'unknown');
     if (!allowed(`${req.method} ${name} ${ip}`, req.method, now)) return reply({ error: 'too many requests' }, 429, { 'Retry-After': '600' });
 
     // Only today's and yesterday's boards are open, by the game's own clock.
@@ -198,8 +210,9 @@ export default {
       const id = await sha256(`${name}:${data.key}`);
 
       if (day === 'forget') {
-        await env.DB.prepare('DELETE FROM scores WHERE game = ?1 AND id = ?2').bind(name, id).run();
-        boards.clear();
+        const gone = await env.DB.prepare('DELETE FROM scores WHERE game = ?1 AND id = ?2').bind(name, id).run();
+        // A key that held nothing changes no board, so the kept copies stay.
+        if (gone?.meta?.changes !== 0) boards.clear();
         return reply({ ok: true });
       }
 

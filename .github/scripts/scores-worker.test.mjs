@@ -27,7 +27,7 @@ class Statement {
   bind(...args) { return new Statement(this.d1, this.sql, args); }
   async first() { this.d1.check(); return this.d1.db.prepare(this.sql).get(...this.args) ?? null; }
   async all() { this.d1.check(); this.d1.reads++; return { results: this.d1.db.prepare(this.sql).all(...this.args) }; }
-  async run() { this.d1.check(); this.d1.db.prepare(this.sql).run(...this.args); return { success: true }; }
+  async run() { this.d1.check(); const r = this.d1.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: Number(r.changes) } }; }
 }
 class FakeD1 {
   constructor() { this.db = new DatabaseSync(":memory:"); this.db.exec(SCHEMA); this.down = false; this.reads = 0; }
@@ -231,4 +231,24 @@ test("a database that says no gives a plain answer with nothing private in it", 
   const r = await post(1, 900);
   assert.equal(r.status, 503);
   assert.deepEqual(r.data, { error: "try again later" });
+});
+
+test("a whole IPv6 home counts as one address, so it can't fill the board", async () => {
+  let taken = 0;
+  for (let i = 0; i < 40; i++) taken += (await post(i, 900, { ip: `2001:db8:1:2::${i.toString(16)}` })).status === 200;
+  assert.equal(taken, L.MAX_ROWS_PER_ADDRESS);
+  assert.equal((await post(41, 900, { ip: "2001:db8:1:3::1" })).status, 200, "the house next door still can");
+  // The same network however it is written.
+  assert.notEqual((await post(42, 900, { ip: "2001:0db8:0001:0002:0:0:0:9" })).status, 200);
+});
+
+test("forgetting a key that holds nothing doesn't read the board again", async () => {
+  await post(1, 900);
+  await board();
+  const before = env.DB.reads;
+  for (let i = 0; i < 10; i++) {
+    await call("POST", "/v1/flarestack/forget", { body: { key: key(500 + i) } });
+    await board();
+  }
+  assert.equal(env.DB.reads, before);
 });

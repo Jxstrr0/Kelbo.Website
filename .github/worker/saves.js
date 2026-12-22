@@ -110,6 +110,18 @@ function allowed(key, method, now) {
   return h.n <= RATE[method];
 }
 
+// Who an address belongs to, for counting. A home or a phone on IPv6 has
+// billions of addresses of its own (everything under one /64), so those
+// count as one; an IPv4 address counts as itself.
+function network(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const start = head ? head.split(':') : [];
+  const end = tail ? tail.split(':') : [];
+  if (tail !== undefined) while (start.length + end.length < 8) start.push('0');
+  return [...start, ...end].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+}
+
 // The database's size as D1 last reported it (meta.size_after on a write),
 // so the size guard needs no query of its own. 0 until the first write.
 let dbBytes = 0;
@@ -195,7 +207,7 @@ export default {
     if (!CODE.test(key)) return reply({ error: 'bad code' }, 400);
 
     const now = Date.now();
-    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const ip = network(req.headers.get('CF-Connecting-IP') || 'unknown');
     if (!allowed(`${req.method} ${m[1]} ${ip}`, req.method, now)) return reply({ error: 'too many requests' }, 429, { 'Retry-After': '600' });
     // The name its rows are filed under: the game's own, or its old one after a rename.
     const files = game.files || m[1];

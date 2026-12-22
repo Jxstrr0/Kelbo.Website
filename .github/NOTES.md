@@ -2520,7 +2520,8 @@ cloud saves on purpose: a fault or a flood here can't touch a save.
   `UPDATE scores SET name = '' WHERE id = '<id>'`. The player keeps playing,
   shown without a name. To take a score off: `DELETE FROM scores WHERE
   game = '<game>' AND day = '<date>' AND id = '<id>'`.
-- **Guards**: 1,000 scores a day per game and 20 per address, 60 reads and 30
+- **Guards**: 1,000 scores a day per game and 20 per address (a whole home on
+  IPv6 counts as one address, `network`, the same as in `saves.js`), 60 reads and 30
   writes per address every ten minutes, a board read from D1 at most once a
   minute, rows deleted after 30 days. The account's free D1 use is shared
   with cloud saves, which is why the day is capped.
@@ -2662,7 +2663,8 @@ recordings, a stored id or a consent bar back without asking him.
   (a GET never signs anyone up, so mail scanners can't); the button's POST
   (`confirmUpdates`) adds the address to the Resend segment
   `UPDATES_SEGMENT` (or switches an existing contact back on). At most 40
-  confirm emails a UTC day, counted apart from the contact form
+  confirm emails a UTC day, at most two of them to one address
+  (kept as a day's fingerprint, never the address), counted apart from the contact form
   (`SENDS` counter named `updates`). Answers never say whether an address
   was already on the list. Worker settings: `RESEND_KEY` (secret, a Resend
   full-access key, pasted by Kelbo), `SIGNUP_SECRET` (secret, random),
