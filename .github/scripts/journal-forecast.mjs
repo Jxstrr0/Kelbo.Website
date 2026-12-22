@@ -20,6 +20,10 @@ import { isMarketDay, addDays } from "./market-days.mjs";
 
 const MODEL = "claude-fable-5-2"; // the top model, like the brief (Opus 5.5 until Nov 24, 2026)
 const EFFORT = "high";
+// Room for thinking plus the entry. It was 32000, and on Dec 20, 2026 the
+// Forecaster ran out before writing its entry. Only a ceiling: you pay for
+// what it uses.
+const MAX_TOKENS = 64000;
 const MAX_SEARCHES = 25; // web searches it may run ($10 per 1,000)
 const MAX_FETCHES = 12; // whole pages it may open and read
 const MARKER = "===ENTRY===";
@@ -122,6 +126,7 @@ const { text, blocks, usage } = await askClaudeWeb({
   effort: EFFORT,
   system: SYSTEM,
   user: USER,
+  maxTokens: MAX_TOKENS,
   maxSearches: MAX_SEARCHES,
   maxFetches: MAX_FETCHES,
   check: (t) => readJson(t, MARKER) !== null,

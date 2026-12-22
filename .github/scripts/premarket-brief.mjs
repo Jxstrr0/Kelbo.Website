@@ -315,6 +315,7 @@ const roomLeft = () => Math.max(MIN_REPLY, Math.min(MAX_REPLY, Math.floor((HARD_
 // inside the spending cap (see WRAP_UP_AT and HARD_CAP at the top).
 let wrappedUp = false;
 let stoppedAtCap = false;
+let cutOff = false; // the latest reply ran into max_tokens
 let lastRound = 0; // what the latest reply cost, to guess the next one
 for (let i = 0; i < 6; i++) {
   const before = spent();
@@ -332,7 +333,8 @@ for (let i = 0; i < 6; i++) {
   addUsage(data.usage);
   lastRound = spent() - before;
   if (data.stop_reason === "refusal") throw new Error("Claude declined to write today's brief (stop reason: refusal).");
-  if (data.stop_reason === "max_tokens") console.warn("Hit max_tokens: the brief may be cut short.");
+  cutOff = data.stop_reason === "max_tokens";
+  if (cutOff) console.warn("Hit max_tokens: the brief may be cut short.");
   if (data.stop_reason !== "pause_turn") break;
   messages.push({ role: "assistant", content: data.content });
   if (spent() >= HARD_CAP) {
@@ -378,6 +380,8 @@ if (!brief) throw new Error("Claude returned no brief text.");
 // Stopped at the cap before the brief was written: don't save research notes
 // as if they were a brief. The run goes red and the 7:15 back-up tries again.
 if (stoppedAtCap && markerAt < 0) throw new Error(`Reached the US$${HARD_CAP} spending cap before the brief was written; nothing saved.`);
+// The same when it ran out of room (max_tokens) before starting the brief.
+if (cutOff && markerAt < 0) throw new Error("Ran out of room before the brief was written; nothing saved.");
 
 // The page expects the same headings every day. If any are missing, ask
 // once for the same brief rewritten in the format (no new searching).

@@ -1728,12 +1728,17 @@ spotlight, C) page and menu transitions.
   their own requests and add it with `withQuietRule(SYSTEM)`. A new robot
   that builds its own request needs the same call.
 - The three one-call robots (Coach, Devlog Writer, Release Writer) share `.github/scripts/claude.mjs` (`askClaude`:
-  fetch to the Messages API, `output_config.effort`, a cache marker on the
-  system block plus top-level `cache_control`, 4 tries on network errors,
+  fetch to the Messages API, `output_config.effort`, no cache markers (one
+  question, one answer: nothing is re-read), 4 tries on network errors,
   429 and 5xx; `logCost` from `PRICES`, which also calls `costNote`;
   `readJson` after a marker line;
   `setOutput`; `DRY_RUN`). No tools, no web search. Each workflow has a
   `workflow_dispatch` "dry run" box (`DRY_RUN=1`: print, write nothing).
+- **Cut-off answers** (Dec 2026): when a web robot's answer ends at
+  `max_tokens` (or is declined) before it wrote its result, it isn't asked
+  to "give it again in the format", because the research was never written
+  down. The run fails and saves nothing, and the robot's next start tries
+  afresh. On Dec 20 that follow-up wrote a forecast with no research in it.
 - Cost notes: `costNote` (claude.mjs; also called by premarket-brief.mjs
   and postmarket-recap.mjs) prints `::notice title=Cost::US$0.90 · ...`
   in Actions, an annotation readable without a login via
@@ -1774,7 +1779,7 @@ spotlight, C) page and menu transitions.
 - Coach (brief lessons): `brief-lessons.yml` (Sundays 17:45 UTC = 11:45 am,
   beside the Devlog Writer and Scorekeeper, plus a 23:25 UTC pickup run that stops at once if today's lessons exist and
   no batch is saved) runs `brief-lessons.mjs` (`claude-fable-5-2`, effort
-  high, one batched call, `maxTokens` 32000 since 25 Nov 2026): the last
+  high, one batched call, `MAX_TOKENS` 64000 since Dec 2026): the last
   `WINDOW_DAYS` (28) of report cards from the month files, the briefs they
   graded minus Sources, `report-cards/index.json` totals and the previous
   `lessons/latest.json`. Under `MIN_CARDS` (5) cards with a graded gap
@@ -1811,8 +1816,8 @@ spotlight, C) page and menu transitions.
   night: Robot Timer at 01:45 and 03:15 UTC Monday = 7:45 and 9:15 pm
   Sunday America/Regina, plus a 10:35 UTC 4:35 am Monday pickup;
   batched) runs `journal-forecast.mjs` (`claude-fable-5-2`,
-  effort high, `askClaudeWeb` with `MAX_SEARCHES` 25 and `MAX_FETCHES`
-  12): the coming week's market days from `market-days.mjs` (shared
+  effort high, `askClaudeWeb` with `MAX_SEARCHES` 25, `MAX_FETCHES`
+  12 and `MAX_TOKENS` 64000): the coming week's market days from `market-days.mjs` (shared
   with the Grader; `isMarketDay`, `addDays`), the base close (last market
   day before), and the two newest entries minus trades for context. A week
   that already has an entry (any author): no call, unless FORCE, which

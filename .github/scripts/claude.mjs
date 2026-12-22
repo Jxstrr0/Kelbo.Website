@@ -8,7 +8,9 @@
 // share, copied from the brief's script (premarket-brief.mjs):
 //   - plain Node fetch to the Anthropic Messages API (no packages),
 //   - output_config.effort,
-//   - prompt caching (a marker on the instructions plus a top-level one),
+//   - prompt caching, for the web robots only (a marker on the instructions
+//     plus a top-level one). askClaude asks once and never re-reads, so
+//     there a marker would only add a quarter to the price of what it reads,
 //   - retries when the API is busy (429), has a hiccup (5xx) or can't be
 //     reached at all (a network blip): up to 4 tries, waiting longer each time,
 //   - the token and estimated-cost lines in the run log.
@@ -57,9 +59,10 @@ export async function askClaude({ model, system, user, maxTokens = 16000, effort
     // roomy. It's only a ceiling: a call is billed for what it really writes.
     max_tokens: maxTokens,
     output_config: { effort },
-    system: [{ type: "text", text: withQuietRule(system), cache_control: { type: "ephemeral" } }],
+    // No cache markers: this is one question with one answer, so nothing is
+    // ever read back, and saving to the cache costs 1.25x the plain price.
+    system: [{ type: "text", text: withQuietRule(system) }],
     messages: [{ role: "user", content: user }],
-    cache_control: { type: "ephemeral" },
   });
   const answer = (data) => {
     if (data.stop_reason === "max_tokens") console.warn("Hit max_tokens: the answer may be cut short.");
@@ -271,6 +274,9 @@ async function send(body) {
 // up every round: input, output, cacheRead, cacheWrite, searches, fetches.
 // If check(text) says the answer isn't usable, "fix" is sent once as a
 // follow-up with search off, asking for the same facts in the format.
+// Not when the answer was cut off at max_tokens or declined: the research
+// was never written down then, so there are no facts to put in the format.
+// The robot stops instead, and its next start tries afresh.
 // With batch: { name, key } the requests go through the Batches API at
 // half price (see "BATCHES" below) instead of straight to Claude.
 export async function askClaudeWeb({ model, system, user, maxTokens = 32000, effort = "high", maxSearches, maxFetches, check, fix, batch }) {
@@ -320,7 +326,10 @@ export async function askClaudeWeb({ model, system, user, maxTokens = 32000, eff
       state.messages.push({ role: "assistant", content: data.content });
       continue;
     }
-    state.step = check && fix && !check(textOf(state.blocks)) ? "fix" : "done";
+    // On Dec 20, 2026 the Forecaster ran out of room before writing its entry.
+    // The follow-up then wrote the week's forecast with none of the research.
+    const unfinished = data.stop_reason === "max_tokens" || data.stop_reason === "refusal";
+    state.step = check && fix && !unfinished && !check(textOf(state.blocks)) ? "fix" : "done";
     if (state.step === "fix") {
       console.warn("The answer wasn't in the expected format; asking once more with search off.");
       state.messages = [
