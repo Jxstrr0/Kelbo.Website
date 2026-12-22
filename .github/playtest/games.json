@@ -1,0 +1,14 @@
+[
+  { "id": "flare",      "name": "Flare Stack",          "repo": "Flare-Stack",   "build": "npm",  "dir": "dist", "cap": 5.25, "steps": 140 },
+  { "id": "season",     "name": "Season Ticket",        "repo": "SeasonTicket",  "build": "npm",  "dir": "dist", "cap": 5.25, "steps": 140 },
+  { "id": "pew",        "name": "Prairie Engine Works", "repo": "350Chev",       "build": "none", "dir": ".",    "cap": 5.25, "steps": 140 },
+  { "id": "funded",     "name": "Funded",               "repo": "Funded",        "build": "none", "dir": ".",    "cap": 4.25, "steps": 110 },
+  { "id": "bump",       "name": "Bump Stop",            "repo": "BumpStop",      "build": "npm",  "dir": "dist", "cap": 4.5,  "steps": 120 },
+  { "id": "otr",        "name": "On the Record",        "repo": "On-The-Record", "build": "npm",  "dir": "dist", "cap": 4.5,  "steps": 120 },
+  { "id": "scrapline",  "name": "Scrapline",            "repo": "Scrapline",     "build": "none", "dir": ".",    "cap": 4.25, "steps": 110 },
+  { "id": "lombard",    "name": "Lombard",              "repo": "Lombard",       "build": "npm",  "dir": "dist", "cap": 4,    "steps": 105 },
+  { "id": "late",       "name": "Late Checkout",        "repo": "Late-Checkout", "build": "none", "dir": ".",    "cap": 4,    "steps": 100 },
+  { "id": "burnrate",   "name": "Burn Rate",            "repo": "BurnRate",      "build": "none", "dir": ".",    "cap": 3.75, "steps": 100 },
+  { "id": "hulldown",   "name": "Hull Down",            "repo": "Hull-Down",     "build": "npm",  "dir": "dist", "cap": 3.75, "steps": 100 },
+  { "id": "frontier",   "name": "Frontier Lab",         "repo": "FrontierLab",   "build": "npm",  "dir": "dist", "cap": 3.75, "steps": 100 }
+]

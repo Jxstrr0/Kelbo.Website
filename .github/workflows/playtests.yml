@@ -1,0 +1,239 @@
+# PLAYTESTS (one-off, Dec 22, 2026; this file and .github/playtest/ are removed once the runs are done)
+#
+# A robot player (Claude Opus 5.6, high effort) plays a local copy of each of the 12 games listed on
+# the site and writes a report. Kelbo said yes to all 12 on Dec 22, 2026, for US$55 in total. The caps in
+# .github/playtest/games.json add up to US$52.50, and each run stops itself before its cap (run.mjs).
+#
+# It can only be started by hand (Actions > Playtests > Run workflow).
+#   rehearsal  free: builds each game and checks that it loads. No key, no model.
+#   live       paid: the real runs.
+#
+# Nothing is saved to main: no deploy, and only the hand-back job, which never sees the key, may push. The log shows
+# counts and costs only. The reports and pictures are encrypted before they are uploaded, to a key that
+# lives outside this repo, and handed back on the temporary branch playtest-reports (Kelbo's yes,
+# Dec 22, 2026), which is deleted once they have been read. Outside addresses are refused, so no visit is counted anywhere.
+#
+# Games are built in their own job, which has no key. The job with the key runs no game packages, and the
+# pretend phone runs there as a separate user that can't read the key.
+name: Playtests (one-off)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "rehearsal (free) or live (paid)"
+        type: choice
+        options: [rehearsal, live]
+        default: rehearsal
+      games:
+        description: "Game ids from games.json, comma separated, or all"
+        type: string
+        default: all
+      cap:
+        description: "Lower US$ cap for each game (blank: the one in games.json)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playtests
+  cancel-in-progress: false
+
+jobs:
+  list:
+    name: Pick the games
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      games: ${{ steps.pick.outputs.games }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pick
+        env:
+          WANT: ${{ inputs.games || 'all' }}
+        run: |
+          node -e '
+            const all = require("./.github/playtest/games.json"), want = process.env.WANT.split(",").map((s) => s.trim());
+            const picked = all.filter((g) => want.includes("all") || want.includes(g.id));
+            if (!picked.length) throw new Error("no such game");
+            console.log("games=" + JSON.stringify(picked));
+          ' >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.game.name }}
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.list.outputs.games) }}
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Get the game's main branch and build it
+        env:
+          REPO: ${{ matrix.game.repo }}
+          BUILD: ${{ matrix.game.build }}
+          DIR: ${{ matrix.game.dir }}
+        run: |
+          git clone --quiet --depth 1 "https://github.com/Jxstrr0/$REPO" game
+          cd game
+          git rev-parse HEAD > ../commit.txt
+          if [ "$BUILD" = npm ]; then
+            # The same two steps each game's own deploy uses; no install scripts.
+            npm ci --ignore-scripts --no-audit --no-fund > /dev/null
+            npm run build > /dev/null
+          fi
+          rm -rf .git
+          mkdir -p ../out && tar czf ../out/game.tgz -C "$DIR" --exclude=node_modules .
+          cp ../commit.txt ../out/
+          echo "Built $REPO at $(cut -c1-7 ../commit.txt), $(du -h ../out/game.tgz | cut -f1)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-${{ matrix.game.id }}
+          path: out/
+          retention-days: 1
+
+  rehearse:
+    name: Rehearse ${{ matrix.game.name }}
+    needs: [list, build]
+    if: ${{ !cancelled() && needs.list.result == 'success' && inputs.mode != 'live' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        game: ${{ fromJSON(needs.list.outputs.games) }}
+    env:
+      ID: ${{ matrix.game.id }}
+      REPO: ${{ matrix.game.repo }}
+      STEP_CAP: ${{ matrix.game.steps }}
+      PLAYTEST_REPORTS: /tmp/reports
+      PLAYTEST_SOURCE: /tmp/source
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - &game
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game-${{ matrix.game.id }}
+          path: /tmp/built
+      - &unpack
+        name: Unpack the game, and get its docs (nothing in them is run)
+        run: |
+          mkdir -p /tmp/play && tar xzf /tmp/built/game.tgz -C /tmp/play
+          git clone --quiet --depth 1 "https://github.com/Jxstrr0/$REPO" /tmp/source
+          v=$(cat /tmp/source/VERSION 2>/dev/null | head -1 || true)
+          echo "GAME_VERSION=${v:+version $v, }commit $(cut -c1-7 /tmp/built/commit.txt)" >> "$GITHUB_ENV"
+      - &browser
+        name: Install the browser (outside the repo, exact version)
+        run: |
+          sudo mkdir -p /tmp/tools /opt/pw && sudo chown "$USER" /tmp/tools /opt/pw
+          cd /tmp/tools && npm init -y > /dev/null
+          npm install --no-audit --no-fund --save-exact playwright@1.63.0 > /dev/null
+          PLAYWRIGHT_BROWSERS_PATH=/opt/pw npx playwright install --with-deps chromium > /dev/null
+      - &phone
+        name: Start the pretend phone as its own user
+        run: |
+          sudo useradd --create-home player
+          sudo mkdir -p /tmp/phone && sudo chown player /tmp/phone
+          sudo cp -r .github/playtest /opt/kit && sudo chmod -R a+rX /opt/kit /tmp/play /tmp/tools /opt/pw
+          sudo -u player env -i HOME=/home/player PATH=/usr/bin:/bin PLAYWRIGHT_BROWSERS_PATH=/opt/pw \
+            PLAYTEST_GAME="$ID" PLAYTEST_ROOT=/tmp/play PLAYTEST_OUT=/tmp/phone STEP_CAP="$STEP_CAP" \
+            nohup "$(which node)" /opt/kit/phone.cjs > /tmp/phone.log 2>&1 &
+          for i in $(seq 1 60); do grep -q ready /tmp/phone.log && break; sleep 1; done
+          grep ready /tmp/phone.log || { tail -5 /tmp/phone.log; exit 1; }
+      - name: Rehearsal (free, no model)
+        run: node .github/playtest/run.mjs rehearse "$ID"
+      - &seal
+        name: Encrypt the report and pictures
+        if: always()
+        run: |
+          mkdir -p /tmp/reports /tmp/upload && cp -r /tmp/phone/shots /tmp/reports/ 2>/dev/null || true
+          cp /tmp/phone.log /tmp/reports/ 2>/dev/null || true
+          openssl rand -hex 32 > /tmp/k.txt
+          tar czf - -C /tmp/reports . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:/tmp/k.txt -out /tmp/upload/report.tgz.enc
+          openssl pkeyutl -encrypt -pubin -inkey .github/playtest/recipient.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.txt -out /tmp/upload/key.enc
+          rm -f /tmp/k.txt
+      - &keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: report-${{ matrix.game.id }}
+          path: /tmp/upload/
+          retention-days: 5
+
+  play:
+    name: Playtest ${{ matrix.game.name }}
+    needs: [list, build]
+    if: ${{ !cancelled() && needs.list.result == 'success' && inputs.mode == 'live' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    # The robot key lives in the robots environment, which only main may use.
+    environment: robots
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        game: ${{ fromJSON(needs.list.outputs.games) }}
+    env:
+      ID: ${{ matrix.game.id }}
+      REPO: ${{ matrix.game.repo }}
+      STEP_CAP: ${{ matrix.game.steps }}
+      PLAYTEST_REPORTS: /tmp/reports
+      PLAYTEST_SOURCE: /tmp/source
+    steps:
+      - *checkout
+      - *node
+      - *game
+      - *unpack
+      - *browser
+      - *phone
+      - name: Playtest (paid)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.LL_ROBOT_KEY }}
+          CAP_USD: ${{ inputs.cap }}
+        run: node .github/playtest/run.mjs live "$ID"
+      - *seal
+      - *keep
+
+  handback:
+    name: Hand back the encrypted reports
+    needs: [rehearse, play]
+    if: ${{ always() && (needs.rehearse.result != 'skipped' || needs.play.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # one temporary branch; this job has no key and opens nothing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: report-*
+          path: /tmp/in
+      - name: Commit them to the branch playtest-reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/out && cd /tmp/out && git init --quiet -b playtest-reports
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          if git fetch --quiet --depth 1 origin playtest-reports; then git reset --quiet --hard FETCH_HEAD; fi
+          mkdir -p "$GITHUB_RUN_ID" && cp -r /tmp/in/. "$GITHUB_RUN_ID/"
+          test -z "$(find . -path ./.git -prune -o -type f ! -name '*.enc' -print)" # encrypted files only
+          git add -A && git commit --quiet -m "Playtest reports, encrypted (temporary branch)"
+          git push --quiet origin playtest-reports
