@@ -51,17 +51,16 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // Hidden projects ("hidden": true) are off the site, so they're skipped.
 // SKIP_REPOS are games whose card keeps its plain release title: no paid
 // call for them (Kelbo, 2026-11-11, to keep the robot's bill where it was).
-// Bump Stop is not on it: Kelbo chose robot-written lines for it when it
-// went on the site (2026-11-27), about US$0.05 a call. On the Record went
+// Bump Stop is on it since it came back from Level 2 (2026-12-22), so that
+// listing it costs nothing; Kelbo can choose robot lines for it again. On the Record went
 // on the site on 2026-12-04 on the skip list (it ships many releases a
 // day), then came off it on 2026-12-05 (Kelbo). The workflow runs twice a
 // day (Kelbo's cap, 2026-12-05), so it's at most two calls a day in all.
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
 // when it went on the site (2026-12-05). Flare Stack is not on it: Kelbo
 // chose robot-written lines for it when it went public (2026-12-19), in Bump
-// Stop's place; Bump Stop is Level 2 now, so the robot skips it by itself
-// and the bill stays the same.
-const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
+// Stop's place.
+const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab", "BumpStop"]);
 // Level 2 games ("supporters": true) are off the public lists too.
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden && p.supporters !== true);
 const fresh = []; // { key, game, title, notes }

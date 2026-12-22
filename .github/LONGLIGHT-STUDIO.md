@@ -9,12 +9,12 @@
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
-> **The lineup (Kelbo, 19 December 2026).** Eight games are on the Games
-> page for everyone, in this order: Prairie Engine Works (the home
-> spotlight, as the first `featured` game), On the Record, Flare Stack,
-> Scrapline, Season Ticket, Lombard, Funded and Late Checkout. Four are
-> Level 2 (`"supporters": true` in `projects.json`): Hull Down, Burn Rate,
-> Frontier Lab and Bump Stop. They are off every public list but shown to Supporters on the
+> **The lineup (Kelbo, 22 December 2026).** Nine games are on the Games
+> page for everyone, in this order: Flare Stack (the home spotlight, as
+> the first `featured` game), Prairie Engine Works, On the Record, Lombard,
+> Season Ticket, Scrapline, Late Checkout, Funded and Bump Stop. Three are
+> Level 2 (`"supporters": true` in `projects.json`): Burn Rate, Hull Down
+> and Frontier Lab. They are off every public list but shown to Supporters on the
 > Workbench, and keep their game page and Passport stamp. No game is hidden
 > (`"hidden": true` takes a project off the site everywhere). A game's repo
 > and live game stay up whatever its level, and everything in this file
@@ -95,7 +95,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Season Ticket | [Jxstrr0/SeasonTicket](https://github.com/Jxstrr0/SeasonTicket) | https://seasonticket.longlight.games/ | Listed |
 | Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
 | Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Hidden |
-| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Supporters (Workbench), since 19 December 2026 |
+| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
 | Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Hidden |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
@@ -243,7 +243,7 @@ their own addresses.
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
 | Lombard | Released | 1.13.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
-| Bump Stop | Released, **Level 2** | 1.48.0.2 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Bump Stop | Released | 1.56.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
@@ -564,10 +564,10 @@ are as of this snapshot.
 
 ### Bump Stop (repo `BumpStop`)
 
-- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 19 December 2026, when Kelbo gave its public slot to Flare Stack; listed on the studio site for everyone from 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.48.0.0 on 11 December 2026 (`VERSION` file). `docs/STATUS.md` says where it stands.
+- **Status:** "Released", for everyone since 22 December 2026, last in the order (Kelbo); Level 2 (Supporters) from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.48.0.0 on 11 December 2026 (`VERSION` file). `docs/STATUS.md` says where it stands.
 - **Pitch:** a rally-raid truck builder. Build the truck from about 12 part slots under the class weight and a budget, run it on the shop's rigs (shaker rig, washboard ladder, torture loop) until something lets go, read the trace, tune it, then enter multi-day raids where you call the pace and patch the truck at the bivouac each night. Three classes from day one: light 4x4, heavy truck, side-by-side. Damper heat and fade are the signature failure, shown as a trace. Design and watch only, no steering; nobody gets hurt.
 - **Setting and tone:** Birchland, a made-up northern country of boreal forest, lakes, eskers, muskeg and tundra, summer and winter raids, 1985 to 2025, with English-flavoured names (Kelbo's pick). Money is "cr." after the number. Places: Larchport (the capital), Great Larch Lake, Sawbuck (the garage's mill town), Gritstone, Ptarmigan Point. Raids (Kelbo, 26 November 2026): Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid and the finale, the Whole Damn Country (the Blackfly Classic is free play only; the Gravel Pit Derby is out for now). Rival teams: the Ironwood Brothers, the Tundra Dogs, Goldpan Racing, Jackrabbit Sport. Sponsors: Two Pines Hardware, Loonlight Diner, Muskeg Tire Co., Hoarfrost Cola, Boreal Bolt & Nut, Ptarmigan Lard Oil. The full list is Bump Stop's `docs/NAMES.md`. Dusty, cold, hands-on and a bit funny. Fictional teams and parts makers; real suspension terms.
-- **Look:** "Roadbook": a rally roadbook's paper strips and tulip diagrams, birch-white paper, graphite ink, one fluorescent magenta highlighter (`#FF4FB2`); light first with a night-stage dark mode. Traces are cool blue, amber and red, always with a word. Big Shoulders and Overpass Mono.
+- **Look:** "Works livery" (Kelbo, 22 December 2026, 1.55): a 1980s rally team's paint. Desert sand `#DCCDB0`, white panels with magenta `#FF4FB2`, orange `#FF8A1F` and yellow `#FFC83D` stripes, slanted lettering, the name on a tilted door plate, black for picks; light first with a warm dark mode. Traces are cool blue, amber and red, always with a word. Kanit italic, Overpass and Overpass Mono. It was "Roadbook" (birch paper, Big Shoulders) before.
 - **Stack:** TypeScript (strict), Vite, three.js 0.187 from npm, plain DOM UI, Vitest. Pages from Actions, `base: './'`. Release per `VERSION`, titled from the `PR <n>: summary — v<version>` merge. A standalone repo set up from Mainline's files (Mainline is now retired), each marked `// Adapted from Mainline <path> (<date>)`.
 - **Rules worth knowing:** the sim (`src/sim/`, `src/data/`) is pure and deterministic (its own `det.ts` maths, named RNG streams, SI units, a 500 Hz ride model of the body and four wheels); fade comes from damper heat, never a dice roll; long stages run sample sections in full and scale heat and wear between them. Names live in `docs/NAMES.md`.
 - **Saves:** keys `bumpstop.*`, IndexedDB `bumpstop`, caches `bumpstop-`, save code `BMP1:`, truck build codes `BMPT1:`, backup file `bump-stop-backup-YYYY-MM-DD.txt` (three slots, backup reminder, ghost codes `BMPG1:`).
@@ -706,7 +706,7 @@ date or institution.
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
 | Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
-| "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
+| Works livery: desert sand, white panels, magenta, orange and yellow stripes, slanted Kanit / Overpass / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
 
 **Open space** (observations, not decisions; Kelbo picks):

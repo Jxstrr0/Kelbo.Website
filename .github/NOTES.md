@@ -30,13 +30,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Kelbo's lineup (2026-12-19), in three levels: everyone, Prairie
-  Engine Works (the home spotlight, the first `featured` game), On the
-  Record, Flare Stack, Scrapline, Season Ticket, Lombard, Funded, Late
-  Checkout; Supporters (`"supporters": true`, the Workbench), Hull Down,
-  Burn Rate, Frontier Lab, Bump Stop; hidden, none. Flare Stack (added
+  first. Kelbo's lineup (2026-12-22), in three levels: everyone, Flare
+  Stack (the home spotlight, the first `featured` game), Prairie Engine
+  Works, On the Record, Lombard, Season Ticket, Scrapline, Late Checkout,
+  Funded, Bump Stop; Supporters (`"supporters": true`, the Workbench), Burn
+  Rate, Hull Down, Frontier Lab; hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
-  19 Dec in Bump Stop's place, and Bump Stop moved to Supporters. `genre` (32 letters at most) is
+  19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
+  to everyone on 22 Dec, last in the order. `genre` (32 letters at most) is
   the pill on each finished game's card, on home and the Games page, in
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
@@ -1305,15 +1306,19 @@ spotlight, C) page and menu transitions.
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
   with status Released (1.0 shipped on 2026-11-26) and a How to play card.
-  Its clips, cover and five phone screenshots (22 Dec 2026) were filmed from
-  a local build on Ultra: the game's own sim drives the jump, ice and whoops
-  courses, with a camera hook that lives in the page only. The card opens on
-  the orange 4x4 in the air, which is also the cover.
+  It was for Supporters from 19 Dec 2026 and public again from 22 Dec, once
+  it had its works livery look (1.55; its colours are in `game-look.css`).
+  Its clips, cover and phone screenshots (22 Dec 2026) were filmed from
+  a local build with `?tier=ultra`. The card clip is a jump at 62 km/h in the
+  Sawbuck Fall Fair Jump-Off, painted Hunter orange, with a camera hook added
+  to a scratch copy of `trackView.ts` only, half speed in the air; it opens
+  on the truck over the jump, which is also the cover.
   Its `publish-release.yml`
   publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
-  month), so it is not on `SKIP_REPOS`.
+  month), so it was not on `SKIP_REPOS`. It went on the list when it came back
+  on 2026-12-22, so listing it adds nothing to the bill until Kelbo says.
   How the clips are made (22 Dec 2026, Kelbo: "highest quality and best promo
   stuff we can"), the same for every game: filmed from a local copy of the
   real game with outside addresses blocked, the page's clock faked and
@@ -1870,7 +1875,7 @@ spotlight, C) page and menu transitions.
   entries never overwritten (Kelbo may hand-edit them; broken JSON stops
   the script). Commits as release-writer, then runs deploy.yml.
   `SKIP_REPOS` (Season Ticket, Lombard, Frontier Lab; Kelbo,
-  2026-11-11) are never sent: their cards show the release title as is.
+  2026-11-11; and Bump Stop, 2026-12-22) are never sent: their cards show the release title as is.
   `sync-releases.mjs` uses that `line` for the exact repo@tag as `latest`,
   else the cleaned release title or the notes' first line
   (missing/broken file = the same).
