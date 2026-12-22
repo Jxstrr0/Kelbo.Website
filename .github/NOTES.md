@@ -2475,6 +2475,40 @@ account Worker lists both addresses while players move over.
 - Tests: `node --test .github/scripts/saves-worker.test.mjs` (in the Site
   check; plain node:test and node:sqlite, no packages, no network).
 
+## Leaderboards (the scores Worker)
+
+Built 22 Dec 2026 (Kelbo picked a leaderboard for Flare Stack's daily tour,
+typed names, and said yes to putting the Worker live). It is separate from
+cloud saves on purpose: a fault or a flood here can't touch a save.
+
+- **The Worker**: `.github/worker/scores.js` is the reference copy; the live
+  one is `longlight-scores` at `https://scores.longlight.games`, with the D1
+  database `longlight-scores` (`scores-schema.sql`, binding `DB`),
+  workers.dev off, no secrets. `GET /v1/<game>/<date>` reads a day's board,
+  `POST` to the same address puts a score on it, `POST /v1/<game>/name`
+  checks a name, `POST /v1/<game>/forget` deletes everything a player sent. `GAMES` lists each game's address, its
+  highest possible score and the hour its day turns over.
+- **What counts**: the first score a player sends for a day; only today and
+  yesterday are open. If Flare Stack's scoring changes
+  (`src/data/tuning/daily.json`), change `maxScore` here first.
+- **What it can't do**: the game runs on the player's phone, so a made-up
+  score within the possible range can still be sent. A board lasts a day.
+- **Names** are typed, 2 to 12 characters, and go through `cleanName` and its
+  two word lists (kept in ROT13). To take a name down (Kelbo's ask), find the
+  row in D1, then: `INSERT INTO nameless (id) VALUES ('<id>')` and
+  `UPDATE scores SET name = '' WHERE id = '<id>'`. The player keeps playing,
+  shown without a name. To take a score off: `DELETE FROM scores WHERE
+  game = '<game>' AND day = '<date>' AND id = '<id>'`.
+- **Guards**: 1,000 scores a day per game and 20 per address, 60 reads and 30
+  writes per address every ten minutes, a board read from D1 at most once a
+  minute, rows deleted after 30 days. The account's free D1 use is shared
+  with cloud saves, which is why the day is capped.
+- **Changing it**: as with the saves Worker: PR here first, then Kelbo's yes,
+  then upload. A new game is a line in `GAMES`, a test, and its own folder in
+  that game's `connect-src`.
+- Tests: `node --test .github/scripts/scores-worker.test.mjs` (in the Site
+  check).
+
 ## Play analytics (PostHog)
 
 Kelbo, 11 Dec 2026: see how people actually play, on PostHog's free plan
