@@ -538,5 +538,30 @@
     "line": "A new look arrives, with dark glass and digital readouts.",
     "title": "v0.16.0.0 - 0.16.0.0: A new look, dark glass and digital readouts",
     "at": "2026-12-22T00:57:11.629Z"
+  },
+  "Flare-Stack@v1.2.46.0": {
+    "line": "Ten quality-of-life fixes, and rig move day now waits for the rig to load.",
+    "title": "Flare Stack 1.2.46.0",
+    "at": "2026-12-22T12:56:57.253Z"
+  },
+  "350Chev@v1.76.218.1": {
+    "line": "Nothing blocks the garage camera's view of the engine any more.",
+    "title": "v1.76.218.1 - nothing blocks the garage camera's view of the engine (#439)",
+    "at": "2026-12-22T12:56:57.253Z"
+  },
+  "On-The-Record@v1.12.0.1": {
+    "line": "In court, stamps now stay clear of the buttons on a phone.",
+    "title": "v1.12.0.1: Court: stamps clear the buttons on a phone (1.12.0.1) (#201)",
+    "at": "2026-12-22T12:56:57.253Z"
+  },
+  "Scrapline@v0.1.81.0": {
+    "line": "Weapons clash, wheels bend and plates crumple.",
+    "title": "v0.1.81.0 - weapons that clash, wheels that bend and plates that crumple",
+    "at": "2026-12-22T12:56:57.253Z"
+  },
+  "BumpStop@v1.61.0.0": {
+    "line": "Nights at the bivouac are now harder.",
+    "title": "v1.61.0.0 - Harder nights at the bivouac",
+    "at": "2026-12-22T12:56:57.253Z"
   }
 }
