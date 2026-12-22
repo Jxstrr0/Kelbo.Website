@@ -508,23 +508,24 @@ renamed copy of Latin Modern Roman, the typeface LaTeX papers are set in
 `GUST-FONT-LICENSE.txt` and `LAB-ROMAN.txt` beside them). Only the Lab
 page downloads it.
 
-### The glass look
+### The painted elevator look
 
-The header, cards, buttons and pop-ups are frosted glass, like the newer
-iPhone screens: see-through panes that blur what's behind them, with a
-bright edge where the light catches. Three soft blobs of lilac, clay and
-purple sit behind the page so the glass has something to show as you
-scroll. It's all in the **Glass** section of `style.css`, near the bottom:
-`--glass` is how see-through a card is (raise the last number, like
-`0.55`, to make it more solid), and `--glass-blob-1/2/3` are the blobs.
-Each pane also has a lens edge: a thin ring of light, a clay fringe on
-one side and a lilac one on the other, like light splitting at the rim of
-thick glass. The ring moves with the Tilt sky setting on a phone, or the
-mouse on a computer. On Chrome (computers and Android) the edge really
-bends what's behind it, like Apple's glass; Safari on iPhone can't do
-that part yet, so there you get the ring and fringes only.
-Phones with **Reduce transparency** turned on (Settings, Accessibility,
-Display & Text Size) get plain solid cards instead.
+Page titles, section headings and game names are painted in tall block
+capitals (Sofia Sans Extra Condensed, `sofia-sans-extra-condensed-latin.woff2`,
+with its free licence `SOFIA-OFL.txt`), like the town names on grain
+elevators. Each page's title stands on an elevator wall. In the page's
+HTML, look for `<section class="page-head page-head--clay" style="--w: 2.31">`:
+
+- `page-head--clay`, `page-head--lilac` or `page-head--white` is the wall's
+  colour.
+- `--w` is how wide the title is. If you change a title, open the site in a
+  browser on a computer, open the console, type `wallWidth("New title")`
+  and put the number it gives in.
+
+A coloured panel across the page is `band band--clay` (or `--lilac`,
+`--purple`, `--slate`) added to a section's class. A game's panel uses its
+`"colour"` in `projects.json`; dark colours are lightened by themselves so
+the black words stay readable.
 
 ### Blueprint mode
 

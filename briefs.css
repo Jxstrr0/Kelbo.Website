@@ -72,7 +72,7 @@
   min-height: 2.75rem;
   padding: 0.5rem 1.15rem;
   border: 1.5px solid var(--secondary);
-  border-radius: 999px;
+  border-radius: 0;
   background: transparent;
   color: var(--secondary);
   font: inherit;
@@ -119,7 +119,7 @@
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--ll-clay);
   color: var(--on-accent); /* slate on clay, like the buttons */
   font-size: 0.75rem;
@@ -137,7 +137,7 @@
   max-width: 44rem;
   margin: 0 0 1rem;
   padding: 0.6rem 0.9rem;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--secondary-soft);
   color: var(--ink);
   font-size: 0.95rem;
@@ -411,7 +411,7 @@
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--rule);
   border-left: 4px solid var(--tone);
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -443,7 +443,7 @@
 
 .brief__field {
   padding: 0.7rem 0.85rem;
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -489,7 +489,7 @@
   display: inline-block;
   padding: 0 0.5rem;
   border: 1px solid currentColor;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
@@ -599,7 +599,7 @@
 
 .brief__symbol {
   padding: 0.1rem 0;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--tone-soft);
   color: var(--tone-ink);
   font-size: 0.85rem;
@@ -615,7 +615,7 @@
 .brief__tag {
   display: inline-block;
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--tone-soft);
   color: var(--tone-ink);
   font-size: 0.72rem;
@@ -639,7 +639,7 @@
 .brief-card .brief__day {
   margin-top: 0.9rem;
   padding: 0.45rem 0.7rem;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--surface);
 }
 
@@ -831,7 +831,7 @@
 .brief__new {
   display: inline-block;
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--accent);
   color: var(--ll-slate);
   font-size: 0.7rem;
@@ -923,7 +923,7 @@
 
 .brief__count {
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--surface);
   letter-spacing: 0;
 }
@@ -1180,7 +1180,7 @@ details[open] > .archive__fold::after {
 .lessons__new {
   display: inline-block;
   padding: 0.05rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 0;
   border: 1.5px solid var(--secondary);
   color: var(--secondary);
   font-size: 0.75rem;
@@ -1209,7 +1209,7 @@ details[open] > .archive__fold::after {
   display: inline-block;
   padding: 0.05rem 0.55rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1263,7 +1263,7 @@ details[open] > .archive__fold::after {
   padding: 1rem 1.1rem;
   border: 1px solid var(--rule);
   border-left: 4px solid var(--secondary);
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: 0;
   background: var(--surface);
 }
 

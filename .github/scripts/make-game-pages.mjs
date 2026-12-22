@@ -48,6 +48,26 @@ function swap(html, pattern, write, what) {
   return html.replace(pattern, write);
 }
 
+// The same as wallWidth and gamePaint in main.js: change both.
+// How wide each letter of the wall's lettering is, in hundredths of its
+// height, so a game's name can be painted as large as fits on one line.
+const LETTER_WIDTHS = {"0":44, "1":38, "2":40, "3":41, "4":45, "5":42, "6":44, "7":41, "8":44, "9":44, A:46, B:44, C:47, D:47, E:39, F:39, G:47, H:48, I:22, J:22, K:46, L:36, M:58, N:48, O:47, P:42, Q:47, R:45, S:41, T:40, U:47, V:46, W:64, X:45, Y:45, Z:40, " ":13, "'":19, "-":34};
+function wallWidth(title) {
+  return ([...title.toUpperCase()].reduce((n, c) => n + (LETTER_WIDTHS[c] || 42), 0) / 100).toFixed(2);
+}
+
+// A game's colour as paint: near-black words have to read on it (5.5:1 or
+// better against slate), so a dark colour is mixed with white, a little at
+// a time, until they do. No colour in projects.json: "" (style.css uses clay).
+function gamePaint(colour) {
+  if (!/^#[0-9a-f]{6}$/i.test(colour || "")) return "";
+  let rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  const light = (c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const reads = () => (0.2126 * light(rgb[0]) + 0.7152 * light(rgb[1]) + 0.0722 * light(rgb[2]) + 0.05) / 0.0569 >= 5.5;
+  while (!reads()) rgb = rgb.map((c) => c + (255 - c) * 0.06);
+  return `rgb(${rgb.map(Math.round).join(", ")})`;
+}
+
 const made = [];
 for (const p of projects) {
   if (String(p.category || "").trim().toLowerCase() !== "game" || !p.title) continue;
@@ -65,6 +85,9 @@ for (const p of projects) {
   html = swap(html, /(<meta property="og:url" content=")[^"]*/, (_, start) => start + url, "og:url");
   html = swap(html, /(<link rel="canonical" href=")[^"]*/, (_, start) => start + url, "the canonical link");
   html = swap(html, /(<h1 data-game-title>)[^<]*/, (_, start) => start + esc(p.title), "the <h1>");
+  // The elevator wall: how many letters to fit, in the game's own colour.
+  const paint = gamePaint(p.colour);
+  html = swap(html, /(<section class="page-head[^"]*" style=")--w: [\d.]+"/, (_, start) => `${start}--w: ${wallWidth(p.title)}${paint ? "; --wall: " + paint : ""}"`, "the page head");
   html = swap(html, /data-projects="game"/, () => `data-projects="game" data-game="${s}"`, "the game box");
   // A public game's page wears its own colours (game-look.css) from the first frame.
   if (p.supporters !== true) html = swap(html, /<body>/, () => `<body data-look="${s}">`, "<body>");

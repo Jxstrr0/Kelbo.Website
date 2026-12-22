@@ -197,6 +197,30 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   that still work. Keep `KNOWN_STATUS` in `check-site.mjs` in step.
 ## The look and covers
 
+**Painted elevator (Kelbo, 22 Dec 2026; mock-up pick of three).** The look
+of the whole site; the last part of `style.css` holds it.
+
+- **Lettering:** `--font-paint`, Sofia Sans Extra Condensed 900 in capitals
+  (OFL, self-hosted, preloaded, in `sw.js` `CORE`) for every h1, h2 and game
+  name. Everything else stays Schibsted Grotesk. The Lab's papers keep Lab
+  Roman.
+- **Page heads:** `<section class="page-head page-head--clay" style="--w: 2.31">`.
+  The h1 is an elevator wall (a `clip-path` on the h1) standing in the live
+  sky; the horizon and the h1 share one grid cell and the words under them
+  sit on slate. `--clay`, `--lilac` and `--white` are the walls. `--w` is the
+  title's width at a letter height of 1: after changing a title, run
+  `wallWidth("New title")` in the browser console and put the number in.
+  `page-head--sky` keeps the open sky for long titles (`lab-item.html`).
+  Game pages get `--w` and `--wall` (the game's colour) from
+  `make-game-pages.mjs`, and `setUpGame` for `game.html?g=`.
+- **Game colours:** `gamePaint` (main.js, copied in `make-game-pages.mjs`)
+  lightens a dark `colour` until slate words read on it at 5.5:1.
+- **Bands:** `.band` with `--clay`, `--lilac`, `--purple` or `--slate` paints
+  any `.wrap` or block edge to edge and re-points the colour names inside.
+- **Lists:** `.offers`/`.offer` (Work, Trading), `.other-list` (Other): thick
+  rules, no boxes. Square corners, no shadows, no glass, no gradients.
+- Inner pages show the sky without the small elevator, depot and windmill.
+
 - The look is the Longlight Interactive "Horizon" brand: a half-set clay
   sun on a long horizon line. Five colours only (Clay #D97757, Purple
   #7B3FC4, Slate #141413, Ivory #FAF9F5, Lilac #B48CE8) as `--ll-*` tokens at
@@ -737,7 +761,7 @@ spotlight, C) page and menu transitions.
   with its date, never as live. It holds its height while it waits
   (`min-height` on `.fx`, blank via `.fx:empty`), so filling in doesn't
   shift the page, and stays blank if the call fails.
-## Sky extras, glass, tilt, the ISS, Sky this week
+## Sky extras, tilt, the ISS, Sky this week
 
 - The home page's ticker strip (`.ticker`, the Horizon plan's PR 3, 2026-11-19)
   sits at the bottom of the hero, under the horizon: the first two Now
@@ -832,31 +856,6 @@ spotlight, C) page and menu transitions.
     (`.party__dog.lost__dog`) beside "Wrecked." (it said "Lost?" until the
     crash test, Nov 2026). It is plain HTML so it shows
     with no script; a change to his markings goes in both files.
-- Glass (2026-10-30): the "Glass" section of `style.css` (just before
-  Motion) turns the header, cards (`.continue__card`, `.project`,
-  `.news`, `.facts li`, `.post`, `.press-game`, the
-  contact fields), the filter buttons and the sky tip/badge toast into
-  frosted panes (`--glass`, `--glass-line`, `--glass-rim` light/dark tokens;
-  `backdrop-filter` blur + saturate; inset top-left rim). `body::before` is
-  a fixed layer of three palette blobs (`--glass-blob-1/2/3`), so `body` is
-  transparent there and `<html>` paints `--bg`. All inside
-  `@supports (backdrop-filter)`; `prefers-reduced-transparency: reduce`
-  restores solid cards. Clay buttons get a gloss and rim everywhere. Don't
-  give an element inside the glass header its own `backdrop-filter`: a
-  blur inside a blur is unreliable in Chrome. Lens edge: `--pane-edge`
-  (inset shadows: rim, clay and lilac fringes offset by `--tilt-x/y`,
-  dark band) and `--pane-ring` (a conic gradient drawn by a masked 1px
-  `::after` on the panes that have a free pseudo-element).
-  `setPageTilt` copies the sky's `--tilt-x/y` onto
-  `<html>` so the edges follow tilt and mouse. `setUpLens` (main.js)
-  adds the `#glass-lens` SVG filter (SourceAlpha → blur → offset
-  differences → displacement map, then frost and saturate) and
-  `data-lens` on `<html>` only where `CSS.supports("backdrop-filter",
-  "url(#x)")` and not Firefox; `:root[data-lens]` panes use
-  `backdrop-filter: url(#glass-lens)`. Safari never gets it. The sticky
-  `.site-header` keeps the plain frost everywhere: the lens re-filters the
-  whole pane whenever anything inside it moves (the breathing logo), which
-  made taps slow (2026-11-14).
 - Tilt sky: `setUpMotion` (home hero `[data-motion-switch]`, shown only
   with `pointer: coarse` and DeviceOrientationEvent; iPhone
   `requestPermission` after the tap; choice in `localStorage["kelbo.motion"]`,
@@ -1407,32 +1406,19 @@ spotlight, C) page and menu transitions.
   tapered clay polygon at 0.6 opacity from just past the halo to the right
   edge, under LONGLIGHT, which is lifted with `translate(0 -9)` to make
   room; it grows out with `logo-ray`). The compact mark and icons have no
-  ray. Below 40rem the header shows `.logo--compact` (sun +
-  short line), from 40rem `.logo--full`; the footer always shows the full
-  lockup.
-- The header (the logo as home, the nav Games, Trading, Lab, Other, About, and the ☀/☾ button) is copied in every page and only
-  just fits at 360px, where only the compact mark shows. Test before adding
-  to it. Five links from 7 Dec 2026 (Kelbo: All and About swapped, Other
-  added in the middle); four since 8 Dec 2026, when the All page went;
-  five again from 12 Dec 2026 (Lab after Trading), measured on one row at
-  360px. The links are slim frosted-glass pills (Kelbo, 12 Dec 2026:
-  thinner cousins of the home page's "Browse all games" button): a faint
-  ivory wash, a 1px light ring drawn with box-shadow (so it takes no
-  width) and a bright top-left rim; the page you're on is a filled ivory
-  pill with purple text. Each pill has a taller invisible tap area
-  (`.nav a::before`; `::after` is the Trading brief dot). From 22.21rem
-  of header width up to 40rem (356 to 640px) a container rule makes room:
-  0.75rem side gutters, a 2.9rem logo, a 2.15rem ☀/☾ button, 0.75rem text
-  and pill padding that grows with the width in `cqi`. One row at 360px
-  and 390px with the web font and with it blocked; under 22.2rem (320px)
-  the menu keeps its own second row, as before. There is no room for a
-  sixth link on one row at 360px.
+  ray. Every header and footer shows the full lockup.
+- The header (the logo as home, the nav Games, Trading, Lab, Other, About,
+  and the ☀/☾ button) is copied in every page. Since 22 Dec 2026 (Kelbo's
+  "Painted elevator" pick; it replaced the frosted pills) the menu is a
+  strip of equal signs, the page you're on painted clay. Under 50rem of
+  header width it has its own row right across the screen: the logo row
+  (`--logo-row`) scrolls away and the strip stays (`top` is minus the logo
+  row). `.site-header` is a size container, so big text and zoom count.
 - Hold and slide (Kelbo, 12 Dec 2026; it replaced a page-wide side swipe
   the same day, at his ask): on touch phones `setUpPillScrub` in main.js
   lets a finger held on the menu or a filter row (`.filters`,
   `.lab-filters`) pick up the filled pill, after 220ms still or 8px
-  sideways. The held pill (`.pill-glide.is-held`) is a glass lens (Kelbo:
-  like the new iOS glass tab bar) that follows the finger 1:1 on every
+  sideways. The held panel (`.pill-glide.is-held`) follows the finger 1:1 on every
   frame, morphs between neighbouring widths and gives like a rubber band
   past either end; letting go springs it onto the nearest tab or filter
   (`PILL_SPRING`, a linear() spring curve) and picks it. A plain tap is a tap; a
@@ -1442,19 +1428,6 @@ spotlight, C) page and menu transitions.
   view-transition types `swipe-next` / `swipe-back` (`setUpSwipeArrival`,
   newer browsers only); reduced motion skips the lift and the slide. The parked tracker doesn't load
   `main.js` (its names clash), so it has no ☀/☾ button or live sun.
-- When the header is cramped (20 November 2026): logo, menu and button need
-  about 356px side by side. Narrower than that, or with bigger text or the
-  page zoomed, the menu used to run off the right and the page slid
-  sideways. Now `.site-header` is a size container, and under 22.2rem the
-  menu takes a second row beneath the logo and the button; the menu's links
-  may also wrap inside their space (for phones whose big-text setting the
-  rem measure can't see), and the logo and button no longer shrink. The
-  inner row's smallest gap is 0.25rem so the menu still fits one row at
-  360px while the stand-in font shows (it is a few pixels wider). From
-  360px up at normal text size the header is pixel for pixel what it was.
-  Test a header change at 320, 360 and 390 wide, with text doubled and the
-  page zoomed to 200%, and with the web font blocked. The footer's lockup
-  link counts its padding inside its width, so it fits a 320px phone.
 - The Longlight Passport (`passport.html`, PR 1 of `.github/PASSPORT.md`,
   24 Nov 2026): a cover and one page per game, swiped on a phone
   (`.pp-book`, scroll-snap) and a grid from 760px. `passport/passport.js`

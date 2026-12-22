@@ -616,6 +616,13 @@ function setUpGame(box, projects) {
   const title = project.title || "Untitled";
   const status = findStatus(project.status);
   if (heading) heading.textContent = title;
+  // The elevator wall (style.css, "Page heads") is painted in the game's colour
+  const head = heading && heading.closest(".page-head");
+  if (head) {
+    head.style.setProperty("--w", wallWidth(title));
+    const paint = gamePaint(project.colour);
+    if (paint) head.style.setProperty("--wall", paint);
+  }
   document.title = title + " · Longlight Interactive";
   // Handy for game.html?g=; link-preview crawlers don't run scripts, so
   // only the game-<slug>.html copies show the game's own card when shared.
@@ -1285,11 +1292,30 @@ function featuredGame(projects) {
   return games.find((p) => p.featured === true) || games[0];
 }
 
-// What a game's big card and tile share: its own colour for the stripe
-// under the picture ("colour" in projects.json; style.css falls back to
-// clay), and the two facts Blueprint mode's parts list reads.
+// How wide each letter of the wall's lettering is, in hundredths of its
+// height, so a game's name can be painted as large as fits on one line.
+const LETTER_WIDTHS = {"0":44, "1":38, "2":40, "3":41, "4":45, "5":42, "6":44, "7":41, "8":44, "9":44, A:46, B:44, C:47, D:47, E:39, F:39, G:47, H:48, I:22, J:22, K:46, L:36, M:58, N:48, O:47, P:42, Q:47, R:45, S:41, T:40, U:47, V:46, W:64, X:45, Y:45, Z:40, " ":13, "'":19, "-":34};
+function wallWidth(title) {
+  return ([...title.toUpperCase()].reduce((n, c) => n + (LETTER_WIDTHS[c] || 42), 0) / 100).toFixed(2);
+}
+
+// A game's colour as paint: near-black words have to read on it (5.5:1 or
+// better against slate), so a dark colour is mixed with white, a little at
+// a time, until they do. No colour in projects.json: "" (style.css uses clay).
+function gamePaint(colour) {
+  if (!/^#[0-9a-f]{6}$/i.test(colour || "")) return "";
+  let rgb = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  const light = (c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const reads = () => (0.2126 * light(rgb[0]) + 0.7152 * light(rgb[1]) + 0.0722 * light(rgb[2]) + 0.05) / 0.0569 >= 5.5;
+  while (!reads()) rgb = rgb.map((c) => c + (255 - c) * 0.06);
+  return `rgb(${rgb.map(Math.round).join(", ")})`;
+}
+
+// What a game's big card and panel share: its own colour ("colour" in
+// projects.json) and the two facts Blueprint mode's parts list reads.
 function dressGame(node, project) {
-  if (/^#[0-9a-f]{6}$/i.test(project.colour || "")) node.style.setProperty("--stripe", project.colour);
+  const paint = gamePaint(project.colour);
+  if (paint) node.style.setProperty("--stripe", paint);
   node.dataset.genre = gameGenre(project);
   node.dataset.version = String(project.version || "").trim().replace(/^v/i, "");
 }
@@ -2192,7 +2218,6 @@ async function setUpLab() {
    only ever show counts, percentages and R, never a price paid, a size
    or a balance. If a file can't be read, its numbers simply stay off. */
 const TRADE_GRADES = { hit: "Hit", partial: "Partly", miss: "Missed" };
-const TRADE_STAGES = [["In development", "Building"], ["Live", "Live"]];
 
 // "2026-12-16" -> "Wed 16 Dec" (or "Wednesday 16 December" with long).
 const TRADE_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -2250,7 +2275,7 @@ function tradeFigure(days) {
   });
   const caption = document.querySelector("[data-trade-fig]");
   if (caption) {
-    caption.textContent = "The brief\u2019s gap call on the last " + days.length + " trading days, graded after the close.";
+    caption.textContent = "The last " + days.length + " trading days, each graded after the close.";
   }
 }
 
@@ -2266,34 +2291,10 @@ function tradeStats(pairs) {
   return list.children.length ? list : null;
 }
 
-// Building -> Live, the Lab's stage line in small.
-function tradeStage(project) {
-  const at = TRADE_STAGES.findIndex(([status]) => status.toLowerCase() === String(project.status || "").toLowerCase());
-  if (at < 0) return project.status ? statusPill(findStatus(project.status)) : null;
-  const wrap = el("div", "lab-stage trade-stage");
-  const track = el("ol", "lab-stage__track");
-  track.setAttribute("aria-label", "Stage: " + TRADE_STAGES[at][1]);
-  TRADE_STAGES.forEach(([, label], i) => {
-    const stop = el("li", "lab-stage__stop", label);
-    if (i < at) stop.classList.add("is-done");
-    if (i === at) {
-      stop.classList.add("is-here");
-      stop.setAttribute("aria-current", "step");
-    }
-    track.append(stop);
-  });
-  wrap.append(track);
-  return wrap;
-}
-
-function tradeEntry(project, number, stats) {
-  const entry = el("li", "lab-paper trade-entry");
-  entry.append(el("p", "lab-paper__no", "No. " + number));
-  const body = el("div", "lab-paper__body");
-  if (typeof project.facts === "string" && project.facts.trim()) {
-    body.append(el("p", "lab-paper__meta", project.facts.trim().slice(0, 60)));
-  }
-  const heading = el("h3", "trade-entry__title");
+// One entry on the Trading page: name, what it is, its numbers, Open.
+function tradeEntry(project, stats) {
+  const entry = el("li", "offer");
+  const heading = el("h3");
   if (project.link) {
     const name = el("a", "", project.title);
     name.href = project.link;
@@ -2301,45 +2302,20 @@ function tradeEntry(project, number, stats) {
   } else {
     heading.textContent = project.title;
   }
-  body.append(heading);
-  if (project.summary) body.append(el("p", "lab-paper__abstract", project.summary));
-  if (stats) body.append(stats);
-  const stage = tradeStage(project);
-  if (stage) body.append(stage);
+  entry.append(heading);
+  if (project.summary) entry.append(el("p", "", project.summary));
+  // The card's own "latest" line from projects.json
+  if (!stats && typeof project.latest === "string" && project.latest.trim()) {
+    entry.append(el("p", "offer__time", "Latest: " + project.latest.trim()));
+  }
+  if (stats) entry.append(stats);
   if (project.link) {
-    const links = el("p", "lab-paper__links");
-    const open = el("a", "button button--play", "Open");
+    const open = el("a", "button button--open", "Open");
     open.href = project.link;
     open.setAttribute("aria-label", "Open " + project.title);
-    links.append(open);
-    body.append(links);
+    entry.append(open);
   }
-  entry.append(body);
   return entry;
-}
-
-function tradeCard(project) {
-  const card = labApp(
-    {
-      title: project.title,
-      genre: "Robots",
-      tagline: project.summary,
-      image: project.image,
-      link: project.link,
-      kind: "Tool",
-    },
-    "h3"
-  );
-  // The card's own "latest" line from projects.json, under the summary.
-  const line = card.querySelector(".lab-app__line");
-  if (line && typeof project.latest === "string" && project.latest.trim()) {
-    line.after(el("p", "trade-latest", "Latest: " + project.latest.trim()));
-  }
-  // Swap the empty chips row for the Building -> Live line.
-  const chips = card.querySelector(".lab-app__chips");
-  const stage = tradeStage(project);
-  if (chips && stage) chips.replaceWith(stage);
-  return card;
 }
 
 async function setUpTrading() {
@@ -2374,12 +2350,8 @@ async function setUpTrading() {
   const totalR = rs.reduce((a, r) => a + r, 0);
   const signedR = (n) => (n >= 0 ? "+" : "\u2212") + Math.abs(n).toFixed(2) + "R";
 
-  const head = document.querySelector("[data-trade-date]");
-  if (head && latestDay) head.textContent = "Latest brief: " + tradeDay(latestDay, true);
   const score = document.querySelector("[data-trade-score]");
-  if (score && graded) {
-    score.textContent = hits + " of " + graded + " gap calls hit (" + Math.round((hits / graded) * 100) + "%)";
-  }
+  if (score && graded) score.textContent = "The morning brief called the gap right " + hits + " times out of " + graded + ".";
 
   const statsFor = (p) => {
     if (p.link === "briefs.html") {
@@ -2403,20 +2375,14 @@ async function setUpTrading() {
   const onRobots = projects.filter((p) => p.shelf === "robots");
   if (desk) {
     desk.replaceChildren();
-    onDesk.forEach((p, i) => desk.append(tradeEntry(p, i + 1, statsFor(p))));
+    onDesk.forEach((p) => desk.append(tradeEntry(p, statsFor(p))));
     if (!onDesk.length) desk.append(el("li", "project-list__note", "Nothing on the desk right now."));
   }
   if (robots) {
     robots.replaceChildren();
-    onRobots.forEach((p) => robots.append(tradeCard(p)));
+    onRobots.forEach((p) => robots.append(tradeEntry(p, null)));
     if (!onRobots.length) robots.append(el("li", "project-list__note", "No robot projects right now."));
   }
-  document.querySelectorAll("[data-trade-jump]").forEach((b) => {
-    const n = b.dataset.tradeJump === "robots" ? onRobots.length : onDesk.length;
-    b.textContent = n ? String(n) : "";
-    b.closest("a").hidden = n === 0;
-  });
-
   tradeFigure(await tradeCards(index));
 }
 
@@ -6868,7 +6834,6 @@ function setUpMotion(scene, timeNow) {
     tilt.y += (aim.y - tilt.y) * 0.2;
     scene.style.setProperty("--tilt-x", tilt.x.toFixed(3));
     scene.style.setProperty("--tilt-y", tilt.y.toFixed(3));
-    setPageTilt(tilt);
     if (heading != null) {
       if (shownHeading == null) shownHeading = heading;
       const turn = ((heading - shownHeading + 540) % 360) - 180; // the short way round
@@ -7023,7 +6988,6 @@ function setUpMouseSky(scene) {
     tilt.y += (aim.y - tilt.y) * 0.08;
     scene.style.setProperty("--tilt-x", tilt.x.toFixed(3));
     scene.style.setProperty("--tilt-y", tilt.y.toFixed(3));
-    setPageTilt(tilt);
     if (Math.abs(aim.x - tilt.x) > 0.002 || Math.abs(aim.y - tilt.y) > 0.002) frame = requestAnimationFrame(draw);
   }
   window.addEventListener("pointermove", (e) => {
@@ -7247,7 +7211,6 @@ function setUpPillScrub() {
     pill.setAttribute("aria-hidden", "true");
     pill.style.top = start.top + "px";
     pill.style.height = start.h + "px";
-    pill.style.borderRadius = "999px";
     pill.style.setProperty("--pill-fill", s.fill);
     s.pill = pill;
     if (s.pressed) {
@@ -8725,53 +8688,6 @@ function setUpBadges() {
 }
 
 // Start here once the page has loaded.
-/* The glass panes' edge light (style.css --pane-edge) follows the same
-   tilt as the sky, so the whole page needs the numbers, not just the
-   horizon. */
-function setPageTilt(tilt) {
-  const root = document.documentElement.style;
-  root.setProperty("--tilt-x", tilt.x.toFixed(3));
-  root.setProperty("--tilt-y", tilt.y.toFixed(3));
-}
-
-/* The real lens bend on the glass panes (style.css, "Glass"). Only Chrome
-   (computers and Android) can run an SVG filter behind an element, so
-   the filter is added here and the page gets data-lens; Safari and
-   Firefox keep the plain frost. The filter finds each pane's edges from
-   its own outline (SourceAlpha: solid inside the pane, empty outside),
-   blurs that into a soft ramp, and turns the ramp's slope into a
-   left/right (red) and up/down (green) push, so whatever is behind the
-   rim is pulled inward and stretched like light through thick glass.
-   Then the usual frost and colour boost. */
-function setUpLens() {
-  if (REDUCE_MOTION) return;
-  if (!(CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#glass-lens)"))) return;
-  // Firefox accepts the words but doesn't draw it; Safari fails the test above.
-  if ("MozAppearance" in document.documentElement.style) return;
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
-  svg.innerHTML = `<filter id="glass-lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1" result="solid"/>
-    <feGaussianBlur in="solid" stdDeviation="9" result="soft"/>
-    <feOffset in="soft" dx="5" dy="0" result="xr"/>
-    <feOffset in="soft" dx="-5" dy="0" result="xl"/>
-    <feComposite in="xr" in2="xl" operator="arithmetic" k2="1" k3="-1" k4="0.5" result="gx"/>
-    <feOffset in="soft" dx="0" dy="5" result="yd"/>
-    <feOffset in="soft" dx="0" dy="-5" result="yu"/>
-    <feComposite in="yd" in2="yu" operator="arithmetic" k2="1" k3="-1" k4="0.5" result="gy"/>
-    <feColorMatrix in="gx" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="r"/>
-    <feColorMatrix in="gy" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 0 1" result="g"/>
-    <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="map"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G" result="bent"/>
-    <feGaussianBlur in="bent" stdDeviation="11" result="frost"/>
-    <feColorMatrix in="frost" type="saturate" values="1.7"/>
-  </filter>`;
-  document.body.append(svg);
-  document.documentElement.dataset.lens = "";
-}
-
 /* ---------- The studio sting ----------
    A 2-second "sun coming up" sound (assets/sounds/longlight-sting-v2.mp3,
    made by Kelbo with ElevenLabs). Off unless the visitor turns Sound on
@@ -8957,9 +8873,8 @@ function stingRise() {
 }
 
 function setUpSound() {
-  // the footer's copyright line (not the Made in Canada stamp or the
-  // Supporter crown above it)
-  const line = document.querySelector(".site-footer p:not(.made-in):not(.supporter-mark)");
+  // the last of the footer's links
+  const line = document.querySelector("[data-footer-links]");
   if (!line || !AudioEngine) return;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -8990,7 +8905,9 @@ function setUpSound() {
     else stopSting();
   });
   paint();
-  line.append(" · ", btn);
+  const item = el("li");
+  item.append(btn);
+  line.append(item);
   // Sound switched in another tab: show it here too, and stop if it went off.
   addEventListener("storage", (e) => {
     if (e.key !== SOUND_KEY && e.key !== null) return;
@@ -9242,7 +9159,6 @@ function motionPills() {
 }
 
 async function init() {
-  setUpLens();
   setUpHorizon();
   setUpSkySwitch();
   setUpLogoSleep();
