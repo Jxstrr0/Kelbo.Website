@@ -596,8 +596,9 @@
     "genre": "Tycoon",
     "status": "Polishing",
     "category": "Game",
+    "colour": "#7FC2A8",
     "supporters": true,
-    "summary": "An AI-lab tycoon. Raise a seed round, open sales offices, buy compute or build data centers, train your own models and ship products, keep the safety regulator happy, then take the lab public and grow it across the world's tech capitals, all on an engraved isometric city map.",
+    "summary": "An AI-lab tycoon. Raise a seed round, open sales offices, buy compute or build data centres, train your own models and ship products, keep the safety regulator happy, then take the lab public and grow it across the world's tech capitals, all on engraved city maps, with menus printed in each city's own ink.",
     "version": "0.1.63.0",
     "latest": "A loading screen from the very first moment",
     "link": "https://frontierlab.longlight.games/",
@@ -609,19 +610,23 @@
     "shots": [
       {
         "src": "assets/shots/frontier-lab-1.jpg",
-        "alt": "The isometric city map of New York with the lab holding $2.24B in cash"
+        "alt": "The start screen: Frontier Lab printed in rose over an engraved map of Paris"
       },
       {
         "src": "assets/shots/frontier-lab-2.jpg",
-        "alt": "A head office floor with all 96 desks filled, above the lab's safety ratio"
+        "alt": "The isometric city map of Tokyo in indigo, with the lab holding $2.48B in cash"
       },
       {
         "src": "assets/shots/frontier-lab-3.jpg",
-        "alt": "The stock market with Frontier Lab's share price at $2,107.39 and a rival lab below it"
+        "alt": "A head office floor with 37 of 64 desks filled, above the lab's AI model"
       },
       {
         "src": "assets/shots/frontier-lab-4.jpg",
-        "alt": "The annual report: The Weekly Inference with the headline Frontier Lab's best year yet and the year in figures"
+        "alt": "The annual report: The Weekly Inference with the headline Steady going: Frontier Lab up 32%"
+      },
+      {
+        "src": "assets/shots/frontier-lab-5.jpg",
+        "alt": "The airport in Saskatoon, printed in ochre, with its departures board"
       }
     ]
   },

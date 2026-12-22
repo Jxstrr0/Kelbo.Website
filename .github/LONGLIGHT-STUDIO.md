@@ -249,7 +249,7 @@ their own addresses.
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Burn Rate | Released, **Level 2** | 1.7.6.0 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
-| Frontier Lab | Polishing, **Level 2** | 0.1.70.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
+| Frontier Lab | Polishing, **Level 2** | 0.1.72.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
@@ -702,7 +702,7 @@ date or institution.
 | Longlight slate and clay workshop, Space Grotesk / JetBrains Mono | Scrapline |
 | Pawn ticket: ticket paper, ruled lines, stamp red, Bitter / PT Sans / PT Mono | Lombard |
 | Navy, gold and teal, system fonts, semi-realistic 3D | Season Ticket |
-| "Banknote Deco": engraved isometric map, Bodoni Moda / Public Sans | Frontier Lab |
+| "City ink": engraved isometric map, paper menus printed in the current city's ink, Bodoni Moda / Hanken Grotesk | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
 | Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
