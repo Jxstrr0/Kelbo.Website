@@ -190,10 +190,10 @@ keep the Co-Authored-By trailer for Claude in each message.
   links load. Keep that script first in the `<head>`.
 - The link preview image is `assets/social-preview.jpg` (1200×630, the
   Longlight sky, the sun with its glow and halo on the horizon line,
-  "Longlight Interactive", plus four game covers in a 2×2 grid: On the
-  Record, Prairie Engine Works, Scrapline, Season Ticket; On the Record
-  took Burn Rate's tile when Burn Rate was hidden, Kelbo, 8 Dec 2026). Every `og:image`
-  ends `?v=23` so apps refetch it; bump it on every page when the picture
+  "Longlight Interactive", plus four game covers in a 2×2 grid: Flare
+  Stack, Prairie Engine Works, On the Record, Scrapline; remade 22 Dec 2026
+  with the new covers, Flare Stack in Season Ticket's place). Every `og:image`
+  ends `?v=24` so apps refetch it; bump it on every page when the picture
   changes. Regenerate it if the covers change a lot. The favicon and
   home-screen icons are the logo's sun (glow, halo, sun) on an ivory line
   on a purple tile (the favicon turns slate in dark mode):

@@ -455,7 +455,7 @@ each page has just one copy of them.
 When someone shares a link to the site in a text, Discord, or X, the app
 shows a preview card. That card is `assets/social-preview.jpg` (1200×630).
 It shows the sun with the same glow and halo as the logo. To change it,
-upload a new picture with the same name and size, then bump the `?v=23` on
+upload a new picture with the same name and size, then bump the `?v=24` on
 the end of every page's `og:image` line (to `?v=24`) so apps fetch the new
 one. Its four game covers are On the Record, Prairie Engine Works,
 Scrapline and Season Ticket (On the Record replaced Burn Rate on
