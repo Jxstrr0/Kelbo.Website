@@ -196,12 +196,15 @@ const addUsage = (u = {}) => {
   usage.fetches += u.server_tool_use?.web_fetch_requests ?? 0;
 };
 
+let unfinished = false; // the answer was cut off at max_tokens, or declined
+
 // Server-side search can pause long turns; continue up to 5 times.
 for (let i = 0; i < 6; i++) {
   const data = await callClaude(messages);
   allBlocks.push(...data.content);
   addUsage(data.usage);
   if (data.stop_reason === "max_tokens") console.warn("Hit max_tokens: the card may be cut short.");
+  unfinished = data.stop_reason === "max_tokens" || data.stop_reason === "refusal";
   if (data.stop_reason !== "pause_turn") break;
   messages.push({ role: "assistant", content: data.content });
 }
@@ -224,6 +227,10 @@ function parseCard(text) {
 }
 
 let raw = parseCard(textOf(allBlocks));
+// Cut off or declined before the card was written: the prices it found were
+// never written down, so asking again would grade the day from nothing.
+// Stop here instead; the 5:45 pm back-up run grades it afresh.
+if (!raw && unfinished) throw new Error("Claude's answer ended before the report card was written. Nothing saved.");
 if (!raw) {
   // Ask once for the same findings in the format, with search off.
   console.warn("The answer wasn't valid JSON; asking for it again in the format.");
