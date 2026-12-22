@@ -85,8 +85,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   lazy images, all `12rem` tall so portrait and landscape mix. Hidden on
   the home grid by CSS; the What's new rows don't show it.
 - A game can carry a `clip` (`assets/clips/<slug>.mp4`, silent H.264,
-  360×720, about 14 seconds, under 400 KB, with a same-named `.jpg` still
-  beside it). `setUpGame` shows it under "See it move" as a `<video>` with
+  720×1440, 30 frames a second, 12 to 15 seconds, under 1.5 MB, with a
+  same-named `.jpg` still, its first frame, beside it; Kelbo, 22 Dec 2026:
+  promo videos at their best, was 360×720). It opens in the middle of the
+  action and ends on a payoff. `setUpGame` shows it under "See it move" as a `<video>` with
   `preload="none"`, so only the still downloads until play is pressed.
   `sw.js` lets `.mp4` requests go straight to the network. Clips and the
   newer screenshots are recorded from the live game with Playwright at a
@@ -102,14 +104,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   in-game cover and the gallery shows only pictures from the games.
   Prefer an in-game capture if either comes back.
 - A game can also carry a `cardClip` (`assets/clips/<slug>-card.mp4`,
-  silent H.264, 640×480 like the cover, 30 frames a second, 6 to 8
-  seconds, under 400 KB). `watchClip`/`playClip` fade it in over the card's
+  silent H.264, 1280×960 like the `@2x` cover, 30 frames a second, 6 to 9
+  seconds, under 1.5 MB, the best moment inside the first two seconds). `watchClip`/`playClip` fade it in over the card's
   cover while the card is 60% on screen (not with reduced motion or Data
   Saver); without one the tall `clip` stands in. The cover picture
   (`assets/covers/<slug>.jpg` and `@2x`) is the card clip's first frame,
   so the still simply starts moving, and the clip's last half second is
   cross-faded into its lead-in so the loop has no jump. Recorded from the
-  live game with Playwright in headless Chromium, UI hidden, the game's
+  game itself with Playwright in headless Chromium, UI hidden, the game's
   clock stepped one thirtieth of a second per frame and the canvas read
   each step (so it is smooth however slow the machine is), then cut with
   ffmpeg. Re-record the cover and the card clip together.
@@ -1315,9 +1317,8 @@ spotlight, C) page and menu transitions.
   the home spotlight, status In development, with a How to play card, five
   390×844 phone screenshots (the docket, the case board, the opening's
   themes, Crake's opening, an objection) and the Passport bridge on. Its
-  card clip and cover are the Provincial Court during case 1 from the
-  public gallery: the camera pushes slowly in towards the bench while
-  Fiona Crake questions Mrs. Becker in the witness box, recorded from the
+  card clip and cover (22 Dec 2026) are the Provincial Court during case 1,
+  cutting between the lawyers, the witness and the judge, recorded from the
   live game (`?debug3d`, which hands the court view to the script) with
   Playwright at 1280×960, voices off, the page's clock faked and stepped
   one thirtieth of a second per frame (`page.clock`), the interface hidden
@@ -1331,14 +1332,11 @@ spotlight, C) page and menu transitions.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
   hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
-  Its card clip and cover (2026-12-08, Kelbo) are the Starlite Motel's
-  first floor during shift 1, from the live game's `#demo` (a fresh demo
-  save, never written to storage; the bot plays) at 390×844, device scale
-  4, cropped to 4:3 (320×240 at x 12, y 298), the page's
-  `performance.now` and `requestAnimationFrame` replaced so the clock is
-  stepped one thirtieth of a second per frame, 18.5 s to 26 s into the
-  shift; the clip is 19 s to 26 s, its last half second blended into the
-  lead-in, and the cover is its first frame. Its card
+  Its card clip, cover and tall clip (22 Dec 2026) are filmed from a local
+  copy of the game's `#demo` (a fresh demo save, never written to storage;
+  the bot plays), with `performance.now` and `requestAnimationFrame`
+  replaced so the clock steps one thirtieth of a second per frame;
+  the cover is its first frame. Its card
   carries `"pick": "GF's pick"` (Kelbo's words; `pickTag` in `main.js`
   draws any game's `pick` as a lilac pill beside the status, on the card
   and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
@@ -2399,15 +2397,11 @@ left behind.
   stamp key `flarestack.passport`; a stamp kept under the old id `doghouse`
   is replaced the next time the bridge reads the game's new stamp) and the
   catalogue say Flare Stack. The game's own page moved with its slug.
-- **Cover and card clip** (21 Dec 2026): filmed from the live game at
-  `?at=19.5&gfx=full` (the rig lit at night), 1280x960 in headless
-  Playwright with the visit counter and PostHog blocked. Start your first
-  tour, pause, Photo mode, zoom out twice (`-`), pitch down once
-  (ArrowDown), then a slow drag turn (about 0.6 px a frame) with
-  `page.clock` installed before the page loads (`waitUntil: 'commit'`)
-  and stepped 1/30 s a frame. `assets/clips/flarestack-card.mp4` is 6 s,
-  640x480, silent, with the last half second blended into the lead-in so
-  it loops; the cover files are its first frame.
+- **Cover, card clip and tall clip** (22 Dec 2026): a blowout on the rig,
+  from the game's own scene switch `?scene=blowout&at=20.2&gfx=full`, with
+  the page's clock stepped 1/30 s a frame and the visit counter and PostHog
+  blocked. The card clip is 1280x960 with the interface hidden and loops;
+  the cover files are its first frame. The tall clip is 720x1440.
 - Tests: `node --test .github/scripts/moved-worker.test.mjs` (in the Site
   check; plain node:test, no packages, no network).
 

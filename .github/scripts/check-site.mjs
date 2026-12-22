@@ -205,11 +205,11 @@ if (projects !== undefined) {
       if (p.workbench !== undefined && (typeof p.workbench !== "string" || !p.workbench.trim() || p.workbench.length > 160)) {
         error("projects.json", `${name}: "workbench" should be a short note (160 letters at most), like "New nozzle maths; the career is still thin."`);
       }
-      // The card clip plays on the game's cover (640x480, the cover's shape).
+      // The card clip plays on the game's cover (1280x960, the cover's shape).
       if (p.cardClip !== undefined) {
         if (typeof p.cardClip !== "string" || !/\.mp4$/i.test(p.cardClip)) error("projects.json", `${name}: "cardClip" should be the path of an .mp4 file.`);
         else if (!exists(p.cardClip)) error("projects.json", `${name}: the card clip "${p.cardClip}" doesn't exist.`);
-        else if (statSync(join(ROOT, p.cardClip)).size > 400 * 1024) warn("projects.json", `${name}: the card clip "${p.cardClip}" is over 400 KB, heavy for a phone on mobile data.`);
+        else if (statSync(join(ROOT, p.cardClip)).size > 1.5 * 1024 * 1024) warn("projects.json", `${name}: the card clip "${p.cardClip}" is over 1.5 MB.`);
       }
       // Painted key art for the game page (640x480 JPG with an @2x twin).
       if (p.art !== undefined) {
@@ -233,7 +233,7 @@ if (projects !== undefined) {
         else if (!exists(p.clip)) error("projects.json", `${name}: the clip "${p.clip}" doesn't exist.`);
         else {
           if (!exists(p.clip.replace(/\.mp4$/i, ".jpg"))) error("projects.json", `${name}: the clip needs a still picture beside it ("${p.clip.replace(/\.mp4$/i, ".jpg")}").`);
-          if (statSync(join(ROOT, p.clip)).size > 400 * 1024) warn("projects.json", `${name}: the clip "${p.clip}" is over 400 KB, heavy for a phone on mobile data.`);
+          if (statSync(join(ROOT, p.clip)).size > 1.5 * 1024 * 1024) warn("projects.json", `${name}: the clip "${p.clip}" is over 1.5 MB, heavy for a phone on mobile data.`);
         }
       }
       // "engine": the Under the hood card on a game page (intro, stats, notes,

@@ -440,10 +440,10 @@ function reveal(node) {
 /* ---------- Moving covers ----------
    A game with a short recorded clip plays it, silently and on a loop, in
    place of its cover picture while most of the card is on screen, and
-   stops when it scrolls away. The card clip ("cardClip", 640x480, 30
+   stops when it scrolls away. The card clip ("cardClip", 1280x960, 30
    frames a second, six to eight seconds) opens on the cover picture
    itself and its end melts back into its start, so the picture simply
-   comes to life. The clip (100 to 400 KB) is only downloaded
+   comes to life. The clip (up to about 1.5 MB) is only downloaded
    the first time its card comes into view. Skipped with "reduce motion",
    and when the phone has Data Saver on. */
 const SAVE_DATA = Boolean(navigator.connection && navigator.connection.saveData);
@@ -772,8 +772,8 @@ function setUpGame(box, projects) {
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
-    video.width = 360;
-    video.height = 720;
+    video.width = 720;
+    video.height = 1440;
     video.setAttribute("aria-label", "A short silent clip of " + title);
     section.append(video, el("p", "game__clip-note", "A short silent clip, recorded from the game on a phone-sized screen."));
     box.append(section);
