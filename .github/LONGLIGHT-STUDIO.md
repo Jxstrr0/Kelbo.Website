@@ -485,7 +485,7 @@ are as of this snapshot.
 
 ### Frontier Lab
 
-- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 8 December 2026; 0.1.70.0 on 11 December 2026 (`gameVersion` in `package.json`), when its Passport bridge went on.
+- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 8 December 2026; 0.1.72.0 on 22 December 2026 (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
 - **Lineage:** a fork of Vault Street (a bank tycoon), which was itself a system-for-system remake of the mobile tycoon *Coffee Inc 2*. The upstream remote is read-only. Vault Street save codes are rejected.
 - **Pitch:** found an AI lab and grow it into a global company.
 - **Loop:**
@@ -495,17 +495,17 @@ are as of this snapshot.
   - Growth: an IPO at $100M ARR; M&A; ventures; travel across 28 cities.
   - Personal: a personal empire and a rich list.
 - **Setting and tone:** real cities on procedural maps (20 start cities including Saskatoon; energy sites Fort McMurray, Pilbara, Midland), 2027, with a currency switch. All companies, models and people are fictional.
-- **Look:** "Banknote Deco" in 2D canvas and SVG (no three.js). Fonts: Bodoni Moda + Public Sans via `@fontsource`.
-  - Palette: vault `#131d33`, deep `#0a1222`, raised `#1c2943`, ivory `#ece8da`, dim `#b3b5ae`, brass `#b8913d` / `#d9be7a`, signal `#3aafbf`, jade `#3e8a73`, oxblood `#9e3d3d`, paper `#dfe7e7`.
-  - Each city has its own ink (Saskatoon `#8A6A2C`).
-  - Dark only.
+- **Look:** "City ink" (22 December 2026, Kelbo's pick; it was navy and brass) in 2D canvas and SVG (no three.js). Clean paper menus printed in the current city's ink, so they change colour as you travel. Fonts: Bodoni Moda + Hanken Grotesk via `@fontsource`.
+  - Palette: paper `#f1f4ef`, cards `#fcfdfb`, words `#1b2422` / `#52605b`, map paper `#dfe7e7`, bad `#a3252c`, good `#1c6549`, watch `#8a5200`.
+  - Inks: New York `#2E5E4E`, Paris `#9A4F62`, Tokyo `#2E3F78`, Saskatoon `#8A6A2C`, one per city.
+  - Light only. App icon: "FL" in paper on federal green.
 - **Platform:** portrait 390×844 first; a side drawer from 900 px.
 - **Stack:** TypeScript ~6, Preact + signals, Vite 8, lz-string, Vitest (187 files), ESLint, `npm run balance`.
   - Commits here are authored as Claude (Kelbo's choice for this repo). Auto-merge is on.
 - **Saves:** IndexedDB `frontierlab`, with a `frontierlab.*` localStorage fallback.
   - Code `FL<schema>:` (lz-string).
   - Backup file `frontier-lab-backup-YYYY-MM-DD.txt`.
-- **Audio:** 4 synth sounds, off by default.
+- **Audio:** synth sounds made in code, on by default for new labs since 0.1.71.0.
 - **Reusable:**
   - Map: `src/art/isoRenderer.ts` + `chunkGrid.ts` / `chunkPainter.ts` / `canvasKit.ts`; `pixelLru.ts`; `citygen.ts`; `lifeLayer.ts`.
   - Engraved art: `engrave.ts`, `guilloche.ts`, `prng.ts`, `logoShapes.ts`, `portraits.ts`.
