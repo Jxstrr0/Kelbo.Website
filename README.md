@@ -460,12 +460,11 @@ each page has just one copy of them.
 
 When someone shares a link to the site in a text, Discord, or X, the app
 shows a preview card. That card is `assets/social-preview.jpg` (1200×630).
-It shows the sun with the same glow and halo as the logo. To change it,
-upload a new picture with the same name and size, then bump the `?v=25` on
-the end of every page's `og:image` line (to `?v=26`) so apps fetch the new
-one. Its four game covers are On the Record, Prairie Engine Works,
-Scrapline and Season Ticket (On the Record replaced Burn Rate on
-8 Dec 2026). Apps remember old previews for a while, so a change can still take a
+It shows "Longlight Interactive" painted on the elevator beside four games
+on their own colours: Flare Stack, Prairie Engine Works, On the Record and
+Scrapline. To change it, upload a new picture with the same name and size,
+then bump the `?v=26` on the end of every page's `og:image` line (to
+`?v=27`) so apps fetch the new one. Apps remember old previews for a while, so a change can still take a
 day or so to show up when you share the link.
 
 The preview's title and description come from the `og:` lines near the top

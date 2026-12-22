@@ -1265,7 +1265,7 @@ spotlight, C) page and menu transitions.
   sets a list's value in code must fire `change` on it so the button
   updates. Add `data-picker` to any new `<select>` on the site. It is the one page with
   its own link preview picture, `assets/social-work.jpg` (1200x630, the
-  four covers on the Longlight sky; `OWN_PREVIEW` in `check-site.mjs`).
+  elevator and four games on their colours; `OWN_PREVIEW` in `check-site.mjs`).
   Linked from Other ("Work together") and every footer. In `sitemap.xml`
   and `sw.js` `CORE`.
 - Games each live in their own repo with their own GitHub Pages site
