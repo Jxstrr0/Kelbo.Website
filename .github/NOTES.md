@@ -1280,7 +1280,7 @@ spotlight, C) page and menu transitions.
   and screenshots were recorded from the live game at a phone size. Its
   `publish-release.yml` (from 0.8.0.0) publishes a release whenever
   `VERSION` in its `js/config.js` changes. Its card clip, cover, tall clip
-  and four phone screenshots (2026-12-21) are the "Office paper" look of
+  and four phone screenshots (2026-12-21) are the glass terminal look of
   0.16.0.0, filmed from a local copy of the real game with Playwright:
   `page.clock.install()` before `goto`, then `pauseAt` once it has loaded
   (install alone lets real time run) and `runFor` one thirtieth of a second

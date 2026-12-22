@@ -398,7 +398,7 @@
     "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
     "kind": "a prop-firm trading challenge",
     "genre": "Trading sim",
-    "colour": "#3E68CC",
+    "colour": "#14A8BA",
     "status": "Released",
     "category": "Game",
     "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
@@ -413,7 +413,7 @@
     "shots": [
       {
         "src": "assets/shots/funded-1.jpg",
-        "alt": "A trading day on two monitors: the price chart with a news line, a long position up $851, and the BUY, SELL and FLATTEN buttons"
+        "alt": "A trading day on two monitors: the price chart with a news line, a long position up $701, and the BUY, SELL and FLATTEN buttons"
       },
       {
         "src": "assets/shots/funded-2.jpg",
@@ -421,11 +421,11 @@
       },
       {
         "src": "assets/shots/funded-3.jpg",
-        "alt": "The pink slip: You're fired, for losing more than $750 in one day, with what a smaller size would have cost"
+        "alt": "You're fired: the glass turns red, for losing more than $750 in one day, with what a smaller size would have cost"
       },
       {
         "src": "assets/shots/funded-4.jpg",
-        "alt": "The start screen: the trading floor behind the name Funded, the big yellow button and the game's menu"
+        "alt": "The start screen: the trading floor behind the name Funded, the big cyan button and the game's menu on a glass panel"
       }
     ],
     "guide": {

@@ -549,7 +549,7 @@ are as of this snapshot.
 - **Pitch:** a prop-firm trading game. The firm gives you an account and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb from the stock desk to futures, then options.
 - **Loop:** a roguelike career. Pick 1 of 3 edge cards after each day survived, optional mandates (handicaps) for more Reputation, a perk shop between careers; a firing sends the next career back to the first desk.
 - **Setting and tone:** a trading firm's desk that changes with the career (back row, mid-floor, window seat, the cardboard box). Fictional tickers only.
-- **Look:** "Office paper" (0.16.0.0): Blender-rendered desk backdrops with percentage-placed monitor overlays, cards as white forms with form blue `#2347A0` and ink `#14213A`, a yellow "sign here" flag `#FFD84A` for the main button, a pink slip for a firing; square corners; Libre Franklin and Courier Prime, self-hosted. On the monitors green `#2FBF71`, red `#E5484D`, pale ink and the flag yellow. Every P&L carries a sign and an arrow.
+- **Look:** a glass market terminal (0.16.0.0): Blender-rendered desk backdrops with percentage-placed monitor overlays, cards as dark glass with the office showing through, one lit ice cyan `#4DE3F5` for the main button and what is picked, red glass for a firing; Oxanium (headings, buttons, figures) and B612 (text), self-hosted. On the monitors green `#2FD07C`, red `#FF5A64`, pale ink and the cyan. Every P&L carries a sign and an arrow.
 - **Stack:** plain HTML, CSS and ES modules, no build step, no npm. Tests with `node --test`. A CSP meta tag; audio made with ElevenLabs.
 - **Saves:** localStorage `funded.*`; save code `FND1:`, opt-in cloud backup, and a service worker for offline play.
 
@@ -705,7 +705,7 @@ date or institution.
 | Navy, gold and teal, system fonts, semi-realistic 3D | Season Ticket |
 | "Banknote Deco": engraved isometric map, Bodoni Moda / Public Sans | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
-| "Office paper": rendered trading desk, white forms, form blue, a yellow flag and a pink slip, Libre Franklin / Courier Prime | Funded |
+| Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
 | "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
