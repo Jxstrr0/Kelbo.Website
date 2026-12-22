@@ -42,9 +42,6 @@ concurrency:
   group: playtests
   cancel-in-progress: false
 
-env:
-  MODE: ${{ inputs.mode || 'rehearsal' }}
-
 jobs:
   list:
     name: Pick the games
@@ -104,17 +101,15 @@ jobs:
           path: out/
           retention-days: 1
 
-  play:
-    name: Playtest ${{ matrix.game.name }}
+  rehearse:
+    name: Rehearse ${{ matrix.game.name }}
     needs: [list, build]
-    if: ${{ !cancelled() && needs.list.result == 'success' }}
+    if: ${{ !cancelled() && needs.list.result == 'success' && inputs.mode != 'live' }}
     runs-on: ubuntu-latest
     timeout-minutes: 200
-    # The robot key lives in the robots environment, which only main may use. A rehearsal doesn't ask for it.
-    environment: ${{ inputs.mode == 'live' && 'robots' || '' }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ inputs.mode == 'live' && 4 || 12 }}
+      max-parallel: 12
       matrix:
         game: ${{ fromJSON(needs.list.outputs.games) }}
     env:
@@ -124,29 +119,35 @@ jobs:
       PLAYTEST_REPORTS: /tmp/reports
       PLAYTEST_SOURCE: /tmp/source
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - &node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - &game
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: game-${{ matrix.game.id }}
           path: /tmp/built
-      - name: Unpack the game, and get its docs (nothing in them is run)
+      - &unpack
+        name: Unpack the game, and get its docs (nothing in them is run)
         run: |
           mkdir -p /tmp/play && tar xzf /tmp/built/game.tgz -C /tmp/play
           git clone --quiet --depth 1 "https://github.com/Jxstrr0/$REPO" /tmp/source
           v=$(cat /tmp/source/VERSION 2>/dev/null | head -1 || true)
           echo "GAME_VERSION=${v:+version $v, }commit $(cut -c1-7 /tmp/built/commit.txt)" >> "$GITHUB_ENV"
-      - name: Install the browser (outside the repo, exact version)
+      - &browser
+        name: Install the browser (outside the repo, exact version)
         run: |
           sudo mkdir -p /tmp/tools /opt/pw && sudo chown "$USER" /tmp/tools /opt/pw
           cd /tmp/tools && npm init -y > /dev/null
           npm install --no-audit --no-fund --save-exact playwright@1.63.0 > /dev/null
           PLAYWRIGHT_BROWSERS_PATH=/opt/pw npx playwright install --with-deps chromium > /dev/null
-      - name: Start the pretend phone as its own user
+      - &phone
+        name: Start the pretend phone as its own user
         run: |
           sudo useradd --create-home player
           sudo mkdir -p /tmp/phone && sudo chown player /tmp/phone
@@ -156,19 +157,10 @@ jobs:
             nohup "$(which node)" /opt/kit/phone.cjs > /tmp/phone.log 2>&1 &
           for i in $(seq 1 60); do grep -q ready /tmp/phone.log && break; sleep 1; done
           grep ready /tmp/phone.log || { tail -5 /tmp/phone.log; exit 1; }
-
       - name: Rehearsal (free, no model)
-        if: env.MODE != 'live'
         run: node .github/playtest/run.mjs rehearse "$ID"
-
-      - name: Playtest (paid)
-        if: env.MODE == 'live'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.LL_ROBOT_KEY }}
-          CAP_USD: ${{ inputs.cap }}
-        run: node .github/playtest/run.mjs live "$ID"
-
-      - name: Encrypt the report and pictures
+      - &seal
+        name: Encrypt the report and pictures
         if: always()
         run: |
           mkdir -p /tmp/reports /tmp/upload && cp -r /tmp/phone/shots /tmp/reports/ 2>/dev/null || true
@@ -177,9 +169,44 @@ jobs:
           tar czf - -C /tmp/reports . | openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:/tmp/k.txt -out /tmp/upload/report.tgz.enc
           openssl pkeyutl -encrypt -pubin -inkey .github/playtest/recipient.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in /tmp/k.txt -out /tmp/upload/key.enc
           rm -f /tmp/k.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - &keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: report-${{ matrix.game.id }}
           path: /tmp/upload/
           retention-days: 5
+
+  play:
+    name: Playtest ${{ matrix.game.name }}
+    needs: [list, build]
+    if: ${{ !cancelled() && needs.list.result == 'success' && inputs.mode == 'live' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    # The robot key lives in the robots environment, which only main may use.
+    environment: robots
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        game: ${{ fromJSON(needs.list.outputs.games) }}
+    env:
+      ID: ${{ matrix.game.id }}
+      REPO: ${{ matrix.game.repo }}
+      STEP_CAP: ${{ matrix.game.steps }}
+      PLAYTEST_REPORTS: /tmp/reports
+      PLAYTEST_SOURCE: /tmp/source
+    steps:
+      - *checkout
+      - *node
+      - *game
+      - *unpack
+      - *browser
+      - *phone
+      - name: Playtest (paid)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.LL_ROBOT_KEY }}
+          CAP_USD: ${{ inputs.cap }}
+        run: node .github/playtest/run.mjs live "$ID"
+      - *seal
+      - *keep
