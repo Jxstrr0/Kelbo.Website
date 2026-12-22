@@ -507,13 +507,14 @@
   },
   {
     "title": "Burn Rate",
-    "tagline": "Design a solid rocket motor to spec, fire it, learn why it missed.",
+    "tagline": "Design a rocket motor. Then light it.",
+    "colour": "#E9573F",
     "kind": "a rocket-motor design game",
     "genre": "Engineering puzzle",
     "status": "Released",
     "category": "Game",
     "supporters": true,
-    "summary": "A rocket motor design game. Rent a stand on an old state test range, design a solid motor to a client's spec, predict its curve, then fire it and find out why the real one didn't match.",
+    "summary": "A rocket motor design game. Rent a stand on an old test range, design a motor to a client's spec, then fire it. When it bursts, the report says why.",
     "version": "1.6.1.0",
     "latest": "A Job button on the bench",
     "link": "https://burnrate.longlight.games/",
@@ -525,26 +526,30 @@
     "shots": [
       {
         "src": "assets/shots/burn-rate-1.jpg",
-        "alt": "The work orders board on day 86: money and reputation at the top, and a two-stage thrust job from a small launch firm waiting to be taken"
+        "alt": "The start screen: a rocket motor firing on the test stand at night under the name Burn Rate, with a red Continue button below"
       },
       {
         "src": "assets/shots/burn-rate-2.jpg",
-        "alt": "The design bench: predicted pressure and thrust curves for a sounding booster, a safety factor of 7.37 and no warnings"
+        "alt": "The design bench on pale green panels: predicted pressure and thrust curves for a sounding booster, a safety factor of 7.37 and no warnings"
       },
       {
         "src": "assets/shots/burn-rate-3.jpg",
-        "alt": "A motor firing on Stand 1 at dusk, with the measured red trace just reaching the line where the case bursts"
+        "alt": "A big motor firing on Stand 1 at night, the red measured trace following the blue prediction"
       },
       {
         "src": "assets/shots/burn-rate-4.jpg",
-        "alt": "The incident report, stamped CATO: the red trace stops where the case burst, with the root cause and what pushed it listed below"
+        "alt": "The incident report, stamped Burst: the red trace stops where the case let go, with the root cause and what pushed it below"
+      },
+      {
+        "src": "assets/shots/burn-rate-5.jpg",
+        "alt": "The work orders board on day 87: money and reputation at the top, and a five-motor lot from the range waiting to be taken"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap New career, name your startup, then tap Sign the lease to start on Stand 3 with 2 500 cr.",
-        "On Work orders, tap Take the job on A G for field day, then To the bench, and tap Got it on each coach card.",
-        "Clear the red flag with a bigger Throat diameter on the Nozzle tab, tap To the stand, pick a slot, then Clear the range and fire."
+        "Tap Start, then Fire. The old motor on your stand has a thin case, so it bursts, and the report says why.",
+        "Tap Fix it and drag Throat diameter wider until the line above the curves says it holds.",
+        "Tap Fire it. A pass pays 800 cr, then you name your startup and the work orders open."
       ],
       "tips": [
         "Designing on the bench is free; only a firing costs a range day, the stand's fee and the motor's materials, so tune until the flags clear.",

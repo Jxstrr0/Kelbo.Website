@@ -1343,6 +1343,13 @@ spotlight, C) page and menu transitions.
   Tokyo and New York at map zoom 1, the tall clip from the start screen
   through a first office opening to a flight to Paris. Each shot is in a
   different city, so each is printed in a different ink.
+  Burn Rate was filmed the same evening in its "Blockhouse console" look
+  (1.9.0.0; Kelbo's pick): the tall clip is the coached first firing (the
+  burst, the throat dragged wider, the pass) and then the Sounding booster
+  job on Stand 1 at night. The card clip has no interface: the 3D stand
+  draws any second of a firing on request, so Stand 2 at night, a burst at
+  dusk and a launch were posed with `BURN_VIS.s3.setup` and `s3.draw`, as
+  the game's own `tools/make-pictures.js` does.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
   went on the site the same day at 0.90.8.0 (Kelbo), first in the order and

@@ -248,7 +248,7 @@ their own addresses.
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
-| Burn Rate | Released, **Level 2** | 1.7.6.0 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
+| Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
 | Frontier Lab | Polishing, **Level 2** | 0.1.72.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 
@@ -554,10 +554,10 @@ are as of this snapshot.
 
 ### Burn Rate (repo `BurnRate`)
 
-- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 8 December 2026; 1.7.6.0 on 11 December 2026. It was listed from 15 November (when it took Frontier Lab's place). The plan is `docs/BURN-RATE-PLAN.md`; progress in `docs/PROGRESS.md`.
+- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 8 December 2026; 1.9.0.1 on 22 December 2026. It was listed from 15 November (when it took Frontier Lab's place). The plan is `docs/BURN-RATE-PLAN.md`; progress in `docs/PROGRESS.md`.
 - **Pitch:** a solid rocket motor design game. Clients bring a spec; you design a motor (grain, nozzle, case, igniter), the predictor draws the curve you expect, then you fire it for real and the real motor never quite matches.
 - **Setting and tone:** a two-person startup renting a stand at Aqsor Range, the old state programme's Site 41, on a steppe salt flat in the 2030s. Ruslan Abenov, the Range Safety Officer, signs the incident reports. **Propellants are stat blocks, never recipes**: fictional named grades with performance numbers only.
-- **Look:** "Faded state-range", light first: concrete greys, faded state green, stencil red, hazard amber; the startup's own controls in graphite and cobalt. Saira Semi Condensed, Saira Stencil One and Martian Mono, self-hosted. Measured traces red `#C8341E`, predicted blue `#1F5FA8`.
+- **Look:** "Blockhouse console" (Kelbo, 22 December 2026, 1.8): the old range's control desk. Pale green enamel `#A9CDBE`, ivory keys `#F4F1E4` that press down, near-black lettering, one red key `#C62A1B` a screen; a dark night shift. Measured traces red, predicted blue. Sofia Sans Condensed and Golos Text, self-hosted. The start screen is a night firing taken from the game's 3D stand. It was "Faded state-range" (concrete, Saira) before.
 - **Stack:** the PEW shape (classic JS slices, `build.js`, generated `sw.js`), globals `BURN_SIM` / `BURN_VIS` / `BURN_SOUND`. Everything self-hosted, three.js vendored in `lib/`; CI runs the build check, sim tests and the balance bot.
 - **Rules worth knowing:** the sim is pure with named RNG streams (`rngStreams`); SI units inside the sim; every physics change comes with an invariant test.
 - **Saves:** localStorage `brn-settings`, `brn-save`, `brn-slot1..3`; caches `brn-`; save code `BRN1:`.
@@ -705,7 +705,7 @@ date or institution.
 | "City ink": engraved isometric map, paper menus printed in the current city's ink, Bodoni Moda / Hanken Grotesk | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
 | Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
-| "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
+| Blockhouse console: pale green enamel, ivory press-down keys, one red key, Sofia Sans Condensed / Golos Text | Burn Rate |
 | Works livery: desert sand, white panels, magenta, orange and yellow stripes, slanted Kanit / Overpass / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
 
