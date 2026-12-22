@@ -7,17 +7,22 @@
 
    Online, pages, code and data always come from the internet first, so
    new changes show up straight away like before. Only when that fails
-   does it hand back the saved copy. Pictures, fonts and sounds (anything
-   in assets/) are the other way round: the saved copy shows at once and a
-   fresh one is fetched quietly for next time, so a second visit on a slow
-   phone doesn't wait for every cover again. The weather, air quality and aurora checks go straight to
+   does it hand back the saved copy. Pictures get a short head start to
+   check for a newer version (PICTURE_WAIT below), then the saved copy
+   shows. Fonts and sounds (the rest of assets/) hardly ever change, so
+   their saved copy shows at once and a fresh one is fetched quietly. The weather, air quality and aurora checks go straight to
    the internet as usual (they have their own short memory in main.js).
 
    It must stay in the site's top folder: it can only look after pages in
    its own folder and below. If it ever gets stuck, change CACHE below
-   ("longlight-3") and the old copies are thrown away.
+   ("longlight-7") and the old copies are thrown away.
    ====================================================================== */
-const CACHE = "longlight-6";
+const CACHE = "longlight-7";
+
+// How long (in milliseconds) a picture that is already saved may take to
+// check for a newer version. An unchanged picture answers in a blink
+// ("304, same as before", with nothing to download).
+const PICTURE_WAIT = 1200;
 
 // Saved as soon as the helper is installed, so these work offline even
 // if they haven't been opened yet.
@@ -103,14 +108,21 @@ self.addEventListener("fetch", (event) => {
 
   // Pictures, fonts and sounds (everything in assets/): the saved copy
   // straight away, and a fresh copy fetched quietly and saved for next
-  // time. So the studio sting plays on the tap and with no signal, and a
-  // second visit shows every cover at once. A picture replaced under the
-  // same name shows the old one once more, then the new one.
+  // time. So the studio sting plays on the tap and with no signal.
+  // Game pictures get replaced under the same name, so for those the site
+  // is asked first ("no-cache" = is mine still the newest?), and the saved
+  // copy only steps in when that is slow or there's no signal. Before
+  // this, a new cover showed the old picture for one more visit.
   if (url.pathname.includes("/assets/")) {
+    const picture = /\.(jpg|png|webp)$/.test(url.pathname);
     event.respondWith(caches.match(request, { ignoreSearch: true }).then((saved) => {
-      const fresh = fetch(request).then((response) => keep(request, response, event));
-      if (saved) { event.waitUntil(fresh.catch(() => {})); return saved; }
-      return fresh;
+      const fresh = fetch(request, picture ? { cache: "no-cache" } : {})
+        .then((response) => keep(request, response, event));
+      if (!saved) return fresh;
+      event.waitUntil(fresh.catch(() => {}));
+      if (!picture) return saved;
+      const late = new Promise((done) => setTimeout(() => done(saved), PICTURE_WAIT));
+      return Promise.race([fresh.then((r) => (r.ok ? r : saved), () => saved), late]);
     }));
     return;
   }
