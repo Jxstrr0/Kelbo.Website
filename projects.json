@@ -17,23 +17,23 @@
     "shots": [
       {
         "src": "assets/shots/flarestack-1.jpg",
-        "alt": "The title screen: the rig lit up at night, with Start your first tour, Career, Daily tour, Saves and Settings"
+        "alt": "A blowout at night: the derrick on fire above the snowy lease, black smoke over it, and the toolpush calling everybody off the rig"
       },
       {
         "src": "assets/shots/flarestack-2.jpg",
-        "alt": "The first tour: the derrick from the cab, the toolpush explaining a connection, the pit and pressure gauges and the five faders"
+        "alt": "A kick coming in at dawn: the crew on the rig floor, the Kick lamp lit amber, the pit gauge climbing and the red Shut in button"
       },
       {
         "src": "assets/shots/flarestack-3.jpg",
-        "alt": "Drilling ahead at dawn: the floor crew on the rig floor, the mud logger's call and the ECD gauge in red trouble"
+        "alt": "An offshore rig at first light: the cranes and quarters past the derrick, and the toolpush waiting on 24 ft seas"
       },
       {
         "src": "assets/shots/flarestack-4.jpg",
-        "alt": "The Hole view: the casing shoe at 1,400 ft and the mud weight against the rock's pressure window"
+        "alt": "Killing the well: the kill chart with drillpipe and casing pressure under the shoe limit, the gauges and the choke at 53%"
       },
       {
         "src": "assets/shots/flarestack-5.jpg",
-        "alt": "The daily tour's well plan: a Coldspring Foothills well, its mud window chart and where to set the casing"
+        "alt": "The title screen on a snowy night: the rig lit up, its flare burning, with Start your first tour, Career, Daily tour and Kill school"
       }
     ],
     "guide": {
@@ -70,19 +70,19 @@
     "shots": [
       {
         "src": "assets/shots/prairie-engine-works-1.jpg",
-        "alt": "The build screen: a custom inline-4 with its power, torque, weight and cost"
+        "alt": "A drag race at sunset: a purple car and a red car staged under the tree at Section Line Dragway, with the Auto driver on the launch button"
       },
       {
         "src": "assets/shots/prairie-engine-works-2.jpg",
-        "alt": "A finished dyno pull: 109 hp, with the power and torque curves"
+        "alt": "The build screen: an orange V8 on its stand, 6.4 litres and an estimated 470 hp, with the base engines and layouts to pick from"
       },
       {
         "src": "assets/shots/prairie-engine-works-3.jpg",
-        "alt": "A finished engine certified as Marginal, with its stress report"
+        "alt": "A finished dyno pull: 470 hp, certified as Marginal, with the power and torque curves"
       },
       {
         "src": "assets/shots/prairie-engine-works-4.jpg",
-        "alt": "The analysis screen listing how the parts you picked interact"
+        "alt": "The events list: the drag strip and bracket night, with their classes and what each one measures"
       }
     ],
     "guide": {
@@ -131,7 +131,7 @@
       },
       {
         "src": "assets/shots/on-the-record-6.jpg",
-        "alt": "A King's Bench jury trial: defence counsel Lorna Feist speaks under the issues board, with the opening's themes to pick from"
+        "alt": "A King's Bench jury trial: senior Crown Desmond Achterberg speaks under the issues board, with the opening's themes to pick from"
       },
       {
         "src": "assets/shots/on-the-record-7.jpg",
@@ -465,23 +465,23 @@
     "shots": [
       {
         "src": "assets/shots/bump-stop-1.jpg",
-        "alt": "The build screen: a white light 4x4 with magenta springs, the three classes to pick from and the year slider at 1985"
+        "alt": "The build screen: an orange 4x4 with see-through bodywork, its magenta springs showing, and the paint shop open below"
       },
       {
         "src": "assets/shots/bump-stop-2.jpg",
-        "alt": "A run on the washboard ladder at 50 km/h, the truck close up in 3D with each corner's oil heat, travel and wear round the edges"
+        "alt": "A jump test in 3D: the orange truck in the air, nose down, at 65 km/h, with a hard landing score of 30 and the rear travel in red"
       },
       {
         "src": "assets/shots/bump-stop-3.jpg",
-        "alt": "The rear left shock goes over the limit: damper fade on lap 9 at 80 km/h, with the slow-motion replay"
+        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with a damper fade message"
       },
       {
         "src": "assets/shots/bump-stop-4.jpg",
-        "alt": "The report: damper fade on the rear left, what the crew chief says, and the oil temperature trace"
+        "alt": "The report after the run: the crew chief says the damper oil is cooked, above a chart of oil temperature climbing over the red line"
       },
       {
         "src": "assets/shots/bump-stop-5.jpg",
-        "alt": "Picking a raid and a driver: Blackfly Classic, Washboard 800, Cold Start 300 or Frozen Knuckle, with four drivers to choose from"
+        "alt": "A raid checkpoint: the orange truck running 2nd of 5 in class, a thaw in the forecast, and a pace call to make for the next leg"
       }
     ],
     "guide": {
@@ -518,19 +518,19 @@
     "shots": [
       {
         "src": "assets/shots/burn-rate-1.jpg",
-        "alt": "The work-order board: a rocketry club wants a G motor for field day, with the impulse and burn time it needs and the pay"
+        "alt": "The work orders board on day 86: money and reputation at the top, and a two-stage thrust job from a small launch firm waiting to be taken"
       },
       {
         "src": "assets/shots/burn-rate-2.jpg",
-        "alt": "The design bench: the predicted pressure and thrust curves for an M motor, its numbers, and the propellant grades to choose from"
+        "alt": "The design bench: predicted pressure and thrust curves for a sounding booster, a safety factor of 7.37 and no warnings"
       },
       {
         "src": "assets/shots/burn-rate-3.jpg",
-        "alt": "An M motor firing on Stand 1 at dusk, with live pressure and thrust drawn over the predicted curves"
+        "alt": "A motor firing on Stand 1 at dusk, with the measured red trace just reaching the line where the case bursts"
       },
       {
         "src": "assets/shots/burn-rate-4.jpg",
-        "alt": "The range report: a B pass, the measured curves with a casting void marked, and why it differed from the bench"
+        "alt": "The incident report, stamped CATO: the red trace stops where the case burst, with the root cause and what pushed it listed below"
       }
     ],
     "guide": {
@@ -559,7 +559,27 @@
     "link": "https://hulldown.longlight.games/",
     "code": "https://github.com/Jxstrr0/hull-down",
     "image": "assets/covers/hull-down.jpg",
-    "featured": false
+    "clip": "assets/clips/hull-down.mp4",
+    "cardClip": "assets/clips/hull-down-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/hull-down-1.jpg",
+        "alt": "The design office: a side view blueprint of a tank with its weight and the parts to choose"
+      },
+      {
+        "src": "assets/shots/hull-down-2.jpg",
+        "alt": "The protection map from the front, hatched to show which armour holds, is marginal or fails"
+      },
+      {
+        "src": "assets/shots/hull-down-3.jpg",
+        "alt": "The obstacle course in 3D: a camouflaged tank on the test track, with each obstacle marked as passed"
+      },
+      {
+        "src": "assets/shots/hull-down-4.jpg",
+        "alt": "The after-action report: a round by round chart and a drawing of the shot that went through the lower glacis"
+      }
+    ]
   },
   {
     "title": "Frontier Lab",
@@ -581,19 +601,19 @@
     "shots": [
       {
         "src": "assets/shots/frontier-lab-1.jpg",
-        "alt": "The Frontier Lab title screen over an isometric city drawing"
+        "alt": "The isometric city map of New York with the lab holding $2.24B in cash"
       },
       {
         "src": "assets/shots/frontier-lab-2.jpg",
-        "alt": "The isometric city map of Calgary with the lab's first-day guide"
+        "alt": "A head office floor with all 96 desks filled, above the lab's safety ratio"
       },
       {
         "src": "assets/shots/frontier-lab-3.jpg",
-        "alt": "Building a sales office: the brick storefront drawing and its parts with prices"
+        "alt": "The stock market with Frontier Lab's share price at $2,107.39 and a rival lab below it"
       },
       {
         "src": "assets/shots/frontier-lab-4.jpg",
-        "alt": "Weekly results with the cash flow table and The Weekly Inference newspaper"
+        "alt": "The annual report: The Weekly Inference with the headline Frontier Lab's best year yet and the year in figures"
       }
     ]
   },

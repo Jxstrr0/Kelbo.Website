@@ -1277,8 +1277,8 @@ spotlight, C) page and menu transitions.
   and so was The Whip on 2026-11-25 (entry, cover, clips, screenshots,
   devlog posts and Passport line all gone).
   Hull Down (the tank design game, hulldown.longlight.games) was added
-  hidden too (Kelbo, 2026-11-11); its cover is the side view on the
-  blueprint screen. It has no release workflow yet, so it carries no
+  hidden too (Kelbo, 2026-11-11); its cover is a tank climbing the step on
+  the test range (22 Dec 2026). It has no release workflow yet, so it carries no
   version until one is added.
   Funded (the prop-firm trading game, funded.longlight.games) was added
   hidden as well (Kelbo, 2026-11-12) and went on the site the same day; its
@@ -1297,24 +1297,28 @@ spotlight, C) page and menu transitions.
   `Jxstrr0/BumpStop`) was added hidden (Kelbo, 2026-11-25) at its PR 0,
   and went on the site on 2026-11-27 at 1.20 (Kelbo), after Burn Rate,
   with status Released (1.0 shipped on 2026-11-26) and a How to play card.
-  Its tall clip (2026-12-09) is a Test run on the torture loop at 360×720
-  in the live game: the dampers warm lap by lap, the front left tire is
-  cut on lap 8 and the game replays it in slow motion. Recorded with
-  Playwright's fake clock (`page.clock`) stepped 50 ms a frame, 14 s at
-  20 frames a second, CRF 36; the still is frame 60. Its card clip (2026-11-30, Kelbo) and cover are
-  the light 4x4 crawling through the torture loop's rock garden on lap 1,
-  in photo mode: the game's own Moment slider stepped one frame at a time
-  through the clip (7 s at 30 frames a second) while Turn swings gently
-  round about 0.13 and back (Zoom slider about 0.83, the camera dragged a
-  little lower), recorded from the live game with Playwright at 1280×960
-  (canvas size) with the visit counter blocked. The cover is the clip's
-  first frame. Its five
-  screenshots (Build, a washboard ladder run, the damper fade, the report,
-  picking a raid) are 390×844 phone captures. Its `publish-release.yml`
+  Its clips, cover and five phone screenshots (22 Dec 2026) were filmed from
+  a local build on Ultra: the game's own sim drives the jump, ice and whoops
+  courses, with a camera hook that lives in the page only. The card opens on
+  the orange 4x4 in the air, which is also the cover.
+  Its `publish-release.yml`
   publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
   month), so it is not on `SKIP_REPOS`.
+  How the clips are made (22 Dec 2026, Kelbo: "highest quality and best promo
+  stuff we can"), the same for every game: filmed from a local copy of the
+  real game with outside addresses blocked, the page's clock faked and
+  stepped one thirtieth of a second per frame, one JPEG a frame, then encoded
+  once (H.264 high, yuv420p, 30 frames a second, faststart, no sound). Card
+  clip 1280x960, 6 to 9 s, under 1.5 MB, fading back into its first frame,
+  which is the cover (640x480 and @2x, JPEG and WebP). Tall clip 720x1440,
+  11 to 15 s, about 1.5 MB at most, with a 720x1440 still. A light denoise
+  (`hqdn3d`) before encoding is worth more than a lower CRF. Phone
+  screenshots are 390x844 at 2x, saved 166x360 and @2x. Hull Down and
+  Frontier Lab got theirs the same day: Hull Down's test range and battle
+  trial, and a Frontier Lab career played forward 416 weeks by the repo's own
+  balance script.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
   went on the site the same day at 0.90.8.0 (Kelbo), first in the order and
