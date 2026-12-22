@@ -508,5 +508,35 @@
     "line": "Weather sounds and cab-shake sounds now stay in step with each other.",
     "title": "Flare Stack 1.2.28.0",
     "at": "2026-12-21T12:57:01.656Z"
+  },
+  "Flare-Stack@v1.2.42.0": {
+    "line": "Every rock has a sweet spot, the iron roughneck works and there's a new cab console.",
+    "title": "Flare Stack 1.2.42.0",
+    "at": "2026-12-22T00:57:11.629Z"
+  },
+  "350Chev@v1.76.184.0": {
+    "line": "Race cars and night lights in the 24 Hours, a damage camera and a closer trophy room.",
+    "title": "v1.76.184.0 - race cars and night lights in the 24 Hours, damage camera, closer trophy room (#401)",
+    "at": "2026-12-22T00:57:11.629Z"
+  },
+  "On-The-Record@v1.12.0.0": {
+    "line": "The case board in the first case now has real notes and string.",
+    "title": "v1.12.0.0: Real notes and string on the case board (first case) (#200)",
+    "at": "2026-12-22T00:57:11.629Z"
+  },
+  "Scrapline@v0.1.79.0": {
+    "line": "There's a proper finish, a count-out and a first fight that starts with a fight.",
+    "title": "v0.1.79.0 - a proper finish, a count-out and a first fight that starts with a fight (#164)",
+    "at": "2026-12-22T00:57:11.629Z"
+  },
+  "Late-Checkout@v1.51.0.1": {
+    "line": "The teal on the bottom bar now reaches right to the screen's edges.",
+    "title": "v1.51.0.1 - Bottom bar: teal right to the screen's edges (1.51.0.1)",
+    "at": "2026-12-22T00:57:11.629Z"
+  },
+  "Funded@v0.16.0.0": {
+    "line": "A new look arrives, with dark glass and digital readouts.",
+    "title": "v0.16.0.0 - 0.16.0.0: A new look, dark glass and digital readouts",
+    "at": "2026-12-22T00:57:11.629Z"
   }
 }
