@@ -8479,7 +8479,8 @@ async function keepStorage() {
 // ?at= preview) and the sky the visitor is looking at (YXE).
 function badgeChecks() {
   const played = readList(PLAYED_KEY).length;
-  const games = Number(readJSON(GAME_COUNT_KEY)) || 0;
+  const count = readJSON(GAME_COUNT_KEY);
+  const games = typeof count === "number" ? count : 0; // a bent stored value must not stop the page
   const days = readList(DAYS_KEY).length;
   const pages = readList(PAGES_KEY);
   const spotted = readJSON(SPOTTED_KEY) || {};

@@ -148,3 +148,25 @@ test("the key also works saved as resend_key (small letters)", async () => {
   assert.equal(r.status, 200);
   assert.equal(calls[0].auth, "Bearer re_lower");
 });
+
+test("one address gets at most two confirm emails a day, and the box doesn't say so", async () => {
+  calls = []; store.clear();
+  const answers = [];
+  for (const email of ["one@example.com", "one@example.com", "ONE@example.com", "one+again@example.com"]) answers.push(await signUp({ email }));
+  assert.equal(calls.length, 2);
+  for (const r of answers) assert.deepEqual(r, answers[0]);
+  await signUp({ email: "two@example.com" });
+  assert.equal(calls.length, 3, "someone else still gets theirs");
+  assert.ok(!JSON.stringify([...store.values()]).includes("example.com"), "the count keeps no address");
+});
+
+test("a failed send gives that address its place back", async () => {
+  calls = []; store.clear();
+  resendStatus = () => 500;
+  await signUp({ email: "one@example.com" });
+  await signUp({ email: "one@example.com" });
+  resendStatus = () => 200;
+  calls = [];
+  await signUp({ email: "one@example.com" });
+  assert.equal(calls.length, 1);
+});
