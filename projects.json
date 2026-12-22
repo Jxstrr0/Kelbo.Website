@@ -313,24 +313,24 @@
     "shots": [
       {
         "src": "assets/shots/scrapline-1.jpg",
-        "alt": "The build sheet: a beetleweight with a vertical spinner, 19 grams under the limit"
+        "alt": "A yellow robot with a spinning disc throws sparks off a round shell spinner in the arena"
       },
       {
         "src": "assets/shots/scrapline-2.jpg",
-        "alt": "The bench, where seven tests prove a robot before it fights"
+        "alt": "The end of a fight: a Knockout stamp over the arena, with the crowd on its feet"
       },
       {
         "src": "assets/shots/scrapline-3.jpg",
-        "alt": "A fight in the arena, seen from above, with both robots' damage panels"
+        "alt": "The Build page: a yellow beetleweight with a vertical spinner, 19 grams under the limit"
       },
       {
         "src": "assets/shots/scrapline-4.jpg",
-        "alt": "Two robots trading hits beside the pit"
+        "alt": "The bench: a weapon test plots how fast the disc spins up"
       }
     ],
     "guide": {
       "start": [
-        "Tap Career on the home screen, then Show me for a coached first fight of about five minutes on a loaner bot that leaves your workshop alone.",
+        "Tap Career on the home screen, then Fight now for a coached first fight on a loaner bot. It leaves your workshop alone.",
         "When it ends, tap Back to my workshop. Your career is already going, with €2,500, hand tools and a rented corner.",
         "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
       ],
