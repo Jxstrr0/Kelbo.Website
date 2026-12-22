@@ -236,6 +236,15 @@ if (projects !== undefined) {
           if (statSync(join(ROOT, p.film)).size > 1.2 * 1024 * 1024) warn("projects.json", `${name}: the film "${p.film}" is over 1.2 MB.`);
         }
       }
+      // A trailer with sound for the game page: an .mp4 with a same-named .jpg still.
+      if (p.trailer !== undefined) {
+        if (typeof p.trailer !== "string" || !/\.mp4$/i.test(p.trailer)) error("projects.json", `${name}: "trailer" should be the path of an .mp4 file.`);
+        else if (!exists(p.trailer)) error("projects.json", `${name}: the trailer "${p.trailer}" doesn't exist.`);
+        else {
+          if (!exists(p.trailer.replace(/\.mp4$/i, ".jpg"))) error("projects.json", `${name}: the trailer needs a still picture beside it ("${p.trailer.replace(/\.mp4$/i, ".jpg")}").`);
+          if (statSync(join(ROOT, p.trailer)).size > 8 * 1024 * 1024) warn("projects.json", `${name}: the trailer "${p.trailer}" is over 8 MB.`);
+        }
+      }
       // A game's short clip: an .mp4 with a same-named .jpg still beside it,
       // small enough for a phone on mobile data.
       if (p.clip !== undefined) {

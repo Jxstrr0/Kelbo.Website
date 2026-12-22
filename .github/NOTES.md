@@ -94,6 +94,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `sw.js` lets `.mp4` requests go straight to the network. Clips and the
   newer screenshots are recorded from the live game with Playwright at a
   phone size, then cut with ffmpeg. check-site checks the files exist.
+- A game can carry a `trailer` (`assets/trailers/<slug>.mp4`, H.264 with
+  sound, 1280×720, under 8 MB, with a same-named `.jpg` still; Kelbo,
+  22 Dec 2026, for Flare Stack). `setUpGame` shows it first under the top
+  of the game page, `preload="none"`, never muted and never by itself.
 - A game can carry `art` (640×480 JPG plus `@2x`), a picture that takes
   the cover's place at the top of the game page only (cards, the home row,
   the press kit and the link preview keep `image`), and a `film` (silent

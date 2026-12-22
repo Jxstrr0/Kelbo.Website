@@ -313,6 +313,10 @@ move the same game in the other two files too.
   `"cardClip": "assets/clips/my-game-card.mp4"`. It is the same shape as
   the cover and starts on the cover picture, so the two are recorded
   together. Ask Claude to record them.
+- **trailer** (optional): a trailer with sound, near the top of the game's
+  own page: `"trailer": "assets/trailers/my-game.mp4"` (wide, 1280×720, under
+  8 MB), with a still picture of the same name ending `.jpg` beside it. It
+  only plays when someone presses play.
 - **shots** (optional): screenshots for the card's "Screenshots (4)" drawer.
   Add a list under the project, each with a picture and a short
   description for screen readers:
