@@ -281,7 +281,8 @@ that part, and update it when how something works changes. The short map:
   feed".
 - **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky, the
   featured game big right under it (first `featured` game; `setUpSpotlight`;
-  never over the sun, Kelbo, 19 Nov 2026), Continue card, "Pick a game"
+  never over the sun, Kelbo, 19 Nov 2026), "Today at Longlight" (each
+  game's `daily` in `projects.json`; `setUpToday`), Continue card, "Pick a game"
   (every other game as a large picture tile with its own `colour` stripe,
   genre as plain text; `setUpTiles`), the ticker strip (Lately: games from
   `now.json` and the newest Lab item from `lab.json`; Sky and Badges chips
@@ -292,7 +293,7 @@ that part, and update it when how something works changes. The short map:
   on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
-- **Update emails:** a sign-up box on each game page (live since
+- **Update emails:** a sign-up box on home, Games and each game page (live since
   13 Dec 2026; `UPDATES_LIVE` in `main.js` hides it), handled by the contact-form Worker with a
   confirm link and Resend (Kelbo, 13 Dec 2026). Kelbo sends the release
   emails himself as Resend broadcasts; ask before sending any. Notes:

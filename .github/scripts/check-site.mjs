@@ -197,6 +197,16 @@ if (projects !== undefined) {
       if (p.genre !== undefined && (typeof p.genre !== "string" || !p.genre.trim() || p.genre.length > 32)) {
         error("projects.json", `${name}: "genre" should be a short label (32 letters at most), like "Robot combat".`);
       }
+      // "daily" is the game's daily challenge on the home page's "Today at
+      // Longlight": a name, a short line and, if it isn't open on a first
+      // visit, "opens" (read as "Opens after ...").
+      if (p.daily !== undefined) {
+        const d = p.daily;
+        const text = (v, max) => typeof v === "string" && v.trim() !== "" && v.length <= max;
+        if (!d || !text(d.name, 24) || !text(d.line, 60) || (d.opens !== undefined && (!text(d.opens, 40) || !d.opens.startsWith("after ")))) {
+          error("projects.json", `${name}: "daily" needs a "name" (24 letters at most) and a "line" (60 at most); "opens" is optional and starts with "after" (40 at most).`);
+        }
+      }
       // "pick" is an optional short label on the tile and game page.
       if (p.pick !== undefined && (typeof p.pick !== "string" || !p.pick.trim() || p.pick.length > 24)) {
         error("projects.json", `${name}: "pick" should be a short label (24 letters at most), like "GF's pick".`);

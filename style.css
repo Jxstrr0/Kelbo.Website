@@ -3635,7 +3635,8 @@ picture {
   background: #E88A6A;
 }
 
-.button--send:disabled {
+.button--send:disabled,
+.button--ghost:disabled {
   opacity: 0.6;
   cursor: wait;
   transform: none;
@@ -4541,6 +4542,94 @@ a.ticker__chip {
   border-radius: calc(var(--radius) / 2);
   background: var(--secondary-soft); /* shows while a picture loads */
   scroll-snap-align: start;
+}
+
+/* ---------- Today at Longlight (home) ----------
+   The games' daily challenges (main.js, setUpToday): plain cards with the
+   game's colour along the top. On a phone they're one row to scroll
+   sideways, so the games below stay close; on a computer, a grid. */
+.today {
+  padding-top: 2.25rem;
+}
+
+:root:not(.js) .today,
+.today[hidden] {
+  display: none;
+}
+
+.today__heading {
+  margin: 0;
+}
+
+.today__note {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.today__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(15rem, 72vw);
+  gap: 0.75rem;
+  min-height: 10rem; /* room while projects.json loads */
+  /* Runs to the screen's edges; the padding leaves room for focus rings */
+  margin: 0.75rem calc(50% - 50vw) 0;
+  padding: 0.25rem calc(50vw - 50%);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  list-style: none;
+}
+
+.today__item {
+  scroll-snap-align: start;
+}
+
+.today__game {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--rule);
+  border-top: 5px solid var(--stripe, var(--accent));
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.today__name {
+  color: var(--ink);
+  font-size: 1.12rem;
+}
+
+.today__game:hover .today__name {
+  text-decoration: underline;
+}
+
+.today__game:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.today__opens {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.88rem;
+}
+
+@media (min-width: 56.25rem) {
+  .today__list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
 }
 
 /* ---------- Game tiles (home and the Games page) ----------
@@ -7219,7 +7308,7 @@ a.quest__top:focus-visible .quest__name {
   font-weight: 700;
 }
 
-/* ---------- Update emails (game pages; setUpUpdatesForm in main.js) ---------- */
+/* ---------- Update emails (home, Games and game pages; setUpUpdatesForm in main.js) ---------- */
 .updates {
   border-top: 1.5px solid var(--rule);
 }
