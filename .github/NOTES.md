@@ -1347,7 +1347,9 @@ spotlight, C) page and menu transitions.
   live game (`?debug3d`, which hands the court view to the script) with
   Playwright at 1280×960, voices off, the page's clock faked and stepped
   one thirtieth of a second per frame (`page.clock`), the interface hidden
-  and the visit counter blocked. The cover is the clip's first frame. Its
+  and the visit counter blocked. The cover is the clip's first frame. The
+  constable's shot (frames 116 to 171) was filmed again the same day and
+  spliced in, after game 1.12.0.3 gave his uniform its own patches. Its
   `release.yml` publishes a release when `VERSION` changes. It ships many
   releases a day, so Kelbo first chose (2026-12-04) to keep it on the
   Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
