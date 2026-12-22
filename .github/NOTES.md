@@ -232,8 +232,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   '@2x' in f else 80,method=6) for f in sys.argv[1:]]" assets/covers/x.jpg
   assets/covers/x@2x.jpg` (quality 80 for the small one, 72 for `@2x`;
   saving this way also drops any photo location data);
-  Prairie Engine Works is the Three-fifty small-block (`sbc350`) on its stand
-  in the garage: photo mode with the turntable spin and the UI hidden; Season Ticket is
+  Prairie Engine Works is the first frame of its card clip (22 Dec 2026): the
+  supercharged 6.2 (`hellcat_112`) in a Pro Mod on slicks at the night drag
+  strip, Ultra graphics, the burnout and then the launch. The tall clip swaps
+  engines on the stand, pulls one on the dyno, then runs a whole night pass
+  to the scoreboard (start a run with `#runTest`, not `dragStart()`, or the
+  rev counter stays still); Season Ticket is
   the first frame of its card clip, a goal replay from a floodlit 3D match (behind-goal
   camera, the score chip and commentary line hidden)). The non-game projects have drawn covers
   (inline SVG rendered to 640×480 JPG, palette only, no text): Pre-market

@@ -193,7 +193,7 @@ keep the Co-Authored-By trailer for Claude in each message.
   "Longlight Interactive", plus four game covers in a 2×2 grid: Flare
   Stack, Prairie Engine Works, On the Record, Scrapline; remade 22 Dec 2026
   with the new covers, Flare Stack in Season Ticket's place). Every `og:image`
-  ends `?v=24` so apps refetch it; bump it on every page when the picture
+  ends `?v=25` so apps refetch it; bump it on every page when the picture
   changes. Regenerate it if the covers change a lot. The favicon and
   home-screen icons are the logo's sun (glow, halo, sun) on an ivory line
   on a purple tile (the favicon turns slate in dark mode):
