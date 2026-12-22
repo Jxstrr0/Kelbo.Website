@@ -115,10 +115,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   clock stepped one thirtieth of a second per frame and the canvas read
   each step (so it is smooth however slow the machine is), then cut with
   ffmpeg. Re-record the cover and the card clip together.
-- The Games page (`shelfRow`) plays a game's `cardClip` (not the tall
-  `clip`) over its cover only when the rows are big tiles (64rem and
-  wider, `TILE_WIDTH`, `data-clip-wide`); phones keep the small still.
-  The Workbench uses the same rows, so it plays them too.
+- The home and Games tiles (`gameTile`) play a game's `cardClip` (not the
+  tall `clip`) over the cover at every size, phones too (Kelbo, 22 Dec
+  2026): each clip downloads the first time its tile is 60% in view, and
+  stops off screen. The Workbench's rows (`shelfRow`) play it only when
+  they are big tiles (64rem and wider, `TILE_WIDTH`, `data-clip-wide`);
+  on a phone they keep the small still.
 - Game cards with a `link` say "Plays in your browser" beside the category
   pill (`playsInBrowser`, `.project__instant`); the game page adds ", no
   download".
@@ -1074,6 +1076,12 @@ spotlight, C) page and menu transitions.
   This replaced the slate Featured card, the "GF's pick" card beside it,
   the hero's game row and buttons, the grid cards with their filter chips
   and the Games page's short rows.
+- "Today at Longlight" (Kelbo, 22 Dec 2026; home, under the featured game;
+  `setUpToday`): a card for each public game with a `daily` in
+  projects.json, linking to the game itself. The site can't read a game's
+  storage, so it never says "played" or shows a streak; a daily that isn't
+  open on a first visit says when it opens (`opens`), and those come last.
+  When a game changes its daily or when it opens, fix its `daily` here.
 - `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
@@ -2633,6 +2641,7 @@ recordings, a stored id or a consent bar back without asking him.
   visitor IPs included, inside Kelbo's Cloudflare account; Claude never
   queries them.
 - **Update emails** (Kelbo, 13 Dec 2026): the "Get update emails" box on
+  the home and Games pages (since 22 Dec 2026, with a quiet button) and
   every game page (`game.html`, so the `game-<slug>.html` copies too;
   `setUpUpdatesForm` in `main.js`) posts `kind=updates` and an email to the
   contact-form Worker, with the same Turnstile pass and `botcheck` trap.

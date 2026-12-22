@@ -166,6 +166,30 @@
       <p class="games-more"><a href="gallery.html">See the art from the games &rarr;</a></p>
       <p class="games-more games-more--quiet">Longlight Supporters: more games are on <a href="workbench.html">the Workbench &rarr;</a></p>
     </section>
+
+    <!-- Update emails: the same box as on every game page (game.html), with
+         a quiet button because the featured game's Play is this page's one
+         loud one. main.js shows it (setUpUpdatesForm). -->
+    <section class="section wrap updates" aria-labelledby="updates-heading" data-updates hidden>
+      <h2 id="updates-heading">Get update emails</h2>
+      <p class="updates__line">One email when a Longlight game has a new release. Nothing else, and every email has an unsubscribe link.</p>
+      <form class="contact-form updates__form" action="https://contact.longlight.games/" method="POST" data-updates-form>
+        <input type="hidden" name="kind" value="updates">
+        <!-- Spam trap: hidden from people, but bots fill it in. -->
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-row">
+          <label for="updates-email">Your email</label>
+          <input id="updates-email" name="email" type="email" autocomplete="email" required maxlength="200">
+        </div>
+        <!-- Cloudflare Turnstile, the same public site key as contact.html. -->
+        <div class="cf-turnstile contact-form__check" data-sitekey="0x4AAAAAAF8TjzY_AMHXltSb" data-theme="auto" data-size="flexible"></div>
+        <div class="contact-form__actions">
+          <button class="button button--ghost" type="submit">Sign up</button>
+          <p class="contact-form__status" role="status" aria-live="polite" data-updates-status></p>
+        </div>
+        <p class="updates__fine">We'll email you a link to confirm. See <a href="privacy.html#updates">privacy</a>.</p>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">

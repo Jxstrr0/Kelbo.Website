@@ -488,9 +488,10 @@ if (clipObserver) {
   else window.addEventListener("load", quietMoment, { once: true });
 }
 
-// The Games page's tiles only play their clip when they are big tiles
-// (computer width, the same 64rem as style.css); on a phone they're small
-// thumbnails and stay still. If the window shrinks, any playing clip stops.
+// The Workbench's rows (shelfRow) only play their clip when they are big
+// tiles (computer width, the same 64rem as style.css); on a phone they're
+// small thumbnails and stay still. If the window shrinks, any playing clip
+// stops. The home and Games pages' tiles play at every size.
 const TILE_WIDTH = window.matchMedia("(min-width: 64rem)");
 const onTileWidth = () => {
   document.querySelectorAll("[data-clip-wide]").forEach((cover) => {
@@ -1315,13 +1316,9 @@ function gameTile(project) {
     img.loading = "lazy";
     img.decoding = "async";
     pic.append(img);
-    // On a computer the game's card clip plays over the cover while the
-    // tile is on screen (see "Moving covers"). Phones keep the still
-    // picture, so the page stays light on mobile data.
-    if (project.cardClip) {
-      pic.dataset.clipWide = "";
-      watchClip(pic, project.cardClip);
-    }
+    // The game's card clip plays over the cover while the tile is on
+    // screen, phones too (Kelbo, 22 Dec 2026; see "Moving covers").
+    if (project.cardClip) watchClip(pic, project.cardClip);
   } else {
     pic.append(el("span", "project__initials", initials(title)));
   }
@@ -1365,6 +1362,31 @@ function setUpTiles(listEl, projects) {
     tile.style.setProperty("--i", i % 4); // stagger each row
     if (tile.getBoundingClientRect().top >= window.innerHeight) reveal(tile);
   });
+}
+
+// "Today at Longlight" on the home page: one card for each game with a
+// daily challenge ("daily" in projects.json), which opens the game. The
+// site can't see whether a daily is open or played on this phone, so a
+// game that keeps its daily back at first says when it opens ("opens").
+// The ones anyone can play right away come first.
+function setUpToday(projects) {
+  const box = document.querySelector("[data-today]");
+  if (!box) return;
+  const dailies = projects.filter((p) => isGame(p) && p.link && p.daily);
+  const sorted = [...dailies.filter((p) => !p.daily.opens), ...dailies.filter((p) => p.daily.opens)];
+  box.hidden = !sorted.length;
+  box.querySelector("[data-today-list]").replaceChildren(...sorted.map((game) => {
+    const item = el("li", "today__item");
+    const link = el("a", "today__game");
+    dressGame(link, game);
+    link.href = game.link;
+    link.dataset.title = game.title; // for the "Continue?" card (rememberPlays)
+    link.dataset.image = game.image || "";
+    link.append(el("span", "today__title", game.title), el("strong", "today__name", game.daily.name), el("span", "today__line", game.daily.line));
+    if (game.daily.opens) link.append(el("span", "today__opens", "Opens " + game.daily.opens));
+    item.append(link);
+    return item;
+  }));
 }
 
 // Section pages (Games, Trading, Tools): every project in one category, in
@@ -2701,13 +2723,14 @@ function setUpContactForm() {
 }
 
 // ---------------------------------------------------------------------
-// Update emails (game pages; Kelbo, 13 Dec 2026). The "Get update emails"
+// Update emails (game pages, and since 22 Dec 2026 home and Games; Kelbo,
+// 13 Dec 2026). The "Get update emails"
 // box posts an address to the contact form's Worker (kind=updates), which
 // emails a confirm link through Resend. UPDATES_LIVE keeps the box hidden
 // until the Worker's settings are in (RESEND_KEY, SIGNUP_SECRET,
 // UPDATES_SEGMENT); ?updates=test shows it anyway, for checking. The
 // "I'm human" check (Turnstile) is only loaded once someone touches the
-// box, so game pages don't download it for nothing.
+// box, so no page downloads it for nothing.
 const UPDATES_LIVE = true; // on since 13 Dec 2026, after Kelbo's test sign-up worked
 const TURNSTILE_JS = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 
@@ -8122,7 +8145,7 @@ function isOurPicture(src) {
 
 function rememberPlays() {
   document.addEventListener("click", (event) => {
-    const link = event.target.closest("a.button--play, a.tile__play");
+    const link = event.target.closest("a.button--play, a.tile__play, a.today__game");
     if (!link || !isOurLink(link.href)) return;
     const card = link.closest(".project");
     const titleEl = card && card.querySelector(".project__title");
@@ -9306,6 +9329,7 @@ async function init() {
     // The featured game's card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
+    setUpToday([]);
     lists.forEach((listEl) => {
       listEl.replaceChildren(
         el("li", "project-list__note", "Projects couldn't load right now. Please try again later.")
@@ -9315,6 +9339,7 @@ async function init() {
   }
 
   setUpSpotlight(projects);
+  setUpToday(projects);
   // Stage B of the GSAP motion: the featured game's card (motion.js, home).
   // Only on the home page, after it has loaded.
   if (document.querySelector(".hero--home")) loadMotion().then((motion) => motion.home(), () => {});

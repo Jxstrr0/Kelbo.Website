@@ -282,6 +282,12 @@ move the same game in the other two files too.
   says it as a plain line above Play.
 - **colour** (public games): the game's own colour as a hex code
   (`"#F26A1B"`), the stripe under its picture on the home and Games pages.
+- **daily** (optional, games): the game's daily challenge, shown in
+  "Today at Longlight" on the home page:
+  `"daily": { "name": "Daily brief", "line": "One drag pass with the day's
+  engine.", "opens": "after your first visit" }`. Leave out `opens` when a
+  first-time visitor can play it right away. A game without a daily has no
+  `daily` line and stays out of the strip.
 - **pick**: an optional short label (24 letters at most) shown beside the
   genre on the game's picture tile and on its page, for example
   `"pick": "GF's pick"` on Late Checkout. Delete the line to remove it.
