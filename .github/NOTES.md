@@ -344,23 +344,46 @@ spotlight, C) page and menu transitions.
   Passport, inked stamps on screen give a small thunk; ones off screen
   (the next pages of the swipe, or below) are tucked and pressed on, from
   bigger and more tilted down to their -6deg, as they come into view.
-- **Round two, scroll moments** (`LLMotion.scrollMoments`). Uses
-  ScrollTrigger, GSAP's scroll add-on (`assets/vendor/scrolltrigger-3.15.1.min.js`,
-  about 18 KB gzipped, pinned in `check-site.mjs` `VENDOR`), loaded by
-  `loadScroll()` in `main.js` after GSAP and motion.js, only on the home
-  page, game pages and Work. Every moment is scrubbed (it follows the
-  scroll both ways) and starts from where the page already is
-  (`startHere`), so nothing jumps when it switches on.
+- **Round two, scroll moments** (`LLMotion.scrollMoments`), only on the
+  home page, game pages and Work. Every moment goes through
+  `whileScrolling` in motion.js: it follows the scroll both ways, starts
+  from where the page already is (`goingAway`), and does nothing at all
+  while nobody scrolls. Until 22 Dec 2026 this was GSAP's ScrollTrigger;
+  its own frame loop never stops, so it kept the page (and every sky
+  animation) awake 60 times a second at rest. Don't bring it back.
   - Game pages (`coverDrift`): the big cover's picture grows to 1.08 and
     drifts down 5% inside its frame as the cover scrolls away.
   - Work (`stepsLine`): a clay line (`.motion-steps-line`, style.css) runs
     down through the How it works numbers; each step nods as it's reached.
-  - Home (`skySink`): the sun, moon and ray sink by `--sink` (a
-    `margin-top` in style.css, up to 30% of the sky's height) as the hero
-    scrolls away, going down behind the ground. A margin, so the sun's own
-    placing, translate, wobble and the opening spin are untouched.
+  - Home (`skySink`): the sun and moon sink by `--sink` (up to 30% of the
+    sky's height) as the hero scrolls away, going down behind the ground.
+    Set on those two only, never on the sky (that restyled everything in
+    it each frame), and used in `transform` (sun) and `translate` (moon),
+    so nothing is laid out again. The sun's own placing, wobble and the
+    opening spin are untouched.
 
 ## The live sky (the horizon)
+
+**Keeping it smooth** (Kelbo, 22 Dec 2026). At rest the sky should cost the
+page nothing: every endless animation runs on the graphics chip. One that
+can't drags all the others back onto the page's own thread, 60 times a
+second. For anything new that loops:
+
+- Animate only `transform`, `translate`, `scale`, `rotate` or `opacity`, on
+  an HTML element or a whole `<svg>`, never on a shape inside an svg, and
+  never `mask-position`, `background-position` or a growing shadow. To
+  make a glow breathe, fade a second one (`.moon__pulse`).
+- Start it once it can be seen and the opening spin is over
+  (`horizon--settled`, from `settleSky`; `horizon__glint--lit`;
+  `horizon--aurora`). A browser decides at the start and may not look again.
+- If something sways and its insides move too, put the insides on an
+  element of their own (`.glint__stripes`, `.aurora__curtains`).
+- Rain and snow (`.horizon__precip`) are one tile taller than the sky and
+  fall exactly one tile a loop along their `--lean`, so there's no seam.
+
+The one exception is `sun-rim`, the sun's edge in its last minutes.
+To check: in Chrome's Performance panel, Home at rest should show almost no
+"Recalculate style" (it was about 60 a second, now 0 to 3).
 
 - Page-head size: `--hz` on `.page-head .horizon` (style.css) scales the
   whole page-head horizon at once: sky, sun (and moon), ground, the
@@ -400,9 +423,10 @@ spotlight, C) page and menu transitions.
   the rails, and the train has a solid frame under its cars so the strip
   never shows through it (it stays z-index 3, with `will-change`).
 - Elevator lights and farm detail (Kelbo, 8 Dec 2026): the December
-  bulbs (`.xmas`, each with `--i`, its place on the string) are animated
-  day and night in the motion block: a slow wave of brightness chases
-  along the string (`xmas-chase`) and the lilac bulbs twinkle out of step
+  bulbs (`.xmas`) hang on up to 20 see-through sheets (`.xmas-sheet`, `--i`
+  is its step in the wave) laid over the elevator, and the motion block
+  fades whole sheets: a slow wave of brightness chases along the string
+  (`xmas-chase`) and the lilac sheets twinkle out of step
   (`xmas-twinkle`). The depot is drawn from `DEPOT_DRAW` and `DEPOT_DARK`
   (eaves, capped chimney, name board, door, two windows that light after
   dark, an open canopy on posts, a bench); `DEPOT` stays the outline its

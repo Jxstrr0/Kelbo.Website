@@ -877,8 +877,10 @@ function setUpGame(box, projects) {
 
   // Stage A of the GSAP motion: sections below the screen rise in as they
   // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
-  loadMotion().then((motion) => motion.gamePage(box), () => {});
-  loadScroll().then((motion) => motion.scrollMoments(), () => {}); // the cover drifts as you scroll
+  loadMotion().then((motion) => {
+    motion.gamePage(box);
+    motion.scrollMoments(); // the cover drifts as you scroll
+  }, () => {});
 }
 
 /* ----------------------------------------------------------------------
@@ -3493,6 +3495,12 @@ function skyVar(scene, name, value) {
   if (vars[name] === value) return;
   vars[name] = value;
   for (const node of scene.querySelectorAll(SKY_VAR_USERS[name])) node.style.setProperty(name, value);
+  // The light on the ground only moves while it can be seen: a browser that
+  // starts an animation on something invisible may keep it off the graphics
+  // chip for good, and redraw the page for it every frame.
+  if (name === "--glint-sun" || name === "--glint-moon") {
+    scene.querySelector(SKY_VAR_USERS[name])?.classList.toggle("horizon__glint--lit", value > 0);
+  }
 }
 
 // The last value given for one of the numbers above ("" if none yet)
@@ -4150,7 +4158,9 @@ function drawMoon(scene, phase) {
   moon.dataset.path = d;
   // The last circle is the Earth's shadow in a lunar eclipse, kept inside
   // the moon's disc (placeEclipse moves it; r="0" hides it otherwise).
-  moon.innerHTML = `<svg viewBox="-1 -1 2 2" aria-hidden="true"><defs><clipPath id="moon-clip"><circle r="1"/></clipPath></defs>`
+  // The first svg is only the glow that breathes, behind the moon itself.
+  moon.innerHTML = `<svg class="moon__pulse" viewBox="-1 -1 2 2" aria-hidden="true"><path class="moon__lit" d="${d}"/></svg>`
+    + `<svg class="moon__face" viewBox="-1 -1 2 2" aria-hidden="true"><defs><clipPath id="moon-clip"><circle r="1"/></clipPath></defs>`
     + `<circle class="moon__dark" r="1"/><path class="moon__lit" d="${d}"/>`
     + `<circle class="moon__shadow" r="0" clip-path="url(#moon-clip)"/></svg>`;
 }
@@ -5767,6 +5777,10 @@ function svgNode(tag, attrs) {
 // season ones stay hidden until paintWeather switches them on).
 function setUpLand(scene) {
   const ground = scene.querySelector(".horizon__ground");
+  // The light under the sun and moon sways while its stripes ripple down.
+  // The stripes get an element of their own: with both moves on one
+  // element, browsers redrew it on the page's own thread every frame.
+  scene.querySelectorAll(".horizon__glint").forEach((glint) => glint.append(el("i", "glint__stripes")));
   const elevator = svgNode("svg", { class: "horizon__elevator", viewBox: `0 0 ${ELEVATOR_W} ${ELEVATOR_H}` });
   elevator.append(
     svgNode("path", { d: `M${ELEVATOR.map((p) => p.join(" ")).join("L")}Z` }),
@@ -5778,8 +5792,20 @@ function setUpLand(scene) {
     svgNode("rect", { class: "elevator__light", x: 64, y: 51, width: 3, height: 3 })
   );
   // December: a string of lights along its rooflines, in the three
-  // light colours, every few units round the outline (shown by style.css)
-  const lights = svgNode("g", { class: "elevator__xmas" });
+  // light colours, every few units round the outline (shown by style.css).
+  // The bulbs hang on a few see-through sheets laid over the elevator, and
+  // style.css fades whole sheets: the graphics chip can do that by itself,
+  // where 100 bulbs fading one by one redrew the page every frame.
+  const lights = el("div", "horizon__elevator elevator__xmas");
+  const sheets = {};
+  const sheet = (kind, step) => {
+    const key = kind + step;
+    if (!sheets[key]) {
+      sheets[key] = svgNode("svg", { class: `xmas-sheet xmas-sheet--${kind}`, viewBox: `0 0 ${ELEVATOR_W} ${ELEVATOR_H}`, style: `--i:${step}` });
+      lights.append(sheets[key]);
+    }
+    return sheets[key];
+  };
   let n = 0;
   for (let i = 1; i < ELEVATOR.length; i++) {
     const [x1, y1] = ELEVATOR[i - 1], [x2, y2] = ELEVATOR[i];
@@ -5787,11 +5813,13 @@ function setUpLand(scene) {
     for (let s = 0; s < len; s += 3.6) {
       const x = x1 + ((x2 - x1) * s) / len, y = y1 + ((y2 - y1) * s) / len;
       if (y > 64) continue; // not down at ground level
-      // --i, the bulb's place along the string, times the chase (style.css)
-      lights.append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1, style: `--i:${n++}` }));
+      // Two bulbs to a step, ten steps to one wave of the chase (--i times
+      // it in style.css). The lilac ones have their own sheets: they twinkle.
+      sheet(n % 3 === 1 ? "twinkle" : "steady", Math.floor(n / 2) % 10)
+        .append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1 }));
+      n++;
     }
   }
-  elevator.append(lights);
   // Halloween: a jack-o'-lantern at the elevator's foot, its face lit after dark
   const pumpkin = svgNode("svg", { class: "horizon__pumpkin", viewBox: "0 0 16 13" });
   pumpkin.append(
@@ -5824,12 +5852,11 @@ function setUpLand(scene) {
   // A secret (Kelbo, 17 Dec 2026): a tiny flag on a pole at the end of the
   // platform. Tapping it finds the hidden maple leaf, a Longlight Passport
   // badge (setUpSkyTaps, findLeaf). The pole is in the silhouette colour.
-  const flag = svgNode("g", { class: "depot__flag" });
-  flag.append(
-    svgNode("path", { d: "M41.3 1.6H42.2V22H41.3Z" }), // the pole
-    (scene.flag = svgNode("path", { class: "depot__cloth", d: "M42.2 1.6H49.6L48.6 3.9L49.6 6.2H42.2Z" }))
-  );
-  depot.append(flag);
+  // The cloth is its own <svg> over the depot, like the windmill's wheel,
+  // so the graphics chip can ripple it.
+  depot.append(svgNode("path", { d: "M41.3 1.6H42.2V22H41.3Z" })); // the pole
+  const flag = svgNode("svg", { class: "horizon__depot depot__flag", viewBox: `0 0 ${DEPOT_W} ${DEPOT_H}` });
+  flag.append((scene.flag = svgNode("path", { class: "depot__cloth", d: "M42.2 1.6H49.6L48.6 3.9L49.6 6.2H42.2Z" })));
   const track = el("div", "horizon__track");
   const shadow = svgNode("svg", { class: "horizon__shadow" });
   scene.shadowShape = svgNode("polygon", {});
@@ -5862,7 +5889,7 @@ function setUpLand(scene) {
   const lanterns = el("div", "horizon__lanterns");
   for (let i = 0; i < LANTERN_COUNT; i++) lanterns.append(el("i", "lantern"));
   scene.lanterns = lanterns;
-  ground.after(shadow, lanterns, windmill, wheel, elevator, depot, pumpkin, track, el("div", "horizon__wheat"), el("div", "horizon__stubble"), crocuses);
+  ground.after(shadow, lanterns, windmill, wheel, elevator, lights, depot, flag, pumpkin, track, el("div", "horizon__wheat"), el("div", "horizon__stubble"), crocuses);
   skyVarsAgain(scene); // the shadow is new: give it the numbers set so far
   scene.land = null; // measured on the first paint, and again whenever the sky or window changes size
   const remeasure = () => { scene.land = null; scene.sky = null; scene.twBox = null; };
@@ -5971,6 +5998,7 @@ function setUpWeather(scene) {
   // The dawn and dusk colours sit behind everything else in the sky
   scene.twilight = layer("horizon__twilight", true);
   scene.aurora = layer("horizon__aurora", true);
+  scene.aurora.append(el("i", "aurora__curtains"));
   scene.clouds = layer("horizon__clouds");
   scene.precip = layer("horizon__precip");
   // Smoke haze, the rainbow and sun dogs, under the clouds and rain
@@ -6013,7 +6041,12 @@ const BREEZY_KMH = 20;
 function paintWeather(scene, t) {
   if (!scene.clouds) return;
   scene.classList.toggle("horizon--snowy", snowOnGround(t));
-  scene.style.setProperty("--aurora", auroraStrength(t).toFixed(2));
+  const aurora = auroraStrength(t).toFixed(2);
+  scene.style.setProperty("--aurora", aurora);
+  // It only moves while it can be seen, and keeps moving through its 3 s fade
+  clearTimeout(scene.auroraOff);
+  if (aurora > 0) scene.classList.add("horizon--aurora");
+  else if (scene.classList.contains("horizon--aurora")) scene.auroraOff = setTimeout(() => scene.classList.remove("horizon--aurora"), 3000);
   scene.style.setProperty("--smoke", smokeStrength().toFixed(2));
   scene.style.setProperty("--wind", Math.min(1, breeze().wind / 50).toFixed(2)); // sways the wheat
   // A real breeze (BREEZY_KMH and up) makes the sun's rays flicker
@@ -6359,6 +6392,15 @@ function shouldSpin() {
   }
 }
 
+// The opening spin (or a swipe) is over: the slow easing goes back on, and
+// from the first time on, the breathing and rippling lights may start
+// (horizon--settled, style.css). Started mid-spin, a browser can leave them
+// off the graphics chip for good.
+function settleSky(scene) {
+  scene.classList.remove("horizon--spin");
+  scene.classList.add("horizon--settled");
+}
+
 function spinSun(scene) {
   spinning = true;
   scene.classList.add("horizon--spin"); // turns off the slow CSS easing while it plays
@@ -6377,7 +6419,7 @@ function spinSun(scene) {
       requestAnimationFrame(frame);
     } else {
       spinning = false;
-      scene.classList.remove("horizon--spin");
+      settleSky(scene);
     }
   }
   requestAnimationFrame(frame);
@@ -6471,7 +6513,7 @@ function setUpSwipe(scene, paint) {
       } else {
         shown = 0;
         swiping = spinning = false;
-        scene.classList.remove("horizon--spin");
+        settleSky(scene);
         paint(now(), null);
       }
     }
@@ -6548,7 +6590,7 @@ function setUpSwipe(scene, paint) {
       } else {
         shown = 0;
         swiping = spinning = false;
-        scene.classList.remove("horizon--spin");
+        settleSky(scene);
         paint(now(), null);
       }
     });
@@ -7757,7 +7799,7 @@ function setUpHorizon() {
   if (scene) {
     scene.classList.add("horizon--placed");
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (!spinning && !swiping) scene.classList.remove("horizon--spin");
+      if (!spinning && !swiping) settleSky(scene);
     }));
   }
   setUpThemeToggle(tick);
@@ -9123,7 +9165,6 @@ function loadExtras() {
 // just shows as before. The GSAP file is pinned in check-site.mjs (VENDOR);
 // a new GSAP version is a new file name. See .github/NOTES.md, "Motion".
 const GSAP_SRC = "assets/vendor/gsap-3.15.1.min.js";
-const SCROLL_SRC = "assets/vendor/scrolltrigger-3.15.1.min.js";
 let motionLoading = null;
 function loadMotion() {
   if (REDUCE_MOTION) return Promise.reject(new Error("reduce motion is on"));
@@ -9153,24 +9194,6 @@ function loadMotion() {
   return motionLoading;
 }
 
-// Round two, part 3: ScrollTrigger, GSAP's scroll add-on (about 18 KB),
-// loaded after GSAP and motion.js only on the pages with a scroll moment
-// (the home sky, a game page's cover, the Work page's steps).
-let scrollLoading = null;
-function loadScroll() {
-  if (!scrollLoading) {
-    scrollLoading = loadMotion().then((motion) => new Promise((resolve, reject) => {
-      const tag = document.createElement("script");
-      tag.src = new URL(SCROLL_SRC, new URL(MAIN_SRC, location.href)).href;
-      tag.onload = () => (window.ScrollTrigger ? resolve(motion) : reject(new Error("ScrollTrigger didn't start")));
-      tag.onerror = () => reject(new Error(SCROLL_SRC + " didn't load"));
-      document.head.append(tag);
-    }));
-    scrollLoading.catch(() => {});
-  }
-  return scrollLoading;
-}
-
 // Stage C: a tapped filter's pill springs over (motion.js, pills). Called
 // wherever a filter row is made; safe to call more than once.
 function motionPills() {
@@ -9193,7 +9216,7 @@ async function init() {
   // Side pages (About, Other, Work, Devlog, Lab, Press) mark their <main>
   // data-motion="reveal": their parts below the screen rise in as they arrive.
   if (document.querySelector('main[data-motion="reveal"]')) loadMotion().then((motion) => motion.pageReveals(), () => {});
-  if (document.querySelector(".hero--home [data-horizon], .work-steps")) loadScroll().then((motion) => motion.scrollMoments(), () => {});
+  if (document.querySelector(".hero--home [data-horizon], .work-steps")) loadMotion().then((motion) => motion.scrollMoments(), () => {});
   // Small touches on any page with something to press, a sheet or the
   // Passport: buttons spring, sheets deal their rows in, stamps press on.
   if (document.querySelector(".button, .tile__play, dialog.sheet-dialog, [data-pp-book]")) {
