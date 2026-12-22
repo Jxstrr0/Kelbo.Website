@@ -1332,11 +1332,13 @@ spotlight, C) page and menu transitions.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
   hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
-  Its card clip, cover and tall clip (22 Dec 2026) are filmed from a local
-  copy of the game's `#demo` (a fresh demo save, never written to storage;
-  the bot plays), with `performance.now` and `requestAnimationFrame`
-  replaced so the clock steps one thirtieth of a second per frame;
-  the cover is its first frame. Its card
+  Its card clip, cover and tall clip (22 Dec 2026, Kelbo) are filmed from a
+  local copy of the game, outside addresses blocked, with a filled-in test
+  save and the game's own `#demo` bot playing, the page's clock stepped one
+  thirtieth of a second per frame (clock set in January, so no Holiday
+  Shift banner). The cover is the start scene and the card clip's first
+  frame; its lettering stays inside the middle of the picture because the
+  phone Games page crops covers to 16:10. Its card
   carries `"pick": "GF's pick"` (Kelbo's words; `pickTag` in `main.js`
   draws any game's `pick` as a lilac pill beside the status, on the card
   and the game page; `check-site.mjs` keeps it to 24 letters). Its Passport
