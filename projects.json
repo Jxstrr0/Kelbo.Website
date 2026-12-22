@@ -230,7 +230,7 @@
     "shots": [
       {
         "src": "assets/shots/season-ticket-1.jpg",
-        "alt": "The manager's office with the laptop showing finances, the desk lamp and the trophy shelf"
+        "alt": "A goal in a 3D night match: the striker in red shoots past the diving keeper, with the score at the top"
       },
       {
         "src": "assets/shots/season-ticket-2.jpg",
@@ -238,15 +238,15 @@
       },
       {
         "src": "assets/shots/season-ticket-3.jpg",
-        "alt": "A live 3D match with modelled players defending the edge of the box and the match stats beside it"
+        "alt": "The owner's office with the laptop showing finances, the desk lamp and the trophy shelf"
       },
       {
         "src": "assets/shots/season-ticket-4.jpg",
-        "alt": "The Stadium tab with the 3D ground and the stand upgrade options"
+        "alt": "The Stadium tab with the 3D ground under its floodlights and the stand upgrade options"
       },
       {
         "src": "assets/shots/season-ticket-5.jpg",
-        "alt": "The same ground at night, with the town lit up round it"
+        "alt": "The same ground from the air at night, with the town lit up behind it"
       }
     ],
     "featured": true,
@@ -288,7 +288,7 @@
       "tips": [
         "Renew players on the Squad tab before their contracts run out, or they leave for nothing at the end of the season.",
         "Buy players on the Market tab while a transfer window is open (pre-season and the mid-season break); a Window open label shows in the top bar.",
-        "To keep a backup, tap your club's name at the top left to open the menu, tap Backup code, then Copy or Save backup file."
+        "To keep a backup, tap your club's name at the top left to open the menu, tap Saves, then Backup code, then Copy or Save backup file."
       ],
       "mistake": "If your cash stays below zero, the lenders step in, and they are the only way to lose the club. Watch the cash figure in the top bar and get it back above zero quickly."
     }

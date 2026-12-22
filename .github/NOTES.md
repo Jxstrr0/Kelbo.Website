@@ -229,8 +229,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   saving this way also drops any photo location data);
   Prairie Engine Works is the Three-fifty small-block (`sbc350`) on its stand
   in the garage: photo mode with the turntable spin and the UI hidden; Season Ticket is
-  the game's dusk title scene (ground and town) at 1280 wide, with every element except the 3D
-  canvas hidden, cropped 4:3). The non-game projects have drawn covers
+  the first frame of its card clip, a goal replay from a floodlit 3D match (behind-goal
+  camera, the score chip and commentary line hidden)). The non-game projects have drawn covers
   (inline SVG rendered to 640×480 JPG, palette only, no text): Pre-market
   brief (dawn sky, candles rising off the horizon, clay sun), AI Trading
   Journal (notebook with results bars and a running line), Agent Fleet
