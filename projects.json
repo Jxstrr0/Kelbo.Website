@@ -11,6 +11,7 @@
     "link": "https://flarestack.longlight.games/",
     "code": "https://github.com/Jxstrr0/Flare-Stack",
     "image": "assets/covers/flarestack.jpg",
+    "clip": "assets/clips/flarestack.mp4",
     "cardClip": "assets/clips/flarestack-card.mp4",
     "featured": true,
     "shots": [
@@ -112,6 +113,7 @@
     "link": "https://ontherecord.longlight.games/",
     "code": "https://github.com/Jxstrr0/On-The-Record",
     "image": "assets/covers/on-the-record.jpg",
+    "clip": "assets/clips/on-the-record.mp4",
     "cardClip": "assets/clips/on-the-record-card.mp4",
     "featured": true,
     "shots": [
@@ -355,6 +357,7 @@
     "link": "https://latecheckout.longlight.games/",
     "code": "https://github.com/Jxstrr0/Late-Checkout",
     "image": "assets/covers/late-checkout.jpg",
+    "clip": "assets/clips/late-checkout.mp4",
     "cardClip": "assets/clips/late-checkout-card.mp4",
     "guide": {
       "start": [

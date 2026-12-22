@@ -4453,7 +4453,7 @@ a.ticker__chip {
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 30rem;
+  max-height: min(40rem, 85vh);
   aspect-ratio: 1 / 2;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
