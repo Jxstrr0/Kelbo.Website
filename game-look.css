@@ -89,14 +89,14 @@
   --d-btn: #FFC21A; --d-on: #121518; --d-text: #FFC21A;
 }
 
-/* Lobby walnut, cream and mustard */
+/* Motel key tags: teal night, key-tag red, key-ring yellow */
 [data-look="late-checkout"] {
   --look-radius: 14px;
-  --b-bg: #4E3D31; --b-ink: #F6EFE0; --b-acc: #E0AF4B; --b-on: #2B2019;
-  --l-bg: #F6EFE0; --l-card: #FCF8EF; --l-ink: #4E3D31; --l-muted: #6A5848; --l-rule: #DDD0B8;
-  --l-btn: #D6A441; --l-on: #2B2019; --l-text: #934231;
-  --d-bg: #2F251E; --d-card: #3B2F26; --d-ink: #F6EFE0; --d-muted: #CDBFAC; --d-rule: #55463A;
-  --d-btn: #D6A441; --d-on: #2B2019; --d-text: #E6B95C;
+  --b-bg: #0F3A44; --b-ink: #FFFDF4; --b-acc: #FFC53D; --b-on: #17323B;
+  --l-bg: #E6F0EF; --l-card: #FFFFFF; --l-ink: #17323B; --l-muted: #48626A; --l-rule: #C3D6D6;
+  --l-btn: #D9342B; --l-on: #FFFFFF; --l-text: #B3261E;
+  --d-bg: #0C2C34; --d-card: #123C46; --d-ink: #FFFDF4; --d-muted: #A9C2C5; --d-rule: #245460;
+  --d-btn: #D9342B; --d-on: #FFFFFF; --d-text: #FFC53D;
 }
 
 /* White office forms, form blue and the yellow "sign here" flag */

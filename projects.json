@@ -349,7 +349,7 @@
     "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
     "kind": "a hotel-running game",
     "genre": "Hotel management",
-    "colour": "#C96F5A",
+    "colour": "#D9342B",
     "pick": "GF's pick",
     "status": "Released",
     "category": "Game",
@@ -375,15 +375,15 @@
     "shots": [
       {
         "src": "assets/shots/late-checkout-1.jpg",
-        "alt": "The title screen: the Starlite Motel at dusk with its Vacancy sign, the innkeeper waving a room key and the hotel dog beside her"
+        "alt": "The start screen: Late Checkout in red neon over the Starlite Motel at night, the innkeeper holding up a room key and the hotel dog beside her"
       },
       {
         "src": "assets/shots/late-checkout-2.jpg",
-        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: a guest waits at the front desk while a room upstairs asks for room service"
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: the innkeeper checks a guest out on the first floor for $260"
       },
       {
         "src": "assets/shots/late-checkout-3.jpg",
-        "alt": "A late shift at Ravenmoor Castle Inn: knights in armour check in at the desk while guests in the vaulted crypt rooms ask for their bags and a meal"
+        "alt": "A shift at Ravenmoor Castle Inn: a guest pays $280 on the way out of a room deep in the vaulted crypt, with the dog asleep by the front desk"
       },
       {
         "src": "assets/shots/late-checkout-4.jpg",
@@ -391,7 +391,7 @@
       },
       {
         "src": "assets/shots/late-checkout-5.jpg",
-        "alt": "The end of a shift at the Sandpiper: an expert shift worth $4,994, with service, colour matching, fast service and tips added up and two trophies earned"
+        "alt": "The end of a shift at the Starlite Motel: an expert shift worth $4,020, with service, colour matching, fast service and tips added up and two trophies earned"
       }
     ],
     "featured": false
