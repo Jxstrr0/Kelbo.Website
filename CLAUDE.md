@@ -222,13 +222,14 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic). Kelbo's lineup since 19 Dec 2026: everyone = Prairie
-  Engine Works, On the Record, Flare Stack, Scrapline, Season Ticket,
-  Lombard, Funded, Late Checkout; Supporters = Hull Down, Burn Rate,
-  Frontier Lab, Bump Stop; hidden = none. Flare Stack (added 17 Dec 2026
+  real traffic). Kelbo's lineup since 22 Dec 2026: everyone = Flare
+  Stack, Prairie Engine Works, On the Record, Lombard, Season Ticket,
+  Scrapline, Late Checkout, Funded, Bump Stop; Supporters = Burn Rate, Hull Down,
+  Frontier Lab; hidden = none. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
-  Supporters (Kelbo). Since 21 Dec 2026 Flare Stack is first
+  Supporters (Kelbo) until 22 Dec 2026, when it came back to everyone, last in
+  the order, in its new "works livery" look. Since 21 Dec 2026 Flare Stack is first
   and `featured`, so it's the home spotlight (Kelbo; Prairie Engine Works,
   second, led before); `projects.json` is the order to go by. A finished
   game's card shows its `genre` in place of "Released" (Kelbo, 2026-12-21). Older history: Frontier Lab

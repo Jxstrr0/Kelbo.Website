@@ -109,6 +109,16 @@
   --d-btn: #4DE3F5; --d-on: #04181E; --d-text: #4DE3F5;
 }
 
+/* Works livery: desert sand, white panels, black bar, team magenta */
+[data-look="bump-stop"] {
+  --look-radius: 3px;
+  --b-bg: #1B1C1F; --b-ink: #FFFDF8; --b-acc: #FF4FB2; --b-on: #1B1C1F;
+  --l-bg: #DCCDB0; --l-card: #FFFDF8; --l-ink: #1B1C1F; --l-muted: #57524A; --l-rule: #C4B494;
+  --l-btn: #FF4FB2; --l-on: #1B1C1F; --l-text: #A30D64;
+  --d-bg: #171512; --d-card: #24211C; --d-ink: #F4EDE0; --d-muted: #B8AE9D; --d-rule: #494338;
+  --d-btn: #FF5CB8; --d-on: #1B1C1F; --d-text: #FF7CC6;
+}
+
 /* ---------- The page takes the colours ----------
    The site's own colour names (--ink, --card, --rule...) are pointed at
    the game's, so everything style.css already draws follows along. Only

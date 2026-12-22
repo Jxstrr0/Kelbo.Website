@@ -457,12 +457,12 @@
     "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
     "kind": "a rally-truck builder",
     "genre": "Rally · Vehicle builder",
-    "supporters": true,
+    "colour": "#FF4FB2",
     "status": "Released",
     "category": "Game",
-    "summary": "A rally-raid truck builder. Build the truck part by part, run it on the test track until the suspension gives up, read why it broke, tune it, then send it into a multi-day raid where damage stacks from stage to stage. Light 4x4s, heavy trucks and side-by-sides across Birchland, a made-up northern country, summer and winter, in a career from 1985 to 2025.",
-    "version": "1.20.0.0",
-    "latest": "Damage you can see: mud, dust, snow and dents on the trucks",
+    "summary": "Build a rally truck part by part, run it on the test track until the suspension gives up, read why, and fix it. Then race it across Birchland, a made-up northern country, in raids that last for days, where every dent and cooked shock carries into the next stage. Light 4x4s, heavy trucks and side-by-sides, summer and winter, in a career from 1985 to 2025.",
+    "version": "1.56.0.0",
+    "latest": "A coached first run, and breaks you can feel",
     "link": "https://bumpstop.longlight.games/",
     "code": "https://github.com/Jxstrr0/BumpStop",
     "image": "assets/covers/bump-stop.jpg",
@@ -472,30 +472,30 @@
     "shots": [
       {
         "src": "assets/shots/bump-stop-1.jpg",
-        "alt": "The build screen: an orange 4x4 with see-through bodywork, its magenta springs showing, and the paint shop open below"
+        "alt": "The jump-off at the Sawbuck fall fair: the orange truck in the air at 62 km/h, wheels hanging, tents and flags behind it"
       },
       {
         "src": "assets/shots/bump-stop-2.jpg",
-        "alt": "A jump test in 3D: the orange truck in the air, nose down, at 65 km/h, with a hard landing score of 30 and the rear travel in red"
+        "alt": "The build screen: the orange 4x4 on the workshop turntable with its body see-through, showing the frame, axles and magenta springs"
       },
       {
         "src": "assets/shots/bump-stop-3.jpg",
-        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with a damper fade message"
+        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with the truck in slow motion"
       },
       {
         "src": "assets/shots/bump-stop-4.jpg",
-        "alt": "The report after the run: the crew chief says the damper oil is cooked, above a chart of oil temperature climbing over the red line"
+        "alt": "The report after the run: damper fade at 80 km/h, and the crew chief saying the damper oil is cooked"
       },
       {
         "src": "assets/shots/bump-stop-5.jpg",
-        "alt": "A raid checkpoint: the orange truck running 2nd of 5 in class, a thaw in the forecast, and a pace call to make for the next leg"
+        "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
       }
     ],
     "guide": {
       "start": [
-        "On the Career tab, tap Start a career in 1985. A first-job guide walks you through the whole loop and ticks each step off as you go.",
-        "Take the privateer's job, then on the Build tab open Tires and fit studded ones that fit their budget: the first raid runs on ice and snow.",
-        "On the Test tab, pick Washboard ladder and tap Run until it breaks, read the report, tap a fix and run it again, then Hand it over."
+        "Tap Start. You watch a truck cook its shocks on the washboard, fit bigger ones and send it out again. It takes about half a minute.",
+        "On the Career tab, start a career in 1985 and take the privateer's job. Open Tires on the Build tab and fit studded ones: the first raid runs on ice and snow.",
+        "On the Test tab, tap Run until it breaks, read the report, tap a fix and run it again. When it lasts, hand the truck over."
       ],
       "tips": [
         "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
