@@ -215,7 +215,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Season Ticket | `seasonticket.*` | build-time service worker | `ST1:` |
 | Frontier Lab | `frontierlab.*` + IndexedDB `frontierlab` | content-hash name | `FL<schema>:` |
 | Hull Down | `hulldown.*` + IndexedDB `hulldown` | `hulldown-` | `HD1:` |
-| Funded | `funded.*` (`funded.run.v1`, `funded.meta.v1`, `funded.audio.v1`) | none (no service worker) | `FND1:` |
+| Funded | `funded.*` (`funded.run.v1`, `funded.meta.v1`, `funded.audio.v1`) | `funded-*` | `FND1:` |
 | Burn Rate | `brn-settings`, `brn-save`, `brn-slot1..3` | `brn-` | `BRN1:` |
 | Bump Stop | `bumpstop.*` + IndexedDB `bumpstop` | `bumpstop-` | `BMP1:` (truck builds `BMPT1:`; backup file `bump-stop-backup-YYYY-MM-DD.txt`; ghosts `BMPG1:`) |
 | On the Record | `otr.*` + IndexedDB `otr` (reserved) | `otr-` (reserved; no service worker yet) | `OTR1:` (backup file `on-the-record-backup-YYYY-MM-DD.txt`) |
@@ -245,7 +245,7 @@ their own addresses.
 | Lombard | Polishing | 1.10.0.0 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Bump Stop | Released, **Level 2** | 1.48.0.2 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
-| Funded | Polishing | 0.14.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
+| Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.46.0.0 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast, five fictional hotels from a roadside motel to a grand hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Burn Rate | Released, **Level 2** | 1.7.6.0 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
@@ -545,13 +545,13 @@ are as of this snapshot.
 
 ### Funded
 
-- **Status:** listed on the site since 12 November 2026, "Polishing", for everyone; 0.14.0.0 on 11 December 2026. Save code `FND1:`. The design spec is `docs/HANDOFF.md`; progress is in the repo's `CLAUDE.md`.
+- **Status:** listed on the site since 12 November 2026, "Polishing", for everyone; 0.16.0.0 on 21 December 2026. Save code `FND1:`. The design spec is `docs/HANDOFF.md`; progress is in the repo's `CLAUDE.md`.
 - **Pitch:** a prop-firm trading game. The firm gives you an account and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb from the stock desk to futures, then options.
 - **Loop:** a roguelike career. Pick 1 of 3 edge cards after each day survived, optional mandates (handicaps) for more Reputation, a perk shop between careers; a firing sends the next career back to the first desk.
 - **Setting and tone:** a trading firm's desk that changes with the career (back row, mid-floor, window seat, the cardboard box). Fictional tickers only.
-- **Look:** Blender-rendered desk backdrops with percentage-placed monitor overlays; Space Grotesk, self-hosted. On the monitors only green `#2FBF71`, red `#E5484D`, ivory and lilac `#B48CE8`; clay stays off them. Every P&L carries a sign and an arrow.
+- **Look:** a glass market terminal (0.16.0.0): Blender-rendered desk backdrops with percentage-placed monitor overlays, cards as dark glass with the office showing through, one lit ice cyan `#4DE3F5` for the main button and what is picked, red glass for a firing; Oxanium (headings, buttons, figures) and B612 (text), self-hosted. On the monitors green `#2FD07C`, red `#FF5A64`, pale ink and the cyan. Every P&L carries a sign and an arrow.
 - **Stack:** plain HTML, CSS and ES modules, no build step, no npm. Tests with `node --test`. A CSP meta tag; audio made with ElevenLabs.
-- **Saves:** localStorage `funded.*`; no save code and no service worker yet.
+- **Saves:** localStorage `funded.*`; save code `FND1:`, opt-in cloud backup, and a service worker for offline play.
 
 ### Burn Rate (repo `BurnRate`)
 
@@ -705,7 +705,7 @@ date or institution.
 | Navy, gold and teal, system fonts, semi-realistic 3D | Season Ticket |
 | "Banknote Deco": engraved isometric map, Bodoni Moda / Public Sans | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
-| Rendered trading desk with green, red, ivory and lilac monitors, Space Grotesk | Funded |
+| Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |
 | "Roadbook": birch-white paper, graphite ink, a fluorescent magenta highlighter, Big Shoulders / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
