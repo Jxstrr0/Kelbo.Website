@@ -8,9 +8,10 @@
 #   rehearsal  free: builds each game and checks that it loads. No key, no model.
 #   live       paid: the real runs.
 #
-# Nothing is saved to the repo: no commit, no push, no deploy, and the token can only read. The log shows
+# Nothing is saved to main: no deploy, and only the hand-back job, which never sees the key, may push. The log shows
 # counts and costs only. The reports and pictures are encrypted before they are uploaded, to a key that
-# lives outside this repo. Outside addresses are refused, so no visit is counted anywhere.
+# lives outside this repo, and handed back on the temporary branch playtest-reports (Kelbo's yes,
+# Dec 22, 2026), which is deleted once they have been read. Outside addresses are refused, so no visit is counted anywhere.
 #
 # Games are built in their own job, which has no key. The job with the key runs no game packages, and the
 # pretend phone runs there as a separate user that can't read the key.
@@ -210,3 +211,31 @@ jobs:
         run: node .github/playtest/run.mjs live "$ID"
       - *seal
       - *keep
+
+  handback:
+    name: Hand back the encrypted reports
+    needs: [rehearse, play]
+    if: ${{ always() && (needs.rehearse.result != 'skipped' || needs.play.result != 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # one temporary branch; this job has no key and opens nothing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: report-*
+          path: /tmp/in
+      - name: Commit them to the branch playtest-reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/out && cd /tmp/out && git init --quiet -b playtest-reports
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config credential.helper '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          if git fetch --quiet --depth 1 origin playtest-reports; then git reset --quiet --hard FETCH_HEAD; fi
+          mkdir -p "$GITHUB_RUN_ID" && cp -r /tmp/in/. "$GITHUB_RUN_ID/"
+          test -z "$(find . -path ./.git -prune -o -type f ! -name '*.enc' -print)" # encrypted files only
+          git add -A && git commit --quiet -m "Playtest reports, encrypted (temporary branch)"
+          git push --quiet origin playtest-reports

@@ -109,7 +109,7 @@ async function tool(name, input) {
     const r = await phone({ script: String(input.commands || ""), picture: !!input.picture }).catch((e) => ({ text: `! play failed: ${e.message}` }));
     if (r.steps) steps = r.steps;
     const text = r.text.slice(0, 9000);
-    return r.image ? [{ type: "text", text }, { type: "image", source: { type: "base64", media_type: "image/png", data: r.image } }] : text;
+    return r.image ? [{ type: "text", text }, { type: "image", source: { type: "base64", media_type: "image/jpeg", data: r.image } }] : text;
   }
   if (name === "read_file") {
     if (steps < STEP_CAP * 0.75) return `! not yet: files open after step ${Math.ceil(STEP_CAP * 0.75)}. Keep playing blind.`;

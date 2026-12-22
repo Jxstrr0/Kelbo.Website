@@ -157,8 +157,8 @@ const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, '$2');
 const nums = (s) => s.split(/[\s,x]+/).map(Number);
 const clock = (what) => page.evaluate((w) => window.__playtestClock && window.__playtestClock[w](), what).catch(() => {});
 const snap = async (name) => {
-  const clean = name.replace(/[^\w.-]/g, '_').replace(/\.png$/, '').slice(0, 60);
-  await page.screenshot({ path: path.join(SHOTS, `${clean}.png`), timeout: 60000 });
+  const clean = name.replace(/[^\w.-]/g, '_').replace(/\.(png|jpg)$/, '').slice(0, 60);
+  await page.screenshot({ path: path.join(SHOTS, `${clean}.jpg`), type: 'jpeg', quality: 82, timeout: 60000 }); // small, so a whole run's pictures fit in one request
   return clean;
 };
 
@@ -222,7 +222,7 @@ async function run({ script, picture }) {
   if (dialogs.length) { out.push(...dialogs); dialogs = []; }
   if (wantLook) out.push(await look(max).catch((e) => `! look failed: ${String(e.message).slice(0, 200)}`));
   if (logs.length) out.push(`(${logs.length} new console line(s): run "errors" to read)`);
-  if (picture) try { const n = await snap(`step${steps}`); image = fs.readFileSync(path.join(SHOTS, `${n}.png`)).toString('base64'); out.push(`(picture saved as ${n})`); } catch (e) { out.push(`! picture failed: ${String(e.message).split('\n')[0].slice(0, 200)}`); }
+  if (picture) try { const n = await snap(`step${steps}`); image = fs.readFileSync(path.join(SHOTS, `${n}.jpg`)).toString('base64'); out.push(`(picture saved as ${n})`); } catch (e) { out.push(`! picture failed: ${String(e.message).split('\n')[0].slice(0, 200)}`); }
   return { steps, text: out.join('\n'), image };
 }
 
