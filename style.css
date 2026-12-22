@@ -7221,7 +7221,7 @@ html.bp .ticker__label {
 }
 
 /* The live sky: the real sun position stays, but it's drawn (.bp-hz) */
-html.bp .horizon > :not(svg, .horizon__readout),
+html.bp .horizon > :not(svg, .horizon__readout, .town),
 html.bp .horizon > .horizon__shadow,
 html.bp .horizon > .horizon__lines {
   opacity: 0 !important;
@@ -7239,6 +7239,18 @@ html.bp .horizon {
 }
 html.bp .horizon > .bp-hz {
   opacity: 1 !important;
+}
+
+/* The town is drawn as outlines, and its games still open */
+html.bp .town path {
+  fill: none !important;
+  stroke: var(--bp-ink);
+  stroke-width: 1;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html.bp .town__big text {
+  fill: var(--bp-ink);
 }
 
 /* Measurement lines, numbered tags and notes */
@@ -8451,7 +8463,8 @@ html.bp .horizon > .bp-hz {
     to { transform: rotate(calc(360deg * var(--mill-flip, 1))); }
   }
 
-  /* While the hero sky is scrolled out of view (main.js setUpSkySleep),
+  :root[data-theme="dark"] .horizon--halloween .elevator__light,
+  :root[data-theme="dark"] .horizon--halloween .town__big .w,
      everything in it holds still, so nobody pays for stars they can't see */
   .horizon--asleep,
   .horizon--asleep::before,
@@ -10083,3 +10096,439 @@ h2 {
 
 .hero--home .eyebrow__switch::before { content: none; }
 .hero--home .eyebrow__switch { margin-left: 0.8rem; }
+
+/* ---------- The town (home page, town.js; Kelbo, 22 Dec 2026) ----------
+   The games as landmarks on the horizon, the big elevator with the
+   featured game's name, the station and your town. On a phone they stand
+   in two rows, four beside the elevator's row and the rest nearer, on the
+   rails; from 64rem up it's all one row on the horizon line.
+   --big is the elevator's height, --mark a landmark's, --near how far under
+   the horizon the near row starts, --track where the rails lie. */
+.js .hero--home .hero__stage {
+  --home-ground: 11.7rem;
+}
+
+.js .hero--home .horizon {
+  --big: 104px;
+  --mark: 52px;
+  --near: 52px;
+  --track: calc(var(--near) + var(--mark) - 1px);
+}
+
+/* The small elevator and depot of the other pages never show here */
+.js .hero--home .horizon__elevator,
+.js .hero--home .horizon__depot {
+  display: none;
+}
+
+.js .hero--home .horizon__track {
+  top: calc(var(--sky-height) + var(--track));
+}
+
+.js .hero--home .train-path {
+  top: calc(var(--sky-height) + var(--track) - var(--elevator-h) * 0.2 + 1.5px);
+}
+
+.js .hero--home .tumble-path {
+  top: calc(var(--sky-height) + var(--track) - 28.5px);
+}
+
+.js .hero--home .horizon__readout {
+  top: auto;
+  bottom: 0.4rem;
+  height: 2.4rem;
+}
+
+/* The windmill stands between the elevator and the first game */
+.js .hero--home .horizon__windmill {
+  --mill-k: 0.62;
+  left: calc(var(--big) * 1.21);
+}
+
+.js .hero--home .horizon__windmill.windmill__wheel {
+  left: calc(var(--big) * 1.21 + var(--elevator-h) * var(--mill-k) * 5 / 50);
+}
+
+.js .hero--home .horizon__pumpkin {
+  z-index: 3;
+  left: calc(var(--big) * 0.9);
+}
+
+.town {
+  --shape: var(--ll-slate);
+  --shape: color-mix(in srgb, var(--ll-slate) 72%, var(--ll-purple));
+  --lit: #FFD9A0; /* lamplight in the windows */
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .town {
+  --shape: color-mix(in srgb, var(--ll-slate) 50%, var(--ll-purple));
+}
+
+.town a,
+.town button,
+.town__flag {
+  pointer-events: auto;
+}
+
+.town__row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.town__row--far {
+  top: calc(var(--sky-height) - var(--big));
+}
+
+.town__row--near {
+  top: calc(var(--sky-height) + var(--near));
+}
+
+.town__big {
+  position: relative;
+  flex: none;
+}
+
+.town__big svg {
+  display: block;
+  width: calc(var(--big) * 150 / 122);
+  height: var(--big);
+  overflow: visible;
+}
+
+/* The link lies over the painted wall only */
+.town__wall {
+  position: absolute;
+  left: 2%;
+  top: 24.6%;
+  width: 67.4%;
+  height: 75.4%;
+}
+
+.town__big text {
+  font-family: var(--font-paint);
+  font-weight: 900;
+  fill: var(--ll-slate);
+}
+
+.town__mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ll-ivory);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.town__row--far .town__mark {
+  margin-top: calc(var(--big) - var(--mark));
+}
+
+.town__art {
+  display: block;
+  width: var(--mark);
+  height: var(--mark);
+  overflow: visible;
+}
+
+.town__name {
+  width: min-content;
+  margin-top: 9px;
+  font: 900 13px/0.95 var(--font-paint);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.town__row--far .town__name {
+  width: max-content;
+  max-width: 5.6em;
+  text-wrap: balance;
+}
+
+.town a:hover .town__name,
+.town button:hover .town__name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.town a:focus-visible,
+.town button:focus-visible {
+  outline: 3px solid var(--ll-ivory);
+  outline-offset: 2px;
+}
+
+/* The drawings: dark shapes, the game's colour, windows and night lights */
+.town path {
+  fill: var(--shape);
+}
+
+.town .c {
+  fill: var(--stripe, var(--ll-clay));
+}
+
+.town .s {
+  fill: none;
+  stroke: var(--shape);
+}
+
+.town .w {
+  fill: var(--ll-slate);
+  opacity: 0.6;
+}
+
+.town .g {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .town .w,
+:root[data-theme="dark"] .town .g {
+  fill: var(--lit);
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .horizon--valentines .town .town__big .w {
+  fill: var(--ll-lilac);
+}
+
+:root[data-theme="dark"] .town .c {
+  filter: drop-shadow(0 0 3px var(--stripe, var(--ll-clay)));
+}
+
+:root[data-theme="dark"] .town__big .c {
+  filter: brightness(0.86);
+}
+
+.town__stop {
+  position: relative;
+}
+
+.town__flag {
+  position: absolute;
+  left: calc(100% - 1px);
+  top: calc(var(--mark) * 0.5);
+  width: calc(var(--mark) * 9 / 44);
+  height: calc(var(--mark) * 0.5);
+}
+
+.town .depot__cloth {
+  fill: var(--ll-clay);
+}
+
+/* Your town, at the elevator's foot: a house for each badge */
+.town__homes {
+  position: absolute;
+  left: 0;
+  top: calc(var(--sky-height) + 5px);
+  width: calc(var(--big) * 1.23);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ll-ivory);
+  cursor: pointer;
+}
+
+.town__lots {
+  display: block;
+  position: relative;
+  height: 30px;
+}
+
+.town__home {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 18.7px;
+  margin-left: -7px;
+  overflow: visible;
+}
+
+.town__home--front {
+  top: 11px;
+}
+
+.town__home path {
+  fill: color-mix(in srgb, var(--ll-lilac) 62%, var(--ll-purple));
+}
+
+.town__home--front path {
+  fill: color-mix(in srgb, var(--ll-lilac) 88%, var(--ll-ivory));
+}
+
+:root[data-theme="dark"] .town__home path {
+  fill: color-mix(in srgb, var(--ll-purple) 65%, var(--ll-slate));
+}
+
+:root[data-theme="dark"] .town__home--front path {
+  fill: var(--ll-purple);
+}
+
+:root .town__home.town__home--lot path {
+  fill: var(--ll-lilac);
+  opacity: 0.4;
+}
+
+.town__homes .town__name {
+  display: block;
+  width: auto;
+  margin-top: 1px;
+}
+
+@media (max-width: 39.99rem) {
+  .js .hero--home .horizon {
+    --sky-height: 165px;
+  }
+}
+
+/* The narrowest phones */
+@media (max-width: 23rem) {
+  .js .hero--home .horizon {
+    --big: 92px;
+    --mark: 46px;
+  }
+
+  .town__name {
+    font-size: 12px;
+  }
+
+  .town__mark {
+    min-width: 44px;
+  }
+}
+
+@media (max-width: 21.99rem) {
+  .town__row--far .town__name {
+    max-width: 4.3em;
+  }
+
+  .js .hero--home .horizon__windmill {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .js .hero--home .hero__stage {
+    --home-ground: 7.8rem;
+  }
+
+  .js .hero--home .horizon {
+    --big: 132px;
+    --mark: 66px;
+    --near: -66px;
+    --track: 8.5px;
+  }
+
+  .town__row--far {
+    right: 50%;
+  }
+
+  .town__row--near {
+    left: 52%;
+  }
+
+  .town__name {
+    margin-top: 20px;
+    font-size: 15px;
+  }
+
+  .town__homes {
+    top: calc(var(--sky-height) + 17px);
+  }
+
+  .town__lots {
+    height: 36px;
+  }
+
+  .town__home {
+    width: 17px;
+    height: 22.7px;
+    margin-left: -8px;
+  }
+
+  .town__home--front {
+    top: 13px;
+  }
+
+  .town__homes .town__name {
+    margin-top: 3px;
+  }
+}
+
+/* The station's departures board */
+.board {
+  background: var(--ll-slate);
+  color: var(--ll-ivory);
+}
+
+.board .sheet-dialog__head h2 {
+  font-size: 2.2rem;
+}
+
+.board .sheet-dialog__close {
+  color: var(--ll-ivory);
+}
+
+.board__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1rem;
+  padding: 0.55rem 0 0.55rem 0.8rem;
+  border-top: 1px solid #45423D;
+  border-left: 6px solid var(--stripe, var(--ll-clay));
+  color: var(--ll-ivory);
+  text-decoration: none;
+}
+
+.board__daily {
+  grid-column: 1 / -1;
+  font: 900 1.55rem/1 var(--font-paint);
+  text-transform: uppercase;
+  color: var(--stripe, var(--ll-clay));
+}
+
+.board__game,
+.board__status {
+  font-size: 0.85rem;
+  color: var(--ll-ivory);
+}
+
+.board__status,
+.board__note {
+  color: var(--ll-lilac);
+}
+
+.board__status {
+  text-align: right;
+}
+
+.board__row:hover .board__daily {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.board__row:focus-visible {
+  outline: 3px solid var(--ll-ivory);
+  outline-offset: -3px;
+}
+
+.board__note {
+  margin: 0.9rem 0 0;
+  font-size: 0.85rem;
+}

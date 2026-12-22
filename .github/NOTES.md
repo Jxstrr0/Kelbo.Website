@@ -761,6 +761,29 @@ spotlight, C) page and menu transitions.
   with its date, never as live. It holds its height while it waits
   (`min-height` on `.fx`, blank via `.fx:empty`), so filling in doesn't
   shift the page, and stays blank if the call fails.
+### The town (home page, town.js; Kelbo, 22 Dec 2026)
+
+- `town.js` is loaded by `index.html` only, after `main.js`, whose helpers
+  it uses. `init` calls `setUpTown(projects)` with the public list, so
+  Supporter and hidden games never show.
+- The featured game is the big elevator (`BIG_*`, `paintName`); the rest
+  are `LANDMARKS` by slug, in a 60 x 60 box, `LANDMARK_SIGN` when a game has
+  no drawing. The first three stand beside the elevator, the others in the
+  near row. Under 64rem that's two rows, with the rails and the train moved
+  down to the near row (`--track`); from 64rem it's one row. A new game
+  makes the rows tighter: check 320 and 360 px.
+- It replaces the small elevator and depot in the scene: `scene.elevator`,
+  `scene.depot`, `scene.flag`, `scene.homeLight`, and `scene.tall` and
+  `scene.low`, the outlines `placeShadow` casts. So the shadow, the tap
+  facts, the Home Base window and the hidden maple leaf work as before.
+  Only the painted wall is the link; the dark part still tells its facts.
+- The scene stops being `aria-hidden` there and every other piece of it is
+  hidden instead, so the links work with a keyboard and a screen reader.
+  A swipe or hold that ends on a building doesn't open it (`lastSkyDrag`).
+- "Your town" is `buildHomes`, run again by `showBadges`. It only reads
+  `kelbo.badges`. The station and the town open dialogs (`setUpDialogs`).
+- Nothing in it moves (Kelbo asked for no more motion on the site).
+
 ## Sky extras, tilt, the ISS, Sky this week
 
 - The home page's ticker strip (`.ticker`, the Horizon plan's PR 3, 2026-11-19)

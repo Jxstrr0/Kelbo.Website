@@ -725,6 +725,16 @@ from the optional weather, air quality and northern lights, below).
   long your own shadow is right now ("Your shadow is 2.4× your
   height"). Heavy cloud takes the shadow away. After dark
   little windows glow in the gable, the leg house and the annex.
+- **The town on the home page** (Dec 2026): Home has a bigger elevator
+  with the featured game's name painted on it, and a landmark for every
+  other game on the Games page, named underneath. Tap one to play. It all
+  follows `projects.json` (who is on it, the order, the colours), so
+  there is nothing to edit when the lineup changes. The station ("Dailies")
+  opens a departures board of today's daily challenges, from the same
+  `daily` lines as "Today at Longlight". "Your town" at the elevator's
+  foot gets a house for each badge earned on that phone; tap it for the
+  badges. The drawings are in `town.js`: `LANDMARKS` has one per game, by
+  its page name. A game without one gets a plain roadside sign.
 - **The railway:** a little station depot (Longlight Station) stands just
   to the right of the elevator, with a line of track running across the
   ground in front of both. The depot casts its own shadow like the

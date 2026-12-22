@@ -63,6 +63,7 @@ const CORE = [
   "game-look.css",
   "main.js",
   "extras.js",
+  "town.js",
   "supporter.js",
   "assets/press/longlight-logo-dark.svg",
   "projects.json",

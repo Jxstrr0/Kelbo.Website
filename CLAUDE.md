@@ -281,7 +281,9 @@ that part, and update it when how something works changes. The short map:
   `sky.longlight.games`; Kelbo, 8 Dec 2026), with each source asked
   directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
   feed".
-- **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky, the
+- **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky with the
+  town on its horizon (`town.js`, Kelbo, 22 Dec 2026: games as landmarks,
+  the painted elevator, the station's dailies, a house per badge), the
   featured game big right under it (first `featured` game; `setUpSpotlight`;
   never over the sun, Kelbo, 19 Nov 2026), Continue card, "Pick a game"
   (every other game on a panel in its own `colour`; `setUpTiles`), "Today at

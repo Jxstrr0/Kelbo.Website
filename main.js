@@ -4699,6 +4699,7 @@ function setUpSkyTaps(scene, timeNow) {
 
   scene.addEventListener("click", (e) => {
     if (performance.now() - lastSkyDrag < 400) return; // the end of a swipe or hold
+    if (e.target.closest(".town a, .town button")) return; // a game, the station or your town (town.js)
     const t = timeNow();
     if (caughtMeteor(e.clientX, e.clientY)) return wish(e.clientX, e.clientY);
     // The nearest thing within reach of the finger (planets and the
@@ -5744,6 +5745,24 @@ function svgNode(tag, attrs) {
   return node;
 }
 
+// December's string of bulbs along an elevator's outline, down to y = low
+// (not at ground level). The home page's big elevator has one too (town.js).
+function rooflineLights(outline, low) {
+  const lights = svgNode("g", { class: "elevator__xmas" });
+  let n = 0;
+  for (let i = 1; i < outline.length; i++) {
+    const [x1, y1] = outline[i - 1], [x2, y2] = outline[i];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    for (let s = 0; s < len; s += 3.6) {
+      const x = x1 + ((x2 - x1) * s) / len, y = y1 + ((y2 - y1) * s) / len;
+      if (y > low) continue;
+      // --i, the bulb's place along the string, times the chase (style.css)
+      lights.append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1, style: `--i:${n++}` }));
+    }
+  }
+  return lights;
+}
+
 // Builds the elevator, its shadow, the wheat and the crocuses (the
 // season ones stay hidden until paintWeather switches them on).
 function setUpLand(scene) {
@@ -5760,19 +5779,7 @@ function setUpLand(scene) {
   );
   // December: a string of lights along its rooflines, in the three
   // light colours, every few units round the outline (shown by style.css)
-  const lights = svgNode("g", { class: "elevator__xmas" });
-  let n = 0;
-  for (let i = 1; i < ELEVATOR.length; i++) {
-    const [x1, y1] = ELEVATOR[i - 1], [x2, y2] = ELEVATOR[i];
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    for (let s = 0; s < len; s += 3.6) {
-      const x = x1 + ((x2 - x1) * s) / len, y = y1 + ((y2 - y1) * s) / len;
-      if (y > 64) continue; // not down at ground level
-      // --i, the bulb's place along the string, times the chase (style.css)
-      lights.append(svgNode("circle", { class: `xmas xmas--${n % 3}`, cx: x.toFixed(1), cy: y.toFixed(1), r: 1.1, style: `--i:${n++}` }));
-    }
-  }
-  elevator.append(lights);
+  elevator.append(rooflineLights(ELEVATOR, 64));
   // Halloween: a jack-o'-lantern at the elevator's foot, its face lit after dark
   const pumpkin = svgNode("svg", { class: "horizon__pumpkin", viewBox: "0 0 16 13" });
   pumpkin.append(
@@ -5818,6 +5825,10 @@ function setUpLand(scene) {
   shadow.append(scene.shadowShape, scene.depotShape);
   scene.elevator = elevator;
   scene.depot = depot;
+  // What casts the shadows: each outline, its box size and noon spot. The
+  // home page's town swaps in its own (town.js).
+  scene.tall = { outline: ELEVATOR, w: ELEVATOR_W, h: ELEVATOR_H, mid: ELEVATOR_MID };
+  scene.low = { outline: DEPOT, w: DEPOT_W, h: DEPOT_H, mid: DEPOT_MID };
   scene.track = track;
   scene.shadow = shadow;
 
@@ -5896,25 +5907,26 @@ function placeShadow(scene, t) {
     const box = scene.elevator.getBoundingClientRect();
     const hut = scene.depot.getBoundingClientRect();
     if (!box.width) return;
-    const left = scene.shadow.getBoundingClientRect().left;
+    const { left, top } = scene.shadow.getBoundingClientRect();
     scene.land = {
-      base: box.left + box.width * (ELEVATOR_MID / ELEVATOR_W) - left,
-      scale: box.height / ELEVATOR_H,
-      depotBase: hut.left + hut.width * (DEPOT_MID / DEPOT_W) - left,
-      depotScale: hut.height / DEPOT_H,
+      base: box.left + box.width * (scene.tall.mid / scene.tall.w) - left,
+      scale: box.height / scene.tall.h,
+      depotBase: hut.left + hut.width * (scene.low.mid / scene.low.w) - left,
+      depotScale: hut.height / scene.low.h,
+      depotDrop: Math.max(0, hut.bottom - top), // on the home page's phone layout the station stands nearer
     };
   }
-  const { base, scale, depotBase, depotScale } = scene.land;
+  const { base, scale, depotBase, depotScale, depotDrop } = scene.land;
   const long = Math.min(80, 1 / Math.tan(alt * D2R)); // shadow length for each unit of height
   const away = (az + 180) * D2R; // shadows point away from the sun
   const dx = -Math.sin(away) * long; // east is on the left
   const dy = Math.max(0.05, Math.cos(away)) * long * SHADOW_SQUASH; // north comes toward you (down)
-  const cast = (outline, tall, mid, from, size) => outline.map(([x, y]) => {
+  const cast = (outline, tall, mid, from, size, drop = 0) => outline.map(([x, y]) => {
     const up = (tall - y) * size;
-    return `${(from + (x - mid) * size + dx * up).toFixed(1)},${(dy * up).toFixed(1)}`;
+    return `${(from + (x - mid) * size + dx * up).toFixed(1)},${(drop + dy * up).toFixed(1)}`;
   }).join(" ");
-  scene.shadowShape.setAttribute("points", cast(ELEVATOR, ELEVATOR_H, ELEVATOR_MID, base, scale));
-  scene.depotShape.setAttribute("points", cast(DEPOT, DEPOT_H, DEPOT_MID, depotBase, depotScale));
+  scene.shadowShape.setAttribute("points", cast(scene.tall.outline, scene.tall.h, scene.tall.mid, base, scale));
+  scene.depotShape.setAttribute("points", cast(scene.low.outline, scene.low.h, scene.low.mid, depotBase, depotScale, depotDrop));
 }
 
 // "Your shadow is 2.4× your height", while the sun's out
@@ -8108,7 +8120,7 @@ function isOurPicture(src) {
 
 function rememberPlays() {
   document.addEventListener("click", (event) => {
-    const link = event.target.closest("a.button--play, a.tile__play, a.today__game");
+    const link = event.target.closest("a.button--play, a.tile__play, a.today__game, a.town__game");
     if (!link || !isOurLink(link.href)) return;
     const card = link.closest(".project");
     const titleEl = card && card.querySelector(".project__title");
@@ -8576,6 +8588,7 @@ function showBadges() {
     list.append(item);
   });
   box.hidden = false;
+  if (typeof buildHomes === "function") buildHomes(); // a house for each badge (town.js)
 }
 
 // The "The Long Night" chip in the home page's ticker: shown all day on
@@ -8969,24 +8982,28 @@ function setUpSound() {
   });
 }
 
-// The home page's two dialogs, Sky this week and Your badges, opened from
-// the chips in the home page's ticker (data-dialog-open="sky-week" opens
+// The home page's dialogs, Sky this week, Your badges and Departures, opened
+// from the chips in the home page's ticker and from the town (town.js) (data-dialog-open="sky-week" opens
 // the <dialog data-dialog="sky-week">). The close button, Esc and a tap
 // outside the box all close it, and the chip gets the focus back.
-function setUpDialogs() {
-  document.querySelectorAll("[data-dialog-open]").forEach((chip) => {
+function setUpDialogs(root = document) {
+  root.querySelectorAll("[data-dialog-open]").forEach((chip) => {
     const dialog = document.querySelector(`dialog[data-dialog="${chip.dataset.dialogOpen}"]`);
     if (!dialog || typeof dialog.showModal !== "function") {
       chip.hidden = true; // a very old browser: no dialogs, so no chip
       return;
     }
     chip.addEventListener("click", () => {
+      dialog.opener = chip;
       dialog.showModal();
       chip.setAttribute("aria-expanded", "true");
     });
+    if (dialog.opener !== undefined) return; // two buttons can open one dialog; its own parts are wired once
+    dialog.opener = null;
     dialog.addEventListener("close", () => {
-      chip.setAttribute("aria-expanded", "false");
-      chip.focus();
+      if (!dialog.opener) return;
+      dialog.opener.setAttribute("aria-expanded", "false");
+      dialog.opener.focus({ preventScroll: true });
     });
     dialog.querySelectorAll("[data-dialog-close]").forEach((b) => b.addEventListener("click", () => dialog.close()));
     // A tap on the dimmed backdrop lands on the <dialog> itself (the box's
@@ -9257,6 +9274,7 @@ async function init() {
 
   setUpSpotlight(projects);
   setUpToday(projects);
+  if (typeof setUpTown === "function") setUpTown(projects); // town.js, home page only
   // Stage B of the GSAP motion: the featured game's card (motion.js, home).
   // Only on the home page, after it has loaded.
   if (document.querySelector(".hero--home")) loadMotion().then((motion) => motion.home(), () => {});
