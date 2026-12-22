@@ -1478,8 +1478,6 @@ picture {
   height: var(--moon-size);
   /* The glow fades out by day (--moon-day: 0 at night, 1 by day) */
   --glow-k: calc((1 - var(--moon-day, 0)) * (1 - 0.6 * var(--eclipse, 0)));
-  filter: drop-shadow(0 0 6px rgba(217, 119, 87, calc(0.85 * var(--glow-k))))
-    drop-shadow(0 0 18px rgba(217, 119, 87, calc(0.5 * var(--glow-k))));
   /* main.js: 1 at night, faint by day (only while the real moon is up),
      changing over around sunset and sunrise */
   opacity: calc(var(--moon-show, 0) * (1 - 0.65 * var(--moon-day, 0)));
@@ -1493,6 +1491,22 @@ picture {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.moon__face {
+  position: relative; /* in front of the breathing glow */
+  filter: drop-shadow(0 0 6px rgba(217, 119, 87, calc(0.85 * var(--glow-k))))
+    drop-shadow(0 0 18px rgba(217, 119, 87, calc(0.5 * var(--glow-k))));
+}
+
+/* The extra glow that comes and goes (moon-glow fades it). Fading a glow
+   that's already drawn is cheap; growing the glow itself was not. */
+.horizon__moon .moon__pulse {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  filter: drop-shadow(0 0 9px rgba(217, 119, 87, calc(0.4 * var(--glow-k))))
+    drop-shadow(0 0 28px rgba(217, 119, 87, calc(0.5 * var(--glow-k))));
 }
 
 .moon__dark {
@@ -1548,19 +1562,25 @@ picture {
   z-index: 1; /* same layer as the ground, but later, so it sits on top */
   top: calc(var(--sky-height) + 3.5px);
   height: calc(var(--ground-height) * 0.85);
-  overflow: hidden;
-  /* Fade the stripes out toward the sides and the bottom */
-  -webkit-mask: radial-gradient(farthest-side at 50% 0, #000, transparent);
-  mask: radial-gradient(farthest-side at 50% 0, #000, transparent);
   pointer-events: none;
   transition: left 1200ms var(--ease), opacity 600ms var(--ease);
+}
+
+/* Inside it (main.js adds this), the stripes, faded out toward the sides
+   and the bottom. The glint itself sways and this holds still. */
+.glint__stripes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: radial-gradient(farthest-side at 50% 0, #000, transparent);
+  mask: radial-gradient(farthest-side at 50% 0, #000, transparent);
 }
 
 /* The stripes live on a layer one stripe taller than the glint, so the
    ripple can slide them down with transform (drawn by the graphics chip)
    instead of moving the background, which redrew the page every frame
    and made taps slow to answer on phones (security cycle, 2026-11-15). */
-.horizon__glint::before {
+.glint__stripes::before {
   content: "";
   position: absolute;
   inset: -5px 0 0 0;
@@ -1749,21 +1769,28 @@ picture {
   position: absolute;
   inset: 0 0 auto 0;
   height: calc(var(--sky-height) * 0.85);
+  opacity: calc(var(--aurora, 0) * 0.9);
+  transition: opacity 3s var(--ease);
+  pointer-events: none;
+}
+
+/* The light itself, on its own element inside: the layer above sways while
+   the curtains in here slide, like the glint's stripes */
+.aurora__curtains {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: linear-gradient(to bottom, rgba(123, 63, 196, 0), rgba(180, 140, 232, 0.35) 65%, rgba(180, 140, 232, 0));
   -webkit-mask: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent);
   mask: linear-gradient(to bottom, transparent, #000 30%, #000 60%, transparent);
   filter: blur(5px);
-  opacity: calc(var(--aurora, 0) * 0.9);
-  transition: opacity 3s var(--ease);
-  pointer-events: none;
 }
 
 /* The curtains: a layer three skies wide that the shimmer slides along
    with transform (one tile is 1.8 skies, as before; 60% of 300%). Sliding
    the background instead redrew and re-blurred the sky every frame, even
    by day when the aurora is hidden (security cycle, 2026-11-15). */
-.horizon__aurora::before {
+.aurora__curtains::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -1869,6 +1896,7 @@ picture {
   inset: 0 0 auto 0;
   height: calc(var(--sky-height) + 3.5px);
   display: none;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -1881,25 +1909,29 @@ picture {
 .horizon__precip::after {
   content: "";
   position: absolute;
-  inset: 0;
+  /* One tile taller than the sky, and wider so the lean leaves no gaps */
+  inset: calc(-1 * var(--tile-h)) -64px 0;
+  transform: skewX(var(--lean));
   background: var(--ll-ivory);
-  -webkit-mask: var(--drops) 0 0 / var(--tile) repeat;
-  mask: var(--drops) 0 0 / var(--tile) repeat;
+  -webkit-mask: var(--drops) 0 0 / var(--tile-w) var(--tile-h) repeat;
+  mask: var(--drops) 0 0 / var(--tile-w) var(--tile-h) repeat;
   opacity: 0.4;
 }
 
 .horizon--rain .horizon__precip {
-  --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='96'%3E%3Cpath d='M6 2l-2 14M30 34l-2 14M52 62l-2 14M18 70l-2 14M44 6l-2 14M60 40l-2 12' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --lean: -8.3deg; /* the drops are drawn upright; the lean slants them */
+  --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='96'%3E%3Cpath d='M5 2v14M29 34v14M51 62v14M17 70v14M43 6v14M59 40v12' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 .horizon--snow .horizon__precip {
-  --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg%3E%3Ccircle cx='10' cy='14' r='1.8'/%3E%3Ccircle cx='52' cy='40' r='2.2'/%3E%3Ccircle cx='96' cy='10' r='1.5'/%3E%3Ccircle cx='30' cy='82' r='2'/%3E%3Ccircle cx='78' cy='70' r='1.6'/%3E%3Ccircle cx='108' cy='100' r='2.1'/%3E%3Ccircle cx='62' cy='108' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --lean: 11.3deg; /* the flakes are drawn leaning the other way, so they stay round */
+  --drops: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg%3E%3Ccircle r='1.8' transform='translate(10 14)skewX(-11.3)'/%3E%3Ccircle r='2.2' transform='translate(52 40)skewX(-11.3)'/%3E%3Ccircle r='1.5' transform='translate(96 10)skewX(-11.3)'/%3E%3Ccircle r='2' transform='translate(30 82)skewX(-11.3)'/%3E%3Ccircle r='1.6' transform='translate(78 70)skewX(-11.3)'/%3E%3Ccircle r='2.1' transform='translate(108 100)skewX(-11.3)'/%3E%3Ccircle r='1.4' transform='translate(62 108)skewX(-11.3)'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.horizon__precip::before { --tile: 64px 96px; }
-.horizon__precip::after { --tile: 96px 144px; opacity: 0.25; }
-.horizon--snow .horizon__precip::before { --tile: 120px 120px; opacity: 0.85; }
-.horizon--snow .horizon__precip::after { --tile: 190px 190px; opacity: 0.6; }
+.horizon__precip::before { --tile-w: 64px; --tile-h: 96px; --fall: 0.55s; }
+.horizon__precip::after { --tile-w: 96px; --tile-h: 144px; --fall: 0.8s; opacity: 0.25; }
+.horizon--snow .horizon__precip::before { --tile-w: 120px; --tile-h: 120px; --fall: 8s; opacity: 0.85; }
+.horizon--snow .horizon__precip::after { --tile-w: 190px; --tile-h: 190px; --fall: 13s; opacity: 0.6; }
 
 /* Snow lying on the ground: a soft ivory band under the horizon line,
    when there's snow on the ground in Saskatoon. It stops at the rails and
@@ -2712,10 +2744,14 @@ picture {
 /* The hidden flag at the end of the depot's platform (Kelbo, 17 Dec
    2026): a clay cloth that ripples a little in the wind. Tapping it finds
    the maple leaf, a secret Longlight Passport badge (findLeaf, main.js). */
-:root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) {
+:root .horizon__depot.depot__flag .depot__cloth:not(.elevator__door) {
   fill: var(--ll-clay);
-  transform-box: fill-box;
-  transform-origin: 0 50%;
+}
+
+/* The cloth's own <svg> has the depot's box (40 x 22), so this is where
+   the cloth meets the pole: 42.2 across, 3.9 down */
+.horizon .horizon__depot.depot__flag {
+  transform-origin: 105.5% 17.7%;
   animation: flag-ripple 3.2s ease-in-out infinite;
 }
 
@@ -2725,7 +2761,7 @@ picture {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root .horizon__depot .depot__flag .depot__cloth:not(.elevator__door) { animation: none; }
+  .horizon .horizon__depot.depot__flag { animation: none; }
 }
 
 /* The maple leaf that floats up from the flag (floatLeaf in main.js) */
@@ -3026,7 +3062,15 @@ picture {
 }
 
 .horizon--christmas .elevator__xmas {
-  display: inline;
+  display: block;
+}
+
+.xmas-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .xmas--0 { fill: var(--ll-clay); }
@@ -7888,7 +7932,11 @@ html.bp .horizon > .bp-hz {
   /* The moon's glow breathes slowly, and the moon floats up and down a
      little */
   .horizon__moon {
-    animation: moon-glow 5s ease-in-out infinite, moon-float 7s ease-in-out infinite alternate;
+    animation: moon-float 7s ease-in-out infinite alternate;
+  }
+
+  .horizon--settled .moon__pulse {
+    animation: moon-glow 5s ease-in-out infinite;
   }
 
   @keyframes moon-float {
@@ -7914,7 +7962,7 @@ html.bp .horizon > .bp-hz {
   }
 
   .horizon__moon {
-    translate: calc(var(--tilt-x, 0) * -9px) calc(var(--tilt-y, 0) * -6px);
+    translate: calc(var(--tilt-x, 0) * -9px) calc(var(--tilt-y, 0) * -6px + var(--sink, 0px));
   }
 
   .horizon__clouds {
@@ -7927,13 +7975,13 @@ html.bp .horizon > .bp-hz {
   }
 
   /* Weather and the seasons on the move */
-  .horizon__aurora {
+  :is(.horizon--aurora, .horizon--parade) .horizon__aurora {
     animation: aurora-sway 9s ease-in-out infinite alternate;
   }
 
   /* The curtains slide three stripes along per loop (48.6% of the 300%
      layer = 3 x 27% of a 1.8-sky tile), so the loop is seamless */
-  .horizon__aurora::before {
+  :is(.horizon--aurora, .horizon--parade) .aurora__curtains::before {
     animation: aurora-shimmer 26s linear infinite;
   }
 
@@ -7981,36 +8029,16 @@ html.bp .horizon > .bp-hz {
     to { transform: translateX(100vw); }
   }
 
-  .horizon__precip::before {
-    animation: rain-fall 0.55s linear infinite;
-  }
-
+  /* Rain and snow fall one tile per loop, along the layer's own lean (see
+     .horizon__precip), so the loop has no seam. Moved with transform: moving
+     the mask instead redrew the whole sky every frame. */
+  .horizon__precip::before,
   .horizon__precip::after {
-    animation: rain-fall-far 0.8s linear infinite;
+    animation: precip-fall var(--fall) linear infinite;
   }
 
-  @keyframes rain-fall {
-    to { -webkit-mask-position: -14px 96px; mask-position: -14px 96px; }
-  }
-
-  @keyframes rain-fall-far {
-    to { -webkit-mask-position: -21px 144px; mask-position: -21px 144px; }
-  }
-
-  .horizon--snow .horizon__precip::before {
-    animation: snow-fall 8s linear infinite;
-  }
-
-  .horizon--snow .horizon__precip::after {
-    animation: snow-fall-far 13s linear infinite;
-  }
-
-  @keyframes snow-fall {
-    to { -webkit-mask-position: 24px 120px; mask-position: 24px 120px; }
-  }
-
-  @keyframes snow-fall-far {
-    to { -webkit-mask-position: 38px 190px; mask-position: 38px 190px; }
+  @keyframes precip-fall {
+    to { transform: skewX(var(--lean)) translateY(var(--tile-h)); }
   }
 
   /* Lightning: main.js adds .horizon--flash now and then in a storm */
@@ -8257,12 +8285,12 @@ html.bp .horizon > .bp-hz {
   }
 
   /* The light on the ground ripples and sways */
-  .horizon__glint {
+  .horizon--settled .horizon__glint--lit {
     animation: glint-sway 4.5s ease-in-out infinite alternate;
   }
 
-  /* The stripes ripple down one stripe per loop (see .horizon__glint::before) */
-  .horizon__glint::before {
+  /* The stripes ripple down one stripe per loop (see .glint__stripes::before) */
+  .horizon--settled .horizon__glint--lit .glint__stripes::before {
     animation: glint-flow 2.4s linear infinite;
   }
 
@@ -8284,15 +8312,19 @@ html.bp .horizon > .bp-hz {
   .horizon__stars i:nth-child(4n) { animation-duration: 5.1s; animation-delay: -2.2s; }
   .horizon__stars i:nth-child(5n) { animation-duration: 3.7s; animation-delay: -2.9s; }
 
+  /* By day the stars are out of sight (opacity 0), so they hold still too,
+     and carry on where they were after dark */
+  :root:not([data-theme="dark"]) .horizon__stars i {
+    animation-play-state: paused;
+  }
+
   @keyframes twinkle {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.25; transform: scale(0.6); }
   }
 
   @keyframes moon-glow {
-    /* --glow-k fades the glow by day and in a lunar eclipse */
-    0%, 100% { filter: drop-shadow(0 0 6px rgba(217, 119, 87, calc(0.85 * var(--glow-k)))) drop-shadow(0 0 18px rgba(217, 119, 87, calc(0.5 * var(--glow-k)))); }
-    50% { filter: drop-shadow(0 0 9px rgba(217, 119, 87, calc(0.95 * var(--glow-k)))) drop-shadow(0 0 28px rgba(217, 119, 87, calc(0.6 * var(--glow-k)))); }
+    50% { opacity: 1; }
   }
 
   /* The logo's sun rises up out of its line when a page opens: the sun
@@ -8486,16 +8518,17 @@ html.bp .horizon > .bp-hz {
   }
 
   /* December lights, day and night (Kelbo, 8 Dec 2026): a slow wave of
-     brightness chases along the string (--i, each bulb's place, from
-     main.js), and every third bulb twinkles out of step with it */
-  .horizon--christmas .xmas {
+     brightness chases along the string, one sheet of bulbs after another
+     (--i, each sheet's step, from main.js), and the lilac sheets twinkle
+     out of step with it */
+  .horizon--christmas .xmas-sheet {
     animation: xmas-chase 3.2s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * -0.16s);
+    animation-delay: calc(var(--i, 0) * -0.32s);
   }
 
-  .horizon--christmas .xmas--1 {
+  .horizon--christmas .xmas-sheet--twinkle {
     animation: xmas-chase 3.2s ease-in-out infinite, xmas-twinkle 1.9s steps(1) infinite;
-    animation-delay: calc(var(--i, 0) * -0.16s), calc(var(--i, 0) * -0.37s);
+    animation-delay: calc(var(--i, 0) * -0.32s), calc(var(--i, 0) * -0.74s);
   }
 
   @keyframes xmas-chase {
@@ -8504,10 +8537,10 @@ html.bp .horizon > .bp-hz {
   }
 
   @keyframes xmas-twinkle {
-    0%, 100% { fill-opacity: 1; }
-    40% { fill-opacity: 0.45; }
-    55% { fill-opacity: 1; }
-    80% { fill-opacity: 0.7; }
+    0%, 100% { filter: opacity(1); }
+    40% { filter: opacity(0.45); }
+    55% { filter: opacity(1); }
+    80% { filter: opacity(0.7); }
   }
 
   /* The Long Night: the lanterns fade in at sunset, and after dark each
@@ -9741,7 +9774,7 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 
 /* Round two of the motion (motion.js, stepsLine): the line that runs down
    through the Work page's step numbers as they scroll past. Only there
-   once GSAP's ScrollTrigger has loaded (never with reduce motion). */
+   once motion.js has loaded (never with reduce motion). */
 .work-steps.has-motion-line {
   position: relative;
 }
@@ -9762,13 +9795,14 @@ html.bp .shelf-row__pic { border: 1px solid var(--bp-faint) !important; border-r
 }
 
 /* The home sun sinking as the hero scrolls away (motion.js, skySink):
-   --sink is set only by GSAP's ScrollTrigger, so it's 0 otherwise. A
-   margin, so the sun's own top, translate, scale and wobble are untouched;
-   the ground is drawn after the sun, so the sun goes down behind it. */
-.hero--home .horizon__sun,
-.hero--home .horizon__moon,
-.hero--home .horizon__ray {
-  margin-top: var(--sink, 0px);
+   motion.js sets --sink on the sun and the moon only, as you scroll, so
+   it's 0 otherwise. The sun uses transform, which nothing else of its uses
+   (its place is translate, its wobble scale); the moon adds --sink to its
+   translate (motion section), because its transform is the float. Neither
+   makes the browser lay the page out again, so scrolling stays smooth. The
+   ground is drawn after them, so they go down behind it. */
+.hero--home .horizon__sun {
+  transform: translateY(var(--sink, 0px));
 }
 
 /* ==========================================================================

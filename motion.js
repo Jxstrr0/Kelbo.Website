@@ -35,7 +35,7 @@
    back, the Sky and Badges sheets deal their rows in, a new badge toast
    lands with a thunk, and Passport stamps press on as they come into view.
 
-   Round two, part 3 (ScrollTrigger): a game page's cover drifts slower
+   Round two, part 3 (whileScrolling): a game page's cover drifts slower
    than the page, a line runs down the Work page's steps, and the home
    page's sun sinks behind the ground as the hero scrolls away.
    See .github/NOTES.md, "Motion". */
@@ -514,19 +514,43 @@
   }
 
   // ---------------------------------------------------------------
-  // Round two, part 3: moments tied to the scroll (ScrollTrigger, a
-  // GSAP add-on in assets/vendor/, loaded after GSAP by loadScroll in
-  // main.js on the three pages that use it). Each one follows the
-  // finger exactly, forwards and back, and starts from where the page
-  // already is, so nothing jumps when it switches on.
+  // Round two, part 3: moments tied to the scroll. Each follows the finger
+  // exactly, forwards and back, and starts from where the page already is,
+  // so nothing jumps when it switches on.
   // ---------------------------------------------------------------
 
-  // Where a trigger should start: where the node is right now if it's
-  // already on screen (so progress starts at 0 with nothing moved), else
-  // as it comes up from the bottom.
-  function startHere(node) {
+  // Tells "draw" how far along (0 to 1) a node is on its way up the screen:
+  // 0 when its top is "from" px down the screen, 1 when it's at "to". It
+  // works only while the page is scrolling, at most once a frame. (It was
+  // GSAP's ScrollTrigger, whose own loop never stops: it kept the page
+  // awake 60 times a second even with nothing moving. Kelbo, 22 Dec 2026.)
+  function whileScrolling(node, range, draw) {
+    var last = -1, waiting = false;
+    function look() {
+      waiting = false;
+      var box = node.getBoundingClientRect(), r = range(box);
+      var p = Math.max(0, Math.min(1, (r.from - box.top) / (r.from - r.to)));
+      if (p === last) return;
+      last = p;
+      draw(p);
+    }
+    function ask() {
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(look);
+    }
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    look();
+  }
+
+  // The range for something at the top of a page: from where it is right
+  // now (so it starts at 0 with nothing moved), or the bottom of the screen
+  // if it's still below, until the last of it leaves at the top.
+  function goingAway(node) {
     var top = node.getBoundingClientRect().top;
-    return top < window.innerHeight ? "top " + Math.max(0, Math.round(top)) + "px" : "top bottom";
+    var from = top < window.innerHeight ? Math.max(0, top) : window.innerHeight;
+    return function (box) { return { from: from, to: -box.height }; };
   }
 
   // Game pages: the big cover's picture drifts a little slower than the
@@ -538,10 +562,8 @@
     var cover = art.parentNode;
     // Grow the picture a touch first (gently), so it has room to move.
     gsap.to(art, { scale: 1.08, duration: 0.8, ease: "power2.out" });
-    gsap.fromTo(art, { yPercent: 0 }, {
-      yPercent: 5, ease: "none",
-      scrollTrigger: { trigger: cover, start: startHere(cover), end: "bottom top", scrub: true }
-    });
+    var drift = gsap.quickSetter(art, "yPercent");
+    whileScrolling(cover, goingAway(cover), function (p) { drift(5 * p); });
   }
 
   // Work page, How it works: a line runs down through the step numbers as
@@ -566,39 +588,43 @@
       line.style.height = Math.round(last.top - first.top) + "px";
     }
     fit();
-    ScrollTrigger.addEventListener("refreshInit", fit);
-    gsap.fromTo(line, { scaleY: 0 }, {
-      scaleY: 1, ease: "none",
-      scrollTrigger: { trigger: steps, start: "top 70%", end: "bottom 70%", scrub: 0.4 }
+    window.addEventListener("resize", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+    // Its tip keeps to a line 70% down the screen, easing after the finger.
+    gsap.set(line, { scaleY: 0 });
+    whileScrolling(steps, function (box) {
+      return { from: window.innerHeight * 0.7, to: window.innerHeight * 0.7 - box.height };
+    }, function (p) {
+      gsap.to(line, { scaleY: p, duration: 0.4, overwrite: true });
     });
-    Array.prototype.forEach.call(items, function (item, i) {
-      if (!i) return;
-      ScrollTrigger.create({
-        trigger: item, start: "top 70%",
-        onEnter: function () { thunk(item, 0, 1.025); }
+    var nod = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var above = entry.boundingClientRect.bottom < 0; // the page opened below it: no nod on the way back up
+        if (!entry.isIntersecting && !above) return;
+        nod.unobserve(entry.target); // one nod each
+        if (!above && entry.target !== items[0]) thunk(entry.target, 0, 1.025);
       });
-    });
+    }, { rootMargin: "0px 0px -30% 0px" });
+    Array.prototype.forEach.call(items, function (item) { nod.observe(item); });
   }
 
   // Home page: as the hero scrolls away, the sun (and the moon) sink
   // toward the horizon and behind the ground, and rise again on the way
-  // back up. They move by --sink (a margin in style.css), so the sky's own
-  // placing, wobble and spin are untouched.
+  // back up. They move by --sink, set on those two only: set on the whole
+  // sky it made the browser restyle everything in it on every scroll frame.
   function skySink() {
     var sky = document.querySelector(".hero--home [data-horizon]");
     if (!sky || sky.dataset.motionSink) return;
     sky.dataset.motionSink = "on";
     var hero = sky.closest(".hero");
-    gsap.fromTo(sky, { "--sink": "0px" }, {
-      "--sink": function () { return Math.round(sky.offsetHeight * 0.3) + "px"; }, ease: "none",
-      scrollTrigger: { trigger: hero, start: startHere(hero), end: "bottom top", scrub: true, invalidateOnRefresh: true }
+    var discs = sky.querySelectorAll(".horizon__sun, .horizon__moon");
+    whileScrolling(hero, goingAway(hero), function (p) {
+      var sink = Math.round(sky.offsetHeight * 0.3 * p * 10) / 10 + "px";
+      discs.forEach(function (disc) { disc.style.setProperty("--sink", sink); });
     });
   }
 
   function scrollMoments() {
-    var ST = window.ScrollTrigger;
-    if (!ST) return;
-    gsap.registerPlugin(ST);
     coverDrift();
     stepsLine();
     skySink();
