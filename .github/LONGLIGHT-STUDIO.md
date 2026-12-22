@@ -249,7 +249,7 @@ their own addresses.
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Burn Rate | Released, **Level 2** | 1.7.6.0 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
-| Frontier Lab | Polishing, **Level 2** | 0.1.70.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
+| Frontier Lab | Polishing, **Level 2** | 0.1.72.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
@@ -485,7 +485,7 @@ are as of this snapshot.
 
 ### Frontier Lab
 
-- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 8 December 2026; 0.1.70.0 on 11 December 2026 (`gameVersion` in `package.json`), when its Passport bridge went on.
+- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 8 December 2026; 0.1.72.0 on 22 December 2026 (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
 - **Lineage:** a fork of Vault Street (a bank tycoon), which was itself a system-for-system remake of the mobile tycoon *Coffee Inc 2*. The upstream remote is read-only. Vault Street save codes are rejected.
 - **Pitch:** found an AI lab and grow it into a global company.
 - **Loop:**
@@ -495,17 +495,17 @@ are as of this snapshot.
   - Growth: an IPO at $100M ARR; M&A; ventures; travel across 28 cities.
   - Personal: a personal empire and a rich list.
 - **Setting and tone:** real cities on procedural maps (20 start cities including Saskatoon; energy sites Fort McMurray, Pilbara, Midland), 2027, with a currency switch. All companies, models and people are fictional.
-- **Look:** "Banknote Deco" in 2D canvas and SVG (no three.js). Fonts: Bodoni Moda + Public Sans via `@fontsource`.
-  - Palette: vault `#131d33`, deep `#0a1222`, raised `#1c2943`, ivory `#ece8da`, dim `#b3b5ae`, brass `#b8913d` / `#d9be7a`, signal `#3aafbf`, jade `#3e8a73`, oxblood `#9e3d3d`, paper `#dfe7e7`.
-  - Each city has its own ink (Saskatoon `#8A6A2C`).
-  - Dark only.
+- **Look:** "City ink" (22 December 2026, Kelbo's pick; it was navy and brass) in 2D canvas and SVG (no three.js). Clean paper menus printed in the current city's ink, so they change colour as you travel. Fonts: Bodoni Moda + Hanken Grotesk via `@fontsource`.
+  - Palette: paper `#f1f4ef`, cards `#fcfdfb`, words `#1b2422` / `#52605b`, map paper `#dfe7e7`, bad `#a3252c`, good `#1c6549`, watch `#8a5200`.
+  - Inks: New York `#2E5E4E`, Paris `#9A4F62`, Tokyo `#2E3F78`, Saskatoon `#8A6A2C`, one per city.
+  - Light only. App icon: "FL" in paper on federal green.
 - **Platform:** portrait 390×844 first; a side drawer from 900 px.
 - **Stack:** TypeScript ~6, Preact + signals, Vite 8, lz-string, Vitest (187 files), ESLint, `npm run balance`.
   - Commits here are authored as Claude (Kelbo's choice for this repo). Auto-merge is on.
 - **Saves:** IndexedDB `frontierlab`, with a `frontierlab.*` localStorage fallback.
   - Code `FL<schema>:` (lz-string).
   - Backup file `frontier-lab-backup-YYYY-MM-DD.txt`.
-- **Audio:** 4 synth sounds, off by default.
+- **Audio:** synth sounds made in code, on by default for new labs since 0.1.71.0.
 - **Reusable:**
   - Map: `src/art/isoRenderer.ts` + `chunkGrid.ts` / `chunkPainter.ts` / `canvasKit.ts`; `pixelLru.ts`; `citygen.ts`; `lifeLayer.ts`.
   - Engraved art: `engrave.ts`, `guilloche.ts`, `prng.ts`, `logoShapes.ts`, `portraits.ts`.
@@ -702,7 +702,7 @@ date or institution.
 | Longlight slate and clay workshop, Space Grotesk / JetBrains Mono | Scrapline |
 | Pawn ticket: ticket paper, ruled lines, stamp red, Bitter / PT Sans / PT Mono | Lombard |
 | Navy, gold and teal, system fonts, semi-realistic 3D | Season Ticket |
-| "Banknote Deco": engraved isometric map, Bodoni Moda / Public Sans | Frontier Lab |
+| "City ink": engraved isometric map, paper menus printed in the current city's ink, Bodoni Moda / Hanken Grotesk | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |
 | Glass market terminal: rendered trading desk, dark glass cards, ice cyan, digital readouts, Oxanium / B612 | Funded |
 | "Faded state-range": concrete, state green, stencil red, Saira / Martian Mono | Burn Rate |

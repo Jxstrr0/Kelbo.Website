@@ -556,13 +556,14 @@
   },
   {
     "title": "Hull Down",
-    "tagline": "Design a tank against a weight limit and send it to trial.",
+    "tagline": "Design tanks, then find out on the range what you got wrong.",
     "kind": "a tank design game",
     "genre": "Engineering sim",
     "supporters": true,
+    "colour": "#A3AE6C",
     "status": "Released",
     "category": "Game",
-    "summary": "A tank design game. Run a state design bureau, build a tank part by part against a weight limit, and send the prototype to trial. When it fails, the after-action report shows why.",
+    "summary": "A tank design game. Run a state design bureau in Tarnovia, build a tank part by part against a weight limit, and send it to the range. When it fails, the after-action report shows which part to fix.",
     "link": "https://hulldown.longlight.games/",
     "code": "https://github.com/Jxstrr0/hull-down",
     "image": "assets/covers/hull-down.jpg",
@@ -572,19 +573,19 @@
     "shots": [
       {
         "src": "assets/shots/hull-down-1.jpg",
-        "alt": "The design office: a side view blueprint of a tank with its weight and the parts to choose"
+        "alt": "The design office: a tank drawn from the side on a pale sheet, with its weight and the parts to choose under it"
       },
       {
         "src": "assets/shots/hull-down-2.jpg",
-        "alt": "The protection map from the front, hatched to show which armour holds, is marginal or fails"
+        "alt": "The armour seen from the front, hatched to show what holds, what is marginal and what fails"
       },
       {
         "src": "assets/shots/hull-down-3.jpg",
-        "alt": "The obstacle course in 3D: a camouflaged tank on the test track, with each obstacle marked as passed"
+        "alt": "The obstacle course in 3D: a camouflaged tank climbing the steep slope, with each obstacle marked as passed"
       },
       {
         "src": "assets/shots/hull-down-4.jpg",
-        "alt": "The after-action report: a round by round chart and a drawing of the shot that went through the lower glacis"
+        "alt": "The after-action report: a chart of every round and a cutaway of the one that came through the lower front plate"
       }
     ]
   },
@@ -595,8 +596,9 @@
     "genre": "Tycoon",
     "status": "Polishing",
     "category": "Game",
+    "colour": "#7FC2A8",
     "supporters": true,
-    "summary": "An AI-lab tycoon. Raise a seed round, open sales offices, buy compute or build data centers, train your own models and ship products, keep the safety regulator happy, then take the lab public and grow it across the world's tech capitals, all on an engraved isometric city map.",
+    "summary": "An AI-lab tycoon. Raise a seed round, open sales offices, buy compute or build data centres, train your own models and ship products, keep the safety regulator happy, then take the lab public and grow it across the world's tech capitals, all on engraved city maps, with menus printed in each city's own ink.",
     "version": "0.1.63.0",
     "latest": "A loading screen from the very first moment",
     "link": "https://frontierlab.longlight.games/",
@@ -608,19 +610,23 @@
     "shots": [
       {
         "src": "assets/shots/frontier-lab-1.jpg",
-        "alt": "The isometric city map of New York with the lab holding $2.24B in cash"
+        "alt": "The start screen: Frontier Lab printed in rose over an engraved map of Paris"
       },
       {
         "src": "assets/shots/frontier-lab-2.jpg",
-        "alt": "A head office floor with all 96 desks filled, above the lab's safety ratio"
+        "alt": "The isometric city map of Tokyo in indigo, with the lab holding $2.48B in cash"
       },
       {
         "src": "assets/shots/frontier-lab-3.jpg",
-        "alt": "The stock market with Frontier Lab's share price at $2,107.39 and a rival lab below it"
+        "alt": "A head office floor with 37 of 64 desks filled, above the lab's AI model"
       },
       {
         "src": "assets/shots/frontier-lab-4.jpg",
-        "alt": "The annual report: The Weekly Inference with the headline Frontier Lab's best year yet and the year in figures"
+        "alt": "The annual report: The Weekly Inference with the headline Steady going: Frontier Lab up 32%"
+      },
+      {
+        "src": "assets/shots/frontier-lab-5.jpg",
+        "alt": "The airport in Saskatoon, printed in ochre, with its departures board"
       }
     ]
   },

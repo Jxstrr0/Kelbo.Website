@@ -1333,8 +1333,16 @@ spotlight, C) page and menu transitions.
   (`hqdn3d`) before encoding is worth more than a lower CRF. Phone
   screenshots are 390x844 at 2x, saved 166x360 and @2x. Hull Down and
   Frontier Lab got theirs the same day: Hull Down's test range and battle
-  trial, and a Frontier Lab career played forward 416 weeks by the repo's own
+  trial (redone that evening from 1.15.0.0, its olive steel look: the 3D view
+  stretched over the whole page, the run stepped with its own time slider,
+  Three colour paint, High graphics), and a Frontier Lab career played forward 416 weeks by the repo's own
   balance script.
+  Frontier Lab was filmed again the same day in its "City ink" look
+  (0.1.72.0; Kelbo's pick): the same 416-week career (steady, seed 42, New
+  York; import its save code with `?debug`), the card clip panning over Paris,
+  Tokyo and New York at map zoom 1, the tall clip from the start screen
+  through a first office opening to a flight to Paris. Each shot is in a
+  different city, so each is printed in a different ink.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
   went on the site the same day at 0.90.8.0 (Kelbo), first in the order and
