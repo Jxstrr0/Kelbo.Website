@@ -18,8 +18,6 @@
 name: Playtests (one-off)
 
 on:
-  push:
-    branches: [claude/playtests-dec22] # rehearsals while the kit is being built; taken out before the merge
   workflow_dispatch:
     inputs:
       mode:

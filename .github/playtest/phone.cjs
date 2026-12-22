@@ -57,7 +57,7 @@ async function thePage() {
   const log = (s) => { if (!NOISE.test(s) && logs.length < 200) logs.push(s); };
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') log(`[${m.type()}] ${m.text().slice(0, 300)}`); });
   page.on('pageerror', (e) => log(`[pageerror] ${String(e && e.stack || e).slice(0, 500)}`));
-  page.on('requestfailed', (r) => { if (r.url().startsWith('http://127.0.0.1')) log(`[requestfailed] ${r.url()}`); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith('http://127.0.0.1')) log(`[requestfailed] ${r.url()} ${(r.failure() || {}).errorText || ''}`); });
   page.on('dialog', async (d) => { dialogs.push(`A pop-up asked (${d.type()}): "${d.message().slice(0, 300)}". The kit pressed OK.`); await d.accept().catch(() => {}); });
   return page;
 }
@@ -240,6 +240,11 @@ async function run({ script, picture }) {
   context.on('close', () => process.exit(1));
   await context.addInitScript({ content: CLOCK });
   await context.route((url) => url.hostname !== '127.0.0.1' && url.protocol !== 'data:' && url.protocol !== 'blob:' && !ALLOW.has(url.hostname), (route) => route.abort());
+  // The asset host answers the live games' own addresses only. This copy runs on 127.0.0.1, so the kit
+  // adds the one header the browser wants (public files, read only).
+  await context.route((url) => url.hostname === 'assets.longlight.games', async (route) => {
+    try { const r = await route.fetch({ timeout: 60000 }); await route.fulfill({ response: r, headers: { ...r.headers(), 'access-control-allow-origin': '*' } }); } catch { await route.abort().catch(() => {}); }
+  });
   let queue = Promise.resolve();
   http.createServer((req, res) => {
     let body = '';
