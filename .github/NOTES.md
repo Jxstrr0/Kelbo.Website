@@ -1317,8 +1317,8 @@ spotlight, C) page and menu transitions.
   publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
-  month), so it was not on `SKIP_REPOS`. It went on the list when it came back
-  on 2026-12-22, so listing it adds nothing to the bill until Kelbo says.
+  month), so it is not on `SKIP_REPOS`; he chose the same again when it came back
+  for everyone on 2026-12-22.
   How the clips are made (22 Dec 2026, Kelbo: "highest quality and best promo
   stuff we can"), the same for every game: filmed from a local copy of the
   real game with outside addresses blocked, the page's clock faked and
@@ -1875,7 +1875,7 @@ spotlight, C) page and menu transitions.
   entries never overwritten (Kelbo may hand-edit them; broken JSON stops
   the script). Commits as release-writer, then runs deploy.yml.
   `SKIP_REPOS` (Season Ticket, Lombard, Frontier Lab; Kelbo,
-  2026-11-11; and Bump Stop, 2026-12-22) are never sent: their cards show the release title as is.
+  2026-11-11) are never sent: their cards show the release title as is.
   `sync-releases.mjs` uses that `line` for the exact repo@tag as `latest`,
   else the cleaned release title or the notes' first line
   (missing/broken file = the same).
