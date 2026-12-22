@@ -20,6 +20,7 @@
 // Plain Node, no packages.
 // =====================================================================
 
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -67,11 +68,15 @@ for (const p of projects) {
   html = swap(html, /data-projects="game"/, () => `data-projects="game" data-game="${s}"`, "the game box");
   // A public game's page wears its own colours (game-look.css) from the first frame.
   if (p.supporters !== true) html = swap(html, /<body>/, () => `<body data-look="${s}">`, "<body>");
-  // The cover (640x480) replaces the studio picture. No cover: keep the studio card.
+  // The sharp cover (1280x960) replaces the studio picture. No cover: keep the
+  // studio card. "?v=" is a fingerprint of the picture, so apps that remember
+  // link previews fetch it again when the cover changes.
   if (p.image) {
-    html = swap(html, /(<meta property="og:image" content=")[^"]*/, (_, start) => start + SITE + esc(p.image), "og:image");
-    html = swap(html, /(<meta property="og:image:width" content=")[^"]*/, (_, start) => start + "640", "og:image:width");
-    html = swap(html, /(<meta property="og:image:height" content=")[^"]*/, (_, start) => start + "480", "og:image:height");
+    const cover = p.image.replace(/(\.\w+)$/, "@2x$1");
+    const print = createHash("sha256").update(readFileSync(join(ROOT, cover))).digest("hex").slice(0, 8);
+    html = swap(html, /(<meta property="og:image" content=")[^"]*/, (_, start) => start + SITE + esc(cover) + "?v=" + print, "og:image");
+    html = swap(html, /(<meta property="og:image:width" content=")[^"]*/, (_, start) => start + "1280", "og:image:width");
+    html = swap(html, /(<meta property="og:image:height" content=")[^"]*/, (_, start) => start + "960", "og:image:height");
     html = swap(html, /(<meta property="og:image:alt" content=")[^"]*/, (_, start) => start + esc("Cover of " + p.title), "og:image:alt");
   }
   // Search engines: a small block of facts about the game (schema.org

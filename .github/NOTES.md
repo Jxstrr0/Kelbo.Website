@@ -986,9 +986,10 @@ spotlight, C) page and menu transitions.
   network-first for same-origin GETs (saved copy on failure, `index.html`
   for unknown pages offline), except everything in `assets/` (pictures,
   fonts, sounds; since 8 Dec 2026, speed audit): saved copy first,
-  refreshed in the background (so a picture or sound replaced under the
-  same name arrives on the visit after; give it a new name to switch at
-  once). `CORE` leaves out the trading desk's and the Passport's own
+  refreshed in the background. Pictures (jpg, png, webp) check for a newer
+  one first and fall back to the saved copy after `PICTURE_WAIT` (Kelbo,
+  21 Dec 2026: his phone kept showing old covers), so one replaced under
+  the same name shows on the next visit. `CORE` leaves out the trading desk's and the Passport's own
   code and data (journal, scan, briefs, passport/ files, about 110 KB
   gzipped) so a first visit on a slow phone doesn't download them; they
   are saved when those pages are first opened. Their pages stay in `CORE`. Each
