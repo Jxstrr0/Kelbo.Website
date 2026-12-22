@@ -4386,7 +4386,7 @@ a.ticker__chip {
   background: var(--ll-slate);
 }
 
-/* The game page's cinematic: a wide 16:9 video, never wider than the screen */
+/* The game page's trailer and cinematic: a wide 16:9 video, never wider than the screen */
 .game__film video {
   display: block;
   width: 100%;

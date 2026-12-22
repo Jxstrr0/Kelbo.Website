@@ -724,6 +724,25 @@ function setUpGame(box, projects) {
   box.append(top);
   (look ? box : top).append(info); // under the coloured band, or beside the cover
 
+  // The game's trailer, with sound ("trailer" in projects.json, a 16:9 .mp4 in
+  // assets/trailers/ with a same-named .jpg still). It never plays by itself,
+  // and only the still downloads until play is pressed.
+  if (project.trailer) {
+    const section = el("section", "game__film");
+    section.append(el("h2", null, "Trailer"));
+    const video = el("video");
+    video.src = project.trailer;
+    video.poster = String(project.trailer).replace(/\.mp4$/i, ".jpg");
+    video.preload = "none";
+    video.controls = true;
+    video.playsInline = true;
+    video.width = 1280;
+    video.height = 720;
+    video.setAttribute("aria-label", "The " + title + " trailer, with sound");
+    section.append(video, el("p", "game__clip-note", "Recorded from the real game. It has sound."));
+    box.append(section);
+  }
+
   // The longer write-up, if projects.json has a "story" for this game
   const story = String(project.story || "").trim();
   if (story) {
