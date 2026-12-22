@@ -136,7 +136,7 @@ block on a credits or about screen, and any link back to the studio site.
 | Studio link | https://longlight.games/ |
 
 Some games chose the Longlight colours as their own in-game look too (Prairie
-Engine Works, Scrapline, Lombard's menus). That's their
+Engine Works, Scrapline). That's their
 choice, not a rule.
 
 **Brand drift found in this snapshot** (good small fixes to pitch):
@@ -242,7 +242,7 @@ their own addresses.
 | On the Record | Released | 1.8.0.0 | Courtroom career: hand-written cases from intake to verdict, action-point trials on an issues board, a win/loss record that is the career | Northmark, a fictional Canadian-style province; capital Carrow on the Sallow River; the present day ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
-| Lombard | Polishing | 1.10.0.0 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Lombard | Released | 1.13.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Bump Stop | Released, **Level 2** | 1.48.0.2 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
@@ -305,7 +305,7 @@ are as of this snapshot.
 
 ### Lombard
 
-- **Status:** "Polishing" on the site, for everyone; 1.10.0.0 on 11 December 2026 (`VERSION` file; `package.json` stays at 0.1.0). 1.0.0.0 shipped on 6 November 2026 with roadmap M0–M6 done.
+- **Status:** "Released" on the site, for everyone; 1.13.0.1 on 22 December 2026 (`VERSION` file; `package.json` stays at 0.1.0). 1.0.0.0 shipped on 6 November 2026 with roadmap M0–M6 done.
 - **Pitch:** a first-person pawn shop sim. Stand at the counter of a canal-side *lombard*, inspect what people bring in, work out what it's worth and whether they're lying, then haggle.
 - **Loop:**
   - Customers: 8 sellers a day, each with an item and a story. Some are walk-ins built from templates; 40 are authored regulars.
@@ -322,12 +322,11 @@ are as of this snapshot.
   - Tone: warm slice-of-life with dark-comedy edges; the crime is grounded. Some signage is in Cyrillic.
 - **Look:** a lived-in canal-side shop in warm evening light.
   - 3D: a full Cycles lightmap bake, scripted Blender item models, and Microsoft Rocketbox rigged humans (MIT).
-  - UI: 2D DOM in paper tags, receipt mono and worn plastic. Menus and the title use the Longlight palette.
-  - Fonts: Space Grotesk 400/500/700 and IBM Plex Mono 400/500/600, self-hosted via `@fontsource`. The newspaper is in Georgia.
+  - UI: "Pawn ticket" (1.12.0.0, Kelbo, 22 December 2026): every menu, sheet and button is the shop's paperwork, ticket paper with ruled lines and red stamp ink, 3 px corners, one red button per screen.
+  - Fonts: Bitter 800 (headings, main buttons), PT Sans (text) and PT Mono (tickets, prices), self-hosted via `@fontsource`. The newspaper is in Georgia.
   - Palette (`src/style.css`):
-    - Base: slate `#141413`, surface `#1c1b19`, card `#1f1e1b`, plastic `#2a2723`, ivory `#faf9f5`, muted `#a39d92`.
-    - Paper: `#efe7d4` with ink `#2a241c` / `#6a5f50`, red `#9e2b1f`, green `#2f5a33`. Newsprint `#ece4cf`.
-    - Accents: clay `#d97757`, light clay `#e8967a`, purple `#7b3fc4`, lilac `#b48ce8`.
+    - Paper `#fbf7ec` (cards, buttons), stock `#efe7d4` (sheets), ink `#2a241c`, stamp red `#9e2b1f`, a green for safe and sold. Newsprint `#ece4cf`.
+    - Clay and purple only on studio pieces (Supporter badge, support link, logo).
   - Dark only. Settings for reduced motion and text size.
 - **Platform:**
   - Layout: portrait phone first (390×844). Landscape and desktop move the dialogue and actions into a right-hand column.
@@ -701,7 +700,7 @@ date or institution.
 | --- | --- |
 | Slate and clay "Shop Glass", Chakra Petch / Barlow / IBM Plex Mono | Prairie Engine Works |
 | Longlight slate and clay workshop, Space Grotesk / JetBrains Mono | Scrapline |
-| Paper tags, receipts, worn plastic, Space Grotesk / IBM Plex Mono (Longlight menus) | Lombard |
+| Pawn ticket: ticket paper, ruled lines, stamp red, Bitter / PT Sans / PT Mono | Lombard |
 | Navy, gold and teal, system fonts, semi-realistic 3D | Season Ticket |
 | "Banknote Deco": engraved isometric map, Bodoni Moda / Public Sans | Frontier Lab |
 | Drawing-office paper and ink (blueprint as the dark option), Archivo Narrow / Archivo / Spline Sans Mono | Hull Down |

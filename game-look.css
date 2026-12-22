@@ -59,11 +59,11 @@
   --d-btn: #C9A45C; --d-on: #0F141B; --d-text: #D9B974;
 }
 
-/* Paper tags, worn plastic, a red stamp */
+/* Pawn ticket: ticket paper, ruled lines, stamp red */
 [data-look="lombard"] {
-  --look-radius: 4px;
+  --look-radius: 3px;
   --b-bg: #2A2723; --b-ink: #EFE7D4; --b-acc: #EFE7D4; --b-on: #2A241C;
-  --l-bg: #EFE7D4; --l-card: #F8F2E4; --l-ink: #2A241C; --l-muted: #5C5243; --l-rule: #D3C6A8;
+  --l-bg: #EFE7D4; --l-card: #FBF7EC; --l-ink: #2A241C; --l-muted: #5C5243; --l-rule: #D3C6A8;
   --l-btn: #9E2B1F; --l-on: #FAF9F5; --l-text: #9E2B1F;
   --d-bg: #1F1D1A; --d-card: #2F2B25; --d-ink: #EFE7D4; --d-muted: #BFB5A2; --d-rule: #443E34;
   --d-btn: #EFE7D4; --d-on: #2A241C; --d-text: #DDBB80;
