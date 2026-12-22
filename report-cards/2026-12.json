@@ -1,4 +1,76 @@
 {
+  "2026-12-22": {
+    "date": "2026-12-22",
+    "time": "2026-12-22T22:47:34.834Z",
+    "summary": "Direction was right and the open landed inside the stated range, but the 5.2% gap was about 1.5 points deeper than the 3.7% centre; both supports held on the close and no resistance broke.",
+    "gap": {
+      "call": "Down about 3.7%, full range -7.2% to -1.2%",
+      "result": "Opened at 758.13, down 5.23% from 800.00, inside the range but about 1.5 points below the centre.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 800,
+      "open": 758.13,
+      "high": 777.4,
+      "low": 747.85,
+      "close": 773.92,
+      "open_pct": -5.23,
+      "close_pct": -3.26
+    },
+    "levels": [
+      {
+        "level": "Support $764.38 (Friday's low)",
+        "result": "The low of 747.85 ran about 2.2% through it, but the close of 773.92 finished back above.",
+        "grade": "held"
+      },
+      {
+        "level": "Support $750.00 (FX Leaders structural floor)",
+        "result": "The low of 747.85 dipped 0.29% under it and the close finished well above.",
+        "grade": "held"
+      },
+      {
+        "level": "Resistance $780.91–$781.66 (Dec. 17 pivot support and Monday's low)",
+        "result": "The high of 777.40 came within 0.45% of the band's bottom without touching it, and the close stayed below.",
+        "grade": "held"
+      },
+      {
+        "level": "Resistance $789.63–$800.00 (Thursday's after-hours low, Friday's open and Monday's close)",
+        "result": "The high of 777.40 stayed about 1.5% short of the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Resistance $803.49–$807.77 (Monday's open and high)",
+        "result": "The high of 777.40 stayed more than 3% short of the band.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Historical Prices & Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/history/"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://ca.finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "This AI Stock Will Beat Nvidia in 2027 (Hint: It's Not Alphabet or Broadcom)",
+        "url": "https://fool.com/investing/2026/12/22/this-ai-stock-will-beat-nvidia-in-2027-hint-it-s-not-alphabet-or-broadcom"
+      },
+      {
+        "title": "MU - Micron Technology",
+        "url": "https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=MU"
+      },
+      {
+        "title": "Micron Technology (MU) — Buy and sell stocks commission-free on Robinhood",
+        "url": "https://robinhood.com/us/en/stocks/MU/"
+      },
+      {
+        "title": "Nasdaq Ends Four-Day Rally as Chip Stocks Plunge on Export Controls Act - News Usa Today",
+        "url": "https://news-usa.today/nasdaq-ends-four-day-rally-chip-stocks-plunge-export-controls/"
+      }
+    ]
+  },
   "2026-12-21": {
     "date": "2026-12-21",
     "time": "2026-12-21T22:48:04.335Z",
