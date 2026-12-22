@@ -560,6 +560,7 @@
     "kind": "a tank design game",
     "genre": "Engineering sim",
     "supporters": true,
+    "colour": "#A3AE6C",
     "status": "Released",
     "category": "Game",
     "summary": "A tank design game. Run a state design bureau in Tarnovia, build a tank part by part against a weight limit, and send it to the range. When it fails, the after-action report shows which part to fix.",
