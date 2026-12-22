@@ -132,6 +132,14 @@ test("a name can't hold a link, an email, a phone number or odd characters", asy
   assert.equal(env.DB.rows("SELECT * FROM scores").length, 0);
 });
 
+test("a name can be tried before there is a score to send", async () => {
+  const ask = (name) => call("POST", "/v1/flarestack/name", { body: { name } });
+  assert.deepEqual((await ask("  Big  Red ")).data, { name: "Big Red" });
+  assert.equal((await ask("a@b")).status, 422);
+  assert.equal((await call("POST", "/v1/flarestack/name", { raw: "null" })).status, 422);
+  assert.equal((await call("GET", "/v1/flarestack/name")).status, 405);
+});
+
 test("a player whose name was taken down stays on the board without one", async () => {
   await post(1, 900);
   env.DB.db.exec("INSERT INTO nameless SELECT id FROM scores; UPDATE scores SET name = ''");

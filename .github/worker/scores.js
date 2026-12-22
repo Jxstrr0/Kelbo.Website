@@ -9,6 +9,8 @@
 //                                             that score would have on it
 //   POST /v1/<game>/<YYYY-MM-DD>              body { key, name, score, assisted }
 //                                             puts a player on it, once a day
+//   POST /v1/<game>/name                      body { name }: is this name all
+//                                             right? Answers { name }, tidied up
 //   POST /v1/<game>/forget                    body { key }: deletes every
 //                                             score that player has sent
 //
@@ -137,7 +139,7 @@ export default {
   limits: { cleanName, GAMES, TOP, MAX_ROWS, MAX_ROWS_PER_ADDRESS, MAX_RENAMES, KEEP_DAYS, RATE, reset },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/(\d{4}-\d{2}-\d{2}|forget)$/);
+    const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/(\d{4}-\d{2}-\d{2}|name|forget)$/);
     const name = m && has(GAMES, m[1]) ? m[1] : null;
     const game = name && GAMES[name];
     const cors = {
@@ -165,8 +167,9 @@ export default {
     if (url.protocol !== 'https:') return reply({ error: 'use https' }, 400);
     if (!game) return reply({ error: 'not found' }, 404);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const forget = m[2] === 'forget';
-    if (req.method !== 'POST' && (forget || req.method !== 'GET')) return reply({ error: 'method not allowed' }, 405);
+    const day = m[2];
+    const dated = day !== 'name' && day !== 'forget';
+    if (req.method !== 'POST' && (!dated || req.method !== 'GET')) return reply({ error: 'method not allowed' }, 405);
     const origin = req.headers.get('Origin') || '';
     // A browser always names its site on a POST; reading a board without one is harmless.
     if (origin ? origin !== game.origin : req.method === 'POST') return reply({ error: 'wrong site' }, 403);
@@ -177,8 +180,7 @@ export default {
 
     // Only today's and yesterday's boards are open, by the game's own clock.
     const local = now + game.utcOffsetHours * 3600e3;
-    const day = m[2];
-    if (!forget && day !== dayOf(local) && day !== dayOf(local - DAY_MS)) return reply({ error: 'that day is closed' }, 410);
+    if (dated && day !== dayOf(local) && day !== dayOf(local - DAY_MS)) return reply({ error: 'that day is closed' }, 410);
 
     try {
       if (req.method === 'GET') {
@@ -188,10 +190,14 @@ export default {
       }
 
       const data = await readJson(req);
+      if (day === 'name') {
+        const name = cleanName(isPlain(data) ? data.name : null);
+        return name === null ? reply({ error: 'name' }, 422) : reply({ name });
+      }
       if (!isPlain(data) || typeof data.key !== 'string' || !KEY.test(data.key)) return reply({ error: 'bad key' }, 400);
       const id = await sha256(`${name}:${data.key}`);
 
-      if (forget) {
+      if (day === 'forget') {
         await env.DB.prepare('DELETE FROM scores WHERE game = ?1 AND id = ?2').bind(name, id).run();
         boards.clear();
         return reply({ ok: true });

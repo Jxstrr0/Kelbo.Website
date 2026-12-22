@@ -2482,8 +2482,8 @@ cloud saves on purpose: a fault or a flood here can't touch a save.
   one is `longlight-scores` at `https://scores.longlight.games`, with the D1
   database `longlight-scores` (`scores-schema.sql`, binding `DB`),
   workers.dev off, no secrets. `GET /v1/<game>/<date>` reads a day's board,
-  `POST` to the same address puts a score on it, `POST /v1/<game>/forget`
-  deletes everything a player sent. `GAMES` lists each game's address, its
+  `POST` to the same address puts a score on it, `POST /v1/<game>/name`
+  checks a name, `POST /v1/<game>/forget` deletes everything a player sent. `GAMES` lists each game's address, its
   highest possible score and the hour its day turns over.
 - **What counts**: the first score a player sends for a day; only today and
   yesterday are open. If Flare Stack's scoring changes
