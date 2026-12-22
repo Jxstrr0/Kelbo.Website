@@ -556,13 +556,13 @@
   },
   {
     "title": "Hull Down",
-    "tagline": "Design a tank against a weight limit and send it to trial.",
+    "tagline": "Design tanks, then find out on the range what you got wrong.",
     "kind": "a tank design game",
     "genre": "Engineering sim",
     "supporters": true,
     "status": "Released",
     "category": "Game",
-    "summary": "A tank design game. Run a state design bureau, build a tank part by part against a weight limit, and send the prototype to trial. When it fails, the after-action report shows why.",
+    "summary": "A tank design game. Run a state design bureau in Tarnovia, build a tank part by part against a weight limit, and send it to the range. When it fails, the after-action report shows which part to fix.",
     "link": "https://hulldown.longlight.games/",
     "code": "https://github.com/Jxstrr0/hull-down",
     "image": "assets/covers/hull-down.jpg",
@@ -572,19 +572,19 @@
     "shots": [
       {
         "src": "assets/shots/hull-down-1.jpg",
-        "alt": "The design office: a side view blueprint of a tank with its weight and the parts to choose"
+        "alt": "The design office: a tank drawn from the side on a pale sheet, with its weight and the parts to choose under it"
       },
       {
         "src": "assets/shots/hull-down-2.jpg",
-        "alt": "The protection map from the front, hatched to show which armour holds, is marginal or fails"
+        "alt": "The armour seen from the front, hatched to show what holds, what is marginal and what fails"
       },
       {
         "src": "assets/shots/hull-down-3.jpg",
-        "alt": "The obstacle course in 3D: a camouflaged tank on the test track, with each obstacle marked as passed"
+        "alt": "The obstacle course in 3D: a camouflaged tank climbing the steep slope, with each obstacle marked as passed"
       },
       {
         "src": "assets/shots/hull-down-4.jpg",
-        "alt": "The after-action report: a round by round chart and a drawing of the shot that went through the lower glacis"
+        "alt": "The after-action report: a chart of every round and a cutaway of the one that came through the lower front plate"
       }
     ]
   },

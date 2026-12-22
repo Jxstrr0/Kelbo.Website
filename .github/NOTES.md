@@ -1334,7 +1334,9 @@ spotlight, C) page and menu transitions.
   (`hqdn3d`) before encoding is worth more than a lower CRF. Phone
   screenshots are 390x844 at 2x, saved 166x360 and @2x. Hull Down and
   Frontier Lab got theirs the same day: Hull Down's test range and battle
-  trial, and a Frontier Lab career played forward 416 weeks by the repo's own
+  trial (redone that evening from 1.15.0.0, its olive steel look: the 3D view
+  stretched over the whole page, the run stepped with its own time slider,
+  Three colour paint, High graphics), and a Frontier Lab career played forward 416 weeks by the repo's own
   balance script.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
