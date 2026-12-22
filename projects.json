@@ -184,15 +184,15 @@
     "shots": [
       {
         "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a soprano ukulele and a story about learning songs online"
+        "alt": "A customer at the counter with a ship's brass barometer on the mat"
       },
       {
         "src": "assets/shots/lombard-2.jpg",
-        "alt": "Inspecting a silver 1924 coin, with the loupe, scale, magnet and reference book below"
+        "alt": "A brass samovar under the loupe, with a finding ticket that says Good sign"
       },
       {
         "src": "assets/shots/lombard-3.jpg",
-        "alt": "Setting a price estimate on the keypad while the customer waits"
+        "alt": "Offering 25,000 rubles for the samovar on the keypad while the seller waits"
       },
       {
         "src": "assets/shots/lombard-4.jpg",
@@ -202,8 +202,8 @@
     "guide": {
       "start": [
         "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
-        "Tap Next through the short story cards (or Skip), then Begin, then Open shop, and Open the door if the morning paper appears.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then type its worth, tap Set estimate and make your Offer."
+        "Read the two short story cards (or tap Skip), then tap Begin, Open shop, and Open the door once you have read the morning paper.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then tap Make an offer, type what it is worth, tap Set estimate and name your price. Short tips walk you through the first deal."
       ],
       "tips": [
         "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",

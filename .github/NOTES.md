@@ -1258,8 +1258,11 @@ spotlight, C) page and menu transitions.
   and `sw.js` `CORE`.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
-  Lombard, Scrapline). Lombard keeps its drawn cover until its real art
-  pass is done; Scrapline's is a live fight with the UI hidden: Splinter and Türkeil
+  Lombard, Scrapline). Lombard's card clip, cover (the clip's first
+  frame), tall clip and shots (22 Dec 2026, Kelbo) are filmed from a local
+  copy of the game with outside addresses blocked, its clock stepped one
+  thirtieth of a second per frame: a gold Pobeda wristwatch bought at the
+  counter on the card, a brass samovar on the tall clip. Scrapline's is a live fight with the UI hidden: Splinter and Türkeil
   locked together in the corner by the SCRAPLINE boards. This site only links to
   them via `link` (the pink Play it button) and `code` (the repo). The home
   page "Pick a game" and the Games page show large tiles (`setUpTiles`, see
