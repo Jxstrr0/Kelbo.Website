@@ -40,6 +40,7 @@
        this site (assets/fonts/) and style.css sets it up; asking for it
        here gets it downloading before the page needs it. -->
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="style.css">
   <!-- If the visitor has chosen a theme with the ☀/☾ button, apply it
@@ -69,12 +70,6 @@
         <!-- The Longlight logo: sun on a horizon line, with a soft glow and
              a halo ring. Phones show the short mark, wider screens the full
              lockup with the name. -->
-        <svg class="logo logo--compact" viewBox="8 16 48 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path class="logo__glow" d="M14 38A18 18 0 0 1 50 38Z" filter="url(#logo-glow)"/>
-          <path class="logo__halo" d="M12 38A20 20 0 0 1 52 38"/>
-          <path class="logo__sun" d="M17 38A15 15 0 0 1 47 38Z"/>
-          <rect class="logo__line" x="8" y="38" width="48" height="4"/>
-        </svg>
         <svg class="logo logo--full" viewBox="0 21.72 236.87 60.06" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path class="logo__glow" d="M6 62A26 26 0 0 1 58 62Z" filter="url(#logo-glow)"/>
           <path class="logo__halo" d="M3 62A29 29 0 0 1 61 62"/>
@@ -108,11 +103,11 @@
     <!-- Work with Longlight (Kelbo, 8 Dec 2026): the freelance page. The
          page head is the hero: the promise, one line and a button down to
          the form at the bottom (#start). -->
-    <section class="page-head page-head--work">
+    <section class="page-head page-head--clay" style="--w: 2.02">
       <div class="wrap">
-        <p class="eyebrow">Work with Longlight</p>
-        <h1>Browser games, websites and web apps, built fast.</h1>
+        <h1>Work</h1>
         <p class="page-head__line">
+          <strong>Browser games, websites and web apps, built fast.</strong>
           I'm Longlight Interactive, a small studio in Saskatoon. I make
           playable, shareable games, websites and web tools for businesses,
           events and brands. They open in any browser, with nothing to
@@ -163,38 +158,38 @@
     <section class="section wrap work-page" aria-labelledby="work-play-heading">
       <h2 id="work-play-heading">Work you can play</h2>
       <p class="work-intro">The games on the Games page are free, so you can try my work before we ever talk.</p>
-      <ul class="work-shows">
-        <li class="work-show">
-          <picture><source type="image/webp" srcset="assets/covers/prairie-engine-works.webp 1x, assets/covers/prairie-engine-works@2x.webp 2x"><img src="assets/covers/prairie-engine-works.jpg" srcset="assets/covers/prairie-engine-works.jpg 1x, assets/covers/prairie-engine-works@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Prairie Engine Works: a red car doing a burnout at the drag strip"></picture>
-          <div class="work-show__words">
-            <h3>Prairie Engine Works</h3>
-            <p><span class="work-show__label">What this shows:</span> real engine physics and a live engine sound, running smoothly on a phone.</p>
-            <a class="button button--play" href="https://pew.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Prairie Engine Works (opens in a new tab)</span></a>
+      <ul class="tiles tiles--games">
+        <li class="tile" style="--stripe: #F26A1B">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/prairie-engine-works.webp 1x, assets/covers/prairie-engine-works@2x.webp 2x"><img src="assets/covers/prairie-engine-works.jpg" srcset="assets/covers/prairie-engine-works.jpg 1x, assets/covers/prairie-engine-works@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Prairie Engine Works: a red car doing a burnout at the drag strip"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title">Prairie Engine Works</h3>
+            <p class="tile__genre">Real engine physics and a live engine sound, running smoothly on a phone.</p>
           </div>
+          <a class="tile__play" href="https://pew.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Prairie Engine Works (opens in a new tab)</span></a>
         </li>
-        <li class="work-show">
-          <picture><source type="image/webp" srcset="assets/covers/scrapline.webp 1x, assets/covers/scrapline@2x.webp 2x"><img src="assets/covers/scrapline.jpg" srcset="assets/covers/scrapline.jpg 1x, assets/covers/scrapline@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Scrapline: a yellow robot knocks a teal hammer robot off the floor"></picture>
-          <div class="work-show__words">
-            <h3>Scrapline</h3>
-            <p><span class="work-show__label">What this shows:</span> a fight simulation in 3D, with an announcer, replays and share codes.</p>
-            <a class="button button--play" href="https://scrapline.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Scrapline (opens in a new tab)</span></a>
+        <li class="tile" style="--stripe: #5CC1FF">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/scrapline.webp 1x, assets/covers/scrapline@2x.webp 2x"><img src="assets/covers/scrapline.jpg" srcset="assets/covers/scrapline.jpg 1x, assets/covers/scrapline@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Scrapline: a yellow robot knocks a teal hammer robot off the floor"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title">Scrapline</h3>
+            <p class="tile__genre">A fight simulation in 3D, with an announcer, replays and share codes.</p>
           </div>
+          <a class="tile__play" href="https://scrapline.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Scrapline (opens in a new tab)</span></a>
         </li>
-        <li class="work-show">
-          <picture><source type="image/webp" srcset="assets/covers/on-the-record.webp 1x, assets/covers/on-the-record@2x.webp 2x"><img src="assets/covers/on-the-record.jpg" srcset="assets/covers/on-the-record.jpg 1x, assets/covers/on-the-record@2x.jpg 2x" width="640" height="480" loading="lazy" alt="On the Record: an objection in the courtroom"></picture>
-          <div class="work-show__words">
-            <h3>On the Record</h3>
-            <p><span class="work-show__label">What this shows:</span> a 3D courtroom with hand-written stories, voiced characters and a whole career.</p>
-            <a class="button button--play" href="https://ontherecord.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> On the Record (opens in a new tab)</span></a>
+        <li class="tile" style="--stripe: #C9A45C">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/on-the-record.webp 1x, assets/covers/on-the-record@2x.webp 2x"><img src="assets/covers/on-the-record.jpg" srcset="assets/covers/on-the-record.jpg 1x, assets/covers/on-the-record@2x.jpg 2x" width="640" height="480" loading="lazy" alt="On the Record: an objection in the courtroom"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title">On the Record</h3>
+            <p class="tile__genre">A 3D courtroom with hand-written stories, voiced characters and a whole career.</p>
           </div>
+          <a class="tile__play" href="https://ontherecord.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> On the Record (opens in a new tab)</span></a>
         </li>
-        <li class="work-show">
-          <picture><source type="image/webp" srcset="assets/covers/lombard.webp 1x, assets/covers/lombard@2x.webp 2x"><img src="assets/covers/lombard.jpg" srcset="assets/covers/lombard.jpg 1x, assets/covers/lombard@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Lombard: a gold wristwatch up close in the pawn shop, with the inspection tools beside it"></picture>
-          <div class="work-show__words">
-            <h3>Lombard</h3>
-            <p><span class="work-show__label">What this shows:</span> first-person 3D, close-up item inspection and haggling, tuned for everyday phones.</p>
-            <a class="button button--play" href="https://lombard.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Lombard (opens in a new tab)</span></a>
+        <li class="tile" style="--stripe: rgb(163, 137, 104)">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/lombard.webp 1x, assets/covers/lombard@2x.webp 2x"><img src="assets/covers/lombard.jpg" srcset="assets/covers/lombard.jpg 1x, assets/covers/lombard@2x.jpg 2x" width="640" height="480" loading="lazy" alt="Lombard: a gold wristwatch up close in the pawn shop, with the inspection tools beside it"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title">Lombard</h3>
+            <p class="tile__genre">First-person 3D, close-up item inspection and haggling, tuned for everyday phones.</p>
           </div>
+          <a class="tile__play" href="https://lombard.longlight.games/" target="_blank" rel="noopener">Play<span class="visually-hidden"> Lombard (opens in a new tab)</span></a>
         </li>
       </ul>
     </section>
@@ -206,34 +201,30 @@
     <section class="section wrap work-page" aria-labelledby="work-packages-heading">
       <h2 id="work-packages-heading">Game packages</h2>
       <p class="work-intro">I scope every project before I put a price on it, so the quote fits the work. Tell me what you have in mind and I'll send you both.</p>
-      <ul class="work-packages">
-        <li class="work-package">
+      <ul class="offers">
+        <li class="offer">
           <h3>Starter prototype</h3>
-          <p class="work-package__price">Contact me</p>
           <p>A quick playable test of your idea. What you pay is credited toward a full build.</p>
-          <p class="work-package__time">A few days</p>
-          <a class="button button--ghost" href="#start" data-project-type="Starter prototype">Start a project</a>
+          <p class="offer__time">A few days</p>
+          <a class="button button--open" href="#start" data-project-type="Starter prototype">Contact me<span class="visually-hidden"> about: Starter prototype</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Mini-game</h3>
-          <p class="work-package__price">Contact me</p>
           <p>One simple game with your branding.</p>
-          <p class="work-package__time">1 to 2 weeks</p>
-          <a class="button button--ghost" href="#start" data-project-type="Mini-game">Start a project</a>
+          <p class="offer__time">1 to 2 weeks</p>
+          <a class="button button--open" href="#start" data-project-type="Mini-game">Contact me<span class="visually-hidden"> about: Mini-game</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Campaign game</h3>
-          <p class="work-package__price">Contact me</p>
           <p>A game built for a campaign, with a leaderboard, share links and stats.</p>
-          <p class="work-package__time">3 to 4 weeks</p>
-          <a class="button button--ghost" href="#start" data-project-type="Campaign game">Start a project</a>
+          <p class="offer__time">3 to 4 weeks</p>
+          <a class="button button--open" href="#start" data-project-type="Campaign game">Contact me<span class="visually-hidden"> about: Campaign game</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Custom build</h3>
-          <p class="work-package__price">Contact me</p>
           <p>Something bigger, or something different? We'll scope it together.</p>
-          <p class="work-package__time">Timeline to suit</p>
-          <a class="button button--ghost" href="#start" data-project-type="Custom build">Start a project</a>
+          <p class="offer__time">Timeline to suit</p>
+          <a class="button button--open" href="#start" data-project-type="Custom build">Contact me<span class="visually-hidden"> about: Custom build</span></a>
         </li>
       </ul>
     </section>
@@ -245,48 +236,42 @@
     <section class="section wrap work-page" aria-labelledby="work-software-heading">
       <h2 id="work-software-heading">Websites and software</h2>
       <p class="work-intro">The skills behind the games build websites and web tools too. Each one is scoped first, then quoted.</p>
-      <ul class="work-packages work-packages--three">
-        <li class="work-package">
+      <ul class="offers">
+        <li class="offer">
           <h3>Websites</h3>
-          <p class="work-package__price">Contact me</p>
           <p>A fast site for your business, built for phones first, with light and dark modes and a contact form that keeps spam out.</p>
-          <p class="work-package__time">See it: this site</p>
-          <a class="button button--ghost" href="#start" data-project-type="Website">Start a project</a>
+          <p class="offer__time">See it: this site</p>
+          <a class="button button--open" href="#start" data-project-type="Website">Contact me<span class="visually-hidden"> about: Websites</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Web apps and tools</h3>
-          <p class="work-package__price">Contact me</p>
           <p>Calculators, quizzes, product configurators and sign-up forms that install like an app and keep working offline.</p>
-          <p class="work-package__time">See it: the Longlight Passport, the Prairie Engine Works engine builder</p>
-          <a class="button button--ghost" href="#start" data-project-type="Web app or tool">Start a project</a>
+          <p class="offer__time">See it: the Longlight Passport, the Prairie Engine Works engine builder</p>
+          <a class="button button--open" href="#start" data-project-type="Web app or tool">Contact me<span class="visually-hidden"> about: Web apps and tools</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>3D product viewers</h3>
-          <p class="work-package__price">Contact me</p>
           <p>Let people spin and zoom your product on a web page. I model it in Blender and keep it light enough for a phone.</p>
-          <p class="work-package__time">See it: On the Record, Lombard</p>
-          <a class="button button--ghost" href="#start" data-project-type="3D product viewer">Start a project</a>
+          <p class="offer__time">See it: On the Record, Lombard</p>
+          <a class="button button--open" href="#start" data-project-type="3D product viewer">Contact me<span class="visually-hidden"> about: 3D product viewers</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Data pages</h3>
-          <p class="work-package__price">Contact me</p>
           <p>A spreadsheet or data file turned into a live web page that updates itself whenever the data changes.</p>
-          <p class="work-package__time">See it: this site's What's new page and press kit</p>
-          <a class="button button--ghost" href="#start" data-project-type="Data page">Start a project</a>
+          <p class="offer__time">See it: this site's What's new page and press kit</p>
+          <a class="button button--open" href="#start" data-project-type="Data page">Contact me<span class="visually-hidden"> about: Data pages</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Website tune-ups</h3>
-          <p class="work-package__price">Contact me</p>
           <p>Speed, security and accessibility checks on the site you already have, and hosting set up on Cloudflare or GitHub Pages.</p>
-          <p class="work-package__time">See it: the checks behind every Longlight site</p>
-          <a class="button button--ghost" href="#start" data-project-type="Website tune-up">Start a project</a>
+          <p class="offer__time">See it: the checks behind every Longlight site</p>
+          <a class="button button--open" href="#start" data-project-type="Website tune-up">Contact me<span class="visually-hidden"> about: Website tune-ups</span></a>
         </li>
-        <li class="work-package">
+        <li class="offer">
           <h3>Small AI automations</h3>
-          <p class="work-package__price">Contact me</p>
           <p>Small scripts that use AI to draft a weekly report, sum up feedback or sort incoming messages, with a person checking the results.</p>
-          <p class="work-package__time">See it: the robots that draft this site's release notes</p>
-          <a class="button button--ghost" href="#start" data-project-type="AI automation">Start a project</a>
+          <p class="offer__time">See it: the robots that draft this site's release notes</p>
+          <a class="button button--open" href="#start" data-project-type="AI automation">Contact me<span class="visually-hidden"> about: Small AI automations</span></a>
         </li>
       </ul>
     </section>
@@ -349,7 +334,7 @@
          message and marks it as a project enquiry (kind=work). Since the
          Turnstile check needs JavaScript, a visitor with it off can't send.
          To change the budget ranges, edit the <option>s. -->
-    <section class="section wrap work-page work-start" id="start" aria-labelledby="work-start-heading">
+    <section class="section wrap work-page work-start band band--clay" id="start" aria-labelledby="work-start-heading">
       <h2 id="work-start-heading">Start a project</h2>
       <p class="work-intro">Tell me a little about your project and I'll get back to you by email.</p>
       <form class="contact-form" action="https://contact.longlight.games/" method="POST" data-contact-form data-contact-kind="work">
@@ -451,8 +436,13 @@
       </a>
       <!-- Made in Canada (Kelbo, 17 Dec 2026): one maple leaf, the same drawing in every game -->
       <p class="made-in"><svg class="made-in__leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z"/></svg>Made in Canada</p>
-      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
-        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
+      <ul class="footer-links" data-footer-links>
+        <li><a href="work.html">Work with me</a></li>
+        <li><a href="support.html">Support the studio</a></li>
+        <li><a href="other.html">Other pages</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.</p>
     </div>
   </footer>
   <!-- The Turnstile check for the contact form (see the form above). -->

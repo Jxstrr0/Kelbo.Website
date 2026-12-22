@@ -44,6 +44,7 @@
        this site (assets/fonts/) and style.css sets it up; asking for it
        here gets it downloading before the page needs it. -->
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="style.css">
   <!-- If the visitor has chosen a theme with the ☀/☾ button, apply it
@@ -73,12 +74,6 @@
         <!-- The Longlight logo: sun on a horizon line, with a soft glow and
              a halo ring. Phones show the short mark, wider screens the full
              lockup with the name. -->
-        <svg class="logo logo--compact" viewBox="8 16 48 26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path class="logo__glow" d="M14 38A18 18 0 0 1 50 38Z" filter="url(#logo-glow)"/>
-          <path class="logo__halo" d="M12 38A20 20 0 0 1 52 38"/>
-          <path class="logo__sun" d="M17 38A15 15 0 0 1 47 38Z"/>
-          <rect class="logo__line" x="8" y="38" width="48" height="4"/>
-        </svg>
         <svg class="logo logo--full" viewBox="0 21.72 236.87 60.06" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path class="logo__glow" d="M6 62A26 26 0 0 1 58 62Z" filter="url(#logo-glow)"/>
           <path class="logo__halo" d="M3 62A29 29 0 0 1 61 62"/>
@@ -109,9 +104,8 @@
   </header>
 
   <main id="main">
-    <section class="page-head">
+    <section class="page-head page-head--white" style="--w: 2.11">
       <div class="wrap">
-        <p class="eyebrow">Longlight Interactive</p>
         <h1>Tools</h1>
         <p class="page-head__line">
           Handy little tools for everyday things that aren't about trading.
@@ -177,8 +171,13 @@
       </a>
       <!-- Made in Canada (Kelbo, 17 Dec 2026): one maple leaf, the same drawing in every game -->
       <p class="made-in"><svg class="made-in__leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z"/></svg>Made in Canada</p>
-      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.<br>
-        <a href="work.html">Work with me</a> &middot; <a href="support.html">Support the studio</a> &middot; <a href="other.html">Other pages</a> &middot; <a href="privacy.html">Privacy</a></p>
+      <ul class="footer-links" data-footer-links>
+        <li><a href="work.html">Work with me</a></li>
+        <li><a href="support.html">Support the studio</a></li>
+        <li><a href="other.html">Other pages</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.</p>
     </div>
   </footer>
   <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,

@@ -75,6 +75,7 @@ const CORE = [
   "assets/icon-180.png",
   "assets/icon-192.png",
   "assets/fonts/schibsted-grotesk-latin.woff2",
+  "assets/fonts/sofia-sans-extra-condensed-latin.woff2",
 ];
 
 self.addEventListener("install", (event) => {

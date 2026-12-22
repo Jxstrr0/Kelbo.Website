@@ -259,12 +259,14 @@ that part, and update it when how something works changes. The short map:
   `game-<slug>.html` copies (`make-game-pages.mjs`), which never exist in the
   repo. Each public game's page wears its own colours under the sky
   (`game-look.css`, one block per game; Kelbo, 21 Dec 2026). `game.html` is in `sw.js` `CORE`, not in `sitemap.xml`.
-- **Look:** the "Horizon" brand, five `--ll-*` colours and self-hosted
-  Schibsted Grotesk at the top of `style.css` (Kelbo, 15 Dec 2026; it
-  replaced Space Grotesk, which stays only as the logo's and the games'
-  studio face). No green anywhere (the aurora and young
-  wheat use lilac). Covers in `assets/covers/` (640×480 + `@2x`), all through
-  `setPicture`. Notes: "The look and covers".
+- **Look:** "Painted elevator" (Kelbo, 22 Dec 2026): flat paint, square
+  corners, titles in tall capitals (Sofia Sans Extra Condensed) on an
+  elevator wall under the live sky, each game on a panel in its own
+  `colour`. Text stays Schibsted Grotesk; the five `--ll-*` colours are at
+  the top of `style.css`, the look at its end. A changed page title needs a
+  new `--w` (`wallWidth("Title")` in the console). No green of the site's
+  own, no glass, shadows or pills. Covers in `assets/covers/` (640×480 +
+  `@2x`), all through `setPicture`. Notes: "The look and covers".
 - **Motion:** GSAP (`assets/vendor/`, pinned in `check-site.mjs`) and
   `motion.js`, loaded by `loadMotion()` in `main.js` after the page has
   loaded, never with reduce motion. Nothing is hidden before it runs.
@@ -282,15 +284,14 @@ that part, and update it when how something works changes. The short map:
   feed".
 - **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky, the
   featured game big right under it (first `featured` game; `setUpSpotlight`;
-  never over the sun, Kelbo, 19 Nov 2026), "Today at Longlight" (each
-  game's `daily` in `projects.json`; `setUpToday`), Continue card, "Pick a game"
-  (every other game as a large picture tile with its own `colour` stripe,
-  genre as plain text; `setUpTiles`), the ticker strip (Lately: games from
+  never over the sun, Kelbo, 19 Nov 2026), Continue card, "Pick a game"
+  (every other game on a panel in its own `colour`; `setUpTiles`), "Today at
+  Longlight" on purple (each game's `daily` in `projects.json`;
+  `setUpToday`), the ticker strip (Lately: games from
   `now.json` and the newest Lab item from `lab.json`; Sky and Badges chips
   that open dialogs), then "From the studio" as two plain lines (Trading
   desk with the market light, the newest devlog post). The Games page has
-  the same featured card and tiles. One clay button per screen on both:
-  the featured game's Play. The contact form is on `contact.html` ("Say hello"
+  the same featured card and panels. The contact form is on `contact.html` ("Say hello"
   on the Other page; our own `contact-form` Cloudflare Worker,
   `.github/worker/contact-form.js`; Kelbo's email lives only in its
   Cloudflare settings, never in the site or repo).
@@ -337,9 +338,8 @@ that part, and update it when how something works changes. The short map:
   its own project form and share
   picture `assets/social-work.jpg`; Kelbo, 8 Dec 2026; card on Other plus
   the footer's "Work with me"); tools in `tools/<name>/`. Notes: "Pages,
-  sections, logo and header". The header only just fits at 360px: test
-  before adding to it (narrower, or with bigger text, the menu drops to a
-  second row). The logo letters are paths: never swap them for text.
+  sections, logo and header". On a phone the menu has its own row of five: test before adding
+  to it. The logo letters are paths: never swap them for text.
 - **Trading:** the journal (`journal.*`, `journal.json`, `options.json`),
   the weekly scan (`scan.json`), the pre-market brief (`briefs.*`,
   `briefs/`) and the report card (`report-cards/`). Never invent trades or
