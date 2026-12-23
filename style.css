@@ -9895,7 +9895,7 @@ h2 {
   --wall: #F1E9DA;
   --wall-w: min(100vw, 46rem);
   --letters: min((var(--wall-w) - 2.5rem) / var(--w), 13rem);
-  --roof: clamp(6.6rem, 27vw, 10rem);
+  --roof: clamp(7rem, 31vw, 11.5rem);
   --wall-h: calc(var(--roof) + var(--letters) * 0.8 + 1.9rem);
   --above: 1.4rem;
   --base: 14px; /* the strip of ground the wall stands on */
@@ -9926,7 +9926,17 @@ h2 {
   margin-top: 0;
 }
 
+/* The elevator itself. The clip-path cuts the outline (cupola, eaves that
+   hang past the walls, shoulders); the pictures paint it, in slate and white
+   at part strength so they shade whatever colour --wall is. --el-roof is a
+   stretched drawing: roof edges, trim, the shadows under the eaves, corner
+   and belt boards. Its corners are the clip-path's, x in thousandths of the
+   width and y in thousandths of --roof, so change the two together.
+   --el-boards is the siding, kept faint because the title sits on it. */
 .page-head:not(.page-head--sky) h1 {
+  --el-roof: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1200' preserveAspectRatio='none'%3E%3Cpath d='M320,318 500,90 680,318 680,398 500,170 320,398z' fill='%23141413' opacity='0.2'/%3E%3Cpath d='M16,1000 320,700 320,762 16,1062z' fill='%23141413' opacity='0.2'/%3E%3Cpath d='M984,1000 680,700 680,762 984,1062z' fill='%23141413' opacity='0.2'/%3E%3Cpath d='M320,700 680,700 680,726 320,726z' fill='%23fff' opacity='0.5'/%3E%3Cpath d='M320,726 680,726 680,748 320,748z' fill='%23141413' opacity='0.2'/%3E%3Cpath d='M320,318 332,303 332,700 320,700z' fill='%23fff' opacity='0.5'/%3E%3Cpath d='M680,318 668,303 668,700 680,700z' fill='%23fff' opacity='0.5'/%3E%3Cpath d='M290,266 500,0 710,266 710,356 500,90 290,356z' fill='%23141413' opacity='0.78'/%3E%3Cpath d='M290,332 500,66 710,332 710,356 500,90 290,356z' fill='%23fff' opacity='0.8'/%3E%3Cpath d='M0,930 320,610 320,700 0,1020z' fill='%23141413' opacity='0.78'/%3E%3Cpath d='M1000,930 680,610 680,700 1000,1020z' fill='%23141413' opacity='0.78'/%3E%3Cpath d='M0,996 320,676 320,700 0,1020z' fill='%23fff' opacity='0.8'/%3E%3Cpath d='M1000,996 680,676 680,700 1000,1020z' fill='%23fff' opacity='0.8'/%3E%3C/svg%3E");
+  --el-windows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'%3E%3Cpath d='M4,0h54v60h-54z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M8,4h46v50h-46z' fill='%23141413'/%3E%3Cpath d='M8,4h46v7h-46z' fill='%23141413' opacity='.3'/%3E%3Cpath d='M29,4h4v50h-4zM8,27h46v4h-46z' fill='%23fff'/%3E%3Cpath d='M4,57h54v3h-54z' fill='%23141413' opacity='.4'/%3E%3Cpath d='M62,0h54v60h-54z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M66,4h46v50h-46z' fill='%23141413'/%3E%3Cpath d='M66,4h46v7h-46z' fill='%23141413' opacity='.3'/%3E%3Cpath d='M87,4h4v50h-4zM66,27h46v4h-46z' fill='%23fff'/%3E%3Cpath d='M62,57h54v3h-54z' fill='%23141413' opacity='.4'/%3E%3C/svg%3E");
+  --el-boards: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='112'%3E%3Cpath d='M0,0h150v14h-150z' fill='%23141413' opacity='0.035'/%3E%3Cpath d='M230,28h190v14h-190z' fill='%23141413' opacity='0.05'/%3E%3Cpath d='M60,56h130v14h-130z' fill='%23141413' opacity='0.045'/%3E%3Cpath d='M300,84h120v14h-120z' fill='%23141413' opacity='0.035'/%3E%3Cpath d='M150,98h150v14h-150z' fill='%23141413' opacity='0.03'/%3E%3Cpath d='M0,13h420v1h-420zM0,27h420v1h-420zM0,41h420v1h-420zM0,55h420v1h-420zM0,69h420v1h-420zM0,83h420v1h-420zM0,97h420v1h-420zM0,111h420v1h-420z' fill='%23141413' opacity='.17'/%3E%3Cpath d='M0,0h420v1h-420zM0,14h420v1h-420zM0,28h420v1h-420zM0,42h420v1h-420zM0,56h420v1h-420zM0,70h420v1h-420zM0,84h420v1h-420zM0,98h420v1h-420z' fill='%23fff' opacity='.3'/%3E%3Cpath d='M150,0h1v13h-1zM330,14h1v13h-1zM230,28h1v13h-1zM40,42h1v13h-1zM190,56h1v13h-1zM370,70h1v13h-1zM300,84h1v13h-1zM100,98h1v13h-1z' fill='%23141413' opacity='.17'/%3E%3C/svg%3E");
   z-index: 3;
   grid-area: 1 / 1;
   align-self: end;
@@ -9937,14 +9947,28 @@ h2 {
   margin: 0 calc(-1 * var(--gutter));
   padding-top: calc(var(--roof) + 0.35rem);
   background:
-    repeating-linear-gradient(0deg, rgba(20, 20, 19, 0.14) 0 1px, transparent 1px 13px),
+    var(--el-windows) 50% calc(var(--roof) * 0.4) / auto calc(var(--roof) * 0.235) no-repeat,
+    var(--el-roof) 0 0 / 100% calc(var(--roof) * 1.2) no-repeat,
+    linear-gradient(rgba(20, 20, 19, 0.45) 0 0) 0 100% / 100% 9px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.5) 0 0) 1.6% 100% / 6px calc(100% - var(--roof) * 1.06) no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.5) 0 0) 98.4% 100% / 6px calc(100% - var(--roof) * 1.06) no-repeat,
+    var(--el-boards) 50% 100%,
     var(--wall);
-  clip-path: polygon(0 var(--roof), 27% calc(var(--roof) * 0.62), 27% calc(var(--roof) * 0.3), 50% 0, 73% calc(var(--roof) * 0.3), 73% calc(var(--roof) * 0.62), 100% var(--roof), 100% 100%, 0 100%);
+  clip-path: polygon(
+    0 calc(var(--roof) * 0.93), 32% calc(var(--roof) * 0.61), 32% calc(var(--roof) * 0.318),
+    29% calc(var(--roof) * 0.356), 29% calc(var(--roof) * 0.266), 50% 0,
+    71% calc(var(--roof) * 0.266), 71% calc(var(--roof) * 0.356), 68% calc(var(--roof) * 0.318),
+    68% calc(var(--roof) * 0.61), 100% calc(var(--roof) * 0.93), 100% calc(var(--roof) * 1.02),
+    98.4% var(--roof), 98.4% 100%, 1.6% 100%, 1.6% var(--roof), 0 calc(var(--roof) * 1.02));
   color: var(--ll-slate);
   font-size: var(--letters);
   line-height: 0.8;
   text-align: center;
   white-space: nowrap;
+}
+/* Somebody's home after dark, as in the small elevator on the home page */
+:root[data-theme="dark"] .page-head:not(.page-head--sky) h1 {
+  --el-windows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'%3E%3Cpath d='M4,0h54v60h-54z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M8,4h46v50h-46z' fill='%23FFD79A'/%3E%3Cpath d='M8,4h46v7h-46z' fill='%23141413' opacity='.3'/%3E%3Cpath d='M29,4h4v50h-4zM8,27h46v4h-46z' fill='%23fff'/%3E%3Cpath d='M4,57h54v3h-54z' fill='%23141413' opacity='.4'/%3E%3Cpath d='M62,0h54v60h-54z' fill='%23fff' opacity='.85'/%3E%3Cpath d='M66,4h46v50h-46z' fill='%23FFD79A'/%3E%3Cpath d='M66,4h46v7h-46z' fill='%23141413' opacity='.3'/%3E%3Cpath d='M87,4h4v50h-4zM66,27h46v4h-46z' fill='%23fff'/%3E%3Cpath d='M62,57h54v3h-54z' fill='%23141413' opacity='.4'/%3E%3C/svg%3E");
 }
 
 /* The little elevator far off, and what stands by it, would be hidden

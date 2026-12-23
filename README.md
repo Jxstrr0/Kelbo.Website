@@ -470,7 +470,7 @@ shows a preview card. That card is `assets/social-preview.jpg` (1200×630).
 It shows "Longlight Interactive" painted on the elevator beside four games
 on their own colours: Flare Stack, Prairie Engine Works, On the Record and
 Scrapline. To change it, upload a new picture with the same name and size,
-then bump the `?v=26` on the end of every page's `og:image` line (to
+then bump the `?v=27` on the end of every page's `og:image` line (to
 `?v=27`) so apps fetch the new one. Apps remember old previews for a while, so a change can still take a
 day or so to show up when you share the link.
 

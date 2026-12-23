@@ -192,7 +192,7 @@ keep the Co-Authored-By trailer for Claude in each message.
   "Longlight Interactive" painted on the elevator, beside four games on
   their own colours: Flare Stack, Prairie Engine Works, On the Record,
   Scrapline; remade 22 Dec 2026 for the painted elevator look). Every
-  `og:image` ends `?v=26` so apps refetch it; bump it on every page when the picture
+  `og:image` ends `?v=27` so apps refetch it; bump it on every page when the picture
   changes. Regenerate it if the covers change a lot. The favicon and
   home-screen icons are the logo's sun (glow, halo, sun) on an ivory line
   on a purple tile (the favicon turns slate in dark mode):
