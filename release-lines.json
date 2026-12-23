@@ -563,5 +563,40 @@
     "line": "Nights at the bivouac are now harder.",
     "title": "v1.61.0.0 - Harder nights at the bivouac",
     "at": "2026-12-22T12:56:57.253Z"
+  },
+  "Flare-Stack@v1.2.47.0": {
+    "line": "Enjoy a lighter game, sounds on move day and safer saves.",
+    "title": "Flare Stack 1.2.47.0",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "350Chev@v1.76.221.1": {
+    "line": "Goal bonuses now show up top at once, and pull results no longer show a broken distance.",
+    "title": "v1.76.221.1 - goal bonuses show in the header at once, and no \"NaN ft\" in pull results (#444)",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "On-The-Record@v1.12.2.1": {
+    "line": "In court, resting now asks you first and tells you what you'd give up.",
+    "title": "v1.12.2.1: Court: resting asks first, and says what you'd give up (1.12.2.1) (#206)",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "Scrapline@v0.1.81.2": {
+    "line": "Tapping Weapon during the intro no longer switches it off.",
+    "title": "v0.1.81.2 - tapping Weapon in the intro no longer switches it off (#170)",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "Late-Checkout@v1.51.0.3": {
+    "line": "Skip the tutorial no longer covers the room doors.",
+    "title": "v1.51.0.3 - 1.51.0.3: Skip the tutorial no longer covers the room doors",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "Funded@v0.16.0.3": {
+    "line": "The start screen now tells you that you need three trading days.",
+    "title": "v0.16.0.3 - 0.16.0.3: The start screen says you need three trading days",
+    "at": "2026-12-23T00:57:28.565Z"
+  },
+  "BumpStop@v1.61.1.0": {
+    "line": "The checkpoint card now says where your time went.",
+    "title": "v1.61.1.0 - Checkpoint card says where the time went",
+    "at": "2026-12-23T00:57:28.565Z"
   }
 }
