@@ -274,7 +274,8 @@ of the whole site; the last part of `style.css` holds it.
   engines on the stand, pulls one on the dyno, then runs a whole night pass
   to the scoreboard (start a run with `#runTest`, not `dragStart()`, or the
   rev counter stays still; the strip parts of both clips were filmed again on
-  23 Dec 2026, from 1.76.221.3, once the nose stopped bobbing on the shifts); Season Ticket is
+  23 Dec 2026, from 1.76.221.3, once the nose stopped bobbing on the shifts,
+  and the tall clip's engine swaps and dyno pull the same day, from 1.76.222.0); Season Ticket is
   the first frame of its card clip, a goal replay from a floodlit 3D match (behind-goal
   camera, the score chip and commentary line hidden)). The non-game projects have drawn covers
   (inline SVG rendered to 640×480 JPG, palette only, no text): Pre-market
