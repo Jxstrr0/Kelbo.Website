@@ -280,6 +280,9 @@ move the same game in the other two files too.
   the game's name ("Robot combat"). On the Workbench a game that isn't
   finished yet shows its status, with the genre under it. The game's page
   says it as a plain line above Play.
+- **age** (games): our best guess at an age rating, `"all ages"`,
+  `"10+"`, `"13+"` or `"17+"`. The game's page shows it above Play as
+  "Best guess age rating: 13+ (not official)".
 - **colour** (public games): the game's own colour as a hex code
   (`"#F26A1B"`), the stripe under its picture on the home and Games pages.
 - **daily** (optional, games): the game's daily challenge, shown in

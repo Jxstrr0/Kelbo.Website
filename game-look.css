@@ -203,6 +203,8 @@
   color: var(--accent);
   font-weight: 600;
 }
+/* A game page without its own look: the accent made for text, readable in light mode */
+body:not([data-look]) .game__genre { color: var(--accent-ink); }
 
 [data-look] .game__top .button--play {
   min-height: 3.1rem;
