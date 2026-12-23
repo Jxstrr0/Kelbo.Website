@@ -188,9 +188,9 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (since 22 Dec 2026: Flare Stack,
-Prairie Engine Works, On the Record, Lombard, Season Ticket, Scrapline,
-Late Checkout, Funded, Bump Stop; then the Supporter games Burn Rate,
+bottom, so it's your own ranking (since 23 Dec 2026: Flare Stack,
+Prairie Engine Works, On the Record, Scrapline, Season Ticket, Lombard,
+Bump Stop, Funded, Late Checkout; then the Supporter games Burn Rate,
 Hull Down and Frontier Lab; nothing hidden).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.

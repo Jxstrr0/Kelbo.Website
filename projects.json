@@ -6,7 +6,10 @@
     "genre": "Drilling sim",
     "age": "10+",
     "colour": "#F2C230",
-    "daily": { "name": "Daily tour", "line": "Drill the day's well before it kicks." },
+    "daily": {
+      "name": "Daily tour",
+      "line": "Drill the day's well before it kicks."
+    },
     "status": "Released",
     "category": "Game",
     "summary": "A driller's-cab game. Sit in the doghouse on the rig floor, work the brake, the rotary, the pumps and the choke, and read the gauges for the first sign of a kick, then shut in and kill the well. A career from relief driller up, across six regions from the prairie to the offshore shelf and the Arctic, with sour gas, horizontals and legend wells, plus a daily tour everyone drills on the same seed. Real oilfield formulas, with a plain-language helper.",
@@ -60,7 +63,11 @@
     "genre": "Engine builder · Racing",
     "age": "all ages",
     "colour": "#F26A1B",
-    "daily": { "name": "Daily brief", "line": "One drag pass with the day's engine.", "opens": "after your first visit" },
+    "daily": {
+      "name": "Daily brief",
+      "line": "One drag pass with the day's engine.",
+      "opens": "after your first visit"
+    },
     "status": "Released",
     "category": "Game",
     "summary": "Longlight's biggest game so far. Put an engine together on the test stand, fire it up and hear it run, then take it to the drag strip or a truck and tractor pull to earn cash and reputation.",
@@ -111,7 +118,10 @@
     "genre": "Courtroom drama",
     "age": "13+",
     "colour": "#C9A45C",
-    "daily": { "name": "Case of the day", "line": "Argue the day's case to a verdict." },
+    "daily": {
+      "name": "Case of the day",
+      "line": "Argue the day's case to a verdict."
+    },
     "status": "Released",
     "category": "Game",
     "summary": "A courtroom career game with 118 hand-written cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
@@ -172,53 +182,58 @@
     }
   },
   {
-    "title": "Lombard",
-    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
-    "kind": "a pawn-shop sim",
-    "genre": "Shop sim",
-    "age": "13+",
-    "colour": "#8A6A3A",
+    "title": "Scrapline",
+    "tagline": "Build a combat robot under the weight limit and fight it in the arena.",
+    "kind": "a combat-robot builder",
+    "genre": "Robot combat",
+    "age": "10+",
+    "colour": "#5CC1FF",
+    "daily": {
+      "name": "Daily challenge",
+      "line": "One fight against the day's robot.",
+      "opens": "after your first visit"
+    },
     "status": "Released",
     "category": "Game",
-    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
-    "version": "0.1.1.0",
-    "latest": "A pawn-ticket loading screen and a home screen icon",
-    "link": "https://lombard.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Lombard",
-    "image": "assets/covers/lombard.jpg",
-    "clip": "assets/clips/lombard.mp4",
-    "cardClip": "assets/clips/lombard-card.mp4",
-    "featured": false,
+    "summary": "A combat robot builder. Design a fighting robot under a weight limit, test it on the bench, drive it in the arena, patch it in the pit and read the post-mortem, from a plywood box in a rented corner of a machine shop to the televised Scrapline Open.",
+    "version": "0.1.12.0",
+    "latest": "A balance pass on flippers, drums, lifters and the small-class pits",
+    "link": "https://scrapline.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Scrapline",
+    "image": "assets/covers/scrapline.jpg",
+    "featured": true,
+    "clip": "assets/clips/scrapline.mp4",
+    "cardClip": "assets/clips/scrapline-card.mp4",
     "shots": [
       {
-        "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a ship's brass barometer on the mat"
+        "src": "assets/shots/scrapline-1.jpg",
+        "alt": "A yellow robot with a spinning disc throws sparks off a round shell spinner in the arena"
       },
       {
-        "src": "assets/shots/lombard-2.jpg",
-        "alt": "A brass samovar under the loupe, with a finding ticket that says Good sign"
+        "src": "assets/shots/scrapline-2.jpg",
+        "alt": "The end of a fight: a Knockout stamp over the arena, with the crowd on its feet"
       },
       {
-        "src": "assets/shots/lombard-3.jpg",
-        "alt": "Offering 25,000 rubles for the samovar on the keypad while the seller waits"
+        "src": "assets/shots/scrapline-3.jpg",
+        "alt": "The Build page: a yellow beetleweight with a vertical spinner, 19 grams under the limit"
       },
       {
-        "src": "assets/shots/lombard-4.jpg",
-        "alt": "The Evening Mostograd front page announcing the shop's new owner"
+        "src": "assets/shots/scrapline-4.jpg",
+        "alt": "The bench: a weapon test plots how fast the disc spins up"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
-        "Read the two short story cards (or tap Skip), then tap Begin, Open shop, and Open the door once you have read the morning paper.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then tap Make an offer, type what it is worth, tap Set estimate and name your price. Short tips walk you through the first deal."
+        "Tap Career on the home screen, then Fight now for a coached first fight on a loaner bot. It leaves your workshop alone.",
+        "When it ends, tap Back to my workshop. Your career is already going, with €2,500, hand tools and a rented corner.",
+        "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
       ],
       "tips": [
-        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
-        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
-        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+        "Sparring on the Fight tab is free practice, even in a career: nothing is charged and nothing is kept, so try ideas there first.",
+        "After a fight, read the post-mortem and tap its Fix it button to jump straight to the Build row that needs changing.",
+        "To keep a backup, open Settings, tap Backup code, then Back up to get a code you can paste into Restore on another phone."
       ],
-      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
+      "mistake": "Changing parts only edits a draft, and the bot you fitted is the one that goes to an event, damage and all. Tap Fit, then Fit again on the bill, before you enter."
     }
   },
   {
@@ -228,7 +243,10 @@
     "genre": "Sports management",
     "age": "all ages",
     "colour": "#1F7A4D",
-    "daily": { "name": "Rescue the match", "line": "Your side is behind with 30 minutes left." },
+    "daily": {
+      "name": "Rescue the match",
+      "line": "Your side is behind with 30 minutes left."
+    },
     "status": "Released",
     "category": "Game",
     "summary": "A soccer club management game set in Valmere, a made-up northern country. Own a club in the 16-team Kestrel Football League: run the business from your own 3D office, build the squad and the stadium, and change tactics while you watch the match. Play a whole career, on your phone, even offline.",
@@ -306,159 +324,53 @@
     }
   },
   {
-    "title": "Scrapline",
-    "tagline": "Build a combat robot under the weight limit and fight it in the arena.",
-    "kind": "a combat-robot builder",
-    "genre": "Robot combat",
-    "age": "10+",
-    "colour": "#5CC1FF",
-    "daily": { "name": "Daily challenge", "line": "One fight against the day's robot.", "opens": "after your first visit" },
+    "title": "Lombard",
+    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "kind": "a pawn-shop sim",
+    "genre": "Shop sim",
+    "age": "13+",
+    "colour": "#8A6A3A",
     "status": "Released",
     "category": "Game",
-    "summary": "A combat robot builder. Design a fighting robot under a weight limit, test it on the bench, drive it in the arena, patch it in the pit and read the post-mortem, from a plywood box in a rented corner of a machine shop to the televised Scrapline Open.",
-    "version": "0.1.12.0",
-    "latest": "A balance pass on flippers, drums, lifters and the small-class pits",
-    "link": "https://scrapline.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Scrapline",
-    "image": "assets/covers/scrapline.jpg",
-    "featured": true,
-    "clip": "assets/clips/scrapline.mp4",
-    "cardClip": "assets/clips/scrapline-card.mp4",
-    "shots": [
-      {
-        "src": "assets/shots/scrapline-1.jpg",
-        "alt": "A yellow robot with a spinning disc throws sparks off a round shell spinner in the arena"
-      },
-      {
-        "src": "assets/shots/scrapline-2.jpg",
-        "alt": "The end of a fight: a Knockout stamp over the arena, with the crowd on its feet"
-      },
-      {
-        "src": "assets/shots/scrapline-3.jpg",
-        "alt": "The Build page: a yellow beetleweight with a vertical spinner, 19 grams under the limit"
-      },
-      {
-        "src": "assets/shots/scrapline-4.jpg",
-        "alt": "The bench: a weapon test plots how fast the disc spins up"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap Career on the home screen, then Fight now for a coached first fight on a loaner bot. It leaves your workshop alone.",
-        "When it ends, tap Back to my workshop. Your career is already going, with €2,500, hand tools and a rented corner.",
-        "On Build, tap Fit to pay for your bot, enter this week's event from the Career tab, then tap Close week to bring in new workshop hours."
-      ],
-      "tips": [
-        "Sparring on the Fight tab is free practice, even in a career: nothing is charged and nothing is kept, so try ideas there first.",
-        "After a fight, read the post-mortem and tap its Fix it button to jump straight to the Build row that needs changing.",
-        "To keep a backup, open Settings, tap Backup code, then Back up to get a code you can paste into Restore on another phone."
-      ],
-      "mistake": "Changing parts only edits a draft, and the bot you fitted is the one that goes to an event, damage and all. Tap Fit, then Fit again on the bill, before you enter."
-    }
-  },
-  {
-    "title": "Late Checkout",
-    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
-    "kind": "a hotel-running game",
-    "genre": "Hotel management",
-    "age": "all ages",
-    "colour": "#D9342B",
-    "daily": { "name": "Daily Shift", "line": "One shift at the day's hotel.", "opens": "after the first hotel" },
-    "pick": "GF's pick",
-    "status": "Released",
-    "category": "Game",
-    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale (or Milo, if you'd rather), who cashed out and bought the run-down Starlite Motel on impulse. Room the guests, haul their bags and answer their requests before their patience runs out. Every shift is built from rules. Ten hotels line the Coast Road, from that roadside motel up to an ice hotel on a frozen bay, then the River Road adds five more and a rival innkeeper chasing the same cup. There's a Daily Shift and an endless mode once the Starlite is cleared.",
-    "link": "https://latecheckout.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Late-Checkout",
-    "image": "assets/covers/late-checkout.jpg",
-    "clip": "assets/clips/late-checkout.mp4",
-    "cardClip": "assets/clips/late-checkout-card.mp4",
-    "guide": {
-      "start": [
-        "Tap Start shift 1, pick Maggie or Milo to run the hotels, then tap Next through the short story (or Skip).",
-        "Your first shift at the Starlite has coach cards: drag a guest from the lobby to a free room, then tap the rack and their room to bring up their bag.",
-        "Each shift's card shows a goal. Tap Open the doors and beat it to open the next shift; clear all ten and the next hotel opens on the Map."
-      ],
-      "tips": [
-        "Every tap joins a queue of up to six jobs, done in order, and the elevator is slow, so group jobs by floor. Tap a numbered badge to cancel one.",
-        "A guest in a room whose door matches their colour tips more. Parties of three or four need a double-door room, so keep those free for them when you can.",
-        "Between shifts, tap Shop and spend your takings on faster shoes, a bigger cart or a quicker elevator."
-      ],
-      "mistake": "A room stays dirty after checkout until you tap it to clean it, and a dirty room can't take the next guest. Forget to turn your rooms and the lobby fills with people running out of patience."
-    },
-    "shots": [
-      {
-        "src": "assets/shots/late-checkout-1.jpg",
-        "alt": "The start screen: Late Checkout in red neon over the Starlite Motel at night, the innkeeper holding up a room key and the hotel dog beside her"
-      },
-      {
-        "src": "assets/shots/late-checkout-2.jpg",
-        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: the innkeeper checks a guest out on the first floor for $260"
-      },
-      {
-        "src": "assets/shots/late-checkout-3.jpg",
-        "alt": "A shift at Ravenmoor Castle Inn: a guest pays $280 on the way out of a room deep in the vaulted crypt, with the dog asleep by the front desk"
-      },
-      {
-        "src": "assets/shots/late-checkout-4.jpg",
-        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
-      },
-      {
-        "src": "assets/shots/late-checkout-5.jpg",
-        "alt": "The end of a shift at the Starlite Motel: an expert shift worth $4,020, with service, colour matching, fast service and tips added up and two trophies earned"
-      }
-    ],
-    "featured": false
-  },
-  {
-    "title": "Funded",
-    "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
-    "kind": "a prop-firm trading challenge",
-    "genre": "Trading sim",
-    "age": "10+",
-    "colour": "#14A8BA",
-    "daily": { "name": "Daily Challenge", "line": "One trading day, and the first try counts.", "opens": "after the training day" },
-    "status": "Released",
-    "category": "Game",
-    "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
-    "version": "0.8.0.0",
-    "latest": "Three trading desks, edge cards and mandates",
-    "link": "https://funded.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Funded",
-    "image": "assets/covers/funded.jpg",
+    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
+    "version": "0.1.1.0",
+    "latest": "A pawn-ticket loading screen and a home screen icon",
+    "link": "https://lombard.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Lombard",
+    "image": "assets/covers/lombard.jpg",
+    "clip": "assets/clips/lombard.mp4",
+    "cardClip": "assets/clips/lombard-card.mp4",
     "featured": false,
-    "clip": "assets/clips/funded.mp4",
-    "cardClip": "assets/clips/funded-card.mp4",
     "shots": [
       {
-        "src": "assets/shots/funded-1.jpg",
-        "alt": "A trading day on two monitors: the price chart with a news line, a long position up $701, and the BUY, SELL and FLATTEN buttons"
+        "src": "assets/shots/lombard-1.jpg",
+        "alt": "A customer at the counter with a ship's brass barometer on the mat"
       },
       {
-        "src": "assets/shots/funded-2.jpg",
-        "alt": "Take one: three edge cards to keep for the career, Short Week, Stop Discipline and the cursed Leverage Loan"
+        "src": "assets/shots/lombard-2.jpg",
+        "alt": "A brass samovar under the loupe, with a finding ticket that says Good sign"
       },
       {
-        "src": "assets/shots/funded-3.jpg",
-        "alt": "You're fired: the glass turns red, for losing more than $750 in one day, with what a smaller size would have cost"
+        "src": "assets/shots/lombard-3.jpg",
+        "alt": "Offering 25,000 rubles for the samovar on the keypad while the seller waits"
       },
       {
-        "src": "assets/shots/funded-4.jpg",
-        "alt": "The start screen: the trading floor behind the name Funded, the big cyan button and the game's menu on a glass panel"
+        "src": "assets/shots/lombard-4.jpg",
+        "alt": "The Evening Mostograd front page announcing the shop's new owner"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap Start training day, then follow the bubbles for about 30 seconds, tapping Next or the button they point at, like BUY or FLATTEN.",
-        "When training ends, tap Start your eval: the firm gives you $25,000 and five days to make +$1,500 without breaking a rule.",
-        "On each day card, tap Open the market, pick a size (25%, 50% or MAX), then trade with BUY, SELL and FLATTEN through the 3-minute day."
+        "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
+        "Read the two short story cards (or tap Skip), then tap Begin, Open shop, and Open the door once you have read the morning paper.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then tap Make an offer, type what it is worth, tap Set estimate and name your price. Short tips walk you through the first deal."
       ],
       "tips": [
-        "The ◆ marks on the chart's time axis show when news will land, but not which way the price will jump.",
-        "Keep an eye on the LOSS, DD and TGT meters, because losing $750 in a day or touching the drawdown floor gets you fired.",
-        "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
+        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
+        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
+        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
       ],
-      "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
+      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
     }
   },
   {
@@ -514,6 +426,119 @@
       ],
       "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
     }
+  },
+  {
+    "title": "Funded",
+    "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
+    "kind": "a prop-firm trading challenge",
+    "genre": "Trading sim",
+    "age": "10+",
+    "colour": "#14A8BA",
+    "daily": {
+      "name": "Daily Challenge",
+      "line": "One trading day, and the first try counts.",
+      "opens": "after the training day"
+    },
+    "status": "Released",
+    "category": "Game",
+    "summary": "A prop-firm trading game. The firm gives you $25,000 and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb to the $50k futures desk, then $100k options, picking edge cards for the career as you go.",
+    "version": "0.8.0.0",
+    "latest": "Three trading desks, edge cards and mandates",
+    "link": "https://funded.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Funded",
+    "image": "assets/covers/funded.jpg",
+    "featured": false,
+    "clip": "assets/clips/funded.mp4",
+    "cardClip": "assets/clips/funded-card.mp4",
+    "shots": [
+      {
+        "src": "assets/shots/funded-1.jpg",
+        "alt": "A trading day on two monitors: the price chart with a news line, a long position up $701, and the BUY, SELL and FLATTEN buttons"
+      },
+      {
+        "src": "assets/shots/funded-2.jpg",
+        "alt": "Take one: three edge cards to keep for the career, Short Week, Stop Discipline and the cursed Leverage Loan"
+      },
+      {
+        "src": "assets/shots/funded-3.jpg",
+        "alt": "You're fired: the glass turns red, for losing more than $750 in one day, with what a smaller size would have cost"
+      },
+      {
+        "src": "assets/shots/funded-4.jpg",
+        "alt": "The start screen: the trading floor behind the name Funded, the big cyan button and the game's menu on a glass panel"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap Start training day, then follow the bubbles for about 30 seconds, tapping Next or the button they point at, like BUY or FLATTEN.",
+        "When training ends, tap Start your eval: the firm gives you $25,000 and five days to make +$1,500 without breaking a rule.",
+        "On each day card, tap Open the market, pick a size (25%, 50% or MAX), then trade with BUY, SELL and FLATTEN through the 3-minute day."
+      ],
+      "tips": [
+        "The ◆ marks on the chart's time axis show when news will land, but not which way the price will jump.",
+        "Keep an eye on the LOSS, DD and TGT meters, because losing $750 in a day or touching the drawdown floor gets you fired.",
+        "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
+      ],
+      "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
+    }
+  },
+  {
+    "title": "Late Checkout",
+    "tagline": "Buy a run-down motel on a whim, then run it single-handed.",
+    "kind": "a hotel-running game",
+    "genre": "Hotel management",
+    "age": "all ages",
+    "colour": "#D9342B",
+    "daily": {
+      "name": "Daily Shift",
+      "line": "One shift at the day's hotel.",
+      "opens": "after the first hotel"
+    },
+    "pick": "GF's pick",
+    "status": "Released",
+    "category": "Game",
+    "summary": "A tap-to-queue hotel time-management game. You're Maggie Hale (or Milo, if you'd rather), who cashed out and bought the run-down Starlite Motel on impulse. Room the guests, haul their bags and answer their requests before their patience runs out. Every shift is built from rules. Ten hotels line the Coast Road, from that roadside motel up to an ice hotel on a frozen bay, then the River Road adds five more and a rival innkeeper chasing the same cup. There's a Daily Shift and an endless mode once the Starlite is cleared.",
+    "link": "https://latecheckout.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Late-Checkout",
+    "image": "assets/covers/late-checkout.jpg",
+    "clip": "assets/clips/late-checkout.mp4",
+    "cardClip": "assets/clips/late-checkout-card.mp4",
+    "guide": {
+      "start": [
+        "Tap Start shift 1, pick Maggie or Milo to run the hotels, then tap Next through the short story (or Skip).",
+        "Your first shift at the Starlite has coach cards: drag a guest from the lobby to a free room, then tap the rack and their room to bring up their bag.",
+        "Each shift's card shows a goal. Tap Open the doors and beat it to open the next shift; clear all ten and the next hotel opens on the Map."
+      ],
+      "tips": [
+        "Every tap joins a queue of up to six jobs, done in order, and the elevator is slow, so group jobs by floor. Tap a numbered badge to cancel one.",
+        "A guest in a room whose door matches their colour tips more. Parties of three or four need a double-door room, so keep those free for them when you can.",
+        "Between shifts, tap Shop and spend your takings on faster shoes, a bigger cart or a quicker elevator."
+      ],
+      "mistake": "A room stays dirty after checkout until you tap it to clean it, and a dirty room can't take the next guest. Forget to turn your rooms and the lobby fills with people running out of patience."
+    },
+    "shots": [
+      {
+        "src": "assets/shots/late-checkout-1.jpg",
+        "alt": "The start screen: Late Checkout in red neon over the Starlite Motel at night, the innkeeper holding up a room key and the hotel dog beside her"
+      },
+      {
+        "src": "assets/shots/late-checkout-2.jpg",
+        "alt": "A shift at the Sandpiper, a boardwalk hotel with beach huts and a lighthouse: the innkeeper checks a guest out on the first floor for $260"
+      },
+      {
+        "src": "assets/shots/late-checkout-3.jpg",
+        "alt": "A shift at Ravenmoor Castle Inn: a guest pays $280 on the way out of a room deep in the vaulted crypt, with the dog asleep by the front desk"
+      },
+      {
+        "src": "assets/shots/late-checkout-4.jpg",
+        "alt": "The Coast Road map: the road runs north from the Starlite Motel past Hotel Marlow, each hotel marked cleared with its gold keys"
+      },
+      {
+        "src": "assets/shots/late-checkout-5.jpg",
+        "alt": "The end of a shift at the Starlite Motel: an expert shift worth $4,020, with service, colour matching, fast service and tips added up and two trophies earned"
+      }
+    ],
+    "featured": false
   },
   {
     "title": "Burn Rate",
