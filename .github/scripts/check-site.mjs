@@ -197,6 +197,10 @@ if (projects !== undefined) {
       if (p.genre !== undefined && (typeof p.genre !== "string" || !p.genre.trim() || p.genre.length > 32)) {
         error("projects.json", `${name}: "genre" should be a short label (32 letters at most), like "Robot combat".`);
       }
+      // "age" is our own best guess at an age rating, shown on the game's page.
+      if (p.category === "Game" && !p.hidden && !["all ages", "10+", "13+", "17+"].includes(p.age)) {
+        error("projects.json", `${name}: "age" should be "all ages", "10+", "13+" or "17+" (our best guess, shown on its game page).`);
+      }
       // "daily" is the game's daily challenge on the home page's "Today at
       // Longlight": a name, a short line and, if it isn't open on a first
       // visit, "opens" (read as "Opens after ...").

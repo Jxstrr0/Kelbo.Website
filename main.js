@@ -683,6 +683,10 @@ function setUpGame(box, projects) {
     if (tagline) lead.append(el("p", "game__tagline", tagline));
   }
 
+  // Our own guess at the age rating ("age" in projects.json). Nobody official
+  // rated the games, so the line says so and never uses ESRB's names or icons.
+  if (project.age) lead.append(el("p", "game__genre", "Best guess age rating: " + project.age + " (not official)"));
+
   const info = el("div", "game__info");
   if (project.summary) info.append(el("p", "game__summary", project.summary));
 

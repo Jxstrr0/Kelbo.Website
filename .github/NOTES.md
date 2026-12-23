@@ -42,7 +42,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
   foot of its row (`.shelf-row__genre`). check-site refuses an empty or
-  long genre. A `supporters` game is treated like a
+  long genre. `age` is our own guess at an age rating (Kelbo, 23 Dec 2026),
+  one line above Play on the game page, worked out from ESRB's public guide.
+  Keep "not official" beside it, and don't use ESRB's names or icons: they are
+  trademarks that need written permission. A `supporters` game is treated like a
   hidden one everywhere public (the Games page, the home page, What's new,
   the feed, the Now strip, the Release Writer, the Devlog Writer, the
   gallery and the press fact sheet) but keeps its game page and its
