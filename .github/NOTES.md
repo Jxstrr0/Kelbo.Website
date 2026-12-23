@@ -30,14 +30,14 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Kelbo's lineup (2026-12-22), in three levels: everyone, Flare
+  first. Kelbo's lineup (2026-12-23), in three levels: everyone, Flare
   Stack (the home spotlight, the first `featured` game), Prairie Engine
-  Works, On the Record, Lombard, Season Ticket, Scrapline, Late Checkout,
-  Funded, Bump Stop; Supporters (`"supporters": true`, the Workbench), Burn
+  Works, On the Record, Scrapline, Season Ticket, Lombard, Bump Stop,
+  Funded, Late Checkout; Supporters (`"supporters": true`, the Workbench), Burn
   Rate, Hull Down, Frontier Lab; hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
-  to everyone on 22 Dec, last in the order. `genre` (32 letters at most) is
+  to everyone on 22 Dec. `genre` (32 letters at most) is
   the pill on each finished game's card, on home and the Games page, in
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
