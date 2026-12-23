@@ -329,6 +329,7 @@
         ? "You're a Supporter (" + kinds + "). Thank you! It's switched on in every Longlight game where you're signed in."
         : "You're not a Supporter yet. The games on the Games page stay free either way.";
       one("[data-account-become]", root).hidden = who.supporter;
+      one("[data-account-workbench]", root).hidden = !who.supporter;
       // "Renews on 8 January 2027" or "Ends on ...", for monthly support
       // only (one-time support never ends). The date comes from Stripe.
       const renew = one("[data-account-renew]", root);
@@ -389,7 +390,8 @@
       inside.hidden = false;
       return;
     }
-    say(status, me.signedIn ? "You're signed in, but this account isn't a Supporter yet." : "");
+    say(status, me.signedIn ? "You're signed in, but this account isn't a Supporter yet."
+      : "You're not signed in on this browser. Each browser, and each app that opens links itself, keeps its own sign-in.");
   }
 
   // ---- Start -------------------------------------------------------------

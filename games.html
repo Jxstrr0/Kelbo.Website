@@ -145,6 +145,15 @@
       </article>
     </div>
 
+    <!-- Supporters only: the Workbench's games, here as well, so a Supporter
+         sees every game on this page. Hidden until main.js
+         (setUpSupporterGames) hears a yes from the account Worker. -->
+    <section class="section wrap supporter-games" aria-labelledby="supporter-games-heading" data-supporter-games hidden>
+      <h2 id="supporter-games-heading">Your Supporter games</h2>
+      <div class="shelf" data-supporter-games-list></div>
+      <p class="games-more"><a href="workbench.html">Open the Workbench &rarr;</a></p>
+    </section>
+
     <section class="section wrap" aria-labelledby="games-heading">
       <h2 id="games-heading" class="visually-hidden">More games</h2>
       <!-- main.js (setUpTiles) fills this with every other game in

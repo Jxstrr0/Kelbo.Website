@@ -2197,6 +2197,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
   (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
   locked card with Become a Supporter and Sign in.
+- Ways in for a Supporter (Kelbo, 22 Dec 2026: signed in, he couldn't find
+  the games): the Games page shows them under the featured game as "Your
+  Supporter games" (`setUpSupporterGames`, `main.js`; it asks the Worker
+  only on a phone holding the `kelbo.supporter` note), the account page has
+  an Open the Workbench button, and the locked card says when this browser
+  isn't signed in.
 - Play links are locked too (Kelbo, 11 Dec 2026, after a play-check found
   Level 2 games opening free from the Passport): a Level 2 game's game page
   (`setUpGame`) and its Passport page (`passport/passport.js`, `pp-lock`)
