@@ -2443,6 +2443,19 @@ function setUpWorkbench(listEl, games) {
   listEl.append(list);
 }
 
+// Games page, for a Supporter only (Kelbo, 22 Dec 2026: signed in, he
+// couldn't find these games): the Workbench's games in a section of their
+// own under the featured game. Only a phone holding the account page's
+// Supporter note asks the Worker, so other visitors send nothing.
+async function setUpSupporterGames(games) {
+  const box = document.querySelector("[data-supporter-games]");
+  if (!box || !games.length || !supporterNote() || !(await askSupporter())) return;
+  const list = el("ul", "shelf__list");
+  games.forEach((p) => list.append(shelfRow(p, { note: true })));
+  box.querySelector("[data-supporter-games-list]").replaceChildren(list);
+  box.hidden = false;
+}
+
 // What's new page: every project that has a "version" or a "latest" line,
 // in the same order as projects.json. Nothing to edit here: change the
 // version and latest in projects.json and this page follows.
@@ -8669,14 +8682,19 @@ async function setUpLongNightChip() {
    out) each time they open it, and forgets it when they sign out, so no
    page has to ask the account Worker. Nobody else ever sees it.
    ------------------------------------------------------------------------ */
-function setUpSupporterMark() {
+// Whether this phone holds that note, still in date (an old one is removed).
+function supporterNote() {
   let note = null;
   try { note = JSON.parse(localStorage.getItem("kelbo.supporter")); } catch (e) { note = null; }
-  if (!note || !["once", "monthly", "gifted"].includes(note.kind)) return;
+  if (!note || !["once", "monthly", "gifted"].includes(note.kind)) return false;
   if (note.until !== null && !(Number(note.until) > Date.now())) {
     try { localStorage.removeItem("kelbo.supporter"); } catch (e) {}
-    return;
+    return false;
   }
+  return true;
+}
+function setUpSupporterMark() {
+  if (!supporterNote()) return;
   const spot = document.querySelector(".site-footer .wrap");
   if (!spot || spot.querySelector(".supporter-mark")) return;
   const line = document.createElement("p");
@@ -9299,6 +9317,7 @@ async function init() {
 
   setUpSpotlight(projects);
   setUpToday(projects);
+  setUpSupporterGames(supporterGames);
   // Stage B of the GSAP motion: the featured game's card (motion.js, home).
   // Only on the home page, after it has loaded.
   if (document.querySelector(".hero--home")) loadMotion().then((motion) => motion.home(), () => {});

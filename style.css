@@ -9634,6 +9634,7 @@ html.bp .horizon > .bp-hz {
 .trade-times td:last-child { padding-right: 0; color: var(--ink); text-align: right; white-space: nowrap; }
 .trade-times :is(th, td) { padding: 0.55rem 0.5rem 0.55rem 0; }
 
+.supporter-games { padding-bottom: 2rem; } /* room before the full-width tiles */
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
 .shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
 
