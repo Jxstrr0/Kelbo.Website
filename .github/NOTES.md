@@ -214,7 +214,12 @@ of the whole site; the last part of `style.css` holds it.
 - **Page heads:** `<section class="page-head page-head--clay" style="--w: 2.31">`.
   The h1 is an elevator wall (a `clip-path` on the h1) standing in the live
   sky; the horizon and the h1 share one grid cell and the words under them
-  sit on slate. `--clay`, `--lilac` and `--white` are the walls. `--w` is the
+  sit on slate. The drawing (roof edges, eaves, trim, boards, the windows
+  that light up in the dark theme) is three small SVGs in `--el-roof`,
+  `--el-windows` and `--el-boards`, slate and white at part strength, so
+  they shade any wall colour (Kelbo, 23 Dec 2026). The roof drawing and the
+  clip-path share corners: change them together. The link previews read the
+  same drawing. `--clay`, `--lilac` and `--white` are the walls. `--w` is the
   title's width at a letter height of 1: after changing a title, run
   `wallWidth("New title")` in the browser console and put the number in.
   `page-head--sky` keeps the open sky for long titles (`lab-item.html`).
