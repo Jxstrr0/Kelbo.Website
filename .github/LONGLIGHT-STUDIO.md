@@ -96,7 +96,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
 | Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Hidden |
 | Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
-| Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Hidden |
+| Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Level 2 (Workbench) |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
@@ -249,7 +249,7 @@ their own addresses.
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
-| Frontier Lab | Polishing, **Level 2** | 0.1.72.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
+| Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
@@ -485,12 +485,13 @@ are as of this snapshot.
 
 ### Frontier Lab
 
-- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 8 December 2026; 0.1.72.0 on 22 December 2026 (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
+- **Status:** "Released", Level 2 (Supporters, on the Workbench; Kelbo kept it there on 24 December 2026). 1.0.0.0 on 24 December 2026, the race update (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
 - **Lineage:** a fork of Vault Street (a bank tycoon), which was itself a system-for-system remake of the mobile tycoon *Coffee Inc 2*. The upstream remote is read-only. Vault Street save codes are rejected.
-- **Pitch:** found an AI lab and grow it into a global company.
+- **Pitch:** found an AI lab and race the others to the Threshold, the first model that can do research on its own.
 - **Loop:**
   - Start: a $1.5M seed and an engraved city map where you open sales offices.
   - Business: the Deal Desk; compute (GPUs, data centres, power); model generations.
+  - The race: rival labs with leaders who call, questions in the middle of a training run, a final run, six endings.
   - Oversight: a safety ratio and regulators; HQ floors; a board.
   - Growth: an IPO at $100M ARR; M&A; ventures; travel across 28 cities.
   - Personal: a personal empire and a rich list.

@@ -1381,6 +1381,13 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   Tokyo and New York at map zoom 1, the tall clip from the start screen
   through a first office opening to a flight to Paris. Each shot is in a
   different city, so each is printed in a different ink.
+  It was filmed once more on 24 Dec 2026 for the race update (1.0.0.0),
+  same career, saved in the week each thing came up: the Paris map and the
+  race screen (week 417), a training question in Tokyo (354), a rival's
+  call in London (417) and The Careful Dawn's front page (584). That
+  career really ends in First at Any Cost, so `race.over.safe` was set to
+  true in the save to show the kinder ending. At 360 px wide the race
+  screen's marker 3 touches the word Threshold; the shots are 390 wide.
   Burn Rate was filmed the same evening in its "Blockhouse console" look
   (1.9.0.0; Kelbo's pick): the tall clip is the coached first firing (the
   burst, the throat dragged wider, the pass) and then the Sounding booster
