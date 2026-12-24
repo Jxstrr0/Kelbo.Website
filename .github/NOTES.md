@@ -1386,8 +1386,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   race screen (week 417), a training question in Tokyo (354), a rival's
   call in London (417) and The Careful Dawn's front page (584). That
   career really ends in First at Any Cost, so `race.over.safe` was set to
-  true in the save to show the kinder ending. At 360 px wide the race
-  screen's marker 3 touches the word Threshold; the shots are 390 wide.
+  true in the save to show the kinder ending. The phone clip's race
+  screen was filmed again from 1.1.1.0; the shots are 390 wide.
   Burn Rate was filmed the same evening in its "Blockhouse console" look
   (1.9.0.0; Kelbo's pick): the tall clip is the coached first firing (the
   burst, the throat dragged wider, the pass) and then the Sounding booster
