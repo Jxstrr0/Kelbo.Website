@@ -608,5 +608,10 @@
     "line": "Faces on the case boards now suit the names that go with them.",
     "title": "v1.16.1.0: Faces that suit the names on the case boards (1.16.1.0) (#213)",
     "at": "2026-12-24T00:57:22.550Z"
+  },
+  "Flare-Stack@v1.2.49.0": {
+    "line": "You can now start a well over.",
+    "title": "Flare Stack 1.2.49.0",
+    "at": "2026-12-24T12:56:59.934Z"
   }
 }
