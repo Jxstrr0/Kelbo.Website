@@ -598,5 +598,15 @@
     "line": "The checkpoint card now says where your time went.",
     "title": "v1.61.1.0 - Checkpoint card says where the time went",
     "at": "2026-12-23T00:57:28.565Z"
+  },
+  "350Chev@v1.76.222.1": {
+    "line": "The \"Not run\" label is no longer cut off after an engine swap.",
+    "title": "v1.76.222.1 - the \"Not run\" label is no longer cut off after an engine swap (#449)",
+    "at": "2026-12-24T00:57:22.550Z"
+  },
+  "On-The-Record@v1.16.1.0": {
+    "line": "Faces on the case boards now suit the names that go with them.",
+    "title": "v1.16.1.0: Faces that suit the names on the case boards (1.16.1.0) (#213)",
+    "at": "2026-12-24T00:57:22.550Z"
   }
 }
