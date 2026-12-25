@@ -60,6 +60,7 @@ stamp link and the bridge, section 3).
 | Bump Stop | `https://bumpstop.longlight.games` | Yes (from 27 Nov) | Yes | Link + bridge |
 | Frontier Lab | `https://frontierlab.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
 | Hull Down | `https://hulldown.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
+| Tired Metal | `https://tiredmetal.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 25 Dec) |
 
 What else the audit found:
 
@@ -285,6 +286,7 @@ there):
 | Frontier Lab | `frontierlab.passport` |
 | Hull Down | `hulldown.passport` |
 | Flare Stack (Doghouse until 18 Dec 2026) | `flarestack.passport` |
+| Tired Metal | `tired-metal-passport` |
 
 A new key is a new localStorage key in that game. Scrapline and Burn Rate's
 rules say to ask Kelbo before adding one, so their sessions ask first.
