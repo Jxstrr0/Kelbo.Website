@@ -383,6 +383,10 @@
     "kind": "a rally-truck builder",
     "genre": "Rally · Vehicle builder",
     "age": "all ages",
+    "daily": {
+      "name": "Shakedown",
+      "line": "Three runs to make the day's truck last."
+    },
     "colour": "#FF4FB2",
     "status": "Released",
     "category": "Game",

@@ -243,7 +243,7 @@ their own addresses.
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
 | Lombard | Released | 1.14.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
-| Bump Stop | Released | 1.56.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Bump Stop | Released | 1.62.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
@@ -565,7 +565,7 @@ are as of this snapshot.
 
 ### Bump Stop (repo `BumpStop`)
 
-- **Status:** "Released", for everyone since 22 December 2026 (Kelbo); Level 2 (Supporters) from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.48.0.0 on 11 December 2026 (`VERSION` file). `docs/STATUS.md` says where it stands.
+- **Status:** "Released", for everyone since 22 December 2026 (Kelbo); Level 2 (Supporters) from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.62.0.0 on 24 December 2026 (`VERSION` file), with the daily "Shakedown" (day #1 is 24 December 2026). `docs/STATUS.md` says where it stands.
 - **Pitch:** a rally-raid truck builder. Build the truck from about 12 part slots under the class weight and a budget, run it on the shop's rigs (shaker rig, washboard ladder, torture loop) until something lets go, read the trace, tune it, then enter multi-day raids where you call the pace and patch the truck at the bivouac each night. Three classes from day one: light 4x4, heavy truck, side-by-side. Damper heat and fade are the signature failure, shown as a trace. Design and watch only, no steering; nobody gets hurt.
 - **Setting and tone:** Birchland, a made-up northern country of boreal forest, lakes, eskers, muskeg and tundra, summer and winter raids, 1985 to 2025, with English-flavoured names (Kelbo's pick). Money is "cr." after the number. Places: Larchport (the capital), Great Larch Lake, Sawbuck (the garage's mill town), Gritstone, Ptarmigan Point. Raids (Kelbo, 26 November 2026): Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid and the finale, the Whole Damn Country (the Blackfly Classic is free play only; the Gravel Pit Derby is out for now). Rival teams: the Ironwood Brothers, the Tundra Dogs, Goldpan Racing, Jackrabbit Sport. Sponsors: Two Pines Hardware, Loonlight Diner, Muskeg Tire Co., Hoarfrost Cola, Boreal Bolt & Nut, Ptarmigan Lard Oil. The full list is Bump Stop's `docs/NAMES.md`. Dusty, cold, hands-on and a bit funny. Fictional teams and parts makers; real suspension terms.
 - **Look:** "Works livery" (Kelbo, 22 December 2026, 1.55): a 1980s rally team's paint. Desert sand `#DCCDB0`, white panels with magenta `#FF4FB2`, orange `#FF8A1F` and yellow `#FFC83D` stripes, slanted lettering, the name on a tilted door plate, black for picks; light first with a warm dark mode. Traces are cool blue, amber and red, always with a word. Kanit italic, Overpass and Overpass Mono. It was "Roadbook" (birch paper, Big Shoulders) before.
@@ -811,9 +811,8 @@ Each is a pitch for Kelbo, not a plan. Repo names in brackets.
    Ticket's `det.ts` could become the studio standard (Scrapline replays, Season
    Ticket world generation for new careers).
 5. **Daily seeds** like Funded's Daily Challenge and Scrapline's daily
-   challenge, for any game still without a daily (Burn Rate's Daily Spec,
-   Hull Down's Challenge of the day, Frontier Lab's Daily lab and Lombard's
-   Five at the counter are live).
+   challenge, for a new game. Every game has a daily since 24 December 2026
+   (Lombard's Five at the counter and Bump Stop's Shakedown came last).
 6. **One save-code shape**: new games should use a prefixed, compressed
    code with a checksum (PEW's LZW + base64url, or Lombard's deflate for
    TypeScript), never plain base64.
