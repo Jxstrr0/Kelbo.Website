@@ -242,7 +242,7 @@ their own addresses.
 | On the Record | Released | 1.8.0.0 | Courtroom career: hand-written cases from intake to verdict, action-point trials on an issues board, a win/loss record that is the career | Northmark, a fictional Canadian-style province; capital Carrow on the Sallow River; the present day ($) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
-| Lombard | Released | 1.13.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Lombard | Released | 1.14.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Bump Stop | Released | 1.56.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
@@ -305,7 +305,7 @@ are as of this snapshot.
 
 ### Lombard
 
-- **Status:** "Released" on the site, for everyone; 1.13.0.1 on 22 December 2026 (`VERSION` file; `package.json` stays at 0.1.0). 1.0.0.0 shipped on 6 November 2026 with roadmap M0–M6 done.
+- **Status:** "Released" on the site, for everyone; 1.14.0.1 on 24 December 2026 (`VERSION` file; `package.json` stays at 0.1.0), with the daily "Five at the counter" (day #1 is 24 December 2026). 1.0.0.0 shipped on 6 November 2026 with roadmap M0–M6 done.
 - **Pitch:** a first-person pawn shop sim. Stand at the counter of a canal-side *lombard*, inspect what people bring in, work out what it's worth and whether they're lying, then haggle.
 - **Loop:**
   - Customers: 8 sellers a day, each with an item and a story. Some are walk-ins built from templates; 40 are authored regulars.
@@ -812,7 +812,8 @@ Each is a pitch for Kelbo, not a plan. Repo names in brackets.
    Ticket world generation for new careers).
 5. **Daily seeds** like Funded's Daily Challenge and Scrapline's daily
    challenge, for any game still without a daily (Burn Rate's Daily Spec,
-   Hull Down's Challenge of the day and Frontier Lab's Daily lab are live).
+   Hull Down's Challenge of the day, Frontier Lab's Daily lab and Lombard's
+   Five at the counter are live).
 6. **One save-code shape**: new games should use a prefixed, compressed
    code with a checksum (PEW's LZW + base64url, or Lombard's deflate for
    TypeScript), never plain base64.

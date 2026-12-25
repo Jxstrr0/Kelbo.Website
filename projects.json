@@ -329,6 +329,10 @@
     "kind": "a pawn-shop sim",
     "genre": "Shop sim",
     "age": "13+",
+    "daily": {
+      "name": "Five at the counter",
+      "line": "Five sellers, one purse. Spot the fakes."
+    },
     "colour": "#8A6A3A",
     "status": "Released",
     "category": "Game",
