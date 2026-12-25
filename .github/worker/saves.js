@@ -57,6 +57,8 @@ const GAMES = {
   frontierlab: { origin: 'https://frontierlab.longlight.games', prefix: 'FL', maxBytes: 1536 * KB },
   hulldown: { origin: 'https://hulldown.longlight.games', prefix: 'HD1:', maxBytes: 512 * KB },
   latecheckout: { origin: 'https://latecheckout.longlight.games', prefix: 'LC2:', maxBytes: 64 * KB },
+  // An airline flown to 2025 is about 25 KB (25 December 2026).
+  tiredmetal: { origin: 'https://tiredmetal.longlight.games', prefix: 'TM1:', maxBytes: 256 * KB },
   // Flare Stack (called Doghouse until 18 December 2026, Kelbo): its three
   // slots' codes joined with "$" (about 5 KB a tour). New codes start FLR1:,
   // older ones DOG1:. `files` keeps its rows under the old name, so every

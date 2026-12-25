@@ -300,6 +300,18 @@ test("Late Checkout's LC2: backup goes up from its own address and comes back (1
   assert.notEqual(elsewhere.status, 200);
 });
 
+test("Tired Metal's TM1: backup goes up from its own address and comes back (25 Dec 2026)", async () => {
+  const TM = "https://tiredmetal.longlight.games";
+  const code = "TM1:z" + "Ab9_-".repeat(4) + ".abc1234";
+  const key = "TMTM2345TMTM2345";
+  const up = await call("PUT", `/v1/tiredmetal/${key}`, { body: { savedAt: Date.now(), code }, origin: TM, ip: "203.0.113.78" });
+  assert.equal(up.status, 200);
+  const down = await call("GET", `/v1/tiredmetal/${key}`, { origin: TM, ip: "203.0.113.78" });
+  assert.equal((await down.json()).code, code);
+  const elsewhere = await call("PUT", `/v1/tiredmetal/${key}`, { body: { savedAt: Date.now(), code }, ip: "203.0.113.78" });
+  assert.notEqual(elsewhere.status, 200);
+});
+
 test("Doghouse's slots (DOG1: codes joined with $) go up from its own address and come back (17 Dec 2026)", async () => {
   const DH = "https://doghouse.longlight.games";
   const code = "DOG1:z" + "Ab9_-".repeat(4) + ".abc1234$1$DOG1:y" + "Cd8_-".repeat(4) + ".def5678$3";
