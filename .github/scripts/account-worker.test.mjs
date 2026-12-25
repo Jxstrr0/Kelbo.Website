@@ -615,3 +615,11 @@ test("Flare Stack's new address (Doghouse until 18 Dec 2026) gets the same yes o
     assert.equal(res.headers.get("Access-Control-Allow-Origin"), site);
   }
 });
+
+test("Tired Metal's address gets the same yes or no as the other games (25 Dec 2026)", async () => {
+  const TM = "https://tiredmetal.longlight.games";
+  const { cookie } = await signIn();
+  const res = await call("/api/me", { cookie, origin: TM });
+  assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), TM);
+});
