@@ -1390,7 +1390,8 @@ within seconds of the time in the table above.
 
 **What they cost:** every run that calls Claude pins a "Cost" note to its
 run page on the Actions tab (for example "US$0.90 · 25 searches, 8 pages
-read"). Those notes feed Kelbo's private API Call Log ($) on claude.ai,
+read"). Those notes feed the Costs tab of Kelbo's private LL.G Site
+dashboard on claude.ai (it was the API Call Log ($) until Dec 2026),
 which a daily routine ("Robot cost log updater", 5:47 pm) fills in.
 The figures are estimates at list prices; the real bill is in the
 Anthropic console under Usage and Cost.

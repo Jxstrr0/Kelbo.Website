@@ -1806,7 +1806,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   in Actions, an annotation readable without a login via
   `/check-runs/<job id>/annotations`. The "Robot cost log updater"
   routine (daily 17:47 America/Regina) copies them into Kelbo's private
-  API Call Log ($) artifact (doc ids `gh-<run id>`). Keep the `US$<n>`
+  LL.G Site dashboard, Costs tab (`api_calls` and `api_daily`; until
+  Dec 2026 a separate API Call Log ($) artifact). Keep the `US$<n>`
   start of the note; the routine reads it. A new robot workflow must be
   added to that routine's workflow list too. Batch runs add ", batch" to
   the note (the routine logs them with `batch: true`); a run with no Cost
