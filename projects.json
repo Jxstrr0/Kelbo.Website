@@ -547,6 +547,10 @@
     "kind": "a rocket-motor design game",
     "genre": "Engineering puzzle",
     "age": "all ages",
+    "daily": {
+      "name": "Daily Spec",
+      "line": "One motor order with the day's kit."
+    },
     "status": "Released",
     "category": "Game",
     "supporters": true,
@@ -601,6 +605,10 @@
     "kind": "a tank design game",
     "genre": "Engineering sim",
     "age": "13+",
+    "daily": {
+      "name": "Challenge of the day",
+      "line": "One tank tender, judged against rivals."
+    },
     "supporters": true,
     "colour": "#A3AE6C",
     "status": "Released",
@@ -637,6 +645,10 @@
     "kind": "an AI-lab tycoon",
     "genre": "Tycoon",
     "age": "all ages",
+    "daily": {
+      "name": "Daily lab",
+      "line": "Two years to grow the day's lab."
+    },
     "status": "Released",
     "category": "Game",
     "colour": "#7FC2A8",

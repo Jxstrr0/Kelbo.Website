@@ -1450,7 +1450,7 @@ function setUpCategory(listEl, projects) {
 }
 
 // The Workbench (workbench.html): one short row per Supporter game (small
-// cover, name, tagline, status, Play). The name and the picture open the
+// cover, name, tagline, daily challenge, status, Play). The name and the picture open the
 // game's own page.
 // options.note (the Workbench): also show Kelbo's optional "workbench"
 // note from projects.json (plain text) under the tagline.
@@ -1494,6 +1494,13 @@ function shelfRow(project, options) {
   if (line) body.append(el("p", "shelf-row__line", line));
   const note = withNote && typeof project.workbench === "string" ? project.workbench.trim().slice(0, 160) : "";
   if (note) body.append(el("p", "shelf-row__note", note));
+  // Its daily challenge, from the same "daily" that fills "Today at
+  // Longlight". Supporter games never reach Home, so they show it here.
+  if (project.daily) {
+    const daily = el("p", "shelf-row__daily");
+    daily.append(el("strong", "", `${project.daily.name}:`), ` ${project.daily.line}`);
+    body.append(daily);
+  }
   const meta = el("p", "shelf-row__meta");
   meta.append(cardPill(project));
   const pick = pickTag(project);

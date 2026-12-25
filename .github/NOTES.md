@@ -1124,6 +1124,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   storage, so it never says "played" or shows a streak; a daily that isn't
   open on a first visit says when it opens (`opens`), and those come last.
   When a game changes its daily or when it opens, fix its `daily` here.
+  Supporter games stay out of the strip; their dailies show on their
+  Workbench rows (see "The Workbench").
 - `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
@@ -2210,7 +2212,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   the list and the locked card's blurred covers and count. Level 2 games
   keep their game pages, so rows link to the page and to Play. An optional `"workbench"` note
   in `projects.json` (plain text, 160 letters at most, checked by the Site
-  check) shows under a game's tagline.
+  check) shows under a game's tagline, then the name and line of its
+  `daily` (Kelbo, 24 Dec 2026: Supporter lists only, never on home).
 - `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
   (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
   locked card with Become a Supporter and Sign in.

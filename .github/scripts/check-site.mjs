@@ -203,7 +203,8 @@ if (projects !== undefined) {
       }
       // "daily" is the game's daily challenge on the home page's "Today at
       // Longlight": a name, a short line and, if it isn't open on a first
-      // visit, "opens" (read as "Opens after ...").
+      // visit, "opens" (read as "Opens after ..."). A Supporter game's shows
+      // on its row on the Workbench and the Games page instead, never on home.
       if (p.daily !== undefined) {
         const d = p.daily;
         const text = (v, max) => typeof v === "string" && v.trim() !== "" && v.length <= max;

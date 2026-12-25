@@ -9636,7 +9636,8 @@ html.bp .horizon > .bp-hz {
 
 .supporter-games { padding-bottom: 2rem; } /* room before the full-width tiles */
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }
-.shelf-row__note { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
+.shelf-row__note,
+.shelf-row__daily { margin: 0.1rem 0 0; font-size: 0.85rem; line-height: 1.35; }
 
 /* The Workbench (workbench.html): a locked card for everyone, swapped for
    the list of early builds once supporter.js hears a Supporter yes. */
