@@ -811,7 +811,8 @@ Each is a pitch for Kelbo, not a plan. Repo names in brackets.
    Ticket's `det.ts` could become the studio standard (Scrapline replays, Season
    Ticket world generation for new careers).
 5. **Daily seeds** like Funded's Daily Challenge and Scrapline's daily
-   challenge, for Frontier Lab challenge codes.
+   challenge, for any game still without a daily (Burn Rate's Daily Spec,
+   Hull Down's Challenge of the day and Frontier Lab's Daily lab are live).
 6. **One save-code shape**: new games should use a prefixed, compressed
    code with a checksum (PEW's LZW + base64url, or Lombard's deflate for
    TypeScript), never plain base64.

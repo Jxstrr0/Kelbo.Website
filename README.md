@@ -290,7 +290,9 @@ move the same game in the other two files too.
   `"daily": { "name": "Daily brief", "line": "One drag pass with the day's
   engine.", "opens": "after your first visit" }`. Leave out `opens` when a
   first-time visitor can play it right away. A game without a daily has no
-  `daily` line and stays out of the strip.
+  `daily` line and stays out of the strip. A Supporter game's daily never
+  shows on the home page: it shows on the game's row on the Workbench and
+  under "Your Supporter games" on the Games page.
 - **pick**: an optional short label (24 letters at most) shown beside the
   genre on the game's picture tile and on its page, for example
   `"pick": "GF's pick"` on Late Checkout. Delete the line to remove it.
