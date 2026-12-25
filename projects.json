@@ -694,6 +694,59 @@
     ]
   },
   {
+    "title": "Tired Metal",
+    "tagline": "Design the planes, run the airline, watch for cracks.",
+    "colour": "#2E6FC9",
+    "kind": "an airline and plane design game",
+    "genre": "Airline tycoon",
+    "age": "all ages",
+    "status": "In development",
+    "category": "Game",
+    "supporters": true,
+    "summary": "Run an airline in Northern Canada from 1980 to 2025, with planes you design yourself. Every storm wears the metal out, so look for cracks, fix what you find, and draw a better plane.",
+    "version": "0.1.0.0",
+    "latest": "A start screen, backup codes and cloud backup",
+    "link": "https://tiredmetal.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Tired-Metal",
+    "image": "assets/covers/tired-metal.jpg",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/tired-metal-1.jpg",
+        "alt": "A test flight: a white and red propeller plane climbs over a pine forest under the words She flies, off the ground in 740 m"
+      },
+      {
+        "src": "assets/shots/tired-metal-2.jpg",
+        "alt": "The design screen: the plane on a gravel strip, with bars for runway, range and wing strength, and a slider for how wide the wings are"
+      },
+      {
+        "src": "assets/shots/tired-metal-3.jpg",
+        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and the plane falling in pieces over a lake"
+      },
+      {
+        "src": "assets/shots/tired-metal-4.jpg",
+        "alt": "The airline in 1989: planes on dotted routes over a map of lakes and forest, with three things to deal with and what each route earns"
+      },
+      {
+        "src": "assets/shots/tired-metal-5.jpg",
+        "alt": "A close look at the tail: a ringed crack in the red paint, 4 cm long, with a choice to drill it, patch it or rebuild the joint"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap Take off. The first plane is too heavy for the runway, so it ends up in the trees, and the next screen says why.",
+        "Pick one of the fixes, or move the sliders until the red bars turn blue, then tap Test fly.",
+        "Tap Build, choose how many, then tap Fly 1980 to run your first year."
+      ],
+      "tips": [
+        "A striped bar means you're still guessing. A test flight turns the guess into a number before you pay for real planes.",
+        "The cards at the top of the map are what needs you most this year, so read those first.",
+        "If the same joint keeps cracking, patching won't end it. Change the design so the next planes don't have the problem."
+      ],
+      "mistake": "Flying every plane flat out for the money. It wears the metal out years sooner, and a crack nobody has found keeps growing."
+    }
+  },
+  {
     "title": "Pre-market brief",
     "status": "Live",
     "category": "Trading",

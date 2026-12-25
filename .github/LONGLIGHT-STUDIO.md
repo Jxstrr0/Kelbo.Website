@@ -1,20 +1,20 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
 >
-> **Public edition.** It covers the eleven games in the studio site's
+> **Public edition.** It covers the thirteen games in the studio site's
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
 > **The lineup (Kelbo, 23 December 2026).** Nine games are on the Games
 > page for everyone, in this order: Flare Stack (the home spotlight, as
 > the first `featured` game), Prairie Engine Works, On the Record, Scrapline,
-> Season Ticket, Lombard, Bump Stop, Funded and Late Checkout. Three are
-> Level 2 (`"supporters": true` in `projects.json`): Burn Rate, Hull Down
-> and Frontier Lab. They are off every public list but shown to Supporters on the
+> Season Ticket, Lombard, Bump Stop, Funded and Late Checkout. Four are
+> Level 2 (`"supporters": true` in `projects.json`): Burn Rate, Hull Down,
+> Frontier Lab and Tired Metal (added 25 December 2026). They are off every public list but shown to Supporters on the
 > Workbench, and keep their game page and Passport stamp. No game is hidden
 > (`"hidden": true` takes a project off the site everywhere). A game's repo
 > and live game stay up whatever its level, and everything in this file
@@ -101,6 +101,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
 | Flare Stack (was Doghouse) | [Jxstrr0/Flare-Stack](https://github.com/Jxstrr0/Flare-Stack) | https://flarestack.longlight.games/ (the old doghouse.longlight.games forwards, through the `longlight-moved` Worker) | Listed, since 19 December 2026 (Supporters from 17 December) |
+| Tired Metal | [Jxstrr0/Tired-Metal](https://github.com/Jxstrr0/Tired-Metal) | https://tiredmetal.longlight.games/ | Level 2 (Workbench), since 25 December 2026 |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
 Kelbo's private and parked repos are not covered here (section 11).
@@ -221,6 +222,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | On the Record | `otr.*` + IndexedDB `otr` (reserved) | `otr-` (reserved; no service worker yet) | `OTR1:` (backup file `on-the-record-backup-YYYY-MM-DD.txt`) |
 | Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | `LC2:` (old `LC1:` still loads; backup file `late-checkout-backup-YYYY-MM-DD.txt`) |
 | Flare Stack | `flarestack.*` (`flarestack.tour.v1`, `flarestack.settings.v1`, `flarestack.analytics`, `flarestack.cloud`, `flarestack.supporter`, `flarestack.passport`, `flarestack.moved.v1`, `flarestack.board.v1`) + IndexedDB `flarestack` (save slots); its old `doghouse.*` and IndexedDB `doghouse` stay reserved (read once to move Doghouse saves over) | `flarestack-<version>-<hash>` (old `doghouse-` caches are cleared) | `FLR1:`, Doghouse's `DOG1:` still loads (cloud copy: the slots' codes joined by `$`; backup file `flarestack-backup-YYYY-MM-DD.txt`; audio and line ids keep the game code `DOG-`, already recorded) |
+| Tired Metal | `tired-metal-*` (`tired-metal-1` is the save, with `-1-best`, `-1-before` and others beside it; `-sound`, `-analytics`, `-cloud`, `-supporter`, `-passport`, `-backup`) | `tired-metal-files` | `TM1:` (backup file `tired-metal-backup-YYYY-MM-DD.txt`) |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -251,6 +253,7 @@ their own addresses.
 | Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
 | Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
+| Tired Metal | In development, **Level 2** | 0.1.0.0 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2025; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
 Agent Fleet.
@@ -605,6 +608,16 @@ are as of this snapshot.
 - **Rules worth knowing:** `src/sim/` is pure and seeded (no DOM, three.js, `Math.random` or clocks; one named RNG stream per system; a test scans for them). Every tuning number lives in `src/data/tuning/*.json`; player text in `src/data/strings/`. The sim works in oilfield units (ft, ppg, psi, bbl, gpm, klb, °F); a metric switch is display only. Every outside file has a row in `credits/ledger.json`.
 - **Saves:** localStorage `flarestack.*`, IndexedDB `flarestack`, caches `flarestack-`, save code `FLR1:` (Lombard's deflate, base64url and checksum format; Doghouse's `DOG1:` codes still load), backup file `flarestack-backup-YYYY-MM-DD.txt`. Doghouse saves move over at boot (`src/game/save/moved.ts`). Audio and line ids keep the game code `DOG` (`DOG-PUSH-0001`): internal only, and the voice packs are already recorded under it.
 
+### Tired Metal (repo `Tired-Metal`)
+
+- **Status:** "In development", Level 2 (Supporters, on the Workbench) since 25 December 2026 (Kelbo); 0.1.0.0. Repo made the same week. Its page asks search engines to skip it (`noindex`) until it's for everyone. Address `https://tiredmetal.longlight.games/` (DNS line in longlight-assets). The idea is its `HANDOFF.md`; how it's built is its `CLAUDE.md`.
+- **Pitch:** run an airline and design the planes it flies. Every place asks for something different (a short runway, a long trip, thin ice), and every storm and every year wears the metal out. Test fly a design, build it, fly a year at a time, and look the planes over yourself for cracks: drill, patch, rebuild, or design the problem out.
+- **Setting and tone:** Northern Canada first, then south, 1980 to 2025. Invented places and airlines. Light: pilots parachute, damaged planes get down, nobody dies.
+- **Look:** bright low-poly daylight, white cards over the 3D view, one red button `#D9352B`, blue `#1C5FB8` for picks, navy text. Barlow Condensed and Barlow, self-hosted. Planes wear 1980s regional-airline stripes, a new set of colours for each model.
+- **Stack:** plain HTML, CSS and ES modules, no build and no packages; three.js in `vendor/`. Pages from `main`'s root. Tests with `node --test`, a whole play-through in Chrome (`tools/play.mjs`) and a balance bot (`tools/balance.mjs`), all in the Check workflow. A page-policy meta tag, `src/version.js`, and `publish-release.yml` for the studio site.
+- **Rules worth knowing:** `src/sim/` is pure (no drawing, no page) and uses `roll(game)`, never `Math.random()`. Everything shared with this site is in `src/site/` and only runs at the live address. The 3D view sleeps when nothing moves, to keep the phone cool.
+- **Saves:** localStorage `tired-metal-*`, cache `tired-metal-files`, save code `TM1:z<deflate-raw, base64url>` with a check at the end, backup file `tired-metal-backup-YYYY-MM-DD.txt`, opt-in cloud backup through the studio's shared saves Worker, and a backup reminder.
+
 ---
 
 ## 8. Names already taken
@@ -629,6 +642,7 @@ noted, so a repeated name reads as a mistake.
 | Northmark, a Canadian-style province ($), capital Carrow on the Sallow River; towns Pellam, Greyhorn, Duckwater, Merrin | On the Record |
 | The Tamarack Coast ($): Starlite Motel, Hotel Marlow, Stillwater Lodge, Larch Ridge Resort, The Grand Tamarack; Maggie Hale | Late Checkout |
 | Tallgrass, an invented western province: Esker Plains, Coldspring Foothills, Fireweed Basin; Sundog Drilling Ltd.; operators Gullwing Petroleum, Red Coulee Resources, Copperline Gas; later regions Ossara Dunes (Ossara National Oil), Skarholt Offshore, Grey Banks, Frostbank | Flare Stack |
+| An invented Northern Canada ($), 1980 to 2025: Gravel Lake, Rivertown, North Point, Icebound, High Notch, Capital City, Gull Island, Old Harbour, Twin Forks, Exchange, Sandbar, Copper Mesa, Far Shore; rival airlines Plainsong Air, Nickel Air, Hotfoot | Tired Metal |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -680,14 +694,14 @@ date or institution.
 | Engineering to a brief: design against a spec, test, read the report | Burn Rate (rocket motors), Hull Down (tanks), Bump Stop (rally-raid suspension, tested to failure, then raced) |
 | Real-time control: run machinery hands-on from a cab, read the gauges, react | Flare Stack (drilling rig) |
 | Roguelike runs | Funded (prop-firm trading) |
-| Tycoon and management | Season Ticket (football club), Frontier Lab (AI lab), Lombard (pawn shop) |
+| Tycoon and management | Season Ticket (football club), Frontier Lab (AI lab), Lombard (pawn shop), Tired Metal (airline, with planes you design) |
 
 **Shared habits across the line-up** (worth breaking on purpose in a new pitch):
 
 - Almost every game is a **career on a weekly clock** ("act, then Close week").
 - Almost every game is **dark-themed** (slate, navy, felt, console green). Only
   the light themes of PEW and Scrapline, and the light-first Hull Down,
-  Burn Rate and Bump Stop, break that.
+  Burn Rate, Bump Stop and Tired Metal, break that.
 - Most are **single-player management**; only Scrapline's
   fights are real-time action.
 - Three games share a near-identical classic-JS stack (PEW, Scrapline and
@@ -709,6 +723,7 @@ date or institution.
 | Blockhouse console: pale green enamel, ivory press-down keys, one red key, Sofia Sans Condensed / Golos Text | Burn Rate |
 | Works livery: desert sand, white panels, magenta, orange and yellow stripes, slanted Kanit / Overpass / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
+| Bright painted daylight: low-poly forest, lakes and airstrips, white cards, one red button, Barlow Condensed / Barlow | Tired Metal |
 
 **Open space** (observations, not decisions; Kelbo picks):
 

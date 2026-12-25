@@ -34,7 +34,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Stack (the home spotlight, the first `featured` game), Prairie Engine
   Works, On the Record, Scrapline, Season Ticket, Lombard, Bump Stop,
   Funded, Late Checkout; Supporters (`"supporters": true`, the Workbench), Burn
-  Rate, Hull Down, Frontier Lab; hidden, none. Flare Stack (added
+  Rate, Hull Down, Frontier Lab, Tired Metal (added 25 Dec 2026, in
+  development); hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
   to everyone on 22 Dec. `genre` (32 letters at most) is
@@ -2530,7 +2531,7 @@ account Worker lists both addresses while players move over.
   letters and numbers, made on the phone) lives in the game's own
   per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,
   `seasonticket.cloud`, `bumpstop.cloud`, `funded.cloud`, `lombard.cloud`,
-  `hulldown.cloud`), never in a save, a backup code or a request body.
+  `hulldown.cloud`, `tired-metal-cloud`), never in a save, a backup code or a request body.
   Games with several saves send them all in one copy, joined by `$`.
 - **Changing it**: PR here first, then (Kelbo's yes typed in words each
   time) upload with the Cloudflare API: GET the live script, apply the
@@ -2626,7 +2627,8 @@ recordings, a stored id or a consent bar back without asking him.
   project token, only from their own address, off on itch.io, a Play counts
   switch on the phone). Flare Stack (17 Dec 2026, as Doghouse) has its switch on the pause
   card, `flarestack.analytics`, and sends `game_ready`, `game_started` and
-  `tour_finished`.
+  `tour_finished`. Tired Metal (25 Dec 2026) has its switch in Settings,
+  `tired-metal-analytics`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.
