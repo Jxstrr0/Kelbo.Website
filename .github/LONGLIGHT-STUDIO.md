@@ -642,7 +642,7 @@ noted, so a repeated name reads as a mistake.
 | Northmark, a Canadian-style province ($), capital Carrow on the Sallow River; towns Pellam, Greyhorn, Duckwater, Merrin | On the Record |
 | The Tamarack Coast ($): Starlite Motel, Hotel Marlow, Stillwater Lodge, Larch Ridge Resort, The Grand Tamarack; Maggie Hale | Late Checkout |
 | Tallgrass, an invented western province: Esker Plains, Coldspring Foothills, Fireweed Basin; Sundog Drilling Ltd.; operators Gullwing Petroleum, Red Coulee Resources, Copperline Gas; later regions Ossara Dunes (Ossara National Oil), Skarholt Offshore, Grey Banks, Frostbank | Flare Stack |
-| An invented Northern Canada ($), 1980 to 2025: Gravel Lake, Rivertown, North Point, Icebound, High Notch, Capital City, Gull Island, Old Harbour, Twin Forks, Exchange, Sandbar, Copper Mesa, Far Shore; rival airlines Tamarack Air, Nickel Air, Sundog | Tired Metal |
+| An invented Northern Canada ($), 1980 to 2025: Gravel Lake, Rivertown, North Point, Icebound, High Notch, Capital City, Gull Island, Old Harbour, Twin Forks, Exchange, Sandbar, Copper Mesa, Far Shore; rival airlines Plainsong Air, Nickel Air, Hotfoot | Tired Metal |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -660,8 +660,6 @@ noted, so a repeated name reads as a mistake.
 | **Lantern** | Frontier Lab (Lantern model family), On the Record (Lantern House, a men's shelter in the Flats) |
 | **Marlow** | Prairie Engine Works (Marlow & Daughters), Late Checkout (Hotel Marlow) |
 | **Larch** | Bump Stop (Larchport, Great Larch Lake), Late Checkout (Larch Ridge Resort) |
-| **Tamarack** | Late Checkout (the Tamarack Coast, The Grand Tamarack), Tired Metal (Tamarack Air) |
-| **Sundog** | Flare Stack (Sundog Drilling Ltd.), Tired Metal (the airline Sundog) |
 
 Each game's full name lists are in its profile under **Names**.
 
