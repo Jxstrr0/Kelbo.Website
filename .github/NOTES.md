@@ -2635,7 +2635,8 @@ recordings, a stored id or a consent bar back without asking him.
   card, `flarestack.analytics`, and sends `game_ready`, `game_started` and
   `tour_finished`. Tired Metal (25 Dec 2026) has its switch in Settings,
   `tired-metal-analytics`. Nosebleed Stakes (26 Dec 2026) has its switch in
-  Settings, `nosebleeds-analytics`.
+  Settings, `nosebleeds-analytics`, and sends `game_ready`, `game_started`,
+  `night_finished`, `daily_finished` and `support_tapped`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.
