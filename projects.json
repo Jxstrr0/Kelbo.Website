@@ -766,7 +766,7 @@
     "supporters": true,
     "summary": "You're the night cleaner at a casino, and you've watched these tables for years. Tonight you sit down. Real no-limit hold'em for pretend money, against people who each play their own way, from the staff game up to the nosebleeds.",
     "version": "0.9.0.0",
-    "latest": "Four rooms to climb, and a daily table",
+    "latest": "Backup codes, cloud backup and a help page",
     "link": "https://nbs.longlight.games/",
     "code": "https://github.com/Jxstrr0/NosebleedStakes",
     "image": "assets/covers/nosebleed-stakes.jpg",
@@ -776,7 +776,7 @@
     "shots": [
       {
         "src": "assets/shots/nosebleed-stakes-1.jpg",
-        "alt": "The title screen: an empty glass poker table lit from inside, in front of a city at night"
+        "alt": "The title screen: a glass poker table lit from inside, in front of a city at night, under a Continue button"
       },
       {
         "src": "assets/shots/nosebleed-stakes-2.jpg",
