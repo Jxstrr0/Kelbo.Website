@@ -197,16 +197,16 @@
     "kind": "Research",
     "topic": "Constant-weight codes",
     "stage": "note",
-    "stageNote": "Four still listed on 26 December; one since beaten",
+    "stageNote": "12 of 16 still listed on 26 December",
     "credit": "Brouwer’s table",
     "genre": "Research · Math",
-    "tagline": "A(34, 8, 7) ≥ 627, A(35, 8, 7) ≥ 693, A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296 and A(34, 14, 14) ≥ 136: all added to Brouwer’s table, one since beaten. Not refereed.",
+    "tagline": "Sixteen codes added to Brouwer’s table, from A(34, 8, 7) ≥ 627 to A(57, 4, 5) ≥ 75745. Twelve were still listed late on 26 December 2026. Not refereed.",
     "price": "free",
     "image": "assets/covers/lab-constant-weight-credited.jpg",
     "file": "assets/lab/constant-weight-credited.pdf",
     "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of zeros and ones, all n long, each with exactly w ones. Any two must differ in at least d places, so they can’t share too many of the places where their ones sit. A(n, d, w) is the most strings such a list can hold. Such a list is called a constant-weight code. Brouwer’s table, the standard list, keeps the biggest size known for each case. This paper gathers five of our codes that were added to that table, found on 15 and 16 December 2026. On 26 December, four were still listed and one had been beaten. All five are still valid codes. The table moves fast, so any of them may be beaten soon. None of this is refereed, and it was made with AI help. This paper is updated in place. It replaces our older note on 627 and 693 and our five-code note; the other two codes from that note are in vol. 2.",
-    "facts": "Not refereed · 8 pages · 26 December 2026 · dates in UTC",
+    "summary": "Picture strings of zeros and ones, all n long, each with exactly w ones. Any two must differ in at least d places, so they can’t share too many of the places where their ones sit. A(n, d, w) is the most strings such a list can hold. Such a list is called a constant-weight code. Brouwer’s table, the standard list, keeps the biggest size known for each case. This paper gathers sixteen of our codes that were added to that table, found between 15 and 26 December 2026. At our last look on 26 December, twelve were still listed. Three of the newest had been beaten within about an hour of being added, and one older code had been beaten too, though our newer code for the same case is now listed there. All sixteen are still valid codes. Ten of the newest eleven build on codes by other people, who are named in the paper. The table moves fast, so any of them may be beaten soon. None of this is refereed, and it was made with AI help. This paper is updated in place. It replaces our older note on 627 and 693 and our five-code note; the other two codes from that note are in vol. 2.",
+    "facts": "Not refereed · 13 pages · 26 December 2026 · dates in UTC",
     "recordsTitle": "Where each code stands",
     "records": [
       {
@@ -242,12 +242,90 @@
         "found": "2026-12-16",
         "sent": "2026-12-18",
         "status": "superseded",
-        "note": "Table had 132. Added on 18 December; on 19 December it listed 150, from another contributor."
+        "note": "Table had 132. Added on 18 December. Another contributor’s 150 replaced it by 19 December; our 151 is listed since 26 December."
+      },
+      {
+        "code": "A(43, 4, 5) ≥ 23640",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 23478. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(57, 4, 5) ≥ 75745",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 75729. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(18, 4, 6) ≥ 1264",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "superseded",
+        "note": "Table had 1260. Built on another contributor’s code, one place shorter. Added on 26 December 2026; another contributor’s 1275 replaced it the same day."
+      },
+      {
+        "code": "A(38, 8, 7) ≥ 1074",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 1060. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(42, 8, 7) ≥ 1511",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "superseded",
+        "note": "Table had 1504. Built on another contributor’s code, one place shorter. Added on 26 December 2026; another contributor’s 1906 replaced it the same day."
+      },
+      {
+        "code": "A(43, 8, 7) ≥ 1624",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "superseded",
+        "note": "Table had 1620. Built on our 1511 code, which builds on another contributor’s. Added on 26 December 2026; another contributor’s 2250 replaced it the same day."
+      },
+      {
+        "code": "A(27, 8, 12) ≥ 3518",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 3408. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(31, 10, 9) ≥ 248",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 247. A new code, not built on another. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(30, 10, 13) ≥ 972",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 945. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(40, 12, 8) ≥ 86",
+        "found": "2026-12-26",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 85. Built on another contributor’s code, one place shorter. Added to it on 26 December 2026."
+      },
+      {
+        "code": "A(34, 14, 14) ≥ 151",
+        "found": "2026-12-19",
+        "sent": "2026-12-26",
+        "status": "in",
+        "note": "Table had 150. Built on another contributor’s 150 code. Added to it on 26 December 2026."
       }
     ],
     "insideTitle": "What’s in it",
     "inside": [
-      "The starting words for each of the five codes and the rule that turns them into the full lists.",
+      "The starting words for each code with a turning symmetry, and the rule that turns them into the full lists.",
+      "Whose codes ten of them start from, and how each was made bigger.",
       "How each code was checked, pair by pair, and how to repeat the checks.",
       "The day each was found and sent, and where it stood in the table on 26 December 2026."
     ]

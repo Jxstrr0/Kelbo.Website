@@ -2427,7 +2427,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   copy dashed; contact lines swapped the same way, mailto links dropped).
 - Since 26 Dec 2026 those four constant-weight notes are `replacedBy` two
   papers that are updated in place: `constant-weight-credited` ("volume 1":
-  627, 693, 186, 296 and 136; "Brouwer’s table" credit) and
+  627, 693, 186, 296 and 136, plus the eleven codes the table took on 26 Dec
+  2026; "Brouwer’s table" credit) and
   `constant-weight-uncredited` ("volume 2": 377, 77, 270, 170 and 2842; no
   credit). Add a new result to one of them as a `records` row rather than
   starting another note. The five-code note points at volume 1, whose summary
