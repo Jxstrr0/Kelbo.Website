@@ -170,6 +170,20 @@ async function readJson(request) {
   try { const data = JSON.parse(text); return data && typeof data === "object" && !Array.isArray(data) ? data : null; } catch { return null; }
 }
 
+// Who an address belongs to, for counting. A home or a phone on IPv6 has
+// billions of addresses of its own (everything under one /64), so those
+// count as one; an IPv4 address counts as itself. (The same as saves.js.)
+function network(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  if (tail !== undefined) while (start.length + end.length < 8) start.push("0");
+  return [...start, ...end].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+// An inbox, for counting: the address without any +tag.
+const inbox = (email) => email.replace(/\+[^@]*@/, "@");
+
 // A counter that says no after `limit` tries in one stretch of time. What
 // is counted (an address, an email) is stored only as a fingerprint, and
 // the row is thrown away once its stretch is over.
@@ -404,6 +418,7 @@ export default {
         return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": fromSite ? "GET, POST" : "GET", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" } });
       }
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const line = network(ip);
       const mode = modeOf(env);
 
       if (request.method === "GET" || request.method === "HEAD") {
@@ -447,7 +462,7 @@ export default {
         if (mode === "off") return refuse("tip while off", SAY.off, 503);
         const amount = body.amount;
         if (!Number.isInteger(amount) || amount < TIP.min || amount > TIP.max) return refuse("tip amount out of range", `Pick an amount from C$${TIP.min / 100} to C$${TIP.max / 100}.`, 400);
-        if (!(await allow(env, "tip-ip", ip, HOUR, 20))) return refuse("tip rate", SAY.slow, 429);
+        if (!(await allow(env, "tip-ip", line, HOUR, 20))) return refuse("tip rate", SAY.slow, 429);
         const session = await stripe(env, "POST", "/checkout/sessions", {
           mode: "payment",
           line_items: [{ quantity: 1, price_data: { currency: TIP.currency, unit_amount: amount, product_data: { name: "Tip for Longlight Interactive" } } }],
@@ -469,8 +484,8 @@ export default {
         const email = tidyEmail(body.email);
         if (!email) return refuse("email not plain", "That doesn't look like an email address.", 400);
         if (!(await passedCheck(env, body.check, ip))) return refuse("failed human check", "Please tick the “I'm human” check and try again.", 403);
-        if (!(await allow(env, "login-ip", ip, HOUR, 10))) return refuse("login rate (address)", SAY.slow, 429);
-        if (!(await allow(env, "login-email", email, 15 * MINUTE, 3))) return refuse("login rate (email)", SAY.slow, 429);
+        if (!(await allow(env, "login-ip", line, HOUR, 10))) return refuse("login rate (address)", SAY.slow, 429);
+        if (!(await allow(env, "login-email", inbox(email), 15 * MINUTE, 3))) return refuse("login rate (email)", SAY.slow, 429);
         // A cap on the whole day, so nobody can use the form to send a flood.
         // Part of it is kept for people who already have an account (Kelbo
         // included), so strangers asking for links to new addresses from
@@ -493,7 +508,7 @@ export default {
           // Nothing was sent, so it doesn't use up the day or the address's
           // tries: a mail hiccup must not close sign-in until midnight.
           await giveBack(env, lane, "day", DAY);
-          await giveBack(env, "login-email", email, 15 * MINUTE);
+          await giveBack(env, "login-email", inbox(email), 15 * MINUTE);
           console.warn("Sign-in email not sent:", err && err.message ? String(err.message).slice(0, 80).replace(/\S+@\S+/g, "(address)") : "error");
           return reply({ ok: false, message: "The sign-in email couldn't be sent just now. Please try again in a minute." }, 502);
         }
@@ -502,7 +517,7 @@ export default {
       }
 
       if (url.pathname === "/api/login/verify") {
-        if (!(await allow(env, "verify-ip", ip, HOUR, 30))) return refuse("verify rate", SAY.slow, 429);
+        if (!(await allow(env, "verify-ip", line, HOUR, 30))) return refuse("verify rate", SAY.slow, 429);
         const code = String(body.token || "");
         if (!CODE_SHAPE.test(code)) return refuse("code wrong shape", "That sign-in link isn't valid. Ask for a new one.", 400);
         const now = Date.now();

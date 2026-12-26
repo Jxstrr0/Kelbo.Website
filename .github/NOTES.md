@@ -2103,7 +2103,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `__Host-ll_session` (Secure, HttpOnly, SameSite=Lax, 90 days, renewed as
   it's used), again stored only as a hash. Asking for a link always
   answers the same way, whether or not the address has an account.
-- **Brakes** (table `throttle`, keys hashed): tips 20 an hour per
+- **Brakes** (table `throttle`, keys hashed; an IPv6 home counts as one
+  connection, and an address is counted without its +tag): tips 20 an hour per
   connection; sign-in emails 10 an hour per connection, 3 per 15 minutes
   per address, and `DAILY_EMAILS` in all per day (80, under the free email
   plan's 100), of which `KEPT_EMAILS` (default 3/8, so 30) are kept for

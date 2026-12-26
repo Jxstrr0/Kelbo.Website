@@ -236,6 +236,17 @@ test("sign-in emails are limited per email address, per visitor and per day", as
   assert.ok(net.emails.length - before < 6);
 });
 
+test("one home on IPv6 counts as one visitor, and one inbox as one address", async () => {
+  const ask = (i, email, home = "2001:db8:1:2") => post("/api/login", { email }, { ip: `${home}::${i + 1}` });
+  for (let i = 0; i < 10; i++) assert.equal((await ask(i, `v${i}@example.com`)).status, 200);
+  assert.equal((await ask(10, "v10@example.com")).status, 429);
+  assert.equal((await ask(11, "v11@example.com", "2001:db8:1:3")).status, 200, "the house next door");
+  const before = net.emails.length;
+  for (const tag of ["", "+a", "+b"]) assert.equal((await post("/api/login", { email: `me${tag}@example.com` })).status, 200);
+  assert.deepEqual(net.emails.slice(before).map((m) => m.to[0]), ["me@example.com", "me+a@example.com", "me+b@example.com"], "sent to the address as typed");
+  assert.equal((await post("/api/login", { email: "me+c@example.com" })).status, 429);
+});
+
 test("strangers using up the day's sign-in emails can't lock out an existing account (red-team round, 9 Dec 2026)", async () => {
   await signIn("owner@example.com"); // two accounts that already exist (each used one new-address email)
   await signIn("friend@example.com");
