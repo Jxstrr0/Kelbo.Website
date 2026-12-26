@@ -1309,7 +1309,7 @@ you can see how good the calls really are over time.
   call 7 right ...") on top and "Past report cards" at the bottom. Once a
   brief is graded, a "How it did" line under its TLDR links to its card,
   and each card has a "Read that brief" link back. Before the grade is in,
-  today's brief says "Graded after the close, around 4:10 pm". Links:
+  today's brief says "Graded after the close, around 5 pm". Links:
   `briefs.html#after` opens the After close tab, `#after-2026-11-02` a
   past card, `#2026-11-02` a past brief. The brief itself is laid out as
   colour-coded cards: a top card with the headline, TLDR and buttons that

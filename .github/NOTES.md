@@ -1752,7 +1752,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `briefs.html` shows the two runs as tabs (`[data-tab]` buttons,
   `role="tablist"`, arrow keys; `showTab`/`pickTab`): Pre-market
   (`#panel-pre`: `showBrief`, plus `addCardLink`'s one-line "How it did"
-  pointer under the TLDR, or today's waiting note) and After close
+  pointer under the TLDR, or today's waiting note, not on a US market
+  holiday: `isMarketDay` in `briefs.js` is a copy of the robots' sums in
+  `market-days.mjs`, and a test compares them) and After close
   (`#panel-post`: `[data-report-tally]` from `showTally`, `showCard`
   with a "Read that brief" link). Each tab ends in its own archive
   (`[data-archive="pre|post"]`, the shared `drawArchive`/`fillMonth`

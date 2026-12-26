@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import * as robots from "./market-days.mjs";
 
 const read = (file) => readFileSync(new URL("../../" + file, import.meta.url), "utf8");
 // The part of a file from one line's start up to another's.
@@ -98,4 +99,17 @@ test("where the sun sets after midnight, or not at all, the sky says so", () => 
   const tromso = skyAt(69.6, 19, "Europe/Oslo");
   assert.deepEqual(tromso("2027-06-21T10:00Z"), { rise: null, set: null, inHours: null });
   assert.deepEqual(tromso("2026-12-21T11:00Z"), { rise: null, set: null, inHours: null });
+});
+
+// ---- briefs.js: US market holidays -------------------------------------
+test("the briefs page knows the same market days as the robots", () => {
+  const page = vm.createContext({ Intl });
+  vm.runInContext(slice("briefs.js", "function easterSunday(", "/* ---------- The trading day strip"), page);
+  for (let year = 2026; year <= 2040; year++) {
+    assert.deepEqual([...page.marketHolidays(year)], robots.marketHolidays(year));
+  }
+  assert.equal(page.isMarketDay("2026-12-25"), false);
+  assert.equal(page.isMarketDay("2026-12-28"), true);
+  assert.equal(page.nextMarketDay("2026-12-25"), "Monday");
+  assert.equal(page.nextMarketDay("2027-01-17"), "Tuesday"); // the Sunday before Martin Luther King Jr. Day
 });
