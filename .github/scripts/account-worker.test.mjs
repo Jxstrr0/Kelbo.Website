@@ -53,6 +53,7 @@ beforeEach(() => {
     const body = typeof init.body === "string" ? init.body : init.body ? init.body.toString() : "";
     const call = { host: url.host, path: url.pathname, method: init.method || "GET", query: url.searchParams, form: new URLSearchParams(body), body, headers: init.headers || {} };
     net.calls.push(call);
+    if (net.hangs === url.host) return new Promise((_, no) => init.signal && init.signal.addEventListener("abort", () => no(init.signal.reason)));
     const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
     if (url.host === "api.stripe.com") {
       if (net.stripeDown) return json({ error: { type: "api_error", message: "Something about someone@example.com" } }, 500);
@@ -479,6 +480,27 @@ test("the account page learns when monthly support renews, or ends once cancelle
   mine = await me(cookie);
   assert.equal(mine.supporter, true);
   assert.equal(mine.monthlyRenews, undefined);
+});
+
+test("a service that never answers doesn't hold up the page for ever", { timeout: 5000 }, async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  await hook(paidMonthly());
+  const wait = AbortSignal.timeout;
+  AbortSignal.timeout = () => { const c = new AbortController(); setTimeout(() => c.abort(new Error("slow")), 5); return c.signal; }; // the real waits, in a hurry
+  try {
+    net.hangs = "api.stripe.com";
+    const mine = await me(cookie);
+    assert.equal(mine.supporter, true);
+    assert.equal(mine.monthlyRenews, undefined);
+    env.STRIPE_KEY = "rk_live_" + "madeUpForTests"; // so the prices aren't the remembered ones
+    const config = await call("/api/config");
+    assert.equal(config.status, 200);
+    assert.deepEqual((await config.json()).prices, { once: null, monthly: null });
+    assert.equal((await post("/api/tip", { amount: 500 })).status, 500);
+    env.TURNSTILE_SECRET = "made-up";
+    net.hangs = "challenges.cloudflare.com";
+    assert.equal((await post("/api/login", { email: "player@example.com", check: "tok" })).status, 403);
+  } finally { AbortSignal.timeout = wait; }
 });
 
 test("a gifted Supporter stays one: no refund, dispute or ended subscription changes it", async () => {

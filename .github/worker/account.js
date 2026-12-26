@@ -212,10 +212,13 @@ function formBody(value, prefix, out) {
   }
   return out;
 }
-async function stripe(env, method, path, params) {
+// Stripe gets a few seconds to answer. A page that only wants to show a date
+// or a price asks with the short wait, and leaves it out if it doesn't come.
+const STRIPE_WAIT = 8000, STRIPE_SHORT_WAIT = 3000;
+async function stripe(env, method, path, params, wait = STRIPE_WAIT) {
   const headers = { Authorization: `Bearer ${env.STRIPE_KEY}`, "Stripe-Version": STRIPE_VERSION };
   let url = STRIPE_API + path;
-  const init = { method, headers };
+  const init = { method, headers, signal: AbortSignal.timeout(wait) };
   if (params && method === "GET") url += "?" + formBody(params).toString();
   else if (params) { init.body = formBody(params).toString(); headers["Content-Type"] = "application/x-www-form-urlencoded"; }
   const res = await fetch(url, init);
@@ -231,12 +234,12 @@ async function stripe(env, method, path, params) {
 }
 // The two Supporter prices, asked for at most every ten minutes.
 let priceMemo = { at: 0, key: "", prices: null };
-async function supporterPrices(env) {
+async function supporterPrices(env, wait) {
   const now = Date.now();
   const keyMark = String(env.STRIPE_KEY || "").slice(0, 8); // "rk_test_" or "rk_live_": enough to tell the two apart
   if (priceMemo.prices && priceMemo.key === keyMark && now - priceMemo.at < 10 * MINUTE) return priceMemo.prices;
   const prices = { once: null, monthly: null };
-  const list = await stripe(env, "GET", "/prices", { active: "true", lookup_keys: Object.values(PRICE_KEYS), limit: 10 });
+  const list = await stripe(env, "GET", "/prices", { active: "true", lookup_keys: Object.values(PRICE_KEYS), limit: 10 }, wait);
   for (const p of list.data || []) {
     if (p.currency !== TIP.currency || !Number.isInteger(p.unit_amount)) continue;
     if (p.lookup_key === PRICE_KEYS.once && p.type === "one_time") prices.once = { id: p.id, amount: p.unit_amount, currency: p.currency };
@@ -307,7 +310,7 @@ async function passedCheck(env, token, ip) {
   const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
   if (ip) body.set("remoteip", ip);
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body, signal: AbortSignal.timeout(5000) });
     const data = await res.json();
     return Boolean(data && data.success && data.hostname === new URL(SITE).hostname);
   } catch { return false; }
@@ -417,14 +420,14 @@ export default {
           // account page asks), so it is never out of date. If Stripe can't
           // be reached the page just leaves the line out.
           if (user.sub_active === 1 && typeof user.sub_id === "string" && /^sub_[A-Za-z0-9]+$/.test(user.sub_id)) {
-            try { Object.assign(answer, monthlyDates(await stripe(env, "GET", `/subscriptions/${user.sub_id}`))); }
+            try { Object.assign(answer, monthlyDates(await stripe(env, "GET", `/subscriptions/${user.sub_id}`, null, STRIPE_SHORT_WAIT))); }
             catch (err) { console.warn("Subscription dates not read:", err.message); }
           }
           return reply(answer, 200, extra);
         }
         if (url.pathname === "/api/config") {
           let prices = { once: null, monthly: null };
-          if (mode !== "off") { try { prices = await supporterPrices(env); } catch (err) { console.warn("Prices not read:", err.message); } }
+          if (mode !== "off") { try { prices = await supporterPrices(env, STRIPE_SHORT_WAIT); } catch (err) { console.warn("Prices not read:", err.message); } }
           const show = (p) => (p ? { amount: p.amount, currency: p.currency } : null);
           return reply({ ok: true, mode, tip: TIP, prices: { once: show(prices.once), monthly: show(prices.monthly) }, check: env.TURNSTILE_SITEKEY || null });
         }
