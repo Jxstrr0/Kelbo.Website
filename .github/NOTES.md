@@ -2339,11 +2339,14 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   and `check-site.mjs`) and
   a short `note` (160 at most) on why. Name other contributors' codes by
   size only ("150, from another contributor"), never a table label that
-  could point at Kelbo's real name. The five-code note was the first user.
+  could point at Kelbo's real name. The five-code note (now replaced) was the first user.
 - `replacedBy` (26 Dec 2026) is the slug of a newer item this one is now
   part of. The old item leaves the Lab lists, counts, paper numbers and the
-  home ticker; its page and PDF stay, so old links work, with "This note is
-  now part of <new title>." at the top. `make-lab-pages.mjs` points the old
+  home ticker; its page stays, so old links work, with "This note is now part
+  of <new title>." at the top. Keep no outdated paper on the site (Kelbo, 26
+  Dec 2026): cut the old item down to a short summary, use the new paper's
+  cover, drop its `file`, and swap the old PDF for a one-page PDF at the same
+  address that links to the new paper. `make-lab-pages.mjs` points the old
   page's canonical link at the new one and leaves it out of the sitemap. The
   Site check wants another item with a page that isn't itself replaced.
 - `file` puts a button on the item page for a file kept on the site, a
@@ -2358,13 +2361,6 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   (Kelbo, 16 Dec 2026; from 12 to 16 Dec they pointed to `contact.html`
   instead). Byline "Kelbo" on every paper. Covers in `assets/covers/`
   (`pocket-python`, and `lab-cap-sets`, drawn in code, no AI art).
-  Then Kelbo's constant-weight code paper ("A bigger constant-weight code:
-  A(31, 6, 5) ≥ 377", 13 Dec 2026, free, `assets/lab/constant-weight-31-6-5.pdf`,
-  cover `lab-constant-weight` drawn in code; its contact lines point to
-  `longlight.games/contact`, set in the paper's own Latin Modern Mono).
-  Then the A(24, 10, 10) ≥ 77 paper (13 Dec 2026, free,
-  `assets/lab/constant-weight-24-10-10.pdf`, cover `lab-constant-weight-24`;
-  contact lines swapped the same way).
   Then the Erdős #1201 verification (15 Dec 2026), replaced the same day by
   Kelbo's five-problem note ("Five Erdős proofs, checked: #671,
   #836, #956, #1133 and #1201", free, `assets/lab/erdos-verifications.pdf`,
@@ -2406,27 +2402,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   row "Credit" (All / Credited, with counts) shows only items whose `credit`
   is set (the Credited badge). `labSorted` in `main.js` adds it once at least
   one item has a credit, so it appears on its own for a new credited paper.
-- Then the A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693 note (15 Dec 2026, free,
-  slug `constant-weight-34-35-8-7`, `assets/lab/constant-weight-34-35-8-7.pdf`,
-  stage Note with the line "In Brouwer’s table since 15 December 2026";
-  cover `lab-constant-weight-33` drawn in code: a 33-cycle with one starting
-  word and its fixed point, a turned copy dashed; contact lines swapped the
-  same way, mailto links dropped).
-- Then the five-code note (16 Dec 2026, "Five bigger constant-weight codes,
-  each with one long cycle": A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296,
-  A(29, 10, 10) ≥ 270, A(34, 14, 14) ≥ 136 and A(35, 14, 14) ≥ 170; free,
-  slug `constant-weight-five-codes`, `assets/lab/constant-weight-five-codes.pdf`,
-  first stage Draft with the line "Not yet in Brouwer’s table"; since 18 Dec
-  2026 (Kelbo: "check and update papers on the site") stage Note with
-  "Three added to the table on 18 December 2026" and the "Brouwer’s table"
-  credit: Brouwer added 186, 296 and 136, and the other two cells were not
-  sent because others already listed 276 and 184 there; since 19 Dec 2026 (Kelbo: "show record
-  dates and superseded") stageNote "Two in the table; three since beaten by others", a 9-page PDF
-  with a record-status table, and a `records` list on its page (below); cover `lab-constant-weight-five` drawn in code: a 31-cycle
-  with three fixed points, one starting word of the 186 code and a turned
-  copy dashed; contact lines swapped the same way, mailto links dropped).
-- Since 26 Dec 2026 those four constant-weight notes are `replacedBy` two
-  papers that are updated in place: `constant-weight-credited` ("volume 1":
+- Constant-weight codes: since 26 Dec 2026 the four older notes
+  (`constant-weight-31-6-5`, `-24-10-10`, `-34-35-8-7` and `-five-codes`) are
+  `replacedBy` two papers that are updated in place: `constant-weight-credited` ("volume 1":
   627, 693, 186, 296 and 136, plus the eleven codes the table took on 26 Dec
   2026; "Brouwer’s table" credit) and
   `constant-weight-uncredited` ("volume 2": 377, 77, 270, 170 and 2842; no

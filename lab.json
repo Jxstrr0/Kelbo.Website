@@ -55,23 +55,9 @@
     "date": "2026-12-12",
     "kind": "Research",
     "topic": "Constant-weight codes",
-    "stage": "superseded",
-    "stageNote": "Table credits 377 to another submission",
-    "genre": "Research · Math",
-    "tagline": "377 words of length 31 and weight 5, any two sharing at most two positions: five more than Brouwer's table listed at the time. Not refereed.",
-    "price": "free",
-    "image": "assets/covers/lab-constant-weight.jpg",
-    "file": "assets/lab/constant-weight-31-6-5.pdf",
-    "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of 31 zeros and ones, each with exactly five ones, where no two strings have their ones in three of the same places. How many such strings can one list hold? That number is written A(31, 6, 5). Brouwer's table, the standard list of these bounds, had 372, from a code with full cyclic symmetry. This 8-page note gives a code with 377. It turns 29 of the positions round a circle and keeps the last two fixed, so 13 starting strings, each turned 29 ways, build the whole code. Every pair of the 377 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It was sent to the table on 12 December 2026, but the table now credits 377 to another submission.",
-    "facts": "Not refereed · 8 pages · 12 December 2026, status updated 22 December 2026",
-    "insideTitle": "What's in it",
-    "inside": [
-      "The 13 starting words and the rule that turns them into all 377.",
-      "How it was checked: all 70,876 pairs, by two methods and three separately written scripts.",
-      "How it was found: a tabu search that moves whole orbits of 29 words at a time.",
-      "How it relates to earlier work, its limits, and the full list of 377 words."
-    ]
+    "tagline": "Replaced by a newer paper that is kept up to date.",
+    "image": "assets/covers/lab-constant-weight-uncredited.jpg",
+    "summary": "This older note has been taken down. Its code is now in vol. 2, which is kept up to date."
   },
   {
     "slug": "constant-weight-24-10-10",
@@ -81,23 +67,9 @@
     "date": "2026-12-12",
     "kind": "Research",
     "topic": "Constant-weight codes",
-    "stage": "superseded",
-    "stageNote": "The table now lists 78, from another submission",
-    "genre": "Research · Math",
-    "tagline": "77 words of length 24 and weight 10, any two sharing at most five positions: one more than Brouwer's table listed at the time. Not refereed.",
-    "price": "free",
-    "image": "assets/covers/lab-constant-weight-24.jpg",
-    "file": "assets/lab/constant-weight-24-10-10.pdf",
-    "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of 24 zeros and ones, each with exactly ten ones, where no two strings have their ones in six of the same places. How many such strings can one list hold? That number is written A(24, 10, 10). Brouwer's table, the standard list of these bounds, had 76. This 6-page note gives a code with 77. It splits 22 of the positions into two circles of 11 that turn together and keeps the last two fixed, so 7 starting strings, each turned 11 ways, build the whole code. Every pair of the 77 strings was checked by separately written checkers, and anyone can repeat the check in under a second from the table in the paper. It is a small step in a wide gap: the best upper bound is 170. It was sent to the table on 12 December 2026, but the table later credited 77 to another submission, and it now lists 78.",
-    "facts": "Not refereed · 6 pages · 12 December 2026, status updated 22 December 2026",
-    "insideTitle": "What's in it",
-    "inside": [
-      "The 7 starting words and the rule that turns them into all 77.",
-      "How it was checked: all 2,926 pairs, by two methods and three separately written scripts.",
-      "How it was found: the same orbit-level tabu search as the A(31, 6, 5) code, from a random start.",
-      "How it relates to earlier work, its limits, and the full list of 77 words."
-    ]
+    "tagline": "Replaced by a newer paper that is kept up to date.",
+    "image": "assets/covers/lab-constant-weight-uncredited.jpg",
+    "summary": "This older note has been taken down. Its code is now in vol. 2, which is kept up to date."
   },
   {
     "slug": "constant-weight-34-35-8-7",
@@ -107,24 +79,9 @@
     "date": "2026-12-15",
     "kind": "Research",
     "topic": "Constant-weight codes",
-    "stage": "note",
-    "stageNote": "Added to the table on 15 December 2026",
-    "credit": "Brouwer’s table",
-    "genre": "Research · Math",
-    "tagline": "627 words of length 34 and 693 of length 35, all of weight 7, any two sharing at most three positions: both now in Brouwer's table. Not refereed.",
-    "price": "free",
-    "image": "assets/covers/lab-constant-weight-33.jpg",
-    "file": "assets/lab/constant-weight-34-35-8-7.pdf",
-    "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of 34 zeros and ones, each with exactly seven ones, where no two strings have their ones in four of the same places. How many such strings can one list hold? That number is written A(34, 8, 7). Brouwer's table, the standard list of these bounds, had 623. This 8-page note gives a code with 627, and a second code with 693 strings of length 35, where the table had 682. Both turn 33 of the positions round a circle and keep the rest fixed, so 19 starting strings (21 for the second code), each turned 33 ways, build the whole code. Every pair of strings was checked by two separate methods, and anyone can repeat the check in under a second. Brouwer added both to the table on 15 December 2026. It isn't refereed, and the table moves fast, so either may be beaten soon.",
-    "facts": "Not refereed · 8 pages · 15 December 2026",
-    "insideTitle": "What's in it",
-    "inside": [
-      "The 19 and 21 starting words and the rule that turns them into all 627 and 693.",
-      "How it was checked: every pair, by two methods, plus a brute-force script and a rebuild of each code from its starting words.",
-      "How it was found: a tabu search that moves whole orbits of 33 words at a time.",
-      "How it relates to earlier work, its limits, and how to repeat every check."
-    ]
+    "tagline": "Replaced by a newer paper that is kept up to date.",
+    "image": "assets/covers/lab-constant-weight-credited.jpg",
+    "summary": "This older note has been taken down. Its two codes are now in vol. 1, which is kept up to date."
   },
   {
     "slug": "constant-weight-five-codes",
@@ -134,60 +91,9 @@
     "date": "2026-12-16",
     "kind": "Research",
     "topic": "Constant-weight codes",
-    "stage": "note",
-    "stageNote": "Two in the table; three since beaten by others",
-    "credit": "Brouwer’s table",
-    "genre": "Research · Math",
-    "tagline": "A(34, 10, 8) ≥ 186 and A(38, 10, 8) ≥ 296 stand in Brouwer's table. A(34, 14, 14) ≥ 136 was added, then beaten; the other two cells were beaten before we sent them. Not refereed.",
-    "price": "free",
-    "image": "assets/covers/lab-constant-weight-five.jpg",
-    "file": "assets/lab/constant-weight-five-codes.pdf",
-    "fileLabel": "Read the paper (PDF)",
-    "summary": "Picture strings of zeros and ones of a fixed length, each with the same number of ones, where no two strings share too many of the places their ones sit. How many such strings can one list hold? That number is written A(n, d, w): n is the length, w the number of ones, and d how far apart any two strings must be. Brouwer's table, the standard list of these bounds, is where new records go. This 9-page note gives five codes, all found on 16 December 2026, that were bigger than the table listed: 186 strings where it had 181, 296 where it had 293, 270 where it had 266, 136 where it had 132, and 170 where it had 164. Each code turns most of the positions round one circle and keeps a few fixed. Every pair of strings was checked by separately written programs, and anyone can repeat the check in seconds. Three codes went to the table on 18 December 2026 and were added that day. By 19 December two still stand; the 136 code has been beaten, and the other two cells were beaten before we sent ours. All five codes are still valid. It isn't refereed.",
-    "facts": "Not refereed · 9 pages · 16 December 2026, status updated 19 December 2026",
-    "recordsTitle": "Where each code stands",
-    "records": [
-      {
-        "code": "A(34, 10, 8) ≥ 186",
-        "found": "2026-12-16",
-        "sent": "2026-12-18",
-        "status": "in",
-        "note": "Still in Brouwer’s table on 19 December 2026."
-      },
-      {
-        "code": "A(38, 10, 8) ≥ 296",
-        "found": "2026-12-16",
-        "sent": "2026-12-18",
-        "status": "in",
-        "note": "Still in Brouwer’s table on 19 December 2026."
-      },
-      {
-        "code": "A(29, 10, 10) ≥ 270",
-        "found": "2026-12-16",
-        "status": "superseded",
-        "note": "When we checked on 18 December 2026, the table already listed 276, from another contributor."
-      },
-      {
-        "code": "A(34, 14, 14) ≥ 136",
-        "found": "2026-12-16",
-        "sent": "2026-12-18",
-        "status": "superseded",
-        "note": "Added to the table on 18 December 2026; on 19 December it listed 150, from another contributor."
-      },
-      {
-        "code": "A(35, 14, 14) ≥ 170",
-        "found": "2026-12-16",
-        "status": "superseded",
-        "note": "The table listed 184, from another contributor, on 18 December 2026, and 242 on 19 December."
-      }
-    ],
-    "insideTitle": "What's in it",
-    "inside": [
-      "The starting words for all five codes and the rule that turns them into the full lists.",
-      "How they were checked: every pair, by two methods, plus a brute-force script, a rebuild from the starting words and a separately written checker that rejected every damaged copy.",
-      "How they were found: a tabu search that moves whole orbits of words at a time, rerun on the closest near misses.",
-      "How they relate to earlier work, their limits, and how to repeat every check."
-    ]
+    "tagline": "Replaced by a newer paper that is kept up to date.",
+    "image": "assets/covers/lab-constant-weight-credited.jpg",
+    "summary": "This older note has been taken down. Three of its codes (186, 296 and 136) are now in vol. 1, and the other two (270 and 170) are in vol. 2. Both papers are kept up to date."
   },
   {
     "slug": "constant-weight-credited",
