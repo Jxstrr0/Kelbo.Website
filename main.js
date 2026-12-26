@@ -1279,6 +1279,7 @@ function openPlayer(project, opener) {
     open = false;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     player.remove();
+    behind.forEach((node) => { node.inert = false; });
     document.documentElement.classList.remove("has-player");
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("popstate", onBack);
@@ -1294,6 +1295,9 @@ function openPlayer(project, opener) {
   window.addEventListener("popstate", onBack);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("has-player");
+  // The page behind can't be tabbed to or read out while the game covers it
+  const behind = [...document.body.children].filter((node) => !node.inert);
+  behind.forEach((node) => { node.inert = true; });
   document.body.append(player);
   frame.focus();
 }
