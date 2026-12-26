@@ -653,5 +653,15 @@
     "line": "The wording between shifts is now clearer.",
     "title": "v1.51.1.3 - 1.51.1.3: clearer words between shifts",
     "at": "2026-12-26T00:57:13.685Z"
+  },
+  "Flare-Stack@v1.2.56.0": {
+    "line": "Playing on iPhone no longer brings up accidental zoom or the magnifier.",
+    "title": "Flare Stack 1.2.56.0",
+    "at": "2026-12-26T12:57:00.707Z"
+  },
+  "Late-Checkout@v1.51.2.0": {
+    "line": "A bug hunt has led to 16 fixes.",
+    "title": "v1.51.2.0 - 1.51.2.0: 16 fixes from the bug hunt",
+    "at": "2026-12-26T12:57:00.708Z"
   }
 }
