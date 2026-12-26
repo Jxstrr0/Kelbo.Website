@@ -175,6 +175,10 @@
     if (keeps) keeps.hidden = !(me.signedIn && me.monthly && prices.once && !me.once && !me.gifted);
     const buttons = one("[data-supporter-buttons]", box);
     if (buttons && !offered) buttons.hidden = true;
+    // "Become a Supporter" links here (support.html#supporter), but the box
+    // was hidden when the browser looked for it. Go there now, unless the
+    // visitor has already started scrolling.
+    if (location.hash === "#supporter" && scrollY < 10) box.scrollIntoView();
   }
 
   // ---- Thank-you page ----------------------------------------------------
@@ -186,6 +190,8 @@
     const status = one("[data-thanks-status]", box);
     if (what !== "supporter") return; // a tip: the page's own words are right
     one("[data-thanks-title]").textContent = "Thank you, Supporter";
+    // The wall's letters are sized by --w: see "Painted elevator" in style.css
+    one(".page-head").style.setProperty("--w", "8.23"); // wallWidth("Thank you, Supporter")
     line.textContent = "Your payment went through. Supporter is tied to your account, so it follows you to every Longlight game on any device you sign in on.";
     say(status, "Switching Supporter on…");
     // Stripe tells the Worker about the payment a moment after sending the
