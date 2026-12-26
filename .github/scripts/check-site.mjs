@@ -309,7 +309,7 @@ if (projects !== undefined) {
 //     games, each with what main.js (setUpLab) needs to show it.
 // ---------------------------------------------------------------------
 const LAB_PRICES = ["free", "supporter", "paid"];
-const LAB_RECORD_STATUS = ["in", "superseded"]; // a "records" row's standing; kept in step with LAB_RECORD_STATUS in main.js
+const LAB_RECORD_STATUS = ["in", "superseded", "elsewhere"]; // a "records" row's standing; kept in step with LAB_RECORD_STATUS in main.js
 const LAB_STAGES = ["draft", "submitted", "published", "note", "superseded"]; // note and superseded: end points off the track (Kelbo, 16 Dec 2026)
 const LAB_TOOL_STAGES = ["prototype", "beta", "live"]; // a tool's stages (Kelbo, 15 Dec 2026)
 const labTwin = (src) => String(src).replace(/(\.[a-z]+)$/i, "@2x$1");
@@ -366,6 +366,11 @@ if (lab !== undefined) {
         if (!s || !s.src || !exists(s.src)) error("lab.json", `${name}: screenshot #${j + 1} doesn't exist.`);
         if (s && !s.alt) warn("lab.json", `${name}: screenshot #${j + 1} has no "alt" text.`);
       });
+      // "replacedBy": this item is now part of another, which must have a page of its own.
+      if (it.replacedBy !== undefined) {
+        const next = lab.find((o) => o && o.slug === it.replacedBy);
+        if (!next || next === it || !next.summary || next.hidden || next.replacedBy !== undefined) error("lab.json", `${name}: "replacedBy" must be the slug of another item that has a page (a "summary", not hidden) and isn't itself replaced.`);
+      }
       // ">" alone is fine (a bound such as "Λ > 2.22"); "<" could start a tag.
       if (/</.test(JSON.stringify(it))) error("lab.json", `${name} holds a <. Write it as plain text.`);
     });

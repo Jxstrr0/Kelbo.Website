@@ -9394,6 +9394,16 @@ html.bp .horizon > .bp-hz {
 }
 .lab-records__status--in { color: var(--accent-ink); }
 .lab-records__status--superseded { color: var(--muted); }
+/* Dashed edge for "Credited elsewhere", beside its words. */
+.lab-records__status--elsewhere { color: var(--muted); border-style: dashed; }
+/* "This note is now part of ..." on a replaced item's page (replacedBy). */
+.lab-moved {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--accent-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .game__guide .lab-records__dates,
 .game__guide .lab-records__note { margin: 0.25rem 0 0; font-size: 0.9rem; }
 .lab-records__dates { color: var(--muted); }
