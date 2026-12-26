@@ -27,7 +27,8 @@
    rules(json) tidies badges.json: a badge with a rule it doesn't know, or a
    missing name, is left out instead of breaking the page.
    evaluate(badges, context) says, for each badge, whether it's earned and
-   how far along the player is ("2 of 3").
+   how far along the player is ("2 of 3"). A badge earned once stays earned
+   (context.kept), even when a new career starts the game's stamp over.
 
    Works as a plain <script> (window.LLPassportBadges) and in Node.
    Spec: .github/PASSPORT.md
@@ -136,17 +137,19 @@
     return { earned: false, have: 0, need: 0 };
   }
 
-  // evaluate(badges, { stamps, gameIds, updates, found }) →
+  // evaluate(badges, { stamps, gameIds, updates, found, kept }) →
   //   [{ id, name, line, rule, secret, hint, earned, have, need }] in the file's order.
   //   stamps:  { "<game id>": checked stamp }
   //   gameIds: the ids of the games on the site (hidden ones left out)
   //   updates: how many times a newer stamp replaced an older one
   //   found:   the secrets found on the site (["maple_leaf"])
+  //   kept:    ids of the badges earned before on this phone
   function evaluate(badges, context) {
     var ctx = context || {};
+    var kept = Array.isArray(ctx.kept) ? ctx.kept : [];
     return (badges || []).map(function (b) {
       var p = progress(b.rule, ctx);
-      var r = { id: b.id, name: b.name, line: b.line, rule: b.rule, earned: p.earned, have: p.have, need: p.need };
+      var r = { id: b.id, name: b.name, line: b.line, rule: b.rule, earned: p.earned || kept.indexOf(b.id) >= 0, have: p.have, need: p.need };
       if (b.secret) {
         r.secret = true;
         r.hint = b.hint || "";

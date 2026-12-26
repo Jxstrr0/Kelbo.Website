@@ -57,7 +57,8 @@
      kelbo.passport.stamps = { "games": { "<game id>": stamp, ... },
                                "updates": how many times a newer stamp
                                           replaced an older one }
-     kelbo.passport.seen   = [ ids of the badges whose toast has shown ]
+     kelbo.passport.seen   = [ ids of the badges earned so far: each toast
+                               shows once, and the badge stays earned ]
      kelbo.passport.found  = [ secrets found on the site: "maple_leaf",
                                the flag by the sky's depot (main.js) ]
    Stamps read back from storage are checked again, since anyone can edit
@@ -410,6 +411,7 @@
       gameIds: games.map(function (g) { return g.id; }),
       updates: store.updates,
       found: loadFound(),
+      kept: loadSeen(),
     });
   }
 
@@ -787,10 +789,12 @@
       // one dated after today (a real stamp never is), so a made-up stamp from
       // a link can't lock the real one out.
       var fromAhead = !!old && old.updated > todayText() && !sameStamp(result.stamp, old);
-      if (!Check.isNewer(result.stamp, old) && !fromAhead) return;
+      // More play on the same day changes the numbers but not the date.
+      var sameDay = Check.isLaterPlay(result.stamp, old);
+      if (!Check.isNewer(result.stamp, old) && !fromAhead && !sameDay) return;
       var beforeUpdates = store.updates;
       store.games[id] = result.stamp;
-      if (old && !fromAhead) store.updates += 1;
+      if (old && !fromAhead && !sameDay) store.updates += 1; // the Regular badge counts days, not visits
       if (!saveStore()) {
         if (old) store.games[id] = old;
         else delete store.games[id];

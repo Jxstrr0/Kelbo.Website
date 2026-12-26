@@ -62,6 +62,15 @@ jobs:
       # a pretend mail service (plain node:test, no packages, nothing sent).
       - name: Test the contact form Worker
         run: node --test .github/scripts/contact-worker.test.mjs
+      # Small pieces of the site's own scripts that need no browser: the
+      # sky's sums, what a page keeps and asks again, market holidays (plain
+      # node:test, no packages, no network).
+      - name: Test the site's scripts
+        run: node --test .github/scripts/site-js.test.mjs
+      # The deploy step that fills in game versions: GitHub down, one bad
+      # answer, a line the check would refuse (pretend answers, no network).
+      - name: Test filling in game versions
+        run: node --test .github/scripts/sync-releases.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make

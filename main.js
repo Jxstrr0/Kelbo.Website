@@ -877,7 +877,8 @@ function setUpGame(box, projects) {
   }
 
   // Devlog posts about this game go just above "More Longlight games".
-  addGameDevlog(box, title, moreSection);
+  // The devlog leaves out posts about Supporters' games, so no links to them.
+  if (project.supporters !== true) addGameDevlog(box, title, moreSection);
 
   // Stage A of the GSAP motion: sections below the screen rise in as they
   // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
@@ -1279,6 +1280,7 @@ function openPlayer(project, opener) {
     open = false;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     player.remove();
+    behind.forEach((node) => { node.inert = false; });
     document.documentElement.classList.remove("has-player");
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("popstate", onBack);
@@ -1294,6 +1296,9 @@ function openPlayer(project, opener) {
   window.addEventListener("popstate", onBack);
   document.addEventListener("keydown", onKey);
   document.documentElement.classList.add("has-player");
+  // The page behind can't be tabbed to or read out while the game covers it
+  const behind = [...document.body.children].filter((node) => !node.inert);
+  behind.forEach((node) => { node.inert = true; });
   document.body.append(player);
   frame.focus();
 }
@@ -3106,7 +3111,8 @@ const YXE = { lat: 52.1332, lon: -106.67, tz: "America/Regina", elev: 486, home:
    own sun, moon, stars and weather instead of Saskatoon's. Their phone
    asks permission, and the spot is rounded to about 10 km and kept only
    on their device (localStorage "kelbo.sky"); the weather and air quality
-   checks send that rounded spot to Open-Meteo. Everything sky-related reads YXE, so this
+   checks send that rounded spot to Open-Meteo, and the storm warnings to
+   Canada's weather service (privacy.html says so). Everything sky-related reads YXE, so this
    just swaps its numbers before anything else runs. "Back to Saskatoon"
    clears it. The calendar extras (geese, fireflies, autumn leaves,
    crocuses, wheat and the usual winter snow) stay Saskatoon-only. */
@@ -3295,6 +3301,10 @@ function sunDay(date) {
     if (alt > top) { top = alt; topI = i; }
     prev = alt;
   }
+  // Far north in summer the sun that rose today can set after midnight
+  for (let i = 1441; rise !== null && set === null && i <= 2880; i++) {
+    if (altAt(i) < SUNRISE_ALT) set = start + i * 60000;
+  }
   let peakAlt = -90, peakAt = start;
   for (let i = Math.max(1, topI - STEP); i <= Math.min(1440, topI + STEP); i++) {
     const alt = altAt(i);
@@ -3315,6 +3325,14 @@ function sunDay(date) {
   const info = { start, end: start + 86400000, rise, set, peakAlt, peakAt, length };
   dayCache[key] = info;
   return info;
+}
+
+// The sunset that ends the daylight at moment t, or null if the sun stays
+// up. Usually today's; just after midnight in the far north it can still be
+// yesterday's.
+function sunsetOf(t, day) {
+  const last = day.rise && t < day.rise ? sunDay(new Date(day.start - 60000)).set : null;
+  return last > t ? last : day.set;
 }
 
 // Lets you preview a time of day: ?at=noon, ?at=sunset, ?at=night,
@@ -4966,7 +4984,9 @@ function weatherKind(code) {
    can't be reached, or a part is missing, the page asks that source itself.
    Only for Saskatoon: "See your sky" spots ask the sources directly. */
 const SKY_FEED_URL = "https://sky.longlight.games/v1/saskatoon";
-let skyFeedLoad = null; // one request per page, shared by every part
+const SKY_FEED_MS = 5 * 60000; // how long one answer is shared (the feed's own browser cache time)
+let skyFeedLoad = null; // one request, shared by every part
+let skyFeedAt = 0; // when it was made
 
 // Which part of the feed holds this source's answer, or null
 function skyFeedPart(url) {
@@ -4981,9 +5001,21 @@ function skyFeedPart(url) {
   return null;
 }
 
+// Runs "check" every so often while the page is in view, and when the
+// visitor comes back to it (what was fetched lately is kept, so coming
+// back a moment later asks nobody).
+function whileShown(check, every) {
+  const look = () => { if (!document.hidden) check(); };
+  setInterval(look, every);
+  document.addEventListener("visibilitychange", look);
+}
+
 // The feed's part, or undefined when it isn't there (never throws)
 async function fromSkyFeed(part) {
-  if (!skyFeedLoad) {
+  // A page can stay open for hours, so an old answer is asked for again
+  const age = Date.now() - skyFeedAt;
+  if (!skyFeedLoad || !(age >= 0 && age < SKY_FEED_MS)) {
+    skyFeedAt = Date.now();
     skyFeedLoad = fetch(SKY_FEED_URL)
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null);
@@ -4997,7 +5029,8 @@ async function fromSkyFeed(part) {
 async function cachedFetch(key, maxAge, url, pick) {
   try {
     const kept = JSON.parse(localStorage.getItem(key));
-    if (kept && Date.now() - kept.at < maxAge) return kept.data;
+    // Saved while the phone's clock was ahead: doesn't count as fresh
+    if (kept && kept.at <= Date.now() && Date.now() - kept.at < maxAge) return kept.data;
   } catch (e) {}
   let data;
   let got = false;
@@ -5218,9 +5251,7 @@ function setUpAlert() {
   };
   // One quick second try if the first check didn't get through
   loadAlerts().then(() => (alerts ? show() : new Promise((go) => setTimeout(go, 30000)).then(loadAlerts).then(show)));
-  setInterval(() => {
-    if (!document.hidden) loadAlerts().then(show);
-  }, ALERTS_MS);
+  whileShown(() => loadAlerts().then(show), ALERTS_MS);
 }
 
 // "Light snow · −4°C" for the readout, or "" if the weather isn't known.
@@ -6057,7 +6088,7 @@ function setUpWeather(scene) {
   scene.drift.after(scene.cloudShadows);
   const refresh = () => Promise.all([loadWeather(), loadKp(), loadAir()]);
   refresh();
-  setInterval(() => { if (!document.hidden) refresh(); }, WEATHER_MS);
+  whileShown(refresh, WEATHER_MS);
   // Lightning bolts are drawn here (under the critters, over the clouds)
   scene.bolts = el("div", "horizon__bolts");
   scene.clouds.after(scene.bolts);
@@ -6489,7 +6520,8 @@ const YEAR_MS = 10000; // holding the sun plays a whole year in this long
 // so the stars come out) by day, or just after the next sunrise at night.
 function nextTurn(t) {
   const day = sunDay(t);
-  if (sunAltitude(t) >= SUNRISE_ALT && day.set && day.set > t) return day.set + 35 * 60000;
+  const set = sunsetOf(t, day);
+  if (sunAltitude(t) >= SUNRISE_ALT && set && set > t) return set + 35 * 60000;
   if (day.rise && day.rise > t) return day.rise + 25 * 60000;
   const tomorrow = sunDay(new Date(day.end + 60000));
   return (tomorrow.rise || day.end + 8 * 3600000) + 25 * 60000;
@@ -7256,6 +7288,10 @@ function setUpPillScrub() {
       const r = n.getBoundingClientRect();
       return { node: n, mid: r.left - box.left + r.width / 2, w: r.width, h: r.height, top: r.top - box.top };
     });
+    // Filters can wrap onto several rows: slide along the finger's row only
+    const off = (p) => Math.abs(p.top + p.h / 2 - (s.y - box.top));
+    const mine = s.spots.reduce((a, b) => (off(b) < off(a) ? b : a));
+    s.spots = s.spots.filter((p) => Math.abs(p.top - mine.top) < mine.h / 2);
   }
 
   // The pill's middle and width for a finger at x (row coordinates): it
@@ -7791,13 +7827,14 @@ function setUpHorizon() {
       let l, r;
       if (swiped) {
         [l, r] = swipeLine(t, ahead);
-      } else if (isDay && day.set) {
+      } else if (isDay) {
+        const set = sunsetOf(t, day);
         l = takeTurns([
           eclipseLine(t), rainbowLine(t), sunDogLine(t), thirdDogLine(t), pillarLine(t), beltLine(t), lightHourLine(t) || `Sun's up ${overHere()}`,
           shadowLine(t), dayLengthLine(t), dayVenusLine(t), weatherLine(), frostLine(t), driftLine(t), smokeLine(t),
         ]);
-        r = `Sets ${clock(new Date(day.set))} · ${hoursMins(day.set - t)} of light left`;
-      } else if (!isDay && day.rise && t < day.rise) {
+        r = set ? `Sets ${clock(new Date(set))} · ${hoursMins(set - t)} of light left` : "No sunset today";
+      } else if (day.rise && t < day.rise) {
         // Night: tonight's moon, and when the sun comes back
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
         r = `Sun's up at ${clock(new Date(day.rise))}`;
@@ -7805,7 +7842,7 @@ function setUpHorizon() {
         // After sunset: tomorrow's sunrise
         const tomorrow = sunDay(new Date(day.end + 60000));
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
-        r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : "Sun's back tomorrow";
+        r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : day.rise ? "No sunrise tomorrow" : "No sunrise today";
       }
       const changed = setLine(left, l, swiped);
       if (setLine(right, r, true) || changed) fitReadout(readout);

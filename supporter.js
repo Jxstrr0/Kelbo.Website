@@ -170,8 +170,15 @@
     }
     if (signIn) signIn.hidden = me.signedIn;
     if (have) have.hidden = !me.supporter;
+    // Paying monthly and offered one-time: say the monthly doesn't stop.
+    const keeps = one("[data-supporter-keeps]", box);
+    if (keeps) keeps.hidden = !(me.signedIn && me.monthly && prices.once && !me.once && !me.gifted);
     const buttons = one("[data-supporter-buttons]", box);
     if (buttons && !offered) buttons.hidden = true;
+    // "Become a Supporter" links here (support.html#supporter), but the box
+    // was hidden when the browser looked for it. Go there now, unless the
+    // visitor has already started scrolling.
+    if (location.hash === "#supporter" && scrollY < 10) box.scrollIntoView();
   }
 
   // ---- Thank-you page ----------------------------------------------------
@@ -183,6 +190,8 @@
     const status = one("[data-thanks-status]", box);
     if (what !== "supporter") return; // a tip: the page's own words are right
     one("[data-thanks-title]").textContent = "Thank you, Supporter";
+    // The wall's letters are sized by --w: see "Painted elevator" in style.css
+    one(".page-head").style.setProperty("--w", "8.23"); // wallWidth("Thank you, Supporter")
     line.textContent = "Your payment went through. Supporter is tied to your account, so it follows you to every Longlight game on any device you sign in on.";
     say(status, "Switching Supporter on…");
     // Stripe tells the Worker about the payment a moment after sending the
@@ -331,9 +340,10 @@
       one("[data-account-become]", root).hidden = who.supporter;
       one("[data-account-workbench]", root).hidden = !who.supporter;
       // "Renews on 8 January 2027" or "Ends on ...", for monthly support
-      // only (one-time support never ends). The date comes from Stripe.
+      // only (one-time support never ends, and buying it doesn't stop the
+      // monthly). The date comes from Stripe.
       const renew = one("[data-account-renew]", root);
-      const when = who.once ? 0 : (who.monthlyEnds || who.monthlyRenews || 0);
+      const when = who.monthlyEnds || who.monthlyRenews || 0;
       if (renew && when) {
         const day = new Date(when * 1000).toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric" });
         renew.textContent = who.monthlyEnds
@@ -394,10 +404,23 @@
       : "You're not signed in on this browser. Each browser, and each app that opens links itself, keeps its own sign-in.");
   }
 
+  // The account service didn't answer. The account page and the Workbench
+  // say so; the support page keeps its plain "Leave a tip" link.
+  function cantReach() {
+    if (want !== "live") return;
+    const words = "Couldn't reach the account service. Please try again in a minute.";
+    const off = one("[data-account] [data-pay-off]");
+    if (off) {
+      one("h2", off).textContent = "Can't sign in right now";
+      one("p", off).textContent = words + " Every game on the Games page plays without an account.";
+    }
+    say(one("[data-workbench-status]"), words, "error");
+  }
+
   // ---- Start -------------------------------------------------------------
   async function start() {
     let config;
-    try { config = await ask("/api/config"); } catch (err) { console.error("Account service didn't answer:", err); return; }
+    try { config = await ask("/api/config"); } catch (err) { console.error("Account service didn't answer:", err); cantReach(); return; }
     // Test screens only with a test Worker, live screens only with a live
     // one: a visitor can never be walked into the wrong kind of checkout.
     if (config.mode !== want) return;

@@ -5,7 +5,8 @@
 // The NYSE's full-day holidays, worked out from the calendar so nothing
 // needs updating each year. A holiday on a Saturday is taken the Friday
 // before, on a Sunday the Monday after (except New Year's Day on a
-// Saturday, which isn't moved back into December).
+// Saturday, which isn't moved back into December). briefs.js has its own
+// copy for the page (a test compares them), so change both.
 // =====================================================================
 
 function easterSunday(year) {

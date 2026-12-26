@@ -29,6 +29,12 @@ function scanDay(ymd) {
   });
 }
 
+// More than 10 days after the Friday it covers, a newer one should be up.
+function scanIsOld(ymd) {
+  const [y, m, d] = String(ymd).split("-").map(Number);
+  return Date.now() - new Date(y, m - 1, d).getTime() > 10 * 86400000;
+}
+
 // 12.34 -> "+12.3%", -0.8 -> "−0.8%".
 function scanPercent(n) {
   const fixed = Math.abs(n).toFixed(1);
@@ -89,6 +95,11 @@ function renderScan(box, scan) {
   top.textContent =
     "Week ending " + scanDay(scan.week) + (scan.updated ? " · written " + scanDay(scan.updated) : "");
   box.append(top);
+
+  // The routine that writes it can miss weeks: don't let an old one pass as news
+  if (scanIsOld(scan.week)) {
+    box.append(el("p", "entry__note", "There hasn't been a newer scan yet, so \"next week\" below means the week after that."));
+  }
 
   if (scan.summary) {
     const tldr = el("div", "tldr");

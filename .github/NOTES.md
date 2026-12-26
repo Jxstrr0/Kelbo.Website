@@ -543,7 +543,10 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   be on `<html>`, restyling the whole page). A new number needs a line in
   `SKY_VAR_USERS`, and new CSS that reads one needs its selector there.
   `sunDay` looks every 5 minutes, then minute by minute only round the
-  crossings and the peak (same answers as all 1,440 minutes).
+  crossings and the peak (same answers as all 1,440 minutes). In the far
+  north a sunset after midnight is found in the next day, and `sunsetOf`
+  gives the one that ends the daylight now; a day with no sunset or no
+  sunrise says "No sunset today" or "No sunrise today".
   While the sky is turning (`spinning`), `placeStars` moves the dots with
   the `translate` property in pixels (not `left`/`top`; the twinkle owns
   `transform`), skips writing them at all in daylight where they can't be
@@ -1029,7 +1032,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `sw.js` `CORE`. It's the site's only sound.
 - Offline: `sw.js` (root, registered in `init`) precaches `CORE` and is
   network-first for same-origin GETs (saved copy on failure, `index.html`
-  for unknown pages offline), except everything in `assets/` (pictures,
+  for unknown pages offline; `game-<slug>.html` and `lab-<slug>.html` that
+  were never opened go to `game.html?g=` and `lab-item.html?p=`, which are
+  saved), except everything in `assets/` (pictures,
   fonts, sounds; since 8 Dec 2026, speed audit): saved copy first,
   refreshed in the background. Pictures (jpg, png, webp) check for a newer
   one first and fall back to the saved copy after `PICTURE_WAIT` (Kelbo,
@@ -1422,7 +1427,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   releases a day, so Kelbo first chose (2026-12-04) to keep it on the
   Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
   lines on for it (off the list; the Release Writer runs twice a day, so
-  at most two calls a day for all the games). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  at most two calls a day for all the games). `sync-releases.mjs` asks GitHub twice
+  and, if it still fails, keeps what the live `projects.json` shows for that game; a line that would trip the privacy scan
+  is left out for the next choice. It takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
@@ -1549,7 +1556,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   badge is dropped) and works out each badge (`evaluate`, with `have`/`need`
   for the progress line). Only games on the site count. `passport.js` draws
   the shelf (`[data-pp-badges]`, `renderBadges`) and toasts each badge once
-  (`announceBadges`, ids kept in `kelbo.passport.seen`); toasts queue, so a
+  (`announceBadges`, ids kept in `kelbo.passport.seen`, which also keep a
+  badge earned for good); toasts queue, so a
   badge's follows the stamp's.
 - Passport kit (PR 5, 25 Nov 2026): `passport/kit/passport-stamp.js`
   (classic, `window.LonglightPassport`: `make`, `save`, `link`, `open`,
@@ -1749,7 +1757,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `briefs.html` shows the two runs as tabs (`[data-tab]` buttons,
   `role="tablist"`, arrow keys; `showTab`/`pickTab`): Pre-market
   (`#panel-pre`: `showBrief`, plus `addCardLink`'s one-line "How it did"
-  pointer under the TLDR, or today's waiting note) and After close
+  pointer under the TLDR, or today's waiting note, not on a US market
+  holiday: `isMarketDay` in `briefs.js` is a copy of the robots' sums in
+  `market-days.mjs`, and a test compares them) and After close
   (`#panel-post`: `[data-report-tally]` from `showTally`, `showCard`
   with a "Read that brief" link). Each tab ends in its own archive
   (`[data-archive="pre|post"]`, the shared `drawArchive`/`fillMonth`
@@ -2427,7 +2437,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   No keys, no database, free plan.
 - In `main.js`, `cachedFetch` asks `skyFeedPart(url)` which part holds a
   source's answer; for Saskatoon (`YXE.home`) it reads that part from one
-  shared request (`fromSkyFeed`) and runs the same `pick` on it. If the
+  shared request (`fromSkyFeed`, made again after 5 minutes, so a page left
+  open gets new weather; `whileShown` also looks again when the visitor
+  comes back to the page) and runs the same `pick` on it. If the
   feed is down, a part is null, or `pick` throws on it, that source is
   asked directly as before. "See your sky" spots never use the feed.
   Every page's CSP lists `https://sky.longlight.games` in `connect-src`.

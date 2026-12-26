@@ -195,10 +195,19 @@
     return compareVersions(incoming.ver, stored.ver) > 0;
   }
 
+  // More play on the same day: the same date and version, other numbers.
+  // Only the game's own page (the bridge) may replace a stamp this way.
+  function isLaterPlay(incoming, stored) {
+    return !!stored && incoming.updated === stored.updated &&
+      compareVersions(incoming.ver, stored.ver) === 0 &&
+      JSON.stringify(incoming) !== JSON.stringify(stored);
+  }
+
   return {
     LIMITS: LIMITS,
     check: check,
     isNewer: isNewer,
+    isLaterPlay: isLaterPlay,
     compareVersions: compareVersions,
   };
 });

@@ -249,6 +249,7 @@ body {
   line-height: 1.6;
   font-weight: 500;
   transition: background-color 600ms var(--ease), color 600ms var(--ease);
+  overflow-wrap: break-word; /* with bigger text, a word too long for its line breaks instead of pushing the page wide */
 }
 
 h1,
@@ -408,7 +409,7 @@ picture {
   text-decoration: none;
   color: inherit;
 }
-.wordmark .logo--full { width: 10.8rem; }
+.wordmark .logo--full { width: min(10.8rem, 60vw); }
 
 /* iPhones and iPads (Kelbo, 12 Dec 2026): the header's sun showed as a
    bare line. The rise grows the sun from nothing, and inside the frosted
@@ -993,7 +994,7 @@ picture {
 .spotlight__title {
   min-height: 0.8em; /* one line, held while it loads */
   margin: 0 0 0.3rem;
-  font-size: 6rem;
+  font-size: min(6rem, 30vw); /* vw: bigger text must not break a word in two */
   line-height: 0.8;
   overflow-wrap: anywhere;
 }
@@ -4540,7 +4541,7 @@ a.ticker__chip {
 
 .today__game {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(38%, 1fr) auto; /* 38%: with bigger text the names wrap, never overlap */
   gap: 0.1rem 1rem;
   padding-block: 0.65rem;
   color: var(--ink);
@@ -4617,7 +4618,7 @@ a.ticker__chip {
 
 .tile__title {
   margin: 0 0 0.35rem;
-  font-size: 2.3rem;
+  font-size: min(2.3rem, 11.5vw); /* vw: only holds it back when the visitor's text is bigger */
   line-height: 0.88;
 }
 
@@ -4731,6 +4732,7 @@ a.ticker__chip {
 /* ---------- What's new page ----------
    One row per project with a version or a latest line: a small cover
    beside the text. On a 360px phone the cover shrinks to 6rem. */
+[data-projects="news"] { grid-template-columns: minmax(0, 1fr); }
 .news {
   display: flex;
   gap: 1rem;
@@ -4741,7 +4743,7 @@ a.ticker__chip {
 
 .news__cover {
   flex: none;
-  width: 6rem;
+  width: min(6rem, 28vw);
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 0;
@@ -4763,7 +4765,7 @@ a.ticker__chip {
 
 .news__title {
   margin: 0;
-  font-size: 2.2rem;
+  font-size: min(2.2rem, 11vw);
 }
 
 .news__line {
@@ -9643,6 +9645,14 @@ html.bp .horizon > .bp-hz {
 .trade-times td { color: var(--muted); }
 .trade-times td:last-child { padding-right: 0; color: var(--ink); text-align: right; white-space: nowrap; }
 .trade-times :is(th, td) { padding: 0.55rem 0.5rem 0.55rem 0; }
+/* No room for three columns (bigger text): the name above, day and time under it */
+.trade-times-box { container-type: inline-size; }
+@container (max-width: 18.5rem) {
+  .trade-times :is(tbody, tr) { display: block; }
+  .trade-times tr { display: flex; flex-wrap: wrap; justify-content: space-between; padding-block: 0.45rem; }
+  .trade-times :is(th, td) { padding-block: 0; }
+  .trade-times th { width: 100%; }
+}
 
 .supporter-games { padding-bottom: 2rem; } /* room before the full-width tiles */
 .games-more--quiet { margin-top: 0.6rem; color: var(--muted); font-size: 0.9rem; }

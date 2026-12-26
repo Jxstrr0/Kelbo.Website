@@ -577,3 +577,24 @@ test("the share card and the home chip never write storage or call out but for t
   assert.doesNotMatch(chip, /innerHTML|writeJSON|localStorage\.setItem|removeItem/);
   assert.deepEqual([...chip.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]), ["passport/registry.json"]);
 });
+
+test("a badge earned once stays earned when a new career starts the stamp over", () => {
+  const badges = Badges.rules(badgeFile);
+  const now = { stamps: { lombard: { flags: [] } }, gameIds: ["lombard", "seasonticket"] };
+  const two = badges.find((b) => b.rule.type === "flag" && b.rule.minGames === 2);
+  const get = (ctx) => Badges.evaluate(badges, ctx).filter((r) => r.earned).map((r) => r.id);
+  assert.ok(!get(now).includes(two.id));
+  assert.ok(get({ ...now, kept: [two.id, "not_a_badge"] }).includes(two.id));
+  assert.equal(get({ ...now, kept: "bent" }).includes(two.id), false);
+});
+
+test("more play on the same day is told apart from the same stamp, a newer one and an older one", () => {
+  const stamp = (changes) => { const r = Check.check({ ...example(), ...changes }, IDS); assert.ok(r.ok, r.reason); return r.stamp; };
+  const old = stamp({});
+  const more = stamp({ stats: [{ id: "best_hp", label: "Best engine", value: 1250, unit: "hp" }] });
+  assert.equal(Check.isLaterPlay(more, old), true);
+  assert.equal(Check.isNewer(more, old), false, "a link still asks, and it isn't an update");
+  assert.equal(Check.isLaterPlay(stamp({}), old), false);
+  assert.equal(Check.isLaterPlay(stamp({ updated: "2026-11-23", headline: "Older" }), old), false);
+  assert.equal(Check.isLaterPlay(more, undefined), false);
+});
