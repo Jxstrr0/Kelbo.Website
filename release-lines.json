@@ -618,5 +618,40 @@
     "line": "Take on Shakedown, a daily challenge.",
     "title": "v1.62.0.0 - Shakedown, a daily challenge",
     "at": "2026-12-25T12:57:15.160Z"
+  },
+  "Flare-Stack@v1.2.55.0": {
+    "line": "A drillship now lets you take on ultra-deep water.",
+    "title": "Flare Stack 1.2.55.0",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "350Chev@v1.76.229.0": {
+    "line": "On your first visit, you now see just one button.",
+    "title": "v1.76.229.0 - one button on a first visit (#457)",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "On-The-Record@v1.17.0.0": {
+    "line": "Quick case and Case of the day now keep your place.",
+    "title": "v1.17.0.0: Quick case and Case of the day keep your place (1.17.0.0) (#217)",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "Scrapline@v0.1.82.1": {
+    "line": "Heavier bots now come off walls too.",
+    "title": "v0.1.82.1 - heavier bots come off walls too (#176)",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "BumpStop@v1.62.3.0": {
+    "line": "Shakedown’s medals now match the drive.",
+    "title": "v1.62.3.0 - Shakedown’s medals match the drive",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "Funded@v0.16.2.0": {
+    "line": "You can now skip ahead through the quiet waits.",
+    "title": "v0.16.2.0 - 0.16.2.0: Skip ahead through the quiet waits",
+    "at": "2026-12-26T00:57:13.685Z"
+  },
+  "Late-Checkout@v1.51.1.3": {
+    "line": "The wording between shifts is now clearer.",
+    "title": "v1.51.1.3 - 1.51.1.3: clearer words between shifts",
+    "at": "2026-12-26T00:57:13.685Z"
   }
 }
