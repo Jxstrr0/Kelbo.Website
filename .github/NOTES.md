@@ -2517,6 +2517,12 @@ account Worker lists both addresses while players move over.
   `{ savedAt, code }`. `GAMES` in the Worker lists each game's address,
   its backup code's start and a size limit; a request from any other
   address is refused, and so is a copy that doesn't start right.
+- **Two phones on one code** (26 Dec 2026). A game looks before it sends,
+  but another phone's copy can land in between. `PUT` takes an optional
+  `over`: the `receivedAt` the game last saw (0 for none). If that isn't
+  what's there, nothing is written and the answer is 409. Every answer to
+  a `GET` or a `PUT` carries `receivedAt`. No game sends `over` yet; each
+  can start on its own, and one that doesn't works as before.
 - **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game

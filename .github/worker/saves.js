@@ -9,6 +9,13 @@
 //   GET  /v1/<game>/<code>   the latest copy, or 404
 //   PUT  /v1/<game>/<code>   body { savedAt, code }; stores it
 //
+// A PUT may also say which copy it means to replace: `over`, the receivedAt
+// it last saw up there (every GET and PUT answers with one), or 0 for "there
+// was none". If another copy has arrived since, nothing is written and the
+// answer is 409 { error, receivedAt }, so two phones can't replace each
+// other's copy unseen. Without `over` a PUT always replaces, as it always
+// has (no game sends it yet, 26 December 2026).
+//
 // <game> is one of GAMES below. <code> is the player's cloud code: 16
 // letters and numbers (about 79 bits), made on the phone, never shown to
 // anyone else, so it cannot be guessed. Rows are filed under a SHA-256 hash
@@ -243,11 +250,13 @@ export default {
       }
       const code = isPlain(data) ? data.code : null;
       const at = isPlain(data) ? data.savedAt : null;
+      const over = isPlain(data) && has(data, 'over') ? data.over : null;
       if (typeof code === 'string' && code.length > game.maxBytes) return reply({ error: 'too big' }, 413);
       if (
         typeof code !== 'string' || !startsRight(game, code) ||
         !BACKUP_CHARS.test(code) ||
-        !Number.isSafeInteger(at) || at < 0 || at > MAX_TIME
+        !Number.isSafeInteger(at) || at < 0 || at > MAX_TIME ||
+        (over !== null && (!Number.isSafeInteger(over) || over < 0 || over > MAX_TIME))
       ) {
         return reply({ error: 'not a save for this game' }, 400);
       }
@@ -260,12 +269,15 @@ export default {
       const had = await env.DB.prepare('SELECT hash, day, saved_at, received_at FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
       if (had && had.hash === hash) {
         // The player has just said this copy is still wanted, so its year starts again.
-        if (now - had.received_at > TOUCH_DAYS * 864e5) {
+        const touch = now - had.received_at > TOUCH_DAYS * 864e5;
+        if (touch) {
           await env.DB.prepare('UPDATE saves SET received_at = ?3, body = ?4 WHERE game = ?1 AND id = ?2 AND hash = ?5')
             .bind(files, id, now, JSON.stringify({ savedAt: had.saved_at, receivedAt: now, code }), hash).run();
         }
-        return reply({ ok: true, savedAt: at, unchanged: true });
+        return reply({ ok: true, savedAt: at, receivedAt: touch ? now : had.received_at, unchanged: true });
       }
+      const moved = (there) => reply({ error: 'another copy is there', receivedAt: there }, 409);
+      if (over !== null && over !== (had ? had.received_at : 0)) return moved(had ? had.received_at : 0);
 
       const writes = [];
       const room = ROW_BYTES - stored.length; // what is left in the row for prev
@@ -296,17 +308,23 @@ export default {
         // The first copy of a new day: yesterday's (or older) becomes prev.
         writes.push(
           env.DB.prepare(
-            'UPDATE saves SET prev = CASE WHEN LENGTH(body) <= ?8 THEN body END, prev_day = CASE WHEN LENGTH(body) <= ?8 THEN day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
-          ).bind(files, id, day, at, now, hash, stored, room),
+            'UPDATE saves SET prev = CASE WHEN LENGTH(body) <= ?8 THEN body END, prev_day = CASE WHEN LENGTH(body) <= ?8 THEN day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2 AND (?9 IS NULL OR received_at = ?9)',
+          ).bind(files, id, day, at, now, hash, stored, room, over),
         );
       } else {
         writes.push(
           env.DB.prepare(
-            'UPDATE saves SET prev = CASE WHEN LENGTH(prev) <= ?8 THEN prev END, prev_day = CASE WHEN LENGTH(prev) <= ?8 THEN prev_day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
-          ).bind(files, id, day, at, now, hash, stored, room),
+            'UPDATE saves SET prev = CASE WHEN LENGTH(prev) <= ?8 THEN prev END, prev_day = CASE WHEN LENGTH(prev) <= ?8 THEN prev_day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2 AND (?9 IS NULL OR received_at = ?9)',
+          ).bind(files, id, day, at, now, hash, stored, room, over),
         );
       }
-      noteSize(await env.DB.batch(writes));
+      const done = await env.DB.batch(writes);
+      noteSize(done);
+      // Another phone's copy landed between the look above and this write.
+      if (had && over !== null && done[0].meta.changes === 0) {
+        const there = await env.DB.prepare('SELECT received_at FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
+        return moved(there ? there.received_at : 0);
+      }
 
       // Now and then, tidy up: copies untouched for a year, and old day counts.
       if (!had) {
@@ -319,7 +337,7 @@ export default {
         ]).then(noteSize).catch(() => {});
         if (ctx && ctx.waitUntil) ctx.waitUntil(tidy);
       }
-      return reply({ ok: true, savedAt: at });
+      return reply({ ok: true, savedAt: at, receivedAt: now });
     } catch {
       // The database said no (busy, or over the day's free use): say so
       // plainly, and say nothing about why.

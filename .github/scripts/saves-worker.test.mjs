@@ -187,6 +187,45 @@ test("an unchanged copy is not written again", async () => {
   assert.equal(env.DB.rows("SELECT received_at FROM saves")[0].received_at, before);
 });
 
+test("a copy sent with `over` only replaces the copy it names", async () => {
+  const send = async (n, over, code = CODE) => {
+    const r = await call("PUT", `/v1/pew/${code}`, { body: { savedAt: n, code: backup(n), over } });
+    return { status: r.status, ...(await r.json()) };
+  };
+  const age = (ms) => env.DB.db.exec(`UPDATE saves SET received_at = received_at - ${ms}`);
+  const up = async () => (await (await call("GET", `/v1/pew/${CODE}`)).json()).code;
+  const first = await send(1, 0);
+  assert.equal(first.status, 200, "0 means there was no copy");
+  assert.equal((await (await call("GET", `/v1/pew/${CODE}`)).json()).receivedAt, first.receivedAt);
+  age(5000); // the first copy came five seconds ago
+  const mine = first.receivedAt - 5000;
+  const theirs = await send(2, mine);
+  assert.equal(theirs.status, 200);
+  const late = await send(3, mine);
+  assert.equal(late.status, 409, "this phone hasn't seen the other one's copy");
+  assert.equal(late.receivedAt, theirs.receivedAt);
+  assert.equal(await up(), backup(2));
+  assert.equal((await send(4, 0)).status, 409, "nor a phone that thinks there is none");
+  assert.equal((await send(2, 1)).status, 200, "the same copy again is always fine");
+  assert.equal((await send(5, 7, CODE2)).status, 409, "the copy it named is gone");
+  for (const over of [-1, 1.5, "1", null]) assert.equal((await send(6, over)).status, over === null ? 200 : 400, String(over));
+  assert.equal((await send(7, undefined)).status, 200, "without it a send replaces, as before");
+});
+
+test("two copies sent with `over` in the same moment can't both land", async () => {
+  await put(CODE, backup(1));
+  env.DB.db.exec("UPDATE saves SET received_at = 1000");
+  // Both look before either writes: hold each write back until both have looked.
+  const batch = env.DB.batch.bind(env.DB);
+  let waiting = 0, go;
+  const both = new Promise((ok) => { go = ok; });
+  env.DB.batch = async (list) => { if (++waiting === 2) go(); await both; return batch(list); };
+  const [a, b] = await Promise.all([2, 3].map((n) => call("PUT", `/v1/pew/${CODE}`, { body: { savedAt: n, code: backup(n), over: 1000 } })));
+  assert.deepEqual([a.status, b.status].sort(), [200, 409]);
+  const kept = JSON.parse(env.DB.rows("SELECT body FROM saves")[0].body).code;
+  assert.equal(kept, backup(a.status === 200 ? 2 : 3));
+});
+
 test("the copy from an earlier day is kept as prev", async () => {
   await put(CODE, backup(1));
   env.DB.db.exec("UPDATE saves SET day = '2026-01-01'");
