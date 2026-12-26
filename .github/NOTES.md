@@ -1556,7 +1556,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   badge is dropped) and works out each badge (`evaluate`, with `have`/`need`
   for the progress line). Only games on the site count. `passport.js` draws
   the shelf (`[data-pp-badges]`, `renderBadges`) and toasts each badge once
-  (`announceBadges`, ids kept in `kelbo.passport.seen`); toasts queue, so a
+  (`announceBadges`, ids kept in `kelbo.passport.seen`, which also keep a
+  badge earned for good); toasts queue, so a
   badge's follows the stamp's.
 - Passport kit (PR 5, 25 Nov 2026): `passport/kit/passport-stamp.js`
   (classic, `window.LonglightPassport`: `make`, `save`, `link`, `open`,

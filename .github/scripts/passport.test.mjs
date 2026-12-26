@@ -577,3 +577,13 @@ test("the share card and the home chip never write storage or call out but for t
   assert.doesNotMatch(chip, /innerHTML|writeJSON|localStorage\.setItem|removeItem/);
   assert.deepEqual([...chip.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]), ["passport/registry.json"]);
 });
+
+test("a badge earned once stays earned when a new career starts the stamp over", () => {
+  const badges = Badges.rules(badgeFile);
+  const now = { stamps: { lombard: { flags: [] } }, gameIds: ["lombard", "seasonticket"] };
+  const two = badges.find((b) => b.rule.type === "flag" && b.rule.minGames === 2);
+  const get = (ctx) => Badges.evaluate(badges, ctx).filter((r) => r.earned).map((r) => r.id);
+  assert.ok(!get(now).includes(two.id));
+  assert.ok(get({ ...now, kept: [two.id, "not_a_badge"] }).includes(two.id));
+  assert.equal(get({ ...now, kept: "bent" }).includes(two.id), false);
+});

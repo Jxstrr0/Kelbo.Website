@@ -117,8 +117,8 @@ The plan's layout, adjusted to fit how this repo is built:
 **The Passport's own storage:** `kelbo.passport.stamps` (every stamp, keyed
 by game, as `{ "games": { "<id>": stamp }, "updates": <n> }`, where
 `updates` counts the times a newer stamp replaced an older one, for the
-Regular badge), `kelbo.passport.seen` (which badges have shown their
-"new" toast) and `kelbo.passport.found` (secrets found on the site:
+Regular badge), `kelbo.passport.seen` (the badges earned so far:
+each shows its toast once and stays earned) and `kelbo.passport.found` (secrets found on the site:
 `["maple_leaf"]`, written by `findLeaf` in `main.js`). Stamps read back from storage go through the stamp check
 again, one by one, so a stamp that can't be read is left out and the rest
 still show. "Remove all stamps" clears `kelbo.passport.*` and nothing else.
@@ -339,6 +339,9 @@ How it's built (PR 4):
   half sun in a purple ring, drawn in CSS), the rest faint with their
   progress. A toast names each badge the first time it's earned, after the
   stamp's own toast; `kelbo.passport.seen` remembers which have been shown.
+- **Earned is for good:** a badge in `kelbo.passport.seen` stays earned (the
+  `kept` list handed to `evaluate`), because a new career starts a game's
+  stamp over. "Remove all stamps" clears it.
 
 ---
 

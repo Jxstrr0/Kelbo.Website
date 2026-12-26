@@ -57,7 +57,8 @@
      kelbo.passport.stamps = { "games": { "<game id>": stamp, ... },
                                "updates": how many times a newer stamp
                                           replaced an older one }
-     kelbo.passport.seen   = [ ids of the badges whose toast has shown ]
+     kelbo.passport.seen   = [ ids of the badges earned so far: each toast
+                               shows once, and the badge stays earned ]
      kelbo.passport.found  = [ secrets found on the site: "maple_leaf",
                                the flag by the sky's depot (main.js) ]
    Stamps read back from storage are checked again, since anyone can edit
@@ -410,6 +411,7 @@
       gameIds: games.map(function (g) { return g.id; }),
       updates: store.updates,
       found: loadFound(),
+      kept: loadSeen(),
     });
   }
 
