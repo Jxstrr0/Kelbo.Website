@@ -26,7 +26,12 @@ class Statement {
   async run() { this.d1.check(); const r = this.d1.db.prepare(this.sql).run(...this.args); return { success: true, meta: { changes: Number(r.changes), size_after: this.d1.size() } }; }
 }
 class FakeD1 {
-  constructor() { this.db = new DatabaseSync(":memory:"); this.db.exec(SCHEMA); this.extra = 0; this.down = false; }
+  constructor() {
+    this.db = new DatabaseSync(":memory:"); this.db.exec(SCHEMA);
+    // D1 refuses a row of more than 2,000,000 bytes, so this one does too.
+    this.db.exec("CREATE TRIGGER row_size BEFORE UPDATE ON saves WHEN LENGTH(NEW.body) + COALESCE(LENGTH(NEW.prev), 0) > 2000000 BEGIN SELECT RAISE(ABORT, 'row too big'); END");
+    this.extra = 0; this.down = false;
+  }
   check() { if (this.down) throw new Error("D1_ERROR: daily limit reached for someone@example.com"); }
   prepare(sql) { return new Statement(this, sql); }
   async batch(list) { const out = []; for (const s of list) out.push(await s.run()); return out; }
@@ -194,6 +199,30 @@ test("the copy from an earlier day is kept as prev", async () => {
   [row] = env.DB.rows("SELECT * FROM saves");
   assert.equal(JSON.parse(row.prev).code, backup(1));
   assert.equal(JSON.parse(row.body).code, backup(3));
+});
+
+test("a save too big to sit beside the day before's still goes up, day after day (26 Dec 2026)", async () => {
+  const FL = "https://frontierlab.longlight.games";
+  const max = worker.limits.GAMES.frontierlab.maxBytes;
+  const send = async (letter, size) => (await call("PUT", `/v1/frontierlab/${CODE}`, { origin: FL, body: { savedAt: 1, code: ("FL39:" + letter.repeat(size)).slice(0, size) } })).status;
+  const later = () => env.DB.db.exec("UPDATE saves SET day = '2026-01-01'");
+  assert.equal(await send("a", max), 200);
+  later();
+  assert.equal(await send("b", max), 200, "the first copy of the next day");
+  assert.equal(await send("c", max), 200, "and one after it");
+  let [row] = env.DB.rows("SELECT * FROM saves");
+  assert.equal(JSON.parse(row.body).code.at(-1), "c");
+  assert.equal(row.prev, null);
+  assert.equal(row.prev_day, null);
+  // A smaller save keeps the day before's, until the two outgrow the row.
+  assert.equal(await send("d", 900 * 1024), 200);
+  later();
+  assert.equal(await send("e", 900 * 1024), 200);
+  [row] = env.DB.rows("SELECT * FROM saves");
+  assert.equal(JSON.parse(row.prev).code.at(-1), "d");
+  assert.equal(row.prev_day, "2026-01-01");
+  assert.equal(await send("f", 1100 * 1024), 200, "the save grew the same day");
+  assert.equal(env.DB.rows("SELECT prev FROM saves")[0].prev, null);
 });
 
 test("one address gets only so many writes in ten minutes", async () => {

@@ -2534,7 +2534,10 @@ account Worker lists both addresses while players move over.
   Back up button. The Worker only checks its shape; each game runs a
   restored copy through its own Restore with every save check. Rows are
   filed under a SHA-256 hash of the game and the cloud code, so the tables
-  hold no codes. Each row keeps the copy from an earlier day as `prev`.
+  hold no codes. Each row keeps the copy from an earlier day as `prev`,
+  unless the two together pass `ROW_BYTES` (1.9 MB: D1 refuses a row over
+  2 MB). Then only the newest is kept, so a big Frontier Lab save still
+  goes up every day (26 Dec 2026).
 - **Guards** (as Late Checkout's, pen tested 5 Dec): size limits per game,
   30 reads and 60 writes per address per game every ten minutes, 100 new
   codes a day per game and 400 in all, no new codes past 350 MB and no

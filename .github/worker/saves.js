@@ -22,8 +22,10 @@
 // it is never sent in the body either.
 //
 // Each PUT keeps the copy from an earlier day as `prev`, so a bad overwrite
-// can be undone by hand. A copy identical to the stored one is not written
-// again. Every query is a prepared statement with bound values.
+// can be undone by hand (not for a save so big that two copies don't fit in
+// one database row, ROW_BYTES: then only the newest is kept). A copy identical
+// to the stored one is not written again. Every query is a prepared statement
+// with bound values.
 //
 // Anyone can call this address, so it keeps itself small and busy people out
 // (the same guards as Late Checkout's, pen tested 5 December 2026):
@@ -97,6 +99,9 @@ const NEW_CODES_CEILING_PER_DAY = 1500;
 const SOFT_BYTES = 350 * 1000 * 1000;
 const HARD_BYTES = 450 * 1000 * 1000;
 const KEEP_IDLE_DAYS = 365;
+// D1 refuses a row of more than 2,000,000 bytes, and body and prev share one.
+// Both are plain letters, so their length is their size in bytes.
+const ROW_BYTES = 1.9e6;
 // Reads and writes one address may make in ten minutes, per game. A game
 // writes at most once every few seconds and reads only on a restore; a write
 // that is turned away is tried again by itself. Counted in this Worker's
@@ -174,7 +179,7 @@ const reset = () => {
   dbBytes = 0;
 };
 export default {
-  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, NEW_CODES_PER_ADDRESS_PER_DAY, NEW_CODES_CEILING_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, reset },
+  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, NEW_CODES_PER_ADDRESS_PER_DAY, NEW_CODES_CEILING_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, ROW_BYTES, reset },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/([A-Za-z0-9-]{16,24})$/);
@@ -252,6 +257,7 @@ export default {
       if (had && had.hash === hash) return reply({ ok: true, savedAt: at, unchanged: true });
 
       const writes = [];
+      const room = ROW_BYTES - stored.length; // what is left in the row for prev
       if (!had) {
         // A brand-new code: only so many a day, per game and in all.
         if (dbBytes > SOFT_BYTES) return reply({ error: 'cloud backup is full' }, 503, { 'Retry-After': '86400' });
@@ -279,13 +285,14 @@ export default {
         // The first copy of a new day: yesterday's (or older) becomes prev.
         writes.push(
           env.DB.prepare(
-            'UPDATE saves SET prev = body, prev_day = day, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
-          ).bind(files, id, day, at, now, hash, stored),
+            'UPDATE saves SET prev = CASE WHEN LENGTH(body) <= ?8 THEN body END, prev_day = CASE WHEN LENGTH(body) <= ?8 THEN day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
+          ).bind(files, id, day, at, now, hash, stored, room),
         );
       } else {
         writes.push(
-          env.DB.prepare('UPDATE saves SET day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2')
-            .bind(files, id, day, at, now, hash, stored),
+          env.DB.prepare(
+            'UPDATE saves SET prev = CASE WHEN LENGTH(prev) <= ?8 THEN prev END, prev_day = CASE WHEN LENGTH(prev) <= ?8 THEN prev_day END, day = ?3, saved_at = ?4, received_at = ?5, hash = ?6, body = ?7 WHERE game = ?1 AND id = ?2',
+          ).bind(files, id, day, at, now, hash, stored, room),
         );
       }
       noteSize(await env.DB.batch(writes));
