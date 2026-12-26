@@ -2122,8 +2122,14 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   on that payment clears it. Monthly: `customer.subscription.updated` /
   `.deleted` make the Worker **ask Stripe for the subscription as it is
   now** (events can arrive out of order), and `sub_active` follows its
-  status (`active`, `trialing` and `past_due` count as on). Supporter =
-  `lifetime` or `sub_active`.
+  status (`active`, `trialing` and `past_due` count as on). A monthly
+  `checkout.session.completed` asks the same question, and a payment that
+  was already refunded or disputed is remembered (`undone:<payment>` in
+  `stripe_events`), so a message Stripe resends late can't switch
+  Supporter back on. Someone who pays twice by accident keeps Supporter
+  when either one is undone: the extra is noted as `spare:<id>` in the same
+  table, and the Worker logs "paid twice" so Kelbo can refund it (26 Dec
+  2026). Supporter = `lifetime` or `sub_active`.
 - **Stripe side.** The two Supporter prices are found by their lookup keys,
   `supporter_once` and `supporter_monthly`, so a price can be changed in
   Stripe with no code change (move the lookup key to the new price). The

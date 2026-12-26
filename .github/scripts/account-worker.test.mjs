@@ -41,7 +41,7 @@ class FakeD1 {
 let env, net;
 const realFetch = globalThis.fetch;
 beforeEach(() => {
-  net = { subMore: {}, calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
+  net = { subMore: {}, subs: {}, calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
   env = {
     DB: new FakeD1(),
     STRIPE_KEY: "rk_test_" + "madeUpForTests",
@@ -63,7 +63,7 @@ beforeEach(() => {
       if (url.pathname === "/v1/customers") return json({ id: "cus_1" });
       if (url.pathname === "/v1/checkout/sessions") return json({ id: "cs_test_1", url: net.checkoutUrl });
       if (url.pathname === "/v1/billing_portal/sessions") return json({ url: "https://billing.stripe.com/p/session/test_1" });
-      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subStatus, ...net.subMore });
+      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subs[url.pathname.split("/").pop()] || net.subStatus, ...net.subMore });
       return json({ error: { type: "invalid_request_error" } }, 404);
     }
     if (url.host === "api.resend.com") {
@@ -117,8 +117,8 @@ async function signedInWithCustomer(kind = "once") {
   assert.equal(res.status, 200);
   return s;
 }
-const paidOnce = (id = "evt_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", customer: "cus_1", payment_intent: "pi_1", metadata: { kind: "supporter_once" } } } });
-const paidMonthly = (id = "evt_2") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_2", mode: "subscription", payment_status: "paid", customer: "cus_1", subscription: "sub_1", metadata: { kind: "supporter_monthly" } } } });
+const paidOnce = (id = "evt_1", pi = "pi_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", customer: "cus_1", payment_intent: pi, metadata: { kind: "supporter_once" } } } });
+const paidMonthly = (id = "evt_2", sub = "sub_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_2", mode: "subscription", payment_status: "paid", customer: "cus_1", subscription: sub, metadata: { kind: "supporter_monthly" } } } });
 
 // ---- Config -----------------------------------------------------------
 test("config says test mode, the tip limits and the prices, and nothing secret", async () => {
@@ -427,8 +427,9 @@ test("a full refund or a bank dispute undoes a one-time Supporter; a part refund
   assert.equal((await me(cookie)).supporter, true, "somebody else's refund");
   await hook({ id: "evt_r3", type: "charge.refunded", data: { object: { id: "ch_1", payment_intent: "pi_1", refunded: true } } });
   assert.equal((await me(cookie)).supporter, false, "full refund");
-  await hook(paidOnce("evt_again"));
-  await hook({ id: "evt_d", type: "charge.dispute.created", data: { object: { id: "dp_1", payment_intent: "pi_1" } } });
+  await hook(paidOnce("evt_again", "pi_2"));
+  assert.equal((await me(cookie)).supporter, true, "bought again");
+  await hook({ id: "evt_d", type: "charge.dispute.created", data: { object: { id: "dp_1", payment_intent: "pi_2" } } });
   assert.equal((await me(cookie)).supporter, false, "dispute");
 });
 
@@ -505,6 +506,52 @@ test("an old 'ended' message can't switch off a newer subscription, or a one-tim
   const mine = await me(cookie);
   assert.equal(mine.monthly, false);
   assert.equal(mine.supporter, true, "the one-time purchase still counts");
+});
+
+test("a paid message that arrives after the refund or the ending doesn't switch Supporter back on", async () => {
+  const { cookie } = await signedInWithCustomer();
+  await hook({ id: "evt_r", type: "charge.refunded", data: { object: { payment_intent: "pi_1", refunded: true } } });
+  await hook(paidOnce("evt_late"));
+  assert.equal((await me(cookie)).supporter, false);
+  net.subs.sub_1 = "canceled";
+  await hook({ id: "evt_e", type: "customer.subscription.deleted", data: { object: { id: "sub_1" } } });
+  await hook(paidMonthly("evt_late2"));
+  assert.equal((await me(cookie)).supporter, false);
+  // Nothing is stuck: they can buy again.
+  assert.equal((await post("/api/checkout", { kind: "monthly" }, { cookie })).status, 200);
+  await hook(paidMonthly("evt_new", "sub_2"));
+  assert.equal((await me(cookie)).monthly, true);
+});
+
+const refund = (id, pi) => hook({ id, type: "charge.refunded", data: { object: { payment_intent: pi, refunded: true } } });
+test("paid once twice by accident: refunding either one leaves the other counting", async () => {
+  for (const [first, second] of [["pi_2", "pi_1"], ["pi_1", "pi_2"]]) {
+    env.DB = new FakeD1();
+    const { cookie } = await signedInWithCustomer();
+    await hook(paidOnce("evt_a", "pi_1"));
+    await hook(paidOnce("evt_b", "pi_2"));
+    await refund("evt_c", first);
+    assert.equal((await me(cookie)).once, true, `${first} refunded`);
+    await refund("evt_d", second);
+    assert.equal((await me(cookie)).once, false, "both refunded");
+  }
+});
+
+test("subscribed twice by accident: ending either one leaves the other counting", async () => {
+  const end = (id, sub) => { net.subs[sub] = "canceled"; return hook({ id, type: "customer.subscription.deleted", data: { object: { id: sub } } }); };
+  for (const [first, second] of [["sub_2", "sub_1"], ["sub_1", "sub_2"]]) {
+    env.DB = new FakeD1();
+    net.subs = {};
+    const { cookie } = await signedInWithCustomer("monthly");
+    await hook(paidMonthly("evt_a", "sub_1"));
+    await hook(paidMonthly("evt_b", "sub_2"));
+    await end("evt_c", first);
+    assert.equal((await me(cookie)).monthly, true, `${first} ended`);
+    assert.equal(user().sub_id, second);
+    await end("evt_d", second);
+    assert.equal((await me(cookie)).monthly, false, "both ended");
+    assert.equal(env.DB.rows("SELECT * FROM stripe_events WHERE id LIKE 'spare:%'").length, 0);
+  }
 });
 
 test("a message Stripe sends twice is only acted on once", async () => {
