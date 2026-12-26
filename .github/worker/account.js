@@ -182,6 +182,10 @@ async function allow(env, kind, value, windowMs, limit) {
   ).bind(key, bucket, (bucket + 1) * windowMs).first();
   return Boolean(row) && row.n <= limit;
 }
+// Take one try back off that counter, when what it was for didn't happen.
+async function giveBack(env, kind, value, windowMs) {
+  await env.DB.prepare("UPDATE throttle SET n = n - 1 WHERE key = ? AND bucket = ? AND n > 0").bind(await sha256(`${kind}|${value}`), Math.floor(Date.now() / windowMs)).run();
+}
 // Sweep out what has run its course: used-up links, ended sign-ins, old
 // counters, and Stripe messages already dealt with long ago.
 async function tidyUp(env) {
@@ -472,8 +476,9 @@ export default {
         const daily = Math.max(1, Math.min(1000, Number(env.DAILY_EMAILS) || 80));
         const kept = Math.min(daily - 1, Math.max(0, Math.round(Number(env.KEPT_EMAILS) || daily * 0.375)));
         const known = await env.DB.prepare("SELECT 1 AS k FROM users WHERE email = ?").bind(email).first();
-        const roomy = (known && (await allow(env, "login-known", "day", DAY, kept))) || (await allow(env, "login-new", "day", DAY, daily - kept));
-        if (!roomy) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
+        const lane = known && (await allow(env, "login-known", "day", DAY, kept)) ? "login-known"
+          : (await allow(env, "login-new", "day", DAY, daily - kept)) ? "login-new" : "";
+        if (!lane) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
         const code = newCode();
         const now = Date.now();
         await env.DB.prepare("INSERT INTO login_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256(code), email, now, now + LINK_LASTS).run();
@@ -482,6 +487,10 @@ export default {
         const link = `${page(env, "/account.html")}#t=${code}`;
         try { await sendLink(env, email, link); } catch (err) {
           await env.DB.prepare("DELETE FROM login_tokens WHERE token_hash = ?").bind(await sha256(code)).run();
+          // Nothing was sent, so it doesn't use up the day or the address's
+          // tries: a mail hiccup must not close sign-in until midnight.
+          await giveBack(env, lane, "day", DAY);
+          await giveBack(env, "login-email", email, 15 * MINUTE);
           console.warn("Sign-in email not sent:", err && err.message ? String(err.message).slice(0, 80).replace(/\S+@\S+/g, "(address)") : "error");
           return reply({ ok: false, message: "The sign-in email couldn't be sent just now. Please try again in a minute." }, 502);
         }

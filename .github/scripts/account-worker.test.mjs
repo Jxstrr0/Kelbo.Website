@@ -254,6 +254,16 @@ test("if the email can't be sent, the person is told and the link is thrown away
   assert.equal(env.DB.rows("SELECT * FROM login_tokens").length, 0);
 });
 
+test("an outage at the email service doesn't use up the day's sign-in emails", async () => {
+  await signIn("old@example.com");
+  net.mailDown = true;
+  for (let i = 0; i < 90; i++) assert.equal((await post("/api/login", { email: `p${i}@example.com` })).status, 502);
+  for (let i = 0; i < 5; i++) assert.equal((await post("/api/login", { email: "old@example.com" })).status, 502);
+  net.mailDown = false;
+  assert.equal((await post("/api/login", { email: "new@example.com" })).status, 200);
+  assert.equal((await post("/api/login", { email: "old@example.com" })).status, 200);
+});
+
 test("Resend sends the email when its key is set, even with Cloudflare's test-only binding there", async () => {
   const sent = [];
   env.EMAIL = { async send(m) { sent.push(m); } };

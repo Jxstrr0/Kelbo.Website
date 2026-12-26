@@ -2109,7 +2109,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   plan's 100), of which `KEPT_EMAILS` (default 3/8, so 30) are kept for
   addresses that already have an account, so strangers asking for links to
   new addresses can't lock existing accounts out for the day (red-team
-  round, 9 Dec 2026); code checks 30 an hour; checkouts 10 an hour per account.
+  round, 9 Dec 2026); an email that couldn't be sent gives its place back;
+  code checks 30 an hour; checkouts 10 an hour per account.
   An optional Turnstile check on the sign-in form (`TURNSTILE_SECRET` plus
   the public `TURNSTILE_SITEKEY`).
 - **The Supporter flag.** Only the webhook sets it, never the thank-you
