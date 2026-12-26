@@ -2441,7 +2441,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   cut to its last 30 rows). Each part is kept in Cloudflare's cache for its
   own time (`PARTS`: 5 min to 6 h; CelesTrak asks for no more than one
   fetch every two hours), so the sources are asked a few times an hour in
-  all instead of once per visitor. A part that can't be fetched is `null`.
+  all instead of once per visitor. A part that can't be fetched is `null`,
+  and so is one still on its way 1.5 s after the first part came in
+  (`REST_MS`; it is kept for the next visit when it lands). A failure isn't
+  remembered, so the next visit asks that source again.
   No keys, no database, free plan.
 - In `main.js`, `cachedFetch` asks `skyFeedPart(url)` which part holds a
   source's answer; for Saskatoon (`YXE.home`) it reads that part from one

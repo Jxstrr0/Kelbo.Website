@@ -16,7 +16,9 @@
 // main.js reads it with the same code ("pick" in cachedFetch). The one change:
 // NOAA's minute-by-minute Kp list is cut to its last 30 rows, the only ones
 // the page reads. A source that can't be reached gives null for its part,
-// and the page then asks that source itself, as before.
+// and the page then asks that source itself, as before. One slow source
+// doesn't hold up the rest: they wait REST_MS for it, and its answer is
+// still kept for the next visit when it comes.
 //
 // Visitors who switched to "See your sky" (their own spot) don't use this:
 // it only knows Saskatoon. No keys, no database, no storage but Cloudflare's
@@ -58,6 +60,7 @@ export const PARTS = {
 // copy for testing.
 const ORIGINS = ["https://longlight.games", "https://www.longlight.games", "http://localhost:8765"];
 const WAIT_MS = 5000; // a source slower than this counts as unreachable this time
+const REST_MS = 1500; // once one part is in, how long the answer waits for the others
 const BROWSER_SECONDS = 5 * MIN; // how long a browser may keep the whole answer
 
 function headers(request, extra) {
@@ -117,9 +120,15 @@ export default {
 
     const waitUntil = ctx && ctx.waitUntil ? ctx.waitUntil.bind(ctx) : null;
     const names = Object.keys(PARTS);
-    const values = await Promise.all(names.map((n) => part(n, cache, fetchFn, waitUntil)));
+    const got = {};
+    const parts = names.map((n) => part(n, cache, fetchFn, waitUntil).then((data) => { got[n] = data; return data; }));
+    if (waitUntil) waitUntil(Promise.all(parts));
+    let timer;
+    const oneIsIn = Promise.any(parts.map((p) => p.then((data) => data ?? Promise.reject(new Error("nothing"))))).catch(() => {});
+    await Promise.race([Promise.all(parts), oneIsIn.then(() => new Promise((done) => { timer = setTimeout(done, REST_MS); }))]);
+    clearTimeout(timer);
     const body = { at: new Date().toISOString() };
-    names.forEach((n, i) => { body[n] = values[i]; });
+    for (const n of names) body[n] = got[n] ?? null;
     return new Response(JSON.stringify(body), {
       status: 200,
       headers: headers(request, { "Cache-Control": `public, max-age=${BROWSER_SECONDS}` }),
