@@ -44,7 +44,10 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id);
 
--- Stripe messages already dealt with, so a repeat does nothing.
+-- Stripe messages already dealt with, so a repeat does nothing. Two more
+-- kinds of row share it (account.js, webhook): "undone:<payment>", a payment
+-- refunded in full or disputed, and "spare:<payment or subscription>", a
+-- second one paid by accident, with the Stripe customer in "type".
 CREATE TABLE IF NOT EXISTS stripe_events (
   id          TEXT PRIMARY KEY,
   type        TEXT,

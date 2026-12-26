@@ -2103,13 +2103,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `__Host-ll_session` (Secure, HttpOnly, SameSite=Lax, 90 days, renewed as
   it's used), again stored only as a hash. Asking for a link always
   answers the same way, whether or not the address has an account.
-- **Brakes** (table `throttle`, keys hashed): tips 20 an hour per
+- **Brakes** (table `throttle`, keys hashed; an IPv6 home counts as one
+  connection, and an address is counted without its +tag): tips 20 an hour per
   connection; sign-in emails 10 an hour per connection, 3 per 15 minutes
   per address, and `DAILY_EMAILS` in all per day (80, under the free email
   plan's 100), of which `KEPT_EMAILS` (default 3/8, so 30) are kept for
   addresses that already have an account, so strangers asking for links to
   new addresses can't lock existing accounts out for the day (red-team
-  round, 9 Dec 2026); code checks 30 an hour; checkouts 10 an hour per account.
+  round, 9 Dec 2026); an email that couldn't be sent gives its place back;
+  code checks 30 an hour; checkouts 10 an hour per account.
   An optional Turnstile check on the sign-in form (`TURNSTILE_SECRET` plus
   the public `TURNSTILE_SITEKEY`).
 - **The Supporter flag.** Only the webhook sets it, never the thank-you
@@ -2122,8 +2124,14 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   on that payment clears it. Monthly: `customer.subscription.updated` /
   `.deleted` make the Worker **ask Stripe for the subscription as it is
   now** (events can arrive out of order), and `sub_active` follows its
-  status (`active`, `trialing` and `past_due` count as on). Supporter =
-  `lifetime` or `sub_active`.
+  status (`active`, `trialing` and `past_due` count as on). A monthly
+  `checkout.session.completed` asks the same question, and a payment that
+  was already refunded or disputed is remembered (`undone:<payment>` in
+  `stripe_events`), so a message Stripe resends late can't switch
+  Supporter back on. Someone who pays twice by accident keeps Supporter
+  when either one is undone: the extra is noted as `spare:<id>` in the same
+  table, and the Worker logs "paid twice" so Kelbo can refund it (26 Dec
+  2026). Supporter = `lifetime` or `sub_active`.
 - **Stripe side.** The two Supporter prices are found by their lookup keys,
   `supporter_once` and `supporter_monthly`, so a price can be changed in
   Stripe with no code change (move the lookup key to the new price). The
@@ -2146,7 +2154,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   two on/off flags. No names, no cards, no addresses, no IP addresses (the
   brakes hash them). "Delete my account" on `account.html` removes the row
   and its sessions (refused while monthly support is running: cancel
-  first). The page says all this under "What's kept".
+  first; once it is set to end, deleting works straight away). The page says all this under "What's kept".
 - **Cloud saves are not part of this** and stay free for everyone.
   Late Checkout's saves Worker and database are separate and untouched.
 - **Perks** (sandbox extras, cosmetics, early access) are decided game by
@@ -2185,7 +2193,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - **Renews on / Ends on, and the footer thanks** (Kelbo, 8 Dec 2026).
   For a monthly Supporter, `/api/me` (site only) asks Stripe for the
   subscription each time and adds `monthlyRenews` or `monthlyEnds`
-  (seconds; `monthlyDates` reads the period's end from the subscription
+  (seconds, left out if Stripe takes over 3 seconds; `monthlyDates` reads the period's end from the subscription
   or its first item, and `cancel_at` / `cancel_at_period_end`). The
   account page shows "Monthly support renews on ..." or "... is cancelled.
   It stays on until ..., then stops." Games still get only yes or no.
@@ -2433,7 +2441,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   cut to its last 30 rows). Each part is kept in Cloudflare's cache for its
   own time (`PARTS`: 5 min to 6 h; CelesTrak asks for no more than one
   fetch every two hours), so the sources are asked a few times an hour in
-  all instead of once per visitor. A part that can't be fetched is `null`.
+  all instead of once per visitor. A part that can't be fetched is `null`,
+  and so is one still on its way 1.5 s after the first part came in
+  (`REST_MS`; it is kept for the next visit when it lands). A failure isn't
+  remembered, so the next visit asks that source again.
   No keys, no database, free plan.
 - In `main.js`, `cachedFetch` asks `skyFeedPart(url)` which part holds a
   source's answer; for Saskatoon (`YXE.home`) it reads that part from one
@@ -2517,6 +2528,12 @@ account Worker lists both addresses while players move over.
   `{ savedAt, code }`. `GAMES` in the Worker lists each game's address,
   its backup code's start and a size limit; a request from any other
   address is refused, and so is a copy that doesn't start right.
+- **Two phones on one code** (26 Dec 2026). A game looks before it sends,
+  but another phone's copy can land in between. `PUT` takes an optional
+  `over`: the `receivedAt` the game last saw (0 for none). If that isn't
+  what's there, nothing is written and the answer is 409. Every answer to
+  a `GET` or a `PUT` carries `receivedAt`. No game sends `over` yet; each
+  can start on its own, and one that doesn't works as before.
 - **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game
@@ -2534,12 +2551,16 @@ account Worker lists both addresses while players move over.
   Back up button. The Worker only checks its shape; each game runs a
   restored copy through its own Restore with every save check. Rows are
   filed under a SHA-256 hash of the game and the cloud code, so the tables
-  hold no codes. Each row keeps the copy from an earlier day as `prev`.
+  hold no codes. Each row keeps the copy from an earlier day as `prev`,
+  unless the two together pass `ROW_BYTES` (1.9 MB: D1 refuses a row over
+  2 MB). Then only the newest is kept, so a big Frontier Lab save still
+  goes up every day (26 Dec 2026).
 - **Guards** (as Late Checkout's, pen tested 5 Dec): size limits per game,
-  30 reads and 60 writes per address per game every ten minutes, 100 new
+  120 reads and 120 writes per address per game every ten minutes (a game
+  looks before each send, and two people at home may play it), 100 new
   codes a day per game and 400 in all, no new codes past 350 MB and no
-  writes past 450 MB (the free plan stops at 500 MB), copies untouched for
-  a year deleted, HTTPS only.
+  writes past 450 MB (the free plan stops at 500 MB), copies not sent for
+  a year deleted (the same copy sent again counts, `TOUCH_DAYS`), HTTPS only.
 - **In the games**: off until the player switches it on. The cloud code (16
   letters and numbers, made on the phone) lives in the game's own
   per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,

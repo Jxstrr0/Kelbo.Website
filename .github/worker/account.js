@@ -170,6 +170,20 @@ async function readJson(request) {
   try { const data = JSON.parse(text); return data && typeof data === "object" && !Array.isArray(data) ? data : null; } catch { return null; }
 }
 
+// Who an address belongs to, for counting. A home or a phone on IPv6 has
+// billions of addresses of its own (everything under one /64), so those
+// count as one; an IPv4 address counts as itself. (The same as saves.js.)
+function network(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const start = head ? head.split(":") : [];
+  const end = tail ? tail.split(":") : [];
+  if (tail !== undefined) while (start.length + end.length < 8) start.push("0");
+  return [...start, ...end].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+// An inbox, for counting: the address without any +tag.
+const inbox = (email) => email.replace(/\+[^@]*@/, "@");
+
 // A counter that says no after `limit` tries in one stretch of time. What
 // is counted (an address, an email) is stored only as a fingerprint, and
 // the row is thrown away once its stretch is over.
@@ -182,6 +196,10 @@ async function allow(env, kind, value, windowMs, limit) {
   ).bind(key, bucket, (bucket + 1) * windowMs).first();
   return Boolean(row) && row.n <= limit;
 }
+// Take one try back off that counter, when what it was for didn't happen.
+async function giveBack(env, kind, value, windowMs) {
+  await env.DB.prepare("UPDATE throttle SET n = n - 1 WHERE key = ? AND bucket = ? AND n > 0").bind(await sha256(`${kind}|${value}`), Math.floor(Date.now() / windowMs)).run();
+}
 // Sweep out what has run its course: used-up links, ended sign-ins, old
 // counters, and Stripe messages already dealt with long ago.
 async function tidyUp(env) {
@@ -190,7 +208,7 @@ async function tidyUp(env) {
     env.DB.prepare("DELETE FROM login_tokens WHERE expires_at < ?").bind(now - DAY),
     env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
     env.DB.prepare("DELETE FROM throttle WHERE expires_at < ?").bind(now),
-    env.DB.prepare("DELETE FROM stripe_events WHERE received_at < ?").bind(now - 30 * DAY),
+    env.DB.prepare("DELETE FROM stripe_events WHERE received_at < ? AND id NOT LIKE 'spare:%'").bind(now - 30 * DAY),
   ]);
 }
 
@@ -208,10 +226,13 @@ function formBody(value, prefix, out) {
   }
   return out;
 }
-async function stripe(env, method, path, params) {
+// Stripe gets a few seconds to answer. A page that only wants to show a date
+// or a price asks with the short wait, and leaves it out if it doesn't come.
+const STRIPE_WAIT = 8000, STRIPE_SHORT_WAIT = 3000;
+async function stripe(env, method, path, params, wait = STRIPE_WAIT) {
   const headers = { Authorization: `Bearer ${env.STRIPE_KEY}`, "Stripe-Version": STRIPE_VERSION };
   let url = STRIPE_API + path;
-  const init = { method, headers };
+  const init = { method, headers, signal: AbortSignal.timeout(wait) };
   if (params && method === "GET") url += "?" + formBody(params).toString();
   else if (params) { init.body = formBody(params).toString(); headers["Content-Type"] = "application/x-www-form-urlencoded"; }
   const res = await fetch(url, init);
@@ -227,12 +248,12 @@ async function stripe(env, method, path, params) {
 }
 // The two Supporter prices, asked for at most every ten minutes.
 let priceMemo = { at: 0, key: "", prices: null };
-async function supporterPrices(env) {
+async function supporterPrices(env, wait) {
   const now = Date.now();
   const keyMark = String(env.STRIPE_KEY || "").slice(0, 8); // "rk_test_" or "rk_live_": enough to tell the two apart
   if (priceMemo.prices && priceMemo.key === keyMark && now - priceMemo.at < 10 * MINUTE) return priceMemo.prices;
   const prices = { once: null, monthly: null };
-  const list = await stripe(env, "GET", "/prices", { active: "true", lookup_keys: Object.values(PRICE_KEYS), limit: 10 });
+  const list = await stripe(env, "GET", "/prices", { active: "true", lookup_keys: Object.values(PRICE_KEYS), limit: 10 }, wait);
   for (const p of list.data || []) {
     if (p.currency !== TIP.currency || !Number.isInteger(p.unit_amount)) continue;
     if (p.lookup_key === PRICE_KEYS.once && p.type === "one_time") prices.once = { id: p.id, amount: p.unit_amount, currency: p.currency };
@@ -303,7 +324,7 @@ async function passedCheck(env, token, ip) {
   const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
   if (ip) body.set("remoteip", ip);
   try {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body, signal: AbortSignal.timeout(5000) });
     const data = await res.json();
     return Boolean(data && data.success && data.hostname === new URL(SITE).hostname);
   } catch { return false; }
@@ -357,6 +378,16 @@ function monthlyDates(sub) {
   return {};
 }
 
+// Will Stripe charge this subscription again? Not once it has ended, or is
+// set to end with the month already paid for.
+function chargesAgain(sub) {
+  if (!SUB_ON.includes(sub.status)) return false;
+  if (sub.cancel_at_period_end) return false;
+  const { monthlyEnds } = monthlyDates(sub);
+  const { monthlyRenews: paidTo } = monthlyDates({ ...sub, cancel_at: null });
+  return !(monthlyEnds && paidTo && monthlyEnds <= paidTo);
+}
+
 // ---------------------------------------------------------------------
 // The Worker
 // ---------------------------------------------------------------------
@@ -387,6 +418,7 @@ export default {
         return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Allow-Methods": fromSite ? "GET, POST" : "GET", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600" } });
       }
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const line = network(ip);
       const mode = modeOf(env);
 
       if (request.method === "GET" || request.method === "HEAD") {
@@ -403,14 +435,14 @@ export default {
           // account page asks), so it is never out of date. If Stripe can't
           // be reached the page just leaves the line out.
           if (user.sub_active === 1 && typeof user.sub_id === "string" && /^sub_[A-Za-z0-9]+$/.test(user.sub_id)) {
-            try { Object.assign(answer, monthlyDates(await stripe(env, "GET", `/subscriptions/${user.sub_id}`))); }
+            try { Object.assign(answer, monthlyDates(await stripe(env, "GET", `/subscriptions/${user.sub_id}`, null, STRIPE_SHORT_WAIT))); }
             catch (err) { console.warn("Subscription dates not read:", err.message); }
           }
           return reply(answer, 200, extra);
         }
         if (url.pathname === "/api/config") {
           let prices = { once: null, monthly: null };
-          if (mode !== "off") { try { prices = await supporterPrices(env); } catch (err) { console.warn("Prices not read:", err.message); } }
+          if (mode !== "off") { try { prices = await supporterPrices(env, STRIPE_SHORT_WAIT); } catch (err) { console.warn("Prices not read:", err.message); } }
           const show = (p) => (p ? { amount: p.amount, currency: p.currency } : null);
           return reply({ ok: true, mode, tip: TIP, prices: { once: show(prices.once), monthly: show(prices.monthly) }, check: env.TURNSTILE_SITEKEY || null });
         }
@@ -430,7 +462,7 @@ export default {
         if (mode === "off") return refuse("tip while off", SAY.off, 503);
         const amount = body.amount;
         if (!Number.isInteger(amount) || amount < TIP.min || amount > TIP.max) return refuse("tip amount out of range", `Pick an amount from C$${TIP.min / 100} to C$${TIP.max / 100}.`, 400);
-        if (!(await allow(env, "tip-ip", ip, HOUR, 20))) return refuse("tip rate", SAY.slow, 429);
+        if (!(await allow(env, "tip-ip", line, HOUR, 20))) return refuse("tip rate", SAY.slow, 429);
         const session = await stripe(env, "POST", "/checkout/sessions", {
           mode: "payment",
           line_items: [{ quantity: 1, price_data: { currency: TIP.currency, unit_amount: amount, product_data: { name: "Tip for Longlight Interactive" } } }],
@@ -452,8 +484,8 @@ export default {
         const email = tidyEmail(body.email);
         if (!email) return refuse("email not plain", "That doesn't look like an email address.", 400);
         if (!(await passedCheck(env, body.check, ip))) return refuse("failed human check", "Please tick the “I'm human” check and try again.", 403);
-        if (!(await allow(env, "login-ip", ip, HOUR, 10))) return refuse("login rate (address)", SAY.slow, 429);
-        if (!(await allow(env, "login-email", email, 15 * MINUTE, 3))) return refuse("login rate (email)", SAY.slow, 429);
+        if (!(await allow(env, "login-ip", line, HOUR, 10))) return refuse("login rate (address)", SAY.slow, 429);
+        if (!(await allow(env, "login-email", inbox(email), 15 * MINUTE, 3))) return refuse("login rate (email)", SAY.slow, 429);
         // A cap on the whole day, so nobody can use the form to send a flood.
         // Part of it is kept for people who already have an account (Kelbo
         // included), so strangers asking for links to new addresses from
@@ -462,8 +494,9 @@ export default {
         const daily = Math.max(1, Math.min(1000, Number(env.DAILY_EMAILS) || 80));
         const kept = Math.min(daily - 1, Math.max(0, Math.round(Number(env.KEPT_EMAILS) || daily * 0.375)));
         const known = await env.DB.prepare("SELECT 1 AS k FROM users WHERE email = ?").bind(email).first();
-        const roomy = (known && (await allow(env, "login-known", "day", DAY, kept))) || (await allow(env, "login-new", "day", DAY, daily - kept));
-        if (!roomy) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
+        const lane = known && (await allow(env, "login-known", "day", DAY, kept)) ? "login-known"
+          : (await allow(env, "login-new", "day", DAY, daily - kept)) ? "login-new" : "";
+        if (!lane) return refuse("login daily cap", "Sign-in emails are paused for today. Please try again tomorrow.", 429);
         const code = newCode();
         const now = Date.now();
         await env.DB.prepare("INSERT INTO login_tokens (token_hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256(code), email, now, now + LINK_LASTS).run();
@@ -472,6 +505,10 @@ export default {
         const link = `${page(env, "/account.html")}#t=${code}`;
         try { await sendLink(env, email, link); } catch (err) {
           await env.DB.prepare("DELETE FROM login_tokens WHERE token_hash = ?").bind(await sha256(code)).run();
+          // Nothing was sent, so it doesn't use up the day or the address's
+          // tries: a mail hiccup must not close sign-in until midnight.
+          await giveBack(env, lane, "day", DAY);
+          await giveBack(env, "login-email", inbox(email), 15 * MINUTE);
           console.warn("Sign-in email not sent:", err && err.message ? String(err.message).slice(0, 80).replace(/\S+@\S+/g, "(address)") : "error");
           return reply({ ok: false, message: "The sign-in email couldn't be sent just now. Please try again in a minute." }, 502);
         }
@@ -480,7 +517,7 @@ export default {
       }
 
       if (url.pathname === "/api/login/verify") {
-        if (!(await allow(env, "verify-ip", ip, HOUR, 30))) return refuse("verify rate", SAY.slow, 429);
+        if (!(await allow(env, "verify-ip", line, HOUR, 30))) return refuse("verify rate", SAY.slow, 429);
         const code = String(body.token || "");
         if (!CODE_SHAPE.test(code)) return refuse("code wrong shape", "That sign-in link isn't valid. Ask for a new one.", 400);
         const now = Date.now();
@@ -551,11 +588,22 @@ export default {
       if (url.pathname === "/api/account/delete") {
         // A running monthly payment has to be stopped first, or Stripe
         // would keep charging a card for an account that no longer exists.
-        if (user.sub_active === 1) return refuse("delete with a running subscription", "Your monthly support is still running. Cancel it first with “Manage billing”, then delete the account.", 409);
+        // One that is cancelled but paid to the end of the month is fine.
+        const running = user.stripe_customer ? await spares(env, "sub_", user.stripe_customer) : [];
+        if (user.sub_active === 1) running.push(user.sub_id);
+        for (const id of running) {
+          let sub;
+          try { sub = await stripe(env, "GET", `/subscriptions/${id}`); } catch (err) {
+            console.warn("Subscription not read before a delete:", err.message);
+            return refuse("delete, subscription unknown", "Couldn't check your monthly support just now, so nothing was deleted. Please try again in a minute.", 503);
+          }
+          if (chargesAgain(sub)) return refuse("delete with a running subscription", "Your monthly support is still running. Cancel it first with “Manage billing”, then delete the account.", 409);
+        }
         await env.DB.batch([
           env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
           env.DB.prepare("DELETE FROM login_tokens WHERE email = ?").bind(user.email),
           env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
+          env.DB.prepare("DELETE FROM stripe_events WHERE type = ?").bind(user.stripe_customer || "none"),
         ]);
         return reply({ ok: true }, 200, { "Set-Cookie": setCookie("", 0) });
       }
@@ -573,6 +621,21 @@ export default {
 // off: never the thank-you page, which a person may close early or open
 // by hand.
 // ---------------------------------------------------------------------
+const SUB_SHAPE = /^sub_[A-Za-z0-9]+$/;
+const subIsOn = async (env, id) => SUB_ON.includes((await stripe(env, "GET", `/subscriptions/${id}`)).status);
+// Someone can open two checkouts and pay both. The users table holds one
+// payment and one subscription, so the extra one is noted in stripe_events
+// ("spare:<Stripe's id>", with the customer as its type). It takes over if
+// the first is undone, and Kelbo can refund it in Stripe.
+async function keepSpare(env, id, customer, now) {
+  const kept = await env.DB.prepare("INSERT OR IGNORE INTO stripe_events (id, type, received_at) SELECT ?, stripe_customer, ? FROM users WHERE stripe_customer = ?").bind("spare:" + id, now, customer).run();
+  if (kept.meta.changes) console.warn("Supporter paid twice by one customer: look for the extra one in Stripe");
+}
+const dropSpare = (env, id) => env.DB.prepare("DELETE FROM stripe_events WHERE id = ?").bind("spare:" + id);
+async function spares(env, kind, customer) {
+  const { results } = await env.DB.prepare("SELECT id FROM stripe_events WHERE type = ? AND id LIKE ? ORDER BY received_at").bind(customer, `spare:${kind}%`).all();
+  return results.map((row) => row.id.slice("spare:".length));
+}
 async function webhook(request, env) {
   const raw = await readUpTo(request, MAX_WEBHOOK_BYTES);
   if (raw === null) return new Response("Too big", { status: 413 });
@@ -601,18 +664,41 @@ async function webhook(request, env) {
     // the "async_payment_succeeded" message.
     if ((kind === "supporter_once" || kind === "supporter_monthly") && thing.payment_status !== "unpaid" && typeof thing.customer === "string") {
       if (kind === "supporter_once" && thing.mode === "payment") {
-        await env.DB.prepare("UPDATE users SET lifetime = 1, lifetime_pi = ?, updated_at = ? WHERE stripe_customer = ?").bind(String(thing.payment_intent || ""), now, thing.customer).run();
-      } else if (kind === "supporter_monthly" && thing.mode === "subscription" && typeof thing.subscription === "string") {
-        await env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = 1, updated_at = ? WHERE stripe_customer = ?").bind(thing.subscription, now, thing.customer).run();
+        const pi = String(thing.payment_intent || "");
+        // This message can come late, after the payment was already undone.
+        if (!(await env.DB.prepare("SELECT 1 AS undone FROM stripe_events WHERE id = ?").bind("undone:" + pi).first())) {
+          const set = await env.DB.prepare("UPDATE users SET lifetime = 1, lifetime_pi = ?, updated_at = ? WHERE stripe_customer = ? AND (lifetime = 0 OR lifetime_pi = ?)").bind(pi, now, thing.customer, pi).run();
+          if (!set.meta.changes) await keepSpare(env, pi, thing.customer, now);
+        }
+      } else if (kind === "supporter_monthly" && thing.mode === "subscription" && SUB_SHAPE.test(thing.subscription)
+        && (await env.DB.prepare("SELECT 1 AS known FROM users WHERE stripe_customer = ?").bind(thing.customer).first())) {
+        // The same goes here, so ask how the subscription stands right now.
+        const on = await subIsOn(env, thing.subscription) ? 1 : 0;
+        const set = await env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = ?, updated_at = ? WHERE stripe_customer = ? AND (sub_active = 0 OR sub_id = ?)").bind(thing.subscription, on, now, thing.customer, thing.subscription).run();
+        if (!set.meta.changes && on) await keepSpare(env, thing.subscription, thing.customer, now);
       }
     }
   } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
     // Messages can arrive out of order, so ask Stripe how the subscription
     // stands right now instead of trusting this message's snapshot.
-    if (typeof thing.id === "string" && /^sub_[A-Za-z0-9]+$/.test(thing.id)) {
-      const sub = await stripe(env, "GET", `/subscriptions/${thing.id}`);
-      const on = SUB_ON.includes(sub.status) ? 1 : 0;
-      await env.DB.prepare("UPDATE users SET sub_active = ?, updated_at = ? WHERE sub_id = ?").bind(on, now, sub.id).run();
+    if (SUB_SHAPE.test(thing.id)) {
+      const on = await subIsOn(env, thing.id) ? 1 : 0;
+      await env.DB.prepare("UPDATE users SET sub_active = ?, updated_at = ? WHERE sub_id = ?").bind(on, now, thing.id).run();
+      if (!on) {
+        await dropSpare(env, thing.id).run();
+        // Subscribed twice by accident: the other one still counts.
+        const who = await env.DB.prepare("SELECT stripe_customer FROM users WHERE sub_id = ?").bind(thing.id).first();
+        for (const other of who ? await spares(env, "sub_", who.stripe_customer) : []) {
+          if (await subIsOn(env, other)) {
+            await env.DB.batch([
+              env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = 1, updated_at = ? WHERE sub_id = ?").bind(other, now, thing.id),
+              dropSpare(env, other),
+            ]);
+            break;
+          }
+          await dropSpare(env, other).run();
+        }
+      }
     }
   } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
     // A one-time Supporter payment that was refunded in full, or disputed
@@ -620,7 +706,20 @@ async function webhook(request, env) {
     // Supporter: cancelling the subscription does, above.)
     const whole = event.type === "charge.dispute.created" || thing.refunded === true;
     if (whole && typeof thing.payment_intent === "string" && thing.payment_intent) {
-      await env.DB.prepare("UPDATE users SET lifetime = 0, updated_at = ? WHERE lifetime_pi = ?").bind(now, thing.payment_intent).run();
+      const pi = thing.payment_intent;
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO stripe_events (id, type, received_at) VALUES (?, 'undone', ?)").bind("undone:" + pi, now),
+        dropSpare(env, pi),
+      ]);
+      const who = await env.DB.prepare("SELECT stripe_customer FROM users WHERE lifetime_pi = ?").bind(pi).first();
+      // Paid twice by accident: the other payment still counts.
+      const [other] = who ? await spares(env, "pi_", who.stripe_customer) : [];
+      if (other) {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE users SET lifetime = 1, lifetime_pi = ?, updated_at = ? WHERE lifetime_pi = ?").bind(other, now, pi),
+          dropSpare(env, other),
+        ]);
+      } else await env.DB.prepare("UPDATE users SET lifetime = 0, updated_at = ? WHERE lifetime_pi = ?").bind(now, pi).run();
     }
   }
 

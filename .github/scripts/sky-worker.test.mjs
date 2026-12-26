@@ -64,6 +64,27 @@ test("a source that fails gives null, and the rest still arrive", async () => {
   assert.deepEqual(body.air, { from: "air" });
 });
 
+test("one source that hangs doesn't hold up the rest, and its late answer is kept", async () => {
+  const web = fakeWeb();
+  const cache = new FakeCache();
+  await ask({}, { fetch: web.fetchFn, cache }); // everything is in the cache...
+  cache.store.delete("https://sky.longlight.games/cache/iss"); // ...but the orbit
+  let answer;
+  const hang = () => new Promise((done) => { answer = () => done(Response.json({ from: "iss" })); });
+  const waits = [];
+  const ctx = { waitUntil: (p) => waits.push(p) };
+  const from = Date.now();
+  const res = await worker.fetch(new Request(API, { headers: { Origin: SITE } }), {}, ctx, { fetch: hang, cache });
+  assert.ok(Date.now() - from < 4000, "well under the five seconds a source may take");
+  const body = await res.json();
+  assert.deepEqual(body.weather, { from: "weather" });
+  assert.equal(body.iss, null);
+  answer();
+  await Promise.all(waits);
+  const next = await (await ask({}, { fetch: async () => { throw new Error("asked again"); }, cache })).json();
+  assert.deepEqual(next.iss, { from: "iss" });
+});
+
 test("a failure is not kept, so the next visit tries again", async () => {
   const cache = new FakeCache();
   await ask({}, { fetch: fakeWeb({ fail: ["air"] }).fetchFn, cache });

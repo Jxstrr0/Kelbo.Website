@@ -41,7 +41,7 @@ class FakeD1 {
 let env, net;
 const realFetch = globalThis.fetch;
 beforeEach(() => {
-  net = { subMore: {}, calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
+  net = { subMore: {}, subs: {}, calls: [], emails: [], subStatus: "active", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_1", stripeDown: false, mailDown: false, human: { success: true, hostname: "longlight.games" } };
   env = {
     DB: new FakeD1(),
     STRIPE_KEY: "rk_test_" + "madeUpForTests",
@@ -53,6 +53,7 @@ beforeEach(() => {
     const body = typeof init.body === "string" ? init.body : init.body ? init.body.toString() : "";
     const call = { host: url.host, path: url.pathname, method: init.method || "GET", query: url.searchParams, form: new URLSearchParams(body), body, headers: init.headers || {} };
     net.calls.push(call);
+    if (net.hangs === url.host) return new Promise((_, no) => init.signal && init.signal.addEventListener("abort", () => no(init.signal.reason)));
     const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
     if (url.host === "api.stripe.com") {
       if (net.stripeDown) return json({ error: { type: "api_error", message: "Something about someone@example.com" } }, 500);
@@ -63,7 +64,7 @@ beforeEach(() => {
       if (url.pathname === "/v1/customers") return json({ id: "cus_1" });
       if (url.pathname === "/v1/checkout/sessions") return json({ id: "cs_test_1", url: net.checkoutUrl });
       if (url.pathname === "/v1/billing_portal/sessions") return json({ url: "https://billing.stripe.com/p/session/test_1" });
-      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subStatus, ...net.subMore });
+      if (url.pathname.startsWith("/v1/subscriptions/")) return json({ id: url.pathname.split("/").pop(), status: net.subs[url.pathname.split("/").pop()] || net.subStatus, ...net.subMore });
       return json({ error: { type: "invalid_request_error" } }, 404);
     }
     if (url.host === "api.resend.com") {
@@ -117,8 +118,8 @@ async function signedInWithCustomer(kind = "once") {
   assert.equal(res.status, 200);
   return s;
 }
-const paidOnce = (id = "evt_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", customer: "cus_1", payment_intent: "pi_1", metadata: { kind: "supporter_once" } } } });
-const paidMonthly = (id = "evt_2") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_2", mode: "subscription", payment_status: "paid", customer: "cus_1", subscription: "sub_1", metadata: { kind: "supporter_monthly" } } } });
+const paidOnce = (id = "evt_1", pi = "pi_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_1", mode: "payment", payment_status: "paid", customer: "cus_1", payment_intent: pi, metadata: { kind: "supporter_once" } } } });
+const paidMonthly = (id = "evt_2", sub = "sub_1") => ({ id, type: "checkout.session.completed", data: { object: { id: "cs_2", mode: "subscription", payment_status: "paid", customer: "cus_1", subscription: sub, metadata: { kind: "supporter_monthly" } } } });
 
 // ---- Config -----------------------------------------------------------
 test("config says test mode, the tip limits and the prices, and nothing secret", async () => {
@@ -235,6 +236,17 @@ test("sign-in emails are limited per email address, per visitor and per day", as
   assert.ok(net.emails.length - before < 6);
 });
 
+test("one home on IPv6 counts as one visitor, and one inbox as one address", async () => {
+  const ask = (i, email, home = "2001:db8:1:2") => post("/api/login", { email }, { ip: `${home}::${i + 1}` });
+  for (let i = 0; i < 10; i++) assert.equal((await ask(i, `v${i}@example.com`)).status, 200);
+  assert.equal((await ask(10, "v10@example.com")).status, 429);
+  assert.equal((await ask(11, "v11@example.com", "2001:db8:1:3")).status, 200, "the house next door");
+  const before = net.emails.length;
+  for (const tag of ["", "+a", "+b"]) assert.equal((await post("/api/login", { email: `me${tag}@example.com` })).status, 200);
+  assert.deepEqual(net.emails.slice(before).map((m) => m.to[0]), ["me@example.com", "me+a@example.com", "me+b@example.com"], "sent to the address as typed");
+  assert.equal((await post("/api/login", { email: "me+c@example.com" })).status, 429);
+});
+
 test("strangers using up the day's sign-in emails can't lock out an existing account (red-team round, 9 Dec 2026)", async () => {
   await signIn("owner@example.com"); // two accounts that already exist (each used one new-address email)
   await signIn("friend@example.com");
@@ -252,6 +264,16 @@ test("if the email can't be sent, the person is told and the link is thrown away
   const res = await post("/api/login", { email: "player@example.com" });
   assert.equal(res.status, 502);
   assert.equal(env.DB.rows("SELECT * FROM login_tokens").length, 0);
+});
+
+test("an outage at the email service doesn't use up the day's sign-in emails", async () => {
+  await signIn("old@example.com");
+  net.mailDown = true;
+  for (let i = 0; i < 90; i++) assert.equal((await post("/api/login", { email: `p${i}@example.com` })).status, 502);
+  for (let i = 0; i < 5; i++) assert.equal((await post("/api/login", { email: "old@example.com" })).status, 502);
+  net.mailDown = false;
+  assert.equal((await post("/api/login", { email: "new@example.com" })).status, 200);
+  assert.equal((await post("/api/login", { email: "old@example.com" })).status, 200);
 });
 
 test("Resend sends the email when its key is set, even with Cloudflare's test-only binding there", async () => {
@@ -427,8 +449,9 @@ test("a full refund or a bank dispute undoes a one-time Supporter; a part refund
   assert.equal((await me(cookie)).supporter, true, "somebody else's refund");
   await hook({ id: "evt_r3", type: "charge.refunded", data: { object: { id: "ch_1", payment_intent: "pi_1", refunded: true } } });
   assert.equal((await me(cookie)).supporter, false, "full refund");
-  await hook(paidOnce("evt_again"));
-  await hook({ id: "evt_d", type: "charge.dispute.created", data: { object: { id: "dp_1", payment_intent: "pi_1" } } });
+  await hook(paidOnce("evt_again", "pi_2"));
+  assert.equal((await me(cookie)).supporter, true, "bought again");
+  await hook({ id: "evt_d", type: "charge.dispute.created", data: { object: { id: "dp_1", payment_intent: "pi_2" } } });
   assert.equal((await me(cookie)).supporter, false, "dispute");
 });
 
@@ -470,6 +493,27 @@ test("the account page learns when monthly support renews, or ends once cancelle
   assert.equal(mine.monthlyRenews, undefined);
 });
 
+test("a service that never answers doesn't hold up the page for ever", { timeout: 5000 }, async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  await hook(paidMonthly());
+  const wait = AbortSignal.timeout;
+  AbortSignal.timeout = () => { const c = new AbortController(); setTimeout(() => c.abort(new Error("slow")), 5); return c.signal; }; // the real waits, in a hurry
+  try {
+    net.hangs = "api.stripe.com";
+    const mine = await me(cookie);
+    assert.equal(mine.supporter, true);
+    assert.equal(mine.monthlyRenews, undefined);
+    env.STRIPE_KEY = "rk_live_" + "madeUpForTests"; // so the prices aren't the remembered ones
+    const config = await call("/api/config");
+    assert.equal(config.status, 200);
+    assert.deepEqual((await config.json()).prices, { once: null, monthly: null });
+    assert.equal((await post("/api/tip", { amount: 500 })).status, 500);
+    env.TURNSTILE_SECRET = "made-up";
+    net.hangs = "challenges.cloudflare.com";
+    assert.equal((await post("/api/login", { email: "player@example.com", check: "tok" })).status, 403);
+  } finally { AbortSignal.timeout = wait; }
+});
+
 test("a gifted Supporter stays one: no refund, dispute or ended subscription changes it", async () => {
   const { cookie } = await signedInWithCustomer("monthly");
   env.DB.db.prepare("UPDATE users SET gifted = 1 WHERE email = ?").run("player@example.com");
@@ -505,6 +549,52 @@ test("an old 'ended' message can't switch off a newer subscription, or a one-tim
   const mine = await me(cookie);
   assert.equal(mine.monthly, false);
   assert.equal(mine.supporter, true, "the one-time purchase still counts");
+});
+
+test("a paid message that arrives after the refund or the ending doesn't switch Supporter back on", async () => {
+  const { cookie } = await signedInWithCustomer();
+  await hook({ id: "evt_r", type: "charge.refunded", data: { object: { payment_intent: "pi_1", refunded: true } } });
+  await hook(paidOnce("evt_late"));
+  assert.equal((await me(cookie)).supporter, false);
+  net.subs.sub_1 = "canceled";
+  await hook({ id: "evt_e", type: "customer.subscription.deleted", data: { object: { id: "sub_1" } } });
+  await hook(paidMonthly("evt_late2"));
+  assert.equal((await me(cookie)).supporter, false);
+  // Nothing is stuck: they can buy again.
+  assert.equal((await post("/api/checkout", { kind: "monthly" }, { cookie })).status, 200);
+  await hook(paidMonthly("evt_new", "sub_2"));
+  assert.equal((await me(cookie)).monthly, true);
+});
+
+const refund = (id, pi) => hook({ id, type: "charge.refunded", data: { object: { payment_intent: pi, refunded: true } } });
+test("paid once twice by accident: refunding either one leaves the other counting", async () => {
+  for (const [first, second] of [["pi_2", "pi_1"], ["pi_1", "pi_2"]]) {
+    env.DB = new FakeD1();
+    const { cookie } = await signedInWithCustomer();
+    await hook(paidOnce("evt_a", "pi_1"));
+    await hook(paidOnce("evt_b", "pi_2"));
+    await refund("evt_c", first);
+    assert.equal((await me(cookie)).once, true, `${first} refunded`);
+    await refund("evt_d", second);
+    assert.equal((await me(cookie)).once, false, "both refunded");
+  }
+});
+
+test("subscribed twice by accident: ending either one leaves the other counting", async () => {
+  const end = (id, sub) => { net.subs[sub] = "canceled"; return hook({ id, type: "customer.subscription.deleted", data: { object: { id: sub } } }); };
+  for (const [first, second] of [["sub_2", "sub_1"], ["sub_1", "sub_2"]]) {
+    env.DB = new FakeD1();
+    net.subs = {};
+    const { cookie } = await signedInWithCustomer("monthly");
+    await hook(paidMonthly("evt_a", "sub_1"));
+    await hook(paidMonthly("evt_b", "sub_2"));
+    await end("evt_c", first);
+    assert.equal((await me(cookie)).monthly, true, `${first} ended`);
+    assert.equal(user().sub_id, second);
+    await end("evt_d", second);
+    assert.equal((await me(cookie)).monthly, false, "both ended");
+    assert.equal(env.DB.rows("SELECT * FROM stripe_events WHERE id LIKE 'spare:%'").length, 0);
+  }
 });
 
 test("a message Stripe sends twice is only acted on once", async () => {
@@ -572,6 +662,40 @@ test("deleting an account removes it, but not while a monthly payment is running
   assert.equal(env.DB.rows("SELECT * FROM sessions").length, 0);
   assert.equal(env.DB.rows("SELECT * FROM login_tokens").length, 0);
   assert.equal((await me(cookie)).signedIn, false);
+});
+
+test("someone who has cancelled can delete their account before the paid month is over", async () => {
+  const END = Math.floor(Date.now() / 1000) + 20 * 86400;
+  const month = { items: { data: [{ current_period_end: END }] } };
+  // Each of the two ways Stripe says "cancelled at the end of the month".
+  for (const more of [{ ...month, cancel_at_period_end: true }, { ...month, cancel_at: END }]) {
+    env.DB = new FakeD1();
+    const { cookie } = await signedInWithCustomer("monthly");
+    await hook(paidMonthly());
+    const del = () => post("/api/account/delete", {}, { cookie });
+    net.subMore = month;
+    assert.equal((await del()).status, 409, "still renewing");
+    net.subMore = { ...month, cancel_at: END + 60 * 86400 };
+    assert.equal((await del()).status, 409, "set to end later, after more payments");
+    net.subMore = more;
+    net.stripeDown = true;
+    assert.equal((await del()).status, 503, "Stripe can't say, so nothing is deleted");
+    assert.equal(env.DB.rows("SELECT * FROM users").length, 1);
+    net.stripeDown = false;
+    assert.equal((await del()).status, 200);
+    assert.equal(env.DB.rows("SELECT * FROM users").length, 0);
+  }
+});
+
+test("an extra subscription paid by accident has to be stopped before the account goes too", async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  await hook(paidMonthly("evt_a", "sub_1"));
+  await hook(paidMonthly("evt_b", "sub_2"));
+  net.subs.sub_1 = "canceled";
+  assert.equal((await post("/api/account/delete", {}, { cookie })).status, 409, "sub_2 still runs");
+  net.subs.sub_2 = "canceled";
+  assert.equal((await post("/api/account/delete", {}, { cookie })).status, 200);
+  assert.ok(!JSON.stringify(env.DB.rows("SELECT * FROM stripe_events")).includes("cus_1"), "nothing about them is left");
 });
 
 // ---- Odds and ends ----------------------------------------------------
