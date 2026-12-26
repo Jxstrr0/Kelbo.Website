@@ -621,6 +621,40 @@ test("deleting an account removes it, but not while a monthly payment is running
   assert.equal((await me(cookie)).signedIn, false);
 });
 
+test("someone who has cancelled can delete their account before the paid month is over", async () => {
+  const END = Math.floor(Date.now() / 1000) + 20 * 86400;
+  const month = { items: { data: [{ current_period_end: END }] } };
+  // Each of the two ways Stripe says "cancelled at the end of the month".
+  for (const more of [{ ...month, cancel_at_period_end: true }, { ...month, cancel_at: END }]) {
+    env.DB = new FakeD1();
+    const { cookie } = await signedInWithCustomer("monthly");
+    await hook(paidMonthly());
+    const del = () => post("/api/account/delete", {}, { cookie });
+    net.subMore = month;
+    assert.equal((await del()).status, 409, "still renewing");
+    net.subMore = { ...month, cancel_at: END + 60 * 86400 };
+    assert.equal((await del()).status, 409, "set to end later, after more payments");
+    net.subMore = more;
+    net.stripeDown = true;
+    assert.equal((await del()).status, 503, "Stripe can't say, so nothing is deleted");
+    assert.equal(env.DB.rows("SELECT * FROM users").length, 1);
+    net.stripeDown = false;
+    assert.equal((await del()).status, 200);
+    assert.equal(env.DB.rows("SELECT * FROM users").length, 0);
+  }
+});
+
+test("an extra subscription paid by accident has to be stopped before the account goes too", async () => {
+  const { cookie } = await signedInWithCustomer("monthly");
+  await hook(paidMonthly("evt_a", "sub_1"));
+  await hook(paidMonthly("evt_b", "sub_2"));
+  net.subs.sub_1 = "canceled";
+  assert.equal((await post("/api/account/delete", {}, { cookie })).status, 409, "sub_2 still runs");
+  net.subs.sub_2 = "canceled";
+  assert.equal((await post("/api/account/delete", {}, { cookie })).status, 200);
+  assert.ok(!JSON.stringify(env.DB.rows("SELECT * FROM stripe_events")).includes("cus_1"), "nothing about them is left");
+});
+
 // ---- Odds and ends ----------------------------------------------------
 test("a Stripe failure gives a plain apology, with none of Stripe's words", async () => {
   net.stripeDown = true;

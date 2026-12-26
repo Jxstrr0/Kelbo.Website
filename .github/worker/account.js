@@ -357,6 +357,16 @@ function monthlyDates(sub) {
   return {};
 }
 
+// Will Stripe charge this subscription again? Not once it has ended, or is
+// set to end with the month already paid for.
+function chargesAgain(sub) {
+  if (!SUB_ON.includes(sub.status)) return false;
+  if (sub.cancel_at_period_end) return false;
+  const { monthlyEnds } = monthlyDates(sub);
+  const { monthlyRenews: paidTo } = monthlyDates({ ...sub, cancel_at: null });
+  return !(monthlyEnds && paidTo && monthlyEnds <= paidTo);
+}
+
 // ---------------------------------------------------------------------
 // The Worker
 // ---------------------------------------------------------------------
@@ -551,7 +561,17 @@ export default {
       if (url.pathname === "/api/account/delete") {
         // A running monthly payment has to be stopped first, or Stripe
         // would keep charging a card for an account that no longer exists.
-        if (user.sub_active === 1) return refuse("delete with a running subscription", "Your monthly support is still running. Cancel it first with “Manage billing”, then delete the account.", 409);
+        // One that is cancelled but paid to the end of the month is fine.
+        const running = user.stripe_customer ? await spares(env, "sub_", user.stripe_customer) : [];
+        if (user.sub_active === 1) running.push(user.sub_id);
+        for (const id of running) {
+          let sub;
+          try { sub = await stripe(env, "GET", `/subscriptions/${id}`); } catch (err) {
+            console.warn("Subscription not read before a delete:", err.message);
+            return refuse("delete, subscription unknown", "Couldn't check your monthly support just now, so nothing was deleted. Please try again in a minute.", 503);
+          }
+          if (chargesAgain(sub)) return refuse("delete with a running subscription", "Your monthly support is still running. Cancel it first with “Manage billing”, then delete the account.", 409);
+        }
         await env.DB.batch([
           env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
           env.DB.prepare("DELETE FROM login_tokens WHERE email = ?").bind(user.email),

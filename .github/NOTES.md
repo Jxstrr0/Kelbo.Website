@@ -2152,7 +2152,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   two on/off flags. No names, no cards, no addresses, no IP addresses (the
   brakes hash them). "Delete my account" on `account.html` removes the row
   and its sessions (refused while monthly support is running: cancel
-  first). The page says all this under "What's kept".
+  first; once it is set to end, deleting works straight away). The page says all this under "What's kept".
 - **Cloud saves are not part of this** and stay free for everyone.
   Late Checkout's saves Worker and database are separate and untouched.
 - **Perks** (sandbox extras, cosmetics, early access) are decided game by
