@@ -751,6 +751,69 @@
     }
   },
   {
+    "title": "Nosebleed Stakes",
+    "tagline": "Outplay the regulars and climb to the top table.",
+    "colour": "#BDF2DF",
+    "kind": "a poker career game",
+    "genre": "Poker",
+    "age": "17+",
+    "daily": {
+      "name": "The daily table",
+      "line": "Twelve hands, the same for everyone."
+    },
+    "status": "In development",
+    "category": "Game",
+    "supporters": true,
+    "summary": "You're the night cleaner at a casino, and you've watched these tables for years. Tonight you sit down. Real no-limit hold'em for pretend money, against people who each play their own way, from the staff game up to the nosebleeds.",
+    "version": "0.9.0.0",
+    "latest": "Four rooms to climb, and a daily table",
+    "link": "https://nbs.longlight.games/",
+    "code": "https://github.com/Jxstrr0/NosebleedStakes",
+    "image": "assets/covers/nosebleed-stakes.jpg",
+    "clip": "assets/clips/nosebleed-stakes.mp4",
+    "cardClip": "assets/clips/nosebleed-stakes-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/nosebleed-stakes-1.jpg",
+        "alt": "The title screen: an empty glass poker table lit from inside, in front of a city at night"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-2.jpg",
+        "alt": "The lobby on night 17 with $4,210: four tables to pick from, with the nosebleeds $790 away"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-3.jpg",
+        "alt": "The staff game: a straight flush in hearts, with Dot still in and only $4 in the pot"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-4.jpg",
+        "alt": "The high-limit room: ten and nine of clubs against Terry, with $128 in the pot"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-5.jpg",
+        "alt": "The nosebleeds: Dominic bets $1,750 into the pot, and you have a pair of queens"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-6.jpg",
+        "alt": "The end of a hand: You win $425 with a pair, and Dominic was bluffing"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap New career, then Sit down with $200. The lobby shows who's playing at each table.",
+        "Read the card about the three people you're up against, then tap Deal.",
+        "Tap your cards to look at them, then pick Fold, Check or Call, or set a bet with the slider."
+      ],
+      "tips": [
+        "People play differently. Someone who calls nearly everything won't fold to a bluff, so bet your good hands and leave the bluffs for someone else.",
+        "Your Notes keep what you've learned about each person, and Hand ranks shows what beats what.",
+        "You can cash out between hands, and the money goes back to your bankroll for the next night."
+      ],
+      "mistake": "Moving up as soon as you can afford the next room. One bad night there takes most of what you have, so wait until you can lose a buy-in and still play."
+    }
+  },
+  {
     "title": "Pre-market brief",
     "status": "Live",
     "category": "Trading",

@@ -1,20 +1,20 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
 >
-> **Public edition.** It covers the thirteen games in the studio site's
+> **Public edition.** It covers the fourteen games in the studio site's
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
 > **The lineup (Kelbo, 23 December 2026).** Nine games are on the Games
 > page for everyone, in this order: Flare Stack (the home spotlight, as
 > the first `featured` game), Prairie Engine Works, On the Record, Scrapline,
-> Season Ticket, Lombard, Bump Stop, Funded and Late Checkout. Four are
+> Season Ticket, Lombard, Bump Stop, Funded and Late Checkout. Five are
 > Level 2 (`"supporters": true` in `projects.json`): Burn Rate, Hull Down,
-> Frontier Lab and Tired Metal (added 25 December 2026). They are off every public list but shown to Supporters on the
+> Frontier Lab, Tired Metal (added 25 December 2026) and Nosebleed Stakes (added 26 December 2026). They are off every public list but shown to Supporters on the
 > Workbench, and keep their game page and Passport stamp. No game is hidden
 > (`"hidden": true` takes a project off the site everywhere). A game's repo
 > and live game stay up whatever its level, and everything in this file
@@ -102,6 +102,7 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
 | Flare Stack (was Doghouse) | [Jxstrr0/Flare-Stack](https://github.com/Jxstrr0/Flare-Stack) | https://flarestack.longlight.games/ (the old doghouse.longlight.games forwards, through the `longlight-moved` Worker) | Listed, since 19 December 2026 (Supporters from 17 December) |
 | Tired Metal | [Jxstrr0/Tired-Metal](https://github.com/Jxstrr0/Tired-Metal) | https://tiredmetal.longlight.games/ | Level 2 (Workbench), since 25 December 2026 |
+| Nosebleed Stakes | [Jxstrr0/NosebleedStakes](https://github.com/Jxstrr0/NosebleedStakes) | https://nbs.longlight.games/ | Level 2 (Workbench), since 26 December 2026 |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
 Kelbo's private and parked repos are not covered here (section 11).
@@ -223,6 +224,7 @@ cost nothing, keep old copies apart, and let a game move again safely.
 | Late Checkout | `late-checkout-*` (`late-checkout-save-v1`, `late-checkout-passport`) | `lc-` (`lc-shell-<hash>`, plus media and font caches) | `LC2:` (old `LC1:` still loads; backup file `late-checkout-backup-YYYY-MM-DD.txt`) |
 | Flare Stack | `flarestack.*` (`flarestack.tour.v1`, `flarestack.settings.v1`, `flarestack.analytics`, `flarestack.cloud`, `flarestack.supporter`, `flarestack.passport`, `flarestack.moved.v1`, `flarestack.board.v1`) + IndexedDB `flarestack` (save slots); its old `doghouse.*` and IndexedDB `doghouse` stay reserved (read once to move Doghouse saves over) | `flarestack-<version>-<hash>` (old `doghouse-` caches are cleared) | `FLR1:`, Doghouse's `DOG1:` still loads (cloud copy: the slots' codes joined by `$`; backup file `flarestack-backup-YYYY-MM-DD.txt`; audio and line ids keep the game code `DOG-`, already recorded) |
 | Tired Metal | `tired-metal-*` (`tired-metal-1` is the save, with `-1-best`, `-1-before` and others beside it; `-sound`, `-analytics`, `-cloud`, `-supporter`, `-passport`, `-backup`) | `tired-metal-files` | `TM1:` (backup file `tired-metal-backup-YYYY-MM-DD.txt`) |
+| Nosebleed Stakes | `nosebleeds-*` (`nosebleeds-career` is the save, with `-waiting` and `-top` beside it; `-daily`, `-daily-friend`, `-settings`, `-sound`, `-volume`, `-analytics`, `-cloud`, `-supporter`, `-passport`) | none yet (`nosebleeds-` reserved) | `NBS1:` (a career file, `nosebleed-stakes-night-<n>.json`) |
 
 > **Fixed on 7 November 2026:** the studio site's `sw.js` used to delete every
 > cache that wasn't its own when it updated, which wiped the games' offline
@@ -254,6 +256,7 @@ their own addresses.
 | Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 | Tired Metal | In development, **Level 2** | 0.3.0.0 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2025; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
+| Nosebleed Stakes | In development, **Level 2** | 0.9.0.0 | Poker career: no-limit hold'em at a table of four, room by room, against people who each play their own way | A casino at night; you're the night cleaner ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
 Agent Fleet.
@@ -618,6 +621,15 @@ are as of this snapshot.
 - **Rules worth knowing:** `src/sim/` is pure (no drawing, no page) and uses `roll(game)`, never `Math.random()`. Everything shared with this site is in `src/site/` and only runs at the live address. The 3D view sleeps when nothing moves, to keep the phone cool.
 - **Saves:** localStorage `tired-metal-*`, cache `tired-metal-files`, save code `TM1:z<deflate-raw, base64url>` with a check at the end, backup file `tired-metal-backup-YYYY-MM-DD.txt`, opt-in cloud backup through the studio's shared saves Worker, and a backup reminder.
 
+### Nosebleed Stakes (repo `NosebleedStakes`)
+
+- **Status:** "In development", Level 2 (Supporters, on the Workbench) since 26 December 2026 (Kelbo); 0.9.0.0. Called Nosebleeds until 22 December 2026. Address `https://nbs.longlight.games/`. How it plays now is its `docs/straight-poker.md`; how it's built is its `CLAUDE.md`.
+- **Pitch:** a poker career. You're the night cleaner who has watched these tables for years, and tonight you sit down. Real no-limit hold'em at a table of four, and four rooms with higher stakes and better players: the staff game, the main floor, the high-limit room, the nosebleeds. Your bankroll and who you've beaten are the story.
+- **Rules worth knowing:** pretend money only, no buying chips, no gambling ads. The cards are never rigged and the computer players see only what a real player would (`viewFor()`). A daily table of 12 hands, the same for everyone, changes at midnight in Saskatoon.
+- **Look:** "Lit glass" (Kelbo, 23 December 2026): a dark room and a table made of one sheet of glass, lit from inside, in cold near-blacks and pale mint. One lit button a screen. Geist, self-hosted. The people are drawn and built in 3D by the game's own code.
+- **Stack:** plain HTML, CSS and ES modules, no build and no packages; three.js in `vendor/`. Tests with `node --test`, some of them playing the real game in Chrome, and pretend players in `sim/` for the balance. Pages from Actions.
+- **Saves:** localStorage `nosebleeds-*` (the old name stays: renaming a key loses careers), a career file, and save code `NBS1:` for the backup code and the opt-in cloud backup.
+
 ---
 
 ## 8. Names already taken
@@ -643,6 +655,7 @@ noted, so a repeated name reads as a mistake.
 | The Tamarack Coast ($): Starlite Motel, Hotel Marlow, Stillwater Lodge, Larch Ridge Resort, The Grand Tamarack; Maggie Hale | Late Checkout |
 | Tallgrass, an invented western province: Esker Plains, Coldspring Foothills, Fireweed Basin; Sundog Drilling Ltd.; operators Gullwing Petroleum, Red Coulee Resources, Copperline Gas; later regions Ossara Dunes (Ossara National Oil), Skarholt Offshore, Grey Banks, Frostbank | Flare Stack |
 | An invented Northern Canada ($), 1980 to 2025: Gravel Lake, Rivertown, North Point, Icebound, High Notch, Capital City, Gull Island, Old Harbour, Twin Forks, Exchange, Sandbar, Copper Mesa, Far Shore; rival airlines Plainsong Air, Nickel Air, Hotfoot | Tired Metal |
+| A casino in an unnamed city ($): the staff game, the main floor, the high-limit room, the nosebleeds; regulars Dominic, Renata, Terry, Ambrose, Dot, Marcel, Odette, Mr. Penny, Lorne, Tanner, Cal, Konstantin, Marek, Ioana, Marivic, Harpreet, Elaine | Nosebleed Stakes |
 
 **Names used in more than one game** (already clashing; avoid adding more):
 
@@ -695,6 +708,7 @@ date or institution.
 | Real-time control: run machinery hands-on from a cab, read the gauges, react | Flare Stack (drilling rig) |
 | Roguelike runs | Funded (prop-firm trading) |
 | Tycoon and management | Season Ticket (football club), Frontier Lab (AI lab), Lombard (pawn shop), Tired Metal (airline, with planes you design) |
+| Cards: poker at a table, reading people | Nosebleed Stakes |
 
 **Shared habits across the line-up** (worth breaking on purpose in a new pitch):
 
@@ -724,6 +738,7 @@ date or institution.
 | Works livery: desert sand, white panels, magenta, orange and yellow stripes, slanted Kanit / Overpass / Overpass Mono | Bump Stop |
 | "Night tour": steel-blue cab, safety yellow, sodium orange, cream gauge faces, red/amber/white lamps | Flare Stack |
 | "Cheatline": airliner stripes in amber, red and maroon around white panels, over bright, detailed daylight, Righteous / Outfit | Tired Metal |
+| "Lit glass": a dark room, a glass table lit from inside, pale mint on near-black, Geist | Nosebleed Stakes |
 
 **Open space** (observations, not decisions; Kelbo picks):
 
