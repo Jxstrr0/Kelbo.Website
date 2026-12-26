@@ -877,7 +877,8 @@ function setUpGame(box, projects) {
   }
 
   // Devlog posts about this game go just above "More Longlight games".
-  addGameDevlog(box, title, moreSection);
+  // The devlog leaves out posts about Supporters' games, so no links to them.
+  if (project.supporters !== true) addGameDevlog(box, title, moreSection);
 
   // Stage A of the GSAP motion: sections below the screen rise in as they
   // scroll up (motion.js, gamePage). Nothing is hidden until it has loaded.
