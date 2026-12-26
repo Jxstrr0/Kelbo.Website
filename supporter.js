@@ -398,10 +398,23 @@
       : "You're not signed in on this browser. Each browser, and each app that opens links itself, keeps its own sign-in.");
   }
 
+  // The account service didn't answer. The account page and the Workbench
+  // say so; the support page keeps its plain "Leave a tip" link.
+  function cantReach() {
+    if (want !== "live") return;
+    const words = "Couldn't reach the account service. Please try again in a minute.";
+    const off = one("[data-account] [data-pay-off]");
+    if (off) {
+      one("h2", off).textContent = "Can't sign in right now";
+      one("p", off).textContent = words + " Every game on the Games page plays without an account.";
+    }
+    say(one("[data-workbench-status]"), words, "error");
+  }
+
   // ---- Start -------------------------------------------------------------
   async function start() {
     let config;
-    try { config = await ask("/api/config"); } catch (err) { console.error("Account service didn't answer:", err); return; }
+    try { config = await ask("/api/config"); } catch (err) { console.error("Account service didn't answer:", err); cantReach(); return; }
     // Test screens only with a test Worker, live screens only with a live
     // one: a visitor can never be walked into the wrong kind of checkout.
     if (config.mode !== want) return;
