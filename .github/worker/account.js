@@ -61,6 +61,7 @@ const GAMES = [
   "https://hulldown.longlight.games",
   "https://flarestack.longlight.games",
   "https://tiredmetal.longlight.games",
+  "https://nbs.longlight.games",
   // Flare Stack's old address (Doghouse until 18 Dec 2026), kept while players move over.
   "https://doghouse.longlight.games",
 ];
