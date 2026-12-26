@@ -1032,7 +1032,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `sw.js` `CORE`. It's the site's only sound.
 - Offline: `sw.js` (root, registered in `init`) precaches `CORE` and is
   network-first for same-origin GETs (saved copy on failure, `index.html`
-  for unknown pages offline), except everything in `assets/` (pictures,
+  for unknown pages offline; `game-<slug>.html` and `lab-<slug>.html` that
+  were never opened go to `game.html?g=` and `lab-item.html?p=`, which are
+  saved), except everything in `assets/` (pictures,
   fonts, sounds; since 8 Dec 2026, speed audit): saved copy first,
   refreshed in the background. Pictures (jpg, png, webp) check for a newer
   one first and fall back to the saved copy after `PICTURE_WAIT` (Kelbo,

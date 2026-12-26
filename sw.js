@@ -133,10 +133,17 @@ self.addEventListener("fetch", (event) => {
       .then((response) => keep(request, response, event))
       .catch(() =>
         // No signal: the saved copy (ignoring ?at= and ?v= on the end),
-        // or the home page for a page that was never opened.
+        // or the home page for a page that was never opened. (lab-item.html
+        // itself is always saved, so it never gets as far as "own" below.)
         caches.match(request, { ignoreSearch: true }).then((saved) => {
           if (saved) return saved;
-          if (request.mode === "navigate") return caches.match("index.html");
+          if (request.mode === "navigate") {
+            // A game's or Lab item's own page (made by the deploy) that was
+            // never opened: the saved page that draws any of them.
+            const own = url.pathname.match(/\/(game|lab)-([a-z0-9-]+)\.html$/);
+            if (own) return Response.redirect(new URL(own[1] === "game" ? "game.html?g=" + own[2] : "lab-item.html?p=" + own[2], url), 302);
+            return caches.match("index.html");
+          }
           return Response.error();
         })
       )
