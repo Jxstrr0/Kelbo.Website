@@ -2539,7 +2539,8 @@ account Worker lists both addresses while players move over.
   2 MB). Then only the newest is kept, so a big Frontier Lab save still
   goes up every day (26 Dec 2026).
 - **Guards** (as Late Checkout's, pen tested 5 Dec): size limits per game,
-  30 reads and 60 writes per address per game every ten minutes, 100 new
+  120 reads and 120 writes per address per game every ten minutes (a game
+  looks before each send, and two people at home may play it), 100 new
   codes a day per game and 400 in all, no new codes past 350 MB and no
   writes past 450 MB (the free plan stops at 500 MB), copies untouched for
   a year deleted, HTTPS only.

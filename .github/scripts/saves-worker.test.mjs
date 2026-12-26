@@ -233,6 +233,16 @@ test("one address gets only so many writes in ten minutes", async () => {
   assert.equal((await put(CODE, backup(), { ip: "198.51.100.7" })).status, 200);
 });
 
+test("two people playing one game at one address don't use up the reads or the writes", async () => {
+  // Each phone looks, then sends, about every ten seconds for ten minutes.
+  for (let i = 0; i < 60; i++) {
+    for (const code of [CODE, CODE2]) {
+      assert.notEqual((await call("GET", `/v1/pew/${code}`)).status, 429);
+      assert.equal((await put(code, backup(1 + (i % 3)))).status, 200);
+    }
+  }
+});
+
 test("only so many new codes a day, per game and in all, but known codes still save", async () => {
   const day = new Date().toISOString().slice(0, 10);
   env.DB.db.prepare("INSERT INTO usage (day, game, new_saves) VALUES (?, 'pew', ?)").run(day, worker.limits.NEW_CODES_PER_GAME_PER_DAY - 1);

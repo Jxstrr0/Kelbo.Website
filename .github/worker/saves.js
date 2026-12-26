@@ -103,10 +103,11 @@ const KEEP_IDLE_DAYS = 365;
 // Both are plain letters, so their length is their size in bytes.
 const ROW_BYTES = 1.9e6;
 // Reads and writes one address may make in ten minutes, per game. A game
-// writes at most once every few seconds and reads only on a restore; a write
-// that is turned away is tried again by itself. Counted in this Worker's
-// memory, so it is a brake, not an exact count.
-const RATE = { GET: 30, PUT: 60, windowMs: 10 * 60 * 1000 };
+// looks at the copy before each send, and two people at home may play the
+// same game, so there is room for both; a write that is turned away is tried
+// again by itself. Counted in this Worker's memory, so it is a brake, not an
+// exact count.
+const RATE = { GET: 120, PUT: 120, windowMs: 10 * 60 * 1000 };
 const MAX_TIME = 8.64e15; // the last moment a Date can hold
 
 const hits = new Map(); // "PUT pew 203.0.113.9" -> { from, n }
