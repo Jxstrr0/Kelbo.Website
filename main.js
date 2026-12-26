@@ -3111,7 +3111,8 @@ const YXE = { lat: 52.1332, lon: -106.67, tz: "America/Regina", elev: 486, home:
    own sun, moon, stars and weather instead of Saskatoon's. Their phone
    asks permission, and the spot is rounded to about 10 km and kept only
    on their device (localStorage "kelbo.sky"); the weather and air quality
-   checks send that rounded spot to Open-Meteo. Everything sky-related reads YXE, so this
+   checks send that rounded spot to Open-Meteo, and the storm warnings to
+   Canada's weather service (privacy.html says so). Everything sky-related reads YXE, so this
    just swaps its numbers before anything else runs. "Back to Saskatoon"
    clears it. The calendar extras (geese, fireflies, autumn leaves,
    crocuses, wheat and the usual winter snow) stay Saskatoon-only. */

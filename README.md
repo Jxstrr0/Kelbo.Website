@@ -850,7 +850,8 @@ from the optional weather, air quality and northern lights, below).
   stars, planets, eclipses, meteor showers, weather and northern (or
   southern) lights. The readout says "over you" instead of "over
   Saskatoon". Their location is kept only on their device; the only places
-  it goes are the weather and air quality checks (Open-Meteo, rounded); the
+  it goes are the weather and air quality checks (Open-Meteo) and storm
+  warnings (Canada's weather service), always rounded; the
   space station's orbit is the same for everyone, so that call sends nothing. **Back to
   Saskatoon** switches it back. Geese, fireflies, autumn leaves, the
   crocuses and wheat, and the usual winter snow stay Saskatoon-only,
