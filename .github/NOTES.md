@@ -543,7 +543,10 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   be on `<html>`, restyling the whole page). A new number needs a line in
   `SKY_VAR_USERS`, and new CSS that reads one needs its selector there.
   `sunDay` looks every 5 minutes, then minute by minute only round the
-  crossings and the peak (same answers as all 1,440 minutes).
+  crossings and the peak (same answers as all 1,440 minutes). In the far
+  north a sunset after midnight is found in the next day, and `sunsetOf`
+  gives the one that ends the daylight now; a day with no sunset or no
+  sunrise says "No sunset today" or "No sunrise today".
   While the sky is turning (`spinning`), `placeStars` moves the dots with
   the `translate` property in pixels (not `left`/`top`; the twinkle owns
   `transform`), skips writing them at all in daylight where they can't be

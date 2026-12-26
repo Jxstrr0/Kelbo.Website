@@ -3295,6 +3295,10 @@ function sunDay(date) {
     if (alt > top) { top = alt; topI = i; }
     prev = alt;
   }
+  // Far north in summer the sun that rose today can set after midnight
+  for (let i = 1441; rise !== null && set === null && i <= 2880; i++) {
+    if (altAt(i) < SUNRISE_ALT) set = start + i * 60000;
+  }
   let peakAlt = -90, peakAt = start;
   for (let i = Math.max(1, topI - STEP); i <= Math.min(1440, topI + STEP); i++) {
     const alt = altAt(i);
@@ -3315,6 +3319,14 @@ function sunDay(date) {
   const info = { start, end: start + 86400000, rise, set, peakAlt, peakAt, length };
   dayCache[key] = info;
   return info;
+}
+
+// The sunset that ends the daylight at moment t, or null if the sun stays
+// up. Usually today's; just after midnight in the far north it can still be
+// yesterday's.
+function sunsetOf(t, day) {
+  const last = day.rise && t < day.rise ? sunDay(new Date(day.start - 60000)).set : null;
+  return last > t ? last : day.set;
 }
 
 // Lets you preview a time of day: ?at=noon, ?at=sunset, ?at=night,
@@ -6502,7 +6514,8 @@ const YEAR_MS = 10000; // holding the sun plays a whole year in this long
 // so the stars come out) by day, or just after the next sunrise at night.
 function nextTurn(t) {
   const day = sunDay(t);
-  if (sunAltitude(t) >= SUNRISE_ALT && day.set && day.set > t) return day.set + 35 * 60000;
+  const set = sunsetOf(t, day);
+  if (sunAltitude(t) >= SUNRISE_ALT && set && set > t) return set + 35 * 60000;
   if (day.rise && day.rise > t) return day.rise + 25 * 60000;
   const tomorrow = sunDay(new Date(day.end + 60000));
   return (tomorrow.rise || day.end + 8 * 3600000) + 25 * 60000;
@@ -7804,13 +7817,14 @@ function setUpHorizon() {
       let l, r;
       if (swiped) {
         [l, r] = swipeLine(t, ahead);
-      } else if (isDay && day.set) {
+      } else if (isDay) {
+        const set = sunsetOf(t, day);
         l = takeTurns([
           eclipseLine(t), rainbowLine(t), sunDogLine(t), thirdDogLine(t), pillarLine(t), beltLine(t), lightHourLine(t) || `Sun's up ${overHere()}`,
           shadowLine(t), dayLengthLine(t), dayVenusLine(t), weatherLine(), frostLine(t), driftLine(t), smokeLine(t),
         ]);
-        r = `Sets ${clock(new Date(day.set))} · ${hoursMins(day.set - t)} of light left`;
-      } else if (!isDay && day.rise && t < day.rise) {
+        r = set ? `Sets ${clock(new Date(set))} · ${hoursMins(set - t)} of light left` : "No sunset today";
+      } else if (day.rise && t < day.rise) {
         // Night: tonight's moon, and when the sun comes back
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
         r = `Sun's up at ${clock(new Date(day.rise))}`;
@@ -7818,7 +7832,7 @@ function setUpHorizon() {
         // After sunset: tomorrow's sunrise
         const tomorrow = sunDay(new Date(day.end + 60000));
         l = takeTurns([eclipseLine(t), beltLine(t), pillarLine(t), issLine(t), moonLine(t), lightHourLine(t), showerLine(t), auroraLine(t), weatherLine(), driftLine(t), smokeLine(t)]);
-        r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : "Sun's back tomorrow";
+        r = tomorrow.rise ? `Sun's back at ${clock(new Date(tomorrow.rise))}` : day.rise ? "No sunrise tomorrow" : "No sunrise today";
       }
       const changed = setLine(left, l, swiped);
       if (setLine(right, r, true) || changed) fitReadout(readout);

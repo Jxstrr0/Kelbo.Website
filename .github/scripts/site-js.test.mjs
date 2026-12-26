@@ -66,3 +66,36 @@ test("an answer saved while the clock was ahead isn't kept until that date", asy
   assert.equal(await p.get("w", 15 * 60000, WEATHER), "snow");
   assert.equal(await p.get("ok", 15 * 60000, WEATHER), "kept");
 });
+
+// ---- main.js: sunrise and sunset ---------------------------------------
+function skyAt(lat, lon, tz) {
+  const page = vm.createContext({ Intl, localStorage: storage(lat === undefined ? {} : { "kelbo.sky": JSON.stringify({ lat, lon }) }) });
+  vm.runInContext(slice("main.js", "const YXE = {", "// Lets you preview a time of day") + "\nthis.YXE = YXE;", page);
+  if (tz) page.YXE.tz = tz;
+  return (iso) => {
+    const t = new Date(iso), day = page.sunDay(t), set = page.sunsetOf(t, day);
+    return { rise: day.rise && page.clock(new Date(day.rise)), set: set && page.clock(new Date(set)), inHours: set && (set - t) / 3600000 };
+  };
+}
+
+test("Saskatoon's sunrise and sunset, winter and summer", () => {
+  const sky = skyAt();
+  const december = sky("2026-12-21T12:00-06:00");
+  assert.equal(december.rise, "9:14 AM");
+  assert.equal(december.set, "4:57 PM");
+  assert.equal(sky("2027-06-21T12:00-06:00").set, "9:32 PM");
+  // The minute the sun comes up belongs to today's sunset, not last night's.
+  assert.equal(sky("2027-06-21T04:45:30-06:00").set, "9:32 PM");
+});
+
+test("where the sun sets after midnight, or not at all, the sky says so", () => {
+  const reykjavik = skyAt(64.1, -21.9, "Atlantic/Reykjavik");
+  const day = reykjavik("2027-06-21T15:00Z");
+  assert.match(day.set, /^12:0\d AM$/);
+  assert.ok(day.inHours > 9 && day.inHours < 9.2, "tonight's, not tomorrow's");
+  const late = reykjavik("2027-06-22T00:01Z");
+  assert.ok(late.inHours > 0 && late.inHours < 0.2, "a minute past midnight it is about to set");
+  const tromso = skyAt(69.6, 19, "Europe/Oslo");
+  assert.deepEqual(tromso("2027-06-21T10:00Z"), { rise: null, set: null, inHours: null });
+  assert.deepEqual(tromso("2026-12-21T11:00Z"), { rise: null, set: null, inHours: null });
+});
