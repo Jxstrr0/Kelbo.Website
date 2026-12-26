@@ -170,6 +170,9 @@
     }
     if (signIn) signIn.hidden = me.signedIn;
     if (have) have.hidden = !me.supporter;
+    // Paying monthly and offered one-time: say the monthly doesn't stop.
+    const keeps = one("[data-supporter-keeps]", box);
+    if (keeps) keeps.hidden = !(me.signedIn && me.monthly && prices.once && !me.once && !me.gifted);
     const buttons = one("[data-supporter-buttons]", box);
     if (buttons && !offered) buttons.hidden = true;
   }
@@ -331,9 +334,10 @@
       one("[data-account-become]", root).hidden = who.supporter;
       one("[data-account-workbench]", root).hidden = !who.supporter;
       // "Renews on 8 January 2027" or "Ends on ...", for monthly support
-      // only (one-time support never ends). The date comes from Stripe.
+      // only (one-time support never ends, and buying it doesn't stop the
+      // monthly). The date comes from Stripe.
       const renew = one("[data-account-renew]", root);
-      const when = who.once ? 0 : (who.monthlyEnds || who.monthlyRenews || 0);
+      const when = who.monthlyEnds || who.monthlyRenews || 0;
       if (renew && when) {
         const day = new Date(when * 1000).toLocaleDateString("en-CA", { day: "numeric", month: "long", year: "numeric" });
         renew.textContent = who.monthlyEnds
