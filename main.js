@@ -7282,6 +7282,10 @@ function setUpPillScrub() {
       const r = n.getBoundingClientRect();
       return { node: n, mid: r.left - box.left + r.width / 2, w: r.width, h: r.height, top: r.top - box.top };
     });
+    // Filters can wrap onto several rows: slide along the finger's row only
+    const off = (p) => Math.abs(p.top + p.h / 2 - (s.y - box.top));
+    const mine = s.spots.reduce((a, b) => (off(b) < off(a) ? b : a));
+    s.spots = s.spots.filter((p) => Math.abs(p.top - mine.top) < mine.h / 2);
   }
 
   // The pill's middle and width for a finger at x (row coordinates): it
