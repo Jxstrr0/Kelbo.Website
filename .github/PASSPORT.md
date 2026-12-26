@@ -61,7 +61,7 @@ stamp link and the bridge, section 3).
 | Frontier Lab | `https://frontierlab.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
 | Hull Down | `https://hulldown.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
 | Tired Metal | `https://tiredmetal.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 25 Dec) |
-| Nosebleed Stakes | `https://nbs.longlight.games` | Yes (Level 2) | Yes | Link; the bridge waits for its page |
+| Nosebleed Stakes | `https://nbs.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 26 Dec) |
 
 What else the audit found:
 
