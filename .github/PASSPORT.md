@@ -266,7 +266,9 @@ Rules:
 - Unknown fields are ignored. An unknown `v` gets a friendly note: "This
   stamp is from a newer version of the Passport."
 - A newer `updated` (or the same date with a newer `ver`) makes a stamp the
-  newer one. From the bridge, a newer stamp replaces the stored one. From a
+  newer one. From the bridge, a newer stamp replaces the stored one, and
+  so does one of the same date and version with other numbers (more play
+  that day), which doesn't count as an update for the Regular badge. From a
   link, the page asks first (section 3A).
 - A number of a quadrillion or more is shown short ("1.00 × 10^20"), and
   long labels and values wrap, so a made-up stamp can't stretch its page.
