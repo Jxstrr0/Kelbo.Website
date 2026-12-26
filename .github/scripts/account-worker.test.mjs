@@ -623,3 +623,11 @@ test("Tired Metal's address gets the same yes or no as the other games (25 Dec 2
   assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), TM);
 });
+
+test("Nosebleed Stakes' address gets the same yes or no as the other games (26 Dec 2026)", async () => {
+  const NBS = "https://nbs.longlight.games";
+  const { cookie } = await signIn();
+  const res = await call("/api/me", { cookie, origin: NBS });
+  assert.deepEqual(await res.json(), { ok: true, signedIn: true, supporter: false });
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), NBS);
+});
