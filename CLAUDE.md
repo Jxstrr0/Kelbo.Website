@@ -224,7 +224,8 @@ that part, and update it when how something works changes. The short map:
   real traffic). Kelbo's lineup since 23 Dec 2026: everyone = Flare
   Stack, Prairie Engine Works, On the Record, Scrapline, Season Ticket,
   Lombard, Bump Stop, Funded, Late Checkout; Supporters = Burn Rate, Hull Down,
-  Frontier Lab, Tired Metal (added 25 Dec 2026, in development); hidden = none. Flare Stack (added 17 Dec 2026
+  Frontier Lab, Tired Metal (added 25 Dec 2026, in development), Nosebleed
+  Stakes (added 26 Dec 2026, in development); hidden = none. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
   Supporters (Kelbo) until 22 Dec 2026, when it came back to everyone

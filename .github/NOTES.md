@@ -35,7 +35,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   Works, On the Record, Scrapline, Season Ticket, Lombard, Bump Stop,
   Funded, Late Checkout; Supporters (`"supporters": true`, the Workbench), Burn
   Rate, Hull Down, Frontier Lab, Tired Metal (added 25 Dec 2026, in
-  development); hidden, none. Flare Stack (added
+  development), Nosebleed Stakes (added 26 Dec 2026, in development); hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
   to everyone on 22 Dec. `genre` (32 letters at most) is
@@ -1398,6 +1398,12 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   draws any second of a firing on request, so Stand 2 at night, a burst at
   dusk and a launch were posed with `BURN_VIS.s3.setup` and `s3.draw`, as
   the game's own `tools/make-pictures.js` does.
+  Nosebleed Stakes was filmed on 26 Dec 2026 from its #78 build, both clips
+  the same hand at the top table (career seed 1756, sat down with 34 nights
+  behind it): three and two of hearts, called all the way to a flush. The
+  page's clock is stepped, `night.theirs()` plays by itself, and
+  `nosebleeds.room.tricks.pickUp()` lifts your cards. The card clip hides
+  the buttons; its first frame is the cover.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
   went on the site the same day at 0.90.8.0 (Kelbo), first in the order and
@@ -2531,7 +2537,7 @@ account Worker lists both addresses while players move over.
   letters and numbers, made on the phone) lives in the game's own
   per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,
   `seasonticket.cloud`, `bumpstop.cloud`, `funded.cloud`, `lombard.cloud`,
-  `hulldown.cloud`, `tired-metal-cloud`), never in a save, a backup code or a request body.
+  `hulldown.cloud`, `tired-metal-cloud`, `nosebleeds-cloud`), never in a save, a backup code or a request body.
   Games with several saves send them all in one copy, joined by `$`.
 - **Changing it**: PR here first, then (Kelbo's yes typed in words each
   time) upload with the Cloudflare API: GET the live script, apply the
@@ -2628,7 +2634,8 @@ recordings, a stored id or a consent bar back without asking him.
   switch on the phone). Flare Stack (17 Dec 2026, as Doghouse) has its switch on the pause
   card, `flarestack.analytics`, and sends `game_ready`, `game_started` and
   `tour_finished`. Tired Metal (25 Dec 2026) has its switch in Settings,
-  `tired-metal-analytics`.
+  `tired-metal-analytics`. Nosebleed Stakes (26 Dec 2026) has its switch in
+  Settings, `nosebleeds-analytics`.
 - **Numbers stay out of the repo.** Visit and play counts are read in
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.
