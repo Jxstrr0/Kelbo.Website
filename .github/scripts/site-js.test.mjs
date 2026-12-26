@@ -113,3 +113,14 @@ test("the briefs page knows the same market days as the robots", () => {
   assert.equal(page.nextMarketDay("2026-12-25"), "Monday");
   assert.equal(page.nextMarketDay("2027-01-17"), "Tuesday"); // the Sunday before Martin Luther King Jr. Day
 });
+
+// ---- scan.js: is the weekly scan old? ----------------------------------
+test("a scan is old once the next one should have come", () => {
+  const clock = clockAt("2026-11-07T18:00:00Z");
+  const page = vm.createContext({ Date: clock.Date });
+  vm.runInContext(slice("scan.js", "function scanIsOld(", "// 12.34"), page);
+  assert.equal(page.scanIsOld("2026-10-30"), false); // the Saturday the next one lands
+  clock.ms = Date.parse("2026-12-26T18:00:00Z");
+  assert.equal(page.scanIsOld("2026-10-30"), true);
+  assert.equal(page.scanIsOld(""), false);
+});
