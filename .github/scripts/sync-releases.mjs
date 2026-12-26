@@ -20,6 +20,12 @@
 //   - projects.json has a NEWER version than the newest release (you
 //     bumped it by hand but didn't publish a release): keeps the hand
 //     version and prints a reminder.
+//   - GitHub doesn't answer, twice: keeps what the live site already
+//     shows for that game. (projects.json in the repo is months behind,
+//     because this script normally fills in newer values.)
+//   - A line that would trip the Site check's privacy scan is skipped for
+//     the next choice, or left blank, so one game's words can't stop the
+//     whole site from publishing.
 //
 // It only changes the copy of the site being deployed (the folder you
 // pass in, normally _site). The projects.json in the repo is never
@@ -31,6 +37,7 @@
 
 import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { privacyShapes, MINE } from "./privacy-shapes.mjs";
 
 const ROOT = process.argv[2] || ".";
 const FILE = join(ROOT, "projects.json");
@@ -124,6 +131,44 @@ function firstNote(body, tag) {
   return cleanTitle(plain, tag).replace(/(?<!\.)\.$/, "");
 }
 
+// What the live site shows for a game now (matched by its repo), or null.
+// Asked for at most once a run, and only when GitHub didn't answer.
+let live = null;
+async function liveCopy(code) {
+  if (!live) {
+    try {
+      const res = await fetch("https://longlight.games/projects.json", { headers: { "User-Agent": headers["User-Agent"] } });
+      const list = res.ok ? await res.json() : [];
+      live = Array.isArray(list) ? list : [];
+    } catch { live = []; }
+  }
+  return live.find((p) => p && p.code === code && typeof p.version === "string" && /^\d{1,6}(\.\d{1,6}){3}$/.test(p.version)) || null;
+}
+
+// One answer from GitHub, asked again once if it stumbles. 404 is a real
+// answer: no releases yet.
+async function newestRelease(repo) {
+  for (let tries = 1; ; tries++) {
+    let problem;
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
+      if (res.status === 404) return { none: true };
+      if (res.ok) return { release: await res.json() };
+      problem = res.status;
+    } catch (e) { problem = e.message || "no answer"; }
+    if (tries === 2) return { problem };
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+
+// What the Site check's privacy scan would say about a line, or "".
+function wouldTrip(line) {
+  for (const { re, what, ok } of [...privacyShapes(), ...MINE]) {
+    for (const m of line.matchAll(re)) if (!ok || !ok(m[0])) return what;
+  }
+  return "";
+}
+
 // Player-friendly lines written by release-lines.mjs, keyed "<repo>@<tag>"
 // (Kelbo may have edited some by hand). Missing or broken: use the
 // release titles, as before.
@@ -141,14 +186,16 @@ for (const p of projects) {
   if (!m) continue;
   const repo = `${m[1]}/${m[2].replace(/\.git$/, "")}`;
 
-  let release;
-  try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
-    if (res.status === 404) { report.push(`- ${p.title}: no releases yet, kept projects.json as written`); continue; }
-    if (!res.ok) { report.push(`- ${p.title}: couldn't reach GitHub (${res.status}), kept projects.json as written`); continue; }
-    release = await res.json();
-  } catch (e) {
-    report.push(`- ${p.title}: couldn't reach GitHub (${e.message}), kept projects.json as written`);
+  const { release, none, problem } = await newestRelease(repo);
+  if (none) { report.push(`- ${p.title}: no releases yet, kept projects.json as written`); continue; }
+  if (problem) {
+    const now = await liveCopy(p.code);
+    if (now && compare(now.version, p.version || "0") >= 0) {
+      p.version = now.version;
+      p.latest = tidy(now.latest);
+      if (realDay(now.released)) p.released = realDay(now.released);
+      report.push(`- ${p.title}: couldn't reach GitHub (${problem}), kept the live site's ${now.version}`);
+    } else report.push(`- ${p.title}: couldn't reach GitHub (${problem}), kept projects.json as written`);
     continue;
   }
 
@@ -167,14 +214,20 @@ for (const p of projects) {
     continue;
   }
 
-  const own = lines[`${m[2].replace(/\.git$/, "")}@${tag}`]?.line;
+  const safe = (line) => {
+    const what = wouldTrip(line);
+    if (what) report.push(`- ${p.title}: ⚠️ left out a line from ${tag}, it looks like ${what}. Reword the release title, or give it a line in release-lines.json.`);
+    return !what;
+  };
+  const own = tidy(lines[`${m[2].replace(/\.git$/, "")}@${tag}`]?.line);
   // A release title is often a commit summary that starts lowercase, so the
   // fallback gets a capital first letter to read as a sentence on the card.
-  const fallback = [cleanTitle(release.name, tag), firstNote(release.body, tag)]
-    .map(tidy).find((line) => saysSomething(line, p.title)) || "";
-  const title = typeof own === "string" && tidy(own)
-    ? tidy(own)
-    : fallback && fallback.charAt(0).toUpperCase() + fallback.slice(1);
+  let title = own && safe(own) ? own : "";
+  if (!title) {
+    const line = [cleanTitle(release.name, tag), firstNote(release.body, tag)]
+      .map(tidy).find((text) => saysSomething(text, p.title) && safe(text)) || "";
+    title = line.charAt(0).toUpperCase() + line.slice(1);
+  }
   const before = `${p.version} · ${p.latest}`;
   const versionMoved = compare(version, p.version || "0") !== 0;
   p.version = version;

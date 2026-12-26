@@ -1427,7 +1427,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   releases a day, so Kelbo first chose (2026-12-04) to keep it on the
   Release Writer's `SKIP_REPOS`; on 2026-12-05 he turned robot-written
   lines on for it (off the list; the Release Writer runs twice a day, so
-  at most two calls a day for all the games). `sync-releases.mjs` takes a merge commit's "(#140)" and a repeated
+  at most two calls a day for all the games). `sync-releases.mjs` asks GitHub twice
+  and, if it still fails, keeps what the live `projects.json` shows for that game; a line that would trip the privacy scan
+  is left out for the next choice. It takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added

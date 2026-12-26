@@ -67,6 +67,10 @@ jobs:
       # node:test, no packages, no network).
       - name: Test the site's scripts
         run: node --test .github/scripts/site-js.test.mjs
+      # The deploy step that fills in game versions: GitHub down, one bad
+      # answer, a line the check would refuse (pretend answers, no network).
+      - name: Test filling in game versions
+        run: node --test .github/scripts/sync-releases.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make
