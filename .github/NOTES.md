@@ -2427,7 +2427,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   No keys, no database, free plan.
 - In `main.js`, `cachedFetch` asks `skyFeedPart(url)` which part holds a
   source's answer; for Saskatoon (`YXE.home`) it reads that part from one
-  shared request (`fromSkyFeed`) and runs the same `pick` on it. If the
+  shared request (`fromSkyFeed`, made again after 5 minutes, so a page left
+  open gets new weather; `whileShown` also looks again when the visitor
+  comes back to the page) and runs the same `pick` on it. If the
   feed is down, a part is null, or `pick` throws on it, that source is
   asked directly as before. "See your sky" spots never use the feed.
   Every page's CSP lists `https://sky.longlight.games` in `connect-src`.

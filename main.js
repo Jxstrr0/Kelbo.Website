@@ -4966,7 +4966,9 @@ function weatherKind(code) {
    can't be reached, or a part is missing, the page asks that source itself.
    Only for Saskatoon: "See your sky" spots ask the sources directly. */
 const SKY_FEED_URL = "https://sky.longlight.games/v1/saskatoon";
-let skyFeedLoad = null; // one request per page, shared by every part
+const SKY_FEED_MS = 5 * 60000; // how long one answer is shared (the feed's own browser cache time)
+let skyFeedLoad = null; // one request, shared by every part
+let skyFeedAt = 0; // when it was made
 
 // Which part of the feed holds this source's answer, or null
 function skyFeedPart(url) {
@@ -4981,9 +4983,21 @@ function skyFeedPart(url) {
   return null;
 }
 
+// Runs "check" every so often while the page is in view, and when the
+// visitor comes back to it (what was fetched lately is kept, so coming
+// back a moment later asks nobody).
+function whileShown(check, every) {
+  const look = () => { if (!document.hidden) check(); };
+  setInterval(look, every);
+  document.addEventListener("visibilitychange", look);
+}
+
 // The feed's part, or undefined when it isn't there (never throws)
 async function fromSkyFeed(part) {
-  if (!skyFeedLoad) {
+  // A page can stay open for hours, so an old answer is asked for again
+  const age = Date.now() - skyFeedAt;
+  if (!skyFeedLoad || !(age >= 0 && age < SKY_FEED_MS)) {
+    skyFeedAt = Date.now();
     skyFeedLoad = fetch(SKY_FEED_URL)
       .then((res) => (res.ok ? res.json() : null))
       .catch(() => null);
@@ -5218,9 +5232,7 @@ function setUpAlert() {
   };
   // One quick second try if the first check didn't get through
   loadAlerts().then(() => (alerts ? show() : new Promise((go) => setTimeout(go, 30000)).then(loadAlerts).then(show)));
-  setInterval(() => {
-    if (!document.hidden) loadAlerts().then(show);
-  }, ALERTS_MS);
+  whileShown(() => loadAlerts().then(show), ALERTS_MS);
 }
 
 // "Light snow · −4°C" for the readout, or "" if the weather isn't known.
@@ -6057,7 +6069,7 @@ function setUpWeather(scene) {
   scene.drift.after(scene.cloudShadows);
   const refresh = () => Promise.all([loadWeather(), loadKp(), loadAir()]);
   refresh();
-  setInterval(() => { if (!document.hidden) refresh(); }, WEATHER_MS);
+  whileShown(refresh, WEATHER_MS);
   // Lightning bolts are drawn here (under the critters, over the clouds)
   scene.bolts = el("div", "horizon__bolts");
   scene.clouds.after(scene.bolts);
