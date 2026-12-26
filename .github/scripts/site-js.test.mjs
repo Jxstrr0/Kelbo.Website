@@ -58,3 +58,11 @@ test("a page left open asks the sky feed again, but its parts share one request"
   assert.equal(await p.get("w", 15 * 60000, WEATHER), "blizzard");
   assert.equal(p.asked.length, 2);
 });
+
+test("an answer saved while the clock was ahead isn't kept until that date", async () => {
+  const at = Date.parse("2027-01-28T16:00:00Z");
+  const p = fetching("2026-12-28T16:00:00Z", { w: JSON.stringify({ at, data: "31 degrees" }), ok: JSON.stringify({ at: Date.parse("2026-12-28T15:50:00Z"), data: "kept" }) });
+  p.answers[p.page.FEED] = { weather: { v: "snow" } };
+  assert.equal(await p.get("w", 15 * 60000, WEATHER), "snow");
+  assert.equal(await p.get("ok", 15 * 60000, WEATHER), "kept");
+});

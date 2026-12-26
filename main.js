@@ -5011,7 +5011,8 @@ async function fromSkyFeed(part) {
 async function cachedFetch(key, maxAge, url, pick) {
   try {
     const kept = JSON.parse(localStorage.getItem(key));
-    if (kept && Date.now() - kept.at < maxAge) return kept.data;
+    // Saved while the phone's clock was ahead: doesn't count as fresh
+    if (kept && kept.at <= Date.now() && Date.now() - kept.at < maxAge) return kept.data;
   } catch (e) {}
   let data;
   let got = false;
