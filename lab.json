@@ -49,6 +49,7 @@
   },
   {
     "slug": "constant-weight-31-6-5",
+    "replacedBy": "constant-weight-uncredited",
     "title": "A bigger constant-weight code: A(31, 6, 5) ≥ 377",
     "author": "Kelbo",
     "date": "2026-12-12",
@@ -74,6 +75,7 @@
   },
   {
     "slug": "constant-weight-24-10-10",
+    "replacedBy": "constant-weight-uncredited",
     "title": "A bigger constant-weight code: A(24, 10, 10) ≥ 77",
     "author": "Kelbo",
     "date": "2026-12-12",
@@ -99,6 +101,7 @@
   },
   {
     "slug": "constant-weight-34-35-8-7",
+    "replacedBy": "constant-weight-credited",
     "title": "Two bigger constant-weight codes: A(34, 8, 7) ≥ 627 and A(35, 8, 7) ≥ 693",
     "author": "Kelbo",
     "date": "2026-12-15",
@@ -125,6 +128,7 @@
   },
   {
     "slug": "constant-weight-five-codes",
+    "replacedBy": "constant-weight-credited",
     "title": "Five bigger constant-weight codes, each with one long cycle",
     "author": "Kelbo",
     "date": "2026-12-16",
@@ -183,6 +187,128 @@
       "How they were checked: every pair, by two methods, plus a brute-force script, a rebuild from the starting words and a separately written checker that rejected every damaged copy.",
       "How they were found: a tabu search that moves whole orbits of words at a time, rerun on the closest near misses.",
       "How they relate to earlier work, their limits, and how to repeat every check."
+    ]
+  },
+  {
+    "slug": "constant-weight-credited",
+    "title": "Constant-weight codes, vol. 1: codes credited in Brouwer’s table",
+    "author": "Kelbo",
+    "date": "2026-12-26",
+    "kind": "Research",
+    "topic": "Constant-weight codes",
+    "stage": "note",
+    "stageNote": "Four still listed on 26 December; one since beaten",
+    "credit": "Brouwer’s table",
+    "genre": "Research · Math",
+    "tagline": "A(34, 8, 7) ≥ 627, A(35, 8, 7) ≥ 693, A(34, 10, 8) ≥ 186, A(38, 10, 8) ≥ 296 and A(34, 14, 14) ≥ 136: all added to Brouwer’s table, one since beaten. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight-credited.jpg",
+    "file": "assets/lab/constant-weight-credited.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of zeros and ones, all n long, each with exactly w ones. Any two must differ in at least d places, so they can’t share too many of the places where their ones sit. A(n, d, w) is the most strings such a list can hold. Such a list is called a constant-weight code. Brouwer’s table, the standard list, keeps the biggest size known for each case. This paper gathers five of our codes that were added to that table, found on 15 and 16 December 2026. On 26 December, four were still listed and one had been beaten. All five are still valid codes. The table moves fast, so any of them may be beaten soon. None of this is refereed, and it was made with AI help. This paper is updated in place. It replaces our older note on 627 and 693 and our five-code note; the other two codes from that note are in vol. 2.",
+    "facts": "Not refereed · 8 pages · 26 December 2026 · dates in UTC",
+    "recordsTitle": "Where each code stands",
+    "records": [
+      {
+        "code": "A(34, 8, 7) ≥ 627",
+        "found": "2026-12-15",
+        "sent": "2026-12-15",
+        "status": "in",
+        "note": "Before it, the table had 623. Still listed on 26 December 2026."
+      },
+      {
+        "code": "A(35, 8, 7) ≥ 693",
+        "found": "2026-12-15",
+        "sent": "2026-12-15",
+        "status": "in",
+        "note": "Before it, the table had 682. Still listed on 26 December 2026."
+      },
+      {
+        "code": "A(34, 10, 8) ≥ 186",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "in",
+        "note": "Table had 181. A code with 187 was posted on GitHub by another contributor on 24 December; not in the table on 26 December 2026."
+      },
+      {
+        "code": "A(38, 10, 8) ≥ 296",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "in",
+        "note": "Table had 293. A code with 297 was posted on GitHub by another contributor on 24 December; not in the table on 26 December 2026."
+      },
+      {
+        "code": "A(34, 14, 14) ≥ 136",
+        "found": "2026-12-16",
+        "sent": "2026-12-18",
+        "status": "superseded",
+        "note": "Table had 132. Added on 18 December; on 19 December it listed 150, from another contributor."
+      }
+    ],
+    "insideTitle": "What’s in it",
+    "inside": [
+      "The starting words for each of the five codes and the rule that turns them into the full lists.",
+      "How each code was checked, pair by pair, and how to repeat the checks.",
+      "The day each was found and sent, and where it stood in the table on 26 December 2026."
+    ]
+  },
+  {
+    "slug": "constant-weight-uncredited",
+    "title": "Constant-weight codes, vol. 2: valid codes without the credit",
+    "author": "Kelbo",
+    "date": "2026-12-26",
+    "kind": "Research",
+    "topic": "Constant-weight codes",
+    "stage": "note",
+    "stageNote": "Others got there first or went further",
+    "genre": "Research · Math",
+    "tagline": "A(31, 6, 5) ≥ 377, A(24, 10, 10) ≥ 77, A(29, 10, 10) ≥ 270, A(35, 14, 14) ≥ 170 and A(58, 6, 5) ≥ 2842: valid codes, but the credit or a bigger code is someone else’s. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-constant-weight-uncredited.jpg",
+    "file": "assets/lab/constant-weight-uncredited.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "Picture strings of zeros and ones, all n long, each with exactly w ones. Any two must differ in at least d places, so they can’t share too many of the places where their ones sit. A(n, d, w) is the most strings such a list can hold. Such a list is called a constant-weight code. Brouwer’s table, the standard list, keeps the biggest size known for each case. This paper gathers five of our codes that are valid but not credited to us: someone else was credited with the same size, found a bigger code, or posted the same one first. The table moves fast, and these statuses are as read on 26 December 2026. None of this is refereed, and it was made with AI help. This paper is updated in place. It replaces our older notes on 377 and 77 (dated 12 December, local time; the dates below are UTC), and also holds two codes from our five-code note.",
+    "facts": "Not refereed · 8 pages · 26 December 2026 · dates in UTC",
+    "recordsTitle": "Where each code stands",
+    "records": [
+      {
+        "code": "A(31, 6, 5) ≥ 377",
+        "found": "2026-12-13",
+        "sent": "2026-12-13",
+        "status": "elsewhere",
+        "note": "Table had 372. It credits 377 to another contributor’s different code, sent about then. A 382-word code was posted on GitHub on 24 December."
+      },
+      {
+        "code": "A(24, 10, 10) ≥ 77",
+        "found": "2026-12-13",
+        "sent": "2026-12-13",
+        "status": "superseded",
+        "note": "Table had 76. It credited 77 to another contributor, and now lists 78 from a third."
+      },
+      {
+        "code": "A(29, 10, 10) ≥ 270",
+        "found": "2026-12-16",
+        "status": "superseded",
+        "note": "Table had 266. It listed 276, from another contributor, on 18 December, before we could send ours."
+      },
+      {
+        "code": "A(35, 14, 14) ≥ 170",
+        "found": "2026-12-16",
+        "status": "superseded",
+        "note": "Table had 164. It listed 184 on 18 December and 242 on 19 December, from another contributor."
+      },
+      {
+        "code": "A(58, 6, 5) ≥ 2842",
+        "found": "2026-12-26",
+        "status": "elsewhere",
+        "note": "Table lists 2736. These same 2842 words were on another person’s GitHub page on 24 December. We found them on our own two days later."
+      }
+    ],
+    "insideTitle": "What’s in it",
+    "inside": [
+      "The starting words for each of the five codes and the rule that turns them into the full lists.",
+      "How each code was checked, pair by pair, and how to repeat the checks.",
+      "Who has the credit or the bigger code, as read on 26 December 2026."
     ]
   },
   {

@@ -1563,6 +1563,7 @@ const LAB_TOOL_STAGES = [
 const LAB_RECORD_STATUS = {
   in: "In the table",
   superseded: "Superseded",
+  elsewhere: "Credited elsewhere",
 };
 
 function labStagesFor(kind) {
@@ -1588,6 +1589,9 @@ function cleanLabItem(item) {
   const kind = text(item.kind, 20);
   return {
     slug,
+    // The slug of the newer item this one is now part of (check-site makes
+    // sure it exists): off the lists and the ticker, page kept.
+    replacedBy: /^[a-z0-9-]+$/.test(text(item.replacedBy, 40)) ? text(item.replacedBy, 40) : "",
     title: text(item.title, 100) || "Untitled", // longer is cut; check-site says so
     kind,
     genre: text(item.genre, 32),
@@ -1620,8 +1624,8 @@ function cleanLabItem(item) {
     inside: list(item.inside),
     // Where each result of a paper stands (Kelbo, 19 Dec 2026: "show record
     // dates and superseded"): one row per result, with the day it was found,
-    // the day it was sent (left out if it never was), "in" or "superseded"
-    // (LAB_RECORD_STATUS) and a short line saying why.
+    // the day it was sent (left out if it never was), "in", "superseded" or
+    // "elsewhere" (LAB_RECORD_STATUS) and a short line saying why.
     recordsTitle: text(item.recordsTitle, 40),
     records: Array.isArray(item.records)
       ? item.records
@@ -2111,6 +2115,16 @@ function setUpLabItem(boxEl, items) {
     return;
   }
   if (heading) heading.textContent = item.title;
+  // An old note that a newer one has taken in: say so first, and link there.
+  // Everything else on the page stays.
+  const next = item.replacedBy && items.find((i) => i.slug === item.replacedBy && i.summary);
+  if (next) {
+    const moved = el("p", "lab-moved", "This note is now part of ");
+    const link = el("a", "", next.title);
+    link.href = labItemPage(next);
+    moved.append(link, ".");
+    boxEl.append(moved);
+  }
   document.title = item.title + " · Longlight Interactive";
   const desc = document.querySelector('meta[name="description"]');
   if (desc && item.tagline) desc.setAttribute("content", item.tagline);
@@ -2232,8 +2246,11 @@ async function setUpLab() {
     boxes.forEach((b) => b.replaceChildren(el("p", "project-list__note", "The Lab couldn't load right now. Please try again later.")));
     return;
   }
+  // A replaced item (replacedBy) keeps its page but leaves the lists, so
+  // the counts and paper numbers don't include it either.
+  const listed = items.filter((i) => !i.replacedBy);
   boxes.forEach((b) => {
-    if (b.dataset.lab === "shelf") setUpLabShelf(b, items);
+    if (b.dataset.lab === "shelf") setUpLabShelf(b, listed);
     else if (b.dataset.lab === "item") setUpLabItem(b, items);
   });
 }
@@ -8282,7 +8299,7 @@ function newestLabItem(raw) {
   raw.forEach((entry) => {
     const date = entry && typeof entry.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : "";
     const item = date ? cleanLabItem(entry) : null;
-    if (item && (!best || date >= best.date)) best = { item, date };
+    if (item && !item.replacedBy && (!best || date >= best.date)) best = { item, date };
   });
   return best && best.item;
 }

@@ -2333,11 +2333,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   where each result of a paper stands, drawn on its page as "Where each
   result stands" (`recordsTitle` renames it): one row per result with
   `code` (the bound, 60 letters at most), `found` and `sent` (YYYY-MM-DD;
-  leave `sent` out if it never went), `status` ("in" = In the table, or
-  "superseded", `LAB_RECORD_STATUS` in `main.js` and `check-site.mjs`) and
+  leave `sent` out if it never went), `status` ("in" = In the table,
+  "superseded", or "elsewhere" = Credited elsewhere, for a valid code that
+  others are credited with or had first; `LAB_RECORD_STATUS` in `main.js`
+  and `check-site.mjs`) and
   a short `note` (160 at most) on why. Name other contributors' codes by
   size only ("150, from another contributor"), never a table label that
-  could point at Kelbo's real name. The five-code note is the first user.
+  could point at Kelbo's real name. The five-code note was the first user.
+- `replacedBy` (26 Dec 2026) is the slug of a newer item this one is now
+  part of. The old item leaves the Lab lists, counts, paper numbers and the
+  home ticker; its page and PDF stay, so old links work, with "This note is
+  now part of <new title>." at the top. `make-lab-pages.mjs` points the old
+  page's canonical link at the new one and leaves it out of the sitemap. The
+  Site check wants another item with a page that isn't itself replaced.
 - `file` puts a button on the item page for a file kept on the site, a
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
@@ -2417,6 +2425,14 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   with a record-status table, and a `records` list on its page (below); cover `lab-constant-weight-five` drawn in code: a 31-cycle
   with three fixed points, one starting word of the 186 code and a turned
   copy dashed; contact lines swapped the same way, mailto links dropped).
+- Since 26 Dec 2026 those four constant-weight notes are `replacedBy` two
+  papers that are updated in place: `constant-weight-credited` ("volume 1":
+  627, 693, 186, 296 and 136; "Brouwer’s table" credit) and
+  `constant-weight-uncredited` ("volume 2": 377, 77, 270, 170 and 2842; no
+  credit). Add a new result to one of them as a `records` row rather than
+  starting another note. The five-code note points at volume 1, whose summary
+  says its other two codes are in volume 2. Covers
+  `lab-constant-weight-credited` and `-uncredited`, drawn in code.
 
 ## Sky feed (the sky Worker)
 

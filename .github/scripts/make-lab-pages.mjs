@@ -21,6 +21,9 @@
 // the repo never holds these files and adding to the Lab still needs no
 // HTML edit. It also adds the pages to _site/sitemap.xml.
 //
+// An item with "replacedBy" keeps its page (old links work), but its
+// canonical link points at the new page and it stays out of the sitemap.
+//
 // The author is "Kelbo" (or the item's "author"). Never a real name.
 //
 // Run it with:  node .github/scripts/make-lab-pages.mjs _site
@@ -48,6 +51,7 @@ function swap(html, pattern, write, what) {
 }
 
 const made = [];
+const listed = []; // the pages that go in the sitemap
 for (const it of items) {
   // Same rule as main.js: a page only for a shown item with a summary.
   if (!it || it.hidden || !it.summary || !/^[a-z0-9-]{1,40}$/.test(String(it.slug || "")) || it.slug === "item") continue;
@@ -65,7 +69,7 @@ for (const it of items) {
   html = swap(html, /(<meta property="og:title" content=")[^"]*/, (_, start) => start + title, "og:title");
   html = swap(html, /(<meta property="og:description" content=")[^"]*/, (_, start) => start + about, "og:description");
   html = swap(html, /(<meta property="og:url" content=")[^"]*/, (_, start) => start + url, "og:url");
-  html = swap(html, /(<link rel="canonical" href=")[^"]*/, (_, start) => start + url, "the canonical link");
+  html = swap(html, /(<link rel="canonical" href=")[^"]*/, (_, start) => start + (it.replacedBy ? `${SITE}lab-${it.replacedBy}.html` : url), "the canonical link");
   html = swap(html, /(<h1 data-lab-title>)[^<]*/, (_, start) => start + esc(name), "the <h1>");
   html = swap(html, /data-lab="item"/, () => `data-lab="item" data-lab-slug="${it.slug}"`, "the item box");
   if (research) html = html.replace(/(<meta property="og:type" content=")[^"]*/, (_, start) => start + "article");
@@ -126,12 +130,13 @@ for (const it of items) {
 
   writeFileSync(join(ROOT, file), html);
   made.push(file);
+  if (!it.replacedBy) listed.push(file);
 }
 
 // Add the pages to the sitemap so search engines find them.
 const mapFile = join(ROOT, "sitemap.xml");
 let map = readFileSync(mapFile, "utf8");
-const lines = made.filter((f) => !map.includes(f)).map((f) => `  <url><loc>${SITE}${f}</loc></url>\n`).join("");
+const lines = listed.filter((f) => !map.includes(f)).map((f) => `  <url><loc>${SITE}${f}</loc></url>\n`).join("");
 map = swap(map, /<\/urlset>/, () => `${lines}</urlset>`, "</urlset>");
 writeFileSync(mapFile, map);
 
