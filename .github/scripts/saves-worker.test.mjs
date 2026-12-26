@@ -307,6 +307,19 @@ test("a copy untouched for a year is deleted when new codes arrive", async () =>
   assert.equal((await call("GET", `/v1/pew/${CODE}`)).status, 404);
 });
 
+test("sending the same copy again keeps it for another year", async () => {
+  await call("PUT", `/v1/pew/${CODE}`, { body: { savedAt: 1234, code: backup() } });
+  const long = Date.now() - 360 * 864e5;
+  env.DB.db.exec(`UPDATE saves SET received_at = ${long}`);
+  const r = await put(CODE, backup());
+  assert.equal((await r.json()).unchanged, true);
+  assert.ok(env.DB.rows("SELECT received_at FROM saves")[0].received_at > long + 300 * 864e5);
+  const back = await (await call("GET", `/v1/pew/${CODE}`)).json();
+  assert.equal(back.code, backup());
+  assert.equal(back.savedAt, 1234, "the save itself is no newer than it was");
+  assert.equal(back.receivedAt, env.DB.rows("SELECT received_at FROM saves")[0].received_at);
+});
+
 test("a database error says nothing about why", async () => {
   env.DB.down = true;
   const r = await put(CODE, backup());

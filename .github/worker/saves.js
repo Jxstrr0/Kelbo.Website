@@ -40,7 +40,8 @@
 //   - once the database passes SOFT_BYTES no new codes and no `prev` copies
 //     are taken, and past HARD_BYTES no writes at all (the free plan stops a
 //     database at 500 MB);
-//   - a copy nobody has touched for a year is deleted;
+//   - a copy nobody has sent for a year is deleted (sending the same one
+//     again counts);
 //   - only HTTPS, and every answer says it is data, not a page.
 //
 // Deployed with the Cloudflare API, Kelbo's typed yes each time
@@ -99,6 +100,8 @@ const NEW_CODES_CEILING_PER_DAY = 1500;
 const SOFT_BYTES = 350 * 1000 * 1000;
 const HARD_BYTES = 450 * 1000 * 1000;
 const KEEP_IDLE_DAYS = 365;
+// An unchanged copy sent again counts as touched, written down at most this often.
+const TOUCH_DAYS = 30;
 // D1 refuses a row of more than 2,000,000 bytes, and body and prev share one.
 // Both are plain letters, so their length is their size in bytes.
 const ROW_BYTES = 1.9e6;
@@ -180,7 +183,7 @@ const reset = () => {
   dbBytes = 0;
 };
 export default {
-  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, NEW_CODES_PER_ADDRESS_PER_DAY, NEW_CODES_CEILING_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, ROW_BYTES, reset },
+  limits: { GAMES, ITCH_ORIGIN, NEW_CODES_PER_GAME_PER_DAY, NEW_CODES_PER_DAY, NEW_CODES_PER_ADDRESS_PER_DAY, NEW_CODES_CEILING_PER_DAY, SOFT_BYTES, HARD_BYTES, RATE, KEEP_IDLE_DAYS, TOUCH_DAYS, ROW_BYTES, reset },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const m = url.pathname.match(/^\/v1\/([a-z]{2,16})\/([A-Za-z0-9-]{16,24})$/);
@@ -254,8 +257,15 @@ export default {
       const stored = JSON.stringify({ savedAt: at, receivedAt: now, code });
       const hash = await sha256(code);
       const day = new Date(now).toISOString().slice(0, 10);
-      const had = await env.DB.prepare('SELECT hash, day FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
-      if (had && had.hash === hash) return reply({ ok: true, savedAt: at, unchanged: true });
+      const had = await env.DB.prepare('SELECT hash, day, saved_at, received_at FROM saves WHERE game = ?1 AND id = ?2').bind(files, id).first();
+      if (had && had.hash === hash) {
+        // The player has just said this copy is still wanted, so its year starts again.
+        if (now - had.received_at > TOUCH_DAYS * 864e5) {
+          await env.DB.prepare('UPDATE saves SET received_at = ?3, body = ?4 WHERE game = ?1 AND id = ?2 AND hash = ?5')
+            .bind(files, id, now, JSON.stringify({ savedAt: had.saved_at, receivedAt: now, code }), hash).run();
+        }
+        return reply({ ok: true, savedAt: at, unchanged: true });
+      }
 
       const writes = [];
       const room = ROW_BYTES - stored.length; // what is left in the row for prev

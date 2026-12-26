@@ -2542,8 +2542,8 @@ account Worker lists both addresses while players move over.
   120 reads and 120 writes per address per game every ten minutes (a game
   looks before each send, and two people at home may play it), 100 new
   codes a day per game and 400 in all, no new codes past 350 MB and no
-  writes past 450 MB (the free plan stops at 500 MB), copies untouched for
-  a year deleted, HTTPS only.
+  writes past 450 MB (the free plan stops at 500 MB), copies not sent for
+  a year deleted (the same copy sent again counts, `TOUCH_DAYS`), HTTPS only.
 - **In the games**: off until the player switches it on. The cloud code (16
   letters and numbers, made on the phone) lives in the game's own
   per-phone key (`pew2-cloud`, `scr-cloud`, `brn-cloud`, `otr.cloud`,
