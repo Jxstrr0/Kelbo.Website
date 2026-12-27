@@ -57,10 +57,10 @@ stamp link and the bridge, section 3).
 | Funded | `https://funded.longlight.games` | Yes | Yes | Link + bridge |
 | Lombard | `https://lombard.longlight.games` | Yes | Yes | Link + bridge |
 | Burn Rate | `https://burnrate.longlight.games` | Yes | Yes | Link + bridge |
-| Bump Stop | `https://bumpstop.longlight.games` | Yes (from 27 Nov) | Yes | Link + bridge |
+| Bump Stop | `https://bumpstop.longlight.games` | Yes (Level 2) | Yes | Link + bridge |
 | Frontier Lab | `https://frontierlab.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
 | Hull Down | `https://hulldown.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 11 Dec) |
-| Tired Metal | `https://tiredmetal.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 25 Dec) |
+| Tired Metal | `https://tiredmetal.longlight.games` | Yes | Yes | Link + bridge (from 25 Dec) |
 | Nosebleed Stakes | `https://nbs.longlight.games` | Yes (Level 2) | Yes | Link + bridge (from 26 Dec) |
 
 What else the audit found:

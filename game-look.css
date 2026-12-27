@@ -119,6 +119,16 @@
   --d-btn: #FF5CB8; --d-on: #1B1C1F; --d-text: #FF7CC6;
 }
 
+/* Cheatline: white paint, maroon words, amber and red airliner stripes */
+[data-look="tired-metal"] {
+  --look-radius: 6px;
+  --b-bg: #3D0A20; --b-ink: #FDFCFA; --b-acc: #F6A01A; --b-on: #3D0A20;
+  --l-bg: #F3E9E8; --l-card: #FDFCFA; --l-ink: #3D0A20; --l-muted: #6E4A58; --l-rule: #DCC8CC;
+  --l-btn: #F6A01A; --l-on: #3D0A20; --l-text: #A62A0C;
+  --d-bg: #240713; --d-card: #35101F; --d-ink: #FDFCFA; --d-muted: #CDB4BC; --d-rule: #57243A;
+  --d-btn: #F6A01A; --d-on: #3D0A20; --d-text: #F6A01A;
+}
+
 /* ---------- The page takes the colours ----------
    The site's own colour names (--ink, --card, --rule...) are pointed at
    the game's, so everything style.css already draws follows along. Only

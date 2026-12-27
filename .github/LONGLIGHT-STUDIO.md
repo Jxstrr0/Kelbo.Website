@@ -1,6 +1,6 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development; Tired Metal listed for everyone in Bump Stop's place, and Bump Stop moved to Supporters.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
@@ -9,12 +9,12 @@
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
-> **The lineup (Kelbo, 23 December 2026).** Nine games are on the Games
+> **The lineup (Kelbo, 26 December 2026).** Nine games are on the Games
 > page for everyone, in this order: Flare Stack (the home spotlight, as
 > the first `featured` game), Prairie Engine Works, On the Record, Scrapline,
-> Season Ticket, Lombard, Bump Stop, Funded and Late Checkout. Five are
+> Season Ticket, Lombard, Tired Metal (in development), Funded and Late Checkout. Five are
 > Level 2 (`"supporters": true` in `projects.json`): Burn Rate, Hull Down,
-> Frontier Lab, Tired Metal (added 25 December 2026) and Nosebleed Stakes (added 26 December 2026). They are off every public list but shown to Supporters on the
+> Frontier Lab, Bump Stop and Nosebleed Stakes (added 26 December 2026). They are off every public list but shown to Supporters on the
 > Workbench, and keep their game page and Passport stamp. No game is hidden
 > (`"hidden": true` takes a project off the site everywhere). A game's repo
 > and live game stay up whatever its level, and everything in this file
@@ -95,13 +95,13 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Season Ticket | [Jxstrr0/SeasonTicket](https://github.com/Jxstrr0/SeasonTicket) | https://seasonticket.longlight.games/ | Listed |
 | Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
 | Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Hidden |
-| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
+| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Level 2 (Workbench), since 26 December 2026 |
 | Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Level 2 (Workbench) |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
 | Flare Stack (was Doghouse) | [Jxstrr0/Flare-Stack](https://github.com/Jxstrr0/Flare-Stack) | https://flarestack.longlight.games/ (the old doghouse.longlight.games forwards, through the `longlight-moved` Worker) | Listed, since 19 December 2026 (Supporters from 17 December) |
-| Tired Metal | [Jxstrr0/Tired-Metal](https://github.com/Jxstrr0/Tired-Metal) | https://tiredmetal.longlight.games/ | Level 2 (Workbench), since 25 December 2026 |
+| Tired Metal | [Jxstrr0/Tired-Metal](https://github.com/Jxstrr0/Tired-Metal) | https://tiredmetal.longlight.games/ | Listed |
 | Nosebleed Stakes | [Jxstrr0/NosebleedStakes](https://github.com/Jxstrr0/NosebleedStakes) | https://nbs.longlight.games/ | Level 2 (Workbench), since 26 December 2026 |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
@@ -247,7 +247,7 @@ their own addresses.
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
 | Lombard | Released | 1.14.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
-| Bump Stop | Released | 1.62.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Bump Stop | Released, **Level 2** | 1.62.0.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
@@ -255,7 +255,7 @@ their own addresses.
 | Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
 | Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
-| Tired Metal | In development, **Level 2** | 0.3.0.0 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2025; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
+| Tired Metal | In development | 0.10.0.2 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2025; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 | Nosebleed Stakes | In development, **Level 2** | 0.9.0.0 | Poker career: no-limit hold'em at a table of four, room by room, against people who each play their own way | A casino at night; you're the night cleaner ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
@@ -571,7 +571,7 @@ are as of this snapshot.
 
 ### Bump Stop (repo `BumpStop`)
 
-- **Status:** "Released", for everyone since 22 December 2026 (Kelbo); Level 2 (Supporters) from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.62.0.0 on 24 December 2026 (`VERSION` file), with the daily "Shakedown" (day #1 is 24 December 2026). `docs/STATUS.md` says where it stands.
+- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 26 December 2026, when it swapped places with Tired Metal (Kelbo); for everyone from 22 to 26 December, Level 2 from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.62.0.0 on 24 December 2026 (`VERSION` file), with the daily "Shakedown" (day #1 is 24 December 2026). `docs/STATUS.md` says where it stands.
 - **Pitch:** a rally-raid truck builder. Build the truck from about 12 part slots under the class weight and a budget, run it on the shop's rigs (shaker rig, washboard ladder, torture loop) until something lets go, read the trace, tune it, then enter multi-day raids where you call the pace and patch the truck at the bivouac each night. Three classes from day one: light 4x4, heavy truck, side-by-side. Damper heat and fade are the signature failure, shown as a trace. Design and watch only, no steering; nobody gets hurt.
 - **Setting and tone:** Birchland, a made-up northern country of boreal forest, lakes, eskers, muskeg and tundra, summer and winter raids, 1985 to 2025, with English-flavoured names (Kelbo's pick). Money is "cr." after the number. Places: Larchport (the capital), Great Larch Lake, Sawbuck (the garage's mill town), Gritstone, Ptarmigan Point. Raids (Kelbo, 26 November 2026): Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid and the finale, the Whole Damn Country (the Blackfly Classic is free play only; the Gravel Pit Derby is out for now). Rival teams: the Ironwood Brothers, the Tundra Dogs, Goldpan Racing, Jackrabbit Sport. Sponsors: Two Pines Hardware, Loonlight Diner, Muskeg Tire Co., Hoarfrost Cola, Boreal Bolt & Nut, Ptarmigan Lard Oil. The full list is Bump Stop's `docs/NAMES.md`. Dusty, cold, hands-on and a bit funny. Fictional teams and parts makers; real suspension terms.
 - **Look:** "Works livery" (Kelbo, 22 December 2026, 1.55): a 1980s rally team's paint. Desert sand `#DCCDB0`, white panels with magenta `#FF4FB2`, orange `#FF8A1F` and yellow `#FFC83D` stripes, slanted lettering, the name on a tilted door plate, black for picks; light first with a warm dark mode. Traces are cool blue, amber and red, always with a word. Kanit italic, Overpass and Overpass Mono. It was "Roadbook" (birch paper, Big Shoulders) before.
@@ -613,7 +613,7 @@ are as of this snapshot.
 
 ### Tired Metal (repo `Tired-Metal`)
 
-- **Status:** "In development", Level 2 (Supporters, on the Workbench) since 25 December 2026 (Kelbo); 0.3.0.0. Repo made the same week. Its page asks search engines to skip it (`noindex`) until it's for everyone. Address `https://tiredmetal.longlight.games/` (DNS line in longlight-assets). The idea is its `HANDOFF.md`; how it's built is its `CLAUDE.md`.
+- **Status:** "In development", listed for everyone since 26 December 2026 (Kelbo, in Bump Stop's place), added for Supporters the day before; 0.10.0.2. Repo made the same week. Address `https://tiredmetal.longlight.games/` (DNS line in longlight-assets). The idea is its `HANDOFF.md`; how it's built is its `CLAUDE.md`.
 - **Pitch:** run an airline and design the planes it flies. Every place asks for something different (a short runway, a long trip, thin ice), and every storm and every year wears the metal out. Test fly a design, build it, fly a year at a time, and look the planes over yourself for cracks: drill, patch, rebuild, or design the problem out.
 - **Setting and tone:** Northern Canada first, then south, 1980 to 2025. Invented places and airlines. Light: pilots parachute, damaged planes get down, nobody dies.
 - **Look:** "Cheatline" (Kelbo's pick, 25 December 2026): the amber, red and maroon stripes painted along an airliner are the edge of every panel, the buttons and the bars, over bright, detailed daylight. Dark maroon words on white. Righteous for titles and money, Outfit for the rest, self-hosted. Planes wear 1980s regional-airline stripes, a new set of colours for each model.

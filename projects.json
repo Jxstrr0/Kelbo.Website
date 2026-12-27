@@ -378,61 +378,59 @@
     }
   },
   {
-    "title": "Bump Stop",
-    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
-    "kind": "a rally-truck builder",
-    "genre": "Rally · Vehicle builder",
+    "title": "Tired Metal",
+    "tagline": "Design the planes, run the airline, watch for cracks.",
+    "colour": "#F6A01A",
+    "kind": "an airline and plane design game",
+    "genre": "Airline tycoon",
     "age": "all ages",
-    "daily": {
-      "name": "Shakedown",
-      "line": "Three runs to make the day's truck last."
-    },
-    "colour": "#FF4FB2",
-    "status": "Released",
+    "status": "In development",
     "category": "Game",
-    "summary": "Build a rally truck part by part, run it on the test track until the suspension gives up, read why, and fix it. Then race it across Birchland, a made-up northern country, in raids that last for days, where every dent and cooked shock carries into the next stage. Light 4x4s, heavy trucks and side-by-sides, summer and winter, in a career from 1985 to 2025.",
-    "version": "1.56.0.0",
-    "latest": "A coached first run, and breaks you can feel",
-    "link": "https://bumpstop.longlight.games/",
-    "code": "https://github.com/Jxstrr0/BumpStop",
-    "image": "assets/covers/bump-stop.jpg",
-    "clip": "assets/clips/bump-stop.mp4",
-    "cardClip": "assets/clips/bump-stop-card.mp4",
+    "summary": "Run an airline in Northern Canada from 1980 to 2025, with planes you design yourself. Every storm wears the metal out, so look for cracks, fix what you find, and draw a better plane.",
+    "version": "0.3.0.0",
+    "latest": "A start screen, backup codes and cloud backup",
+    "link": "https://tiredmetal.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Tired-Metal",
+    "image": "assets/covers/tired-metal.jpg",
     "featured": false,
     "shots": [
       {
-        "src": "assets/shots/bump-stop-1.jpg",
-        "alt": "The jump-off at the Sawbuck fall fair: the orange truck in the air at 62 km/h, wheels hanging, tents and flags behind it"
+        "src": "assets/shots/tired-metal-1.jpg",
+        "alt": "The start page: a white and red propeller plane parked in a hangar at dusk, over amber, red and maroon stripes and a First flight button"
       },
       {
-        "src": "assets/shots/bump-stop-2.jpg",
-        "alt": "The build screen: the orange 4x4 on the workshop turntable with its body see-through, showing the frame, axles and magenta springs"
+        "src": "assets/shots/tired-metal-2.jpg",
+        "alt": "A test flight: the plane climbs over a pine forest, its shadow on the treetops, under the words She flies, off the ground in 740 m"
       },
       {
-        "src": "assets/shots/bump-stop-3.jpg",
-        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with the truck in slow motion"
+        "src": "assets/shots/tired-metal-3.jpg",
+        "alt": "The design screen: the plane on a gravel strip, with bars for runway, range, wing strength and flying on one engine, and a slider for how wide the wings are"
       },
       {
-        "src": "assets/shots/bump-stop-4.jpg",
-        "alt": "The report after the run: damper fade at 80 km/h, and the crew chief saying the damper oil is cooked"
+        "src": "assets/shots/tired-metal-4.jpg",
+        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and the plane falling in pieces over the forest"
       },
       {
-        "src": "assets/shots/bump-stop-5.jpg",
-        "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
+        "src": "assets/shots/tired-metal-5.jpg",
+        "alt": "The airline in 1989: planes on dotted routes over a map of forest, farms and a river, three things to deal with, and what each route earns"
+      },
+      {
+        "src": "assets/shots/tired-metal-6.jpg",
+        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
       }
     ],
     "guide": {
       "start": [
-        "Tap Start. You watch a truck cook its shocks on the washboard, fit bigger ones and send it out again. It takes about half a minute.",
-        "On the Career tab, start a career in 1985 and take the privateer's job. Open Tires on the Build tab and fit studded ones: the first raid runs on ice and snow.",
-        "On the Test tab, tap Run until it breaks, read the report, tap a fix and run it again. When it lasts, hand the truck over."
+        "Tap First flight, then Take off. The first plane is too heavy for the runway, so it ends up in the trees, and the next screen says why.",
+        "Pick one of the fixes, or move the sliders until no bar is bright red, then tap Test fly.",
+        "Tap Build, choose how many, then tap Fly spring to run your first half year."
       ],
       "tips": [
-        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
-        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
-        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
+        "A bar with a pale end means you're still guessing. A test flight turns the guess into a number before you pay for real planes.",
+        "The red and amber stripes under the map are what needs you most this year, so read those first.",
+        "If the same joint keeps cracking, patching won't end it. Change the design so the next planes don't have the problem."
       ],
-      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+      "mistake": "Flying every plane flat out for the money. It wears the metal out years sooner, and a crack nobody has found keeps growing."
     }
   },
   {
@@ -694,60 +692,62 @@
     ]
   },
   {
-    "title": "Tired Metal",
-    "tagline": "Design the planes, run the airline, watch for cracks.",
-    "colour": "#F6A01A",
-    "kind": "an airline and plane design game",
-    "genre": "Airline tycoon",
+    "title": "Bump Stop",
+    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
+    "kind": "a rally-truck builder",
+    "genre": "Rally · Vehicle builder",
     "age": "all ages",
-    "status": "In development",
+    "daily": {
+      "name": "Shakedown",
+      "line": "Three runs to make the day's truck last."
+    },
+    "colour": "#FF4FB2",
+    "status": "Released",
     "category": "Game",
     "supporters": true,
-    "summary": "Run an airline in Northern Canada from 1980 to 2025, with planes you design yourself. Every storm wears the metal out, so look for cracks, fix what you find, and draw a better plane.",
-    "version": "0.3.0.0",
-    "latest": "A start screen, backup codes and cloud backup",
-    "link": "https://tiredmetal.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Tired-Metal",
-    "image": "assets/covers/tired-metal.jpg",
+    "summary": "Build a rally truck part by part, run it on the test track until the suspension gives up, read why, and fix it. Then race it across Birchland, a made-up northern country, in raids that last for days, where every dent and cooked shock carries into the next stage. Light 4x4s, heavy trucks and side-by-sides, summer and winter, in a career from 1985 to 2025.",
+    "version": "1.56.0.0",
+    "latest": "A coached first run, and breaks you can feel",
+    "link": "https://bumpstop.longlight.games/",
+    "code": "https://github.com/Jxstrr0/BumpStop",
+    "image": "assets/covers/bump-stop.jpg",
+    "clip": "assets/clips/bump-stop.mp4",
+    "cardClip": "assets/clips/bump-stop-card.mp4",
     "featured": false,
     "shots": [
       {
-        "src": "assets/shots/tired-metal-1.jpg",
-        "alt": "The start page: a white and red propeller plane parked in a hangar at dusk, over amber, red and maroon stripes and a First flight button"
+        "src": "assets/shots/bump-stop-1.jpg",
+        "alt": "The jump-off at the Sawbuck fall fair: the orange truck in the air at 62 km/h, wheels hanging, tents and flags behind it"
       },
       {
-        "src": "assets/shots/tired-metal-2.jpg",
-        "alt": "A test flight: the plane climbs over a pine forest, its shadow on the treetops, under the words She flies, off the ground in 740 m"
+        "src": "assets/shots/bump-stop-2.jpg",
+        "alt": "The build screen: the orange 4x4 on the workshop turntable with its body see-through, showing the frame, axles and magenta springs"
       },
       {
-        "src": "assets/shots/tired-metal-3.jpg",
-        "alt": "The design screen: the plane on a gravel strip, with bars for runway, range, wing strength and flying on one engine, and a slider for how wide the wings are"
+        "src": "assets/shots/bump-stop-3.jpg",
+        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with the truck in slow motion"
       },
       {
-        "src": "assets/shots/tired-metal-4.jpg",
-        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and the plane falling in pieces over the forest"
+        "src": "assets/shots/bump-stop-4.jpg",
+        "alt": "The report after the run: damper fade at 80 km/h, and the crew chief saying the damper oil is cooked"
       },
       {
-        "src": "assets/shots/tired-metal-5.jpg",
-        "alt": "The airline in 1989: planes on dotted routes over a map of forest, farms and a river, three things to deal with, and what each route earns"
-      },
-      {
-        "src": "assets/shots/tired-metal-6.jpg",
-        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
+        "src": "assets/shots/bump-stop-5.jpg",
+        "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
       }
     ],
     "guide": {
       "start": [
-        "Tap First flight, then Take off. The first plane is too heavy for the runway, so it ends up in the trees, and the next screen says why.",
-        "Pick one of the fixes, or move the sliders until no bar is bright red, then tap Test fly.",
-        "Tap Build, choose how many, then tap Fly 1980 to run your first year."
+        "Tap Start. You watch a truck cook its shocks on the washboard, fit bigger ones and send it out again. It takes about half a minute.",
+        "On the Career tab, start a career in 1985 and take the privateer's job. Open Tires on the Build tab and fit studded ones: the first raid runs on ice and snow.",
+        "On the Test tab, tap Run until it breaks, read the report, tap a fix and run it again. When it lasts, hand the truck over."
       ],
       "tips": [
-        "A bar with a pale end means you're still guessing. A test flight turns the guess into a number before you pay for real planes.",
-        "The red and amber stripes under the map are what needs you most this year, so read those first.",
-        "If the same joint keeps cracking, patching won't end it. Change the design so the next planes don't have the problem."
+        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
+        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
+        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
       ],
-      "mistake": "Flying every plane flat out for the money. It wears the metal out years sooner, and a crack nobody has found keeps growing."
+      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
     }
   },
   {
