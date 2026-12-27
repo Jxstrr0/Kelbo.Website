@@ -38,7 +38,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
   to everyone on 22 Dec. On 26 Dec it swapped levels with Tired Metal (added
-  25 Dec for Supporters), which keeps its plain release titles (`SKIP_REPOS`). `genre` (32 letters at most) is
+  25 Dec for Supporters); Kelbo turned the Release Writer on for it that day. `genre` (32 letters at most) is
   the pill on each finished game's card, on home and the Games page, in
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
