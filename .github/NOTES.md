@@ -1935,8 +1935,12 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   earnings, economy; at most 11 searches in all), then one request without
   search that writes the JSON. `buildScan` checks every field: week, types,
   lengths, plain text, sane percents that are in the notes with the same
-  sign, dates in the coming week, no advice, and a `source` per row that this
-  run's searches returned. One problem refuses the lot. Then
+  sign, dates in the coming week, no advice or orders to buy or sell, no web
+  address in any form (a bare name like Booking.com is fine), no invisible
+  characters, at least one economic report, and a `source` per row that this
+  run's searches returned. One problem refuses the lot. A research request
+  with no working search counts as failed (the API sends search errors with
+  HTTP 200), so an empty earnings list means a search found none. Then
   `check-before-save.mjs`, commit as scanner, deploy.yml.
   - **The cap** (`CAP`, US$4; Kelbo, 26 Dec 2026). `worstCost` prices the
     worst a request can do: every search used, every turn as long as

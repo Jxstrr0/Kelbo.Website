@@ -185,6 +185,9 @@ async function send(purse, { system, user, searches, maxTokens }, worst) {
     }
     if (stop === "refusal") throw new Error("Claude declined to answer.");
     if (stop !== "end_turn") throw again(`The answer was cut short (${oneLine(stop, 30)}).`);
+    // A search that fails comes back as an error inside a normal reply. With no
+    // working search there are no facts, and "nothing found" would mean nothing.
+    if (searches && !blocks.some((b) => b?.type === "web_search_tool_result" && Array.isArray(b.content) && b.content.length)) throw again("None of its searches worked.");
     return { text: blocks.filter((b) => b?.type === "text").map((b) => b.text).join(""), blocks: blocks.filter(Boolean) };
   } finally {
     clearTimeout(timer);
@@ -232,7 +235,7 @@ const coming = (d) => `${shortDay(d.nextDays[0])} to ${shortDay(d.nextDays[4])},
 const QUESTIONS = [
   { name: "movers", searches: 3, ask: (d) => `Which 5 S&P 500 stocks rose most and which 5 fell most over ${range(d)}? For each: ticker, company name, the full week's % move, and the reason if a source gives one.` },
   { name: "market", searches: 2, ask: (d) => `How much did the S&P 500, the Nasdaq Composite and the Dow each move over the whole of ${range(d)}, in percent, and what were the two or three main reasons?` },
-  { name: "reasons", searches: 2, ask: (d) => `These notes list the biggest weekly movers for ${range(d)}. For the ones with no reason yet, find the news that moved them.` },
+  { name: "reasons", searches: 2, ask: (d) => `These notes list the biggest weekly movers for ${range(d)}. For the ones with no reason yet, find the news that moved them. If none is missing, check the reason for the biggest gainer.` },
   { name: "earnings", searches: 2, ask: (d) => `Which well-known US-listed companies report earnings from ${coming(d)}? For each: the date, the company, the ticker, and before the open or after the close if known. At most 25. If there are almost none that week, say so.` },
   { name: "economy", searches: 2, ask: (d) => `Which main US economic reports and Federal Reserve events are scheduled from ${coming(d)}? For each: the date, the report and the month it covers, and the time in ET. Prefer the agencies' own calendars.` },
 ];
@@ -253,12 +256,35 @@ Output the line ${MARKER} and then one JSON object, with nothing after it:
   "earnings": [ { "date": "YYYY-MM-DD", "what": "<Company (TICKER) and Company (TICKER), before the open>", "source": "<address>" } ],
   "economy": [ { "date": "YYYY-MM-DD", "what": "<report (month), time ET>", "source": "<address>" } ]
 }
-"up" and "down" hold 5 each, biggest move first; 3 or 4 if the notes confirm no more. "earnings" and "economy" are in date order, at most 10 rows each; put companies that report on the same day at the same time in one row.`;
+"up" and "down" hold 5 each, biggest move first; 3 or 4 if the notes confirm no more. "earnings" and "economy" are in date order, at most 10 rows each. "economy" needs at least one row; "earnings" is [] only if the notes say almost no one reports. Put companies that report on the same day at the same time in one row.`;
 
 /* ---------- Checking what came back ---------- */
 const PRIVATE = [...privacyShapes(), ...MINE];
 const isPrivate = (s) => PRIVATE.some(({ re, ok }) => [...s.matchAll(re)].some((m) => !(ok && ok(m[0]))));
 const ADVICE = /\b(?:you|your|should (?:buy|sell|hold)|time to (?:buy|sell)|(?:buy|sell|hold) rating|(?:is|are|looks?) a (?:buy|sell)|(?:we|I) recommend)\b/i;
+// Orders to buy or sell. "Agreed to buy Acme before June" is news, so a deal's own words are let through.
+const ORDER = new RegExp([
+  String.raw`(?:^|[.!?:;]\s+)(?:please\s+)?(?:buy|sell|join|visit|click|follow|subscribe|sign up)\b(?![- ]?off\b|-)`,
+  String.raw`(?<!\b(?:agree[ds]?|plan(?:s|ned)?|offer(?:s|ed)?|deal|bid|approval|cleared) to )(?<!\bwill )\b(?:buy|sell|hold)\b(?!-)[^.;!?]{0,60}\b(?:now|today|before|while|asap|immediately)\b`,
+  String.raw`\b(?:strong|must)[- ](?:buy|sell|own)\b`,
+  String.raw`\bbuy the dip\b|\bload up on\b|\b(?:get|jump) in (?:now|early|before)\b|\bact now\b|\bdon['’]?t miss\b`,
+].join("|"), "i");
+const NOT_ORDERS = /\bBest Buy\b|\bbuy[- ]now,?[- ]pay[- ]later\b/gi; // a shop, and a kind of loan
+const isAdvice = (s) => ADVICE.test(s) || ORDER.test(s.replace(NOT_ORDERS, "it"));
+// Addresses written without http, and other ways to hide a link. A company
+// called Booking.com or C3.ai is fine: only a bare .com or .ai name passes.
+const PLANTED = new RegExp([
+  String.raw`[[\]]`, // [words](address)
+  String.raw`\/\/`,
+  String.raw`\b(?:javascript|vbscript)\s*:|\b(?:data|mailto|tel|sms|file|ftp|tg|intent|blob):(?=\S)`,
+  String.raw`[\p{L}\d-]\.\p{L}{2,}(?::\d|[/\\#]|\?\w)`, // evil.com/now, t.me/group
+  String.raw`(?:[\p{L}\d-]+\.)+[\p{L}\d-]{2,}\.\p{L}{2,}`, // join.evil.com
+  String.raw`[\p{L}\d-]\.(?:me|ly|gg|link|xyz|top|club|site|online|shop|app|biz|info|ru|cc|tk|io|co|net|org)(?![\p{L}\d])`,
+  String.raw`\b\d{1,3}(?:\.\d{1,3}){3}\b`,
+  String.raw`(?:^|\s)@\w`,
+].join("|"), "iu");
+const INVISIBLE = /[\p{Cf}\p{Co}\p{Default_Ignorable_Code_Point}]/u; // zero-width, right-to-left marks and the like
+const isPlanted = (s) => INVISIBLE.test(s) || hasLink(s) || PLANTED.test(s.normalize("NFKC")); // NFKC: look-alike dots and slashes
 const oneDecimal = (n) => Math.round(n * 10) / 10;
 
 // Builds the scan from the model's answer. Returns { scan, problems }; the
@@ -285,8 +311,8 @@ export function buildScan(raw, d, notes, pages) {
     if (typeof value !== "string" || !value.trim()) return bad(where, "missing text");
     const s = value.replace(/\s*—\s*/g, ", ").trim();
     if (s.length > max) return bad(where, `longer than ${max} characters`);
-    if (s !== oneLine(s, max) || s !== plainText(s) || hasLink(s)) return bad(where, "must be plain text on one line, with no links or markup");
-    if (ADVICE.test(s)) return bad(where, "reads like advice, or speaks to the reader");
+    if (s !== oneLine(s, max) || s !== plainText(s) || isPlanted(s)) return bad(where, "must be plain text on one line, with no links, web addresses or markup");
+    if (isAdvice(s)) return bad(where, "reads like advice, or speaks to the reader");
     if (isPrivate(s)) return bad(where, "holds something the privacy check refuses");
     for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s?(?:%|percent)/g)) if (!inNotes(Number(m[1]))) return bad(where, "has a percent that isn't in the notes");
     return s;
@@ -302,8 +328,7 @@ export function buildScan(raw, d, notes, pages) {
   const up = listOf("up", 3, 5);
   const down = listOf("down", 3, 5);
   const earnings = listOf("earnings", 0, 12);
-  const economy = listOf("economy", 0, 12);
-  if (!earnings.length && !economy.length) bad("earnings and economy", "both are empty");
+  const economy = listOf("economy", 1, 12); // every trading week has reports, so none means the search went wrong
 
   // A row only counts if its source is a page this run's searches returned.
   const rows = [...index, ...up, ...down, ...earnings, ...economy];
@@ -351,7 +376,7 @@ export function buildScan(raw, d, notes, pages) {
     down: movers(down, "down", -99, -0.1),
     earnings: days(earnings, "earnings", d.nextDays.filter(isMarketDay)),
     economy: days(economy, "economy", d.nextDays), // some reports come out on market holidays
-    sources: sources.map((s) => ({ name: s.title, url: s.url })),
+    sources: sources.map((s) => ({ name: isPlanted(s.title) || isAdvice(s.title) ? new URL(s.url).host.replace(/^www\./, "") : s.title, url: s.url })), // a page writes its own title
   };
   return { scan, problems };
 }

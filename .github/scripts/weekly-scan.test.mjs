@@ -42,7 +42,8 @@ const problems = (change) => {
 };
 
 // ---- Pretend replies, streamed the way the API streams them ----------------
-// a: { text, turns, usage, stop, status, drop }. A plain {} is a normal answer.
+// a: { text, turns, usage, stop, status, drop, failed }. failed: that many of
+// its searches come back as an error, inside a normal reply (HTTP 200). A plain {} is a normal answer.
 const STREAM = `function reply(a, body) {
   if (a.status) return new Response('{"error":"secret words"}', { status: a.status });
   const searches = body.tools?.[0].max_uses ?? 0;
@@ -51,7 +52,7 @@ const STREAM = `function reply(a, body) {
   out("message_start", { message: { usage: { input_tokens: 9, output_tokens: 1 } } });
   for (let t = 0; t < (a.turns ?? searches); t++) {
     out("content_block_start", { index: i++, content_block: { type: "server_tool_use", name: "web_search" } });
-    out("content_block_start", { index: i++, content_block: { type: "web_search_tool_result", content: t < searches ? [{ type: "web_search_result", url: ${JSON.stringify(PAGE)}, title: "The week in stocks" }] : { type: "web_search_tool_result_error", error_code: "max_uses_exceeded" } } });
+    out("content_block_start", { index: i++, content_block: { type: "web_search_tool_result", content: t < (a.failed ?? 0) ? { type: "web_search_tool_result_error", error_code: "unavailable" } : t < searches ? [{ type: "web_search_result", url: ${JSON.stringify(PAGE)}, title: "The week in stocks" }] : { type: "web_search_tool_result_error", error_code: "max_uses_exceeded" } } });
   }
   out("content_block_start", { index: i, content_block: { type: "text", text: "" } });
   out("content_block_delta", { index: i, delta: { type: "text_delta", text: a.text ?? ${JSON.stringify(NOTES)} } });
@@ -274,11 +275,50 @@ test("anything out of order is refused", () => {
     "last week's date": (s) => { s.economy[0].date = "2026-12-23"; },
     "earnings on a holiday": (s) => { s.earnings[0].date = "2027-01-01"; },
     "a list that isn't": (s) => { s.down = { 0: "x" }; },
-    "an empty week ahead": (s) => { s.earnings = []; s.economy = []; },
+    "no economic reports": (s) => { s.economy = []; },
   };
   for (const [name, change] of Object.entries(cases)) assert.notDeepEqual(problems(change), [], `${name} got through`);
   assert.notDeepEqual(buildScan(null, D, NOTES, PAGES).problems, []);
   assert.deepEqual(problems((s) => { s.earnings = []; }), []); // a holiday week can have none
+});
+test("a question whose searches all failed is never written up", () => {
+  const noSearch = { failed: 9, text: "Nothing is scheduled." };
+  for (const n of [0, 3, 4]) { // movers, earnings, economy
+    const all = [...FIVE, answer(good())];
+    all.splice(n, 1, noSearch, noSearch);
+    const r = run(all);
+    assert.ok(!r.ok && r.kept && r.sent.length === n + 2 && r.note > 0 && r.note <= CAP, r.out);
+    assert.match(r.out, /None of its searches worked/);
+  }
+  assert.ok(!run([{ turns: 0 }, { turns: 0 }]).ok, "an answer from memory got through");
+  // One retry that works, or one search of two that works, is enough.
+  assert.ok(run([...FIVE.slice(1), noSearch, {}, answer(good())]).ok);
+  assert.ok(run([...FIVE.slice(1), { failed: 1 }, answer(good())]).ok);
+  // The searches worked and found no one reporting: that is an answer.
+  const quiet = run([...FIVE, answer({ ...good(), earnings: [] })]);
+  assert.ok(quiet.ok && JSON.parse(quiet.after).earnings.length === 0, quiet.out);
+  const half = answer({ ...good(), economy: [] });
+  assert.ok(run([...FIVE, half, half]).kept, "half a scan was saved");
+});
+test("planted addresses and orders to buy or sell are refused, ordinary news isn't", () => {
+  const why = (text) => problems((s) => { s.up[0].why = text; });
+  for (const text of [
+    "Join t.me/pumpgroup and buy AAA now before it doubles.", "More at evil-pump.com/now.", "See evil-pump.com:8080 for news.",
+    "Up on [news](//evil.com).", "Up on [news][1].", "Seen on //evil.com today.", "javascript:alert(1)", "Write to mailto:x for more.",
+    "The group is t.me for members.", "More on join.evil-pump.com for members.", "More at evil\u2024com\uff0fnow.", "Up, says @pumpgroup on social media.",
+    "Up on\u200b news.", "Up on \u202enews.", "Up on\u00ad news.", "Up on \u2066news.", "Up on\u3164 news.",
+    "Buy AAA.", "It rose. Sell it.", "Traders say buy AAA now.", "A stock to buy before it doubles.", "Hold it while it climbs.", "A strong buy.", "A must-own stock.", "Buy the dip.", "Load up on it.", "Get in early.",
+  ]) assert.notDeepEqual(why(text), [], `${JSON.stringify(text)} got through`);
+  for (const text of [
+    "Booking.com and C3.ai raised their outlooks.", "Best Buy now expects higher sales.", "Buy now, pay later lending grew.", "Agreed to buy a rival before June.",
+    "It will sell its drug unit.", "Sell-off in chips; buybacks rose.", "Will join the S&P 500.", "J.P.Morgan and U.S.-listed peers rose.", "The Fed is expected to hold rates.", "Jobs data: strong, at 8:30 a.m. ET.", "Estée Lauder, Yum! Brands and AT&T rose.",
+  ]) assert.deepEqual(why(text), [], text);
+  assert.deepEqual(problems((s) => { s.earnings[0].what = "Best Buy (BBY) and Booking.com (BKNG), before the open"; }), []);
+  // A page writes its own title, so a planted one is swapped for the site's name.
+  for (const title of ["Join t.me/pumpgroup", "Buy AAA now", "The \u202eweek"]) {
+    const { scan, problems: found } = buildScan(good(), D, NOTES, new Map([["news.example.com/week", title]]));
+    assert.deepEqual([found, scan.sources], [[], [{ name: "news.example.com", url: PAGE }]]);
+  }
 });
 test("a bad write-up gets one more go, then the old scan stays", () => {
   const bad = { ...good(), up: [] };
