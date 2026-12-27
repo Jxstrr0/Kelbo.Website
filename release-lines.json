@@ -663,5 +663,30 @@
     "line": "A bug hunt has led to 16 fixes.",
     "title": "v1.51.2.0 - 1.51.2.0: 16 fixes from the bug hunt",
     "at": "2026-12-26T12:57:00.708Z"
+  },
+  "350Chev@v1.76.230.0": {
+    "line": "Events now free up the graphics memory they were using.",
+    "title": "v1.76.230.0 - events let go of their graphics memory (#460)",
+    "at": "2026-12-27T00:57:16.123Z"
+  },
+  "On-The-Record@v1.17.1.0": {
+    "line": "This update brings 26 bug fixes.",
+    "title": "v1.17.1.0: 1.17.1.0: 26 bug fixes (#219)",
+    "at": "2026-12-27T00:57:16.124Z"
+  },
+  "Scrapline@v0.1.82.3": {
+    "line": "Career sparring now follows the season's cap.",
+    "title": "v0.1.82.3 - career spars follow the season's cap (#178)",
+    "at": "2026-12-27T00:57:16.124Z"
+  },
+  "BumpStop@v1.62.6.0": {
+    "line": "Parts moved over from an old truck now sell at half.",
+    "title": "v1.62.6.0 - Parts moved from an old truck sell at half",
+    "at": "2026-12-27T00:57:16.124Z"
+  },
+  "Late-Checkout@v1.51.3.1": {
+    "line": "Guests' words now match when they're really asking for something.",
+    "title": "v1.51.3.1 - Guest words match when they really ask (1.51.3.1)",
+    "at": "2026-12-27T00:57:16.124Z"
   }
 }
