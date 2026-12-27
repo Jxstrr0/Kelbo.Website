@@ -71,6 +71,10 @@ jobs:
       # answer, a line the check would refuse (pretend answers, no network).
       - name: Test filling in game versions
         run: node --test .github/scripts/sync-releases.test.mjs
+      # The Scanner (weekly scan): its spending cap, one run a week, and that a
+      # bad answer never reaches scan.json (pretend answers, no key, no network).
+      - name: Test the Scanner
+        run: node --test .github/scripts/weekly-scan.test.mjs
       # The deploy makes a page for each game (make-game-pages.mjs). Try it
       # on a throwaway copy, so a change that breaks it shows up here too.
       - name: Check the game pages the deploy will make

@@ -37,7 +37,7 @@ from their releases, then publishes the files as they are (see
 | `site.webmanifest` | The site's name, colours and icon for phones that add it to the home screen |
 | `robots.txt`, `sitemap.xml` | Tell search engines they're welcome and which pages exist. Add a line to the sitemap when you add a page |
 | `agent-fleet.html` | The Agent Fleet page. All plain text except the weekly scan, so edit the words directly |
-| `scan.json` | **The weekly scan.** Rewritten every Saturday by a Claude routine |
+| `scan.json` | **The weekly scan.** Rewritten every Saturday by the Scanner robot |
 | `scan.js` | Shows the weekly scan on the Agent Fleet page |
 | `briefs.html` | **The pre-market brief** page: the latest brief, where the US trading day is in Saskatoon time, and the archive |
 | `briefs/` | The briefs themselves, one `YYYY-MM-DD.md` per weekday, plus `index.json` (the list of months the page reads), `months/` (one small list per month, e.g. `months/2026-11.json`) and `latest.json` (the newest one's time, for the alert dot). Written by the Morning Writer below, so you never need to edit them |
@@ -1180,13 +1180,27 @@ The Agent Fleet page shows a weekly market scan: how the big indexes did,
 the week's biggest gainers and losers, and next week's earnings and
 economic reports. It lives in `scan.json` and `scan.js` puts it on the page.
 
-- **Who writes it:** a scheduled Claude routine called "Longlight weekly
-  scan" runs every Saturday at 8:55 am Saskatoon time on your own Claude
-  plan. It searches the market news, rewrites `scan.json`, and merges it
-  into `main` like any other change. No API key, nothing secret in the repo.
-- **Pause, change or run it now:** open Routines in the Claude app
-  (claude.ai/code). You can turn it off, change the day or time, or tap Run
-  to get a fresh scan right away.
+- **Who writes it:** the **Scanner** robot, Saturdays from 8:55 am Saskatoon
+  time. It searches the market news, checks every line, rewrites `scan.json`,
+  saves it to `main` and starts the **Deploy site** run. It uses the same
+  robot key (`LL_ROBOT_KEY`) as the brief. It took over from the "Longlight
+  weekly scan" routine on your Claude plan, which has to stay off so there
+  aren't two.
+- **When it starts:** GitHub's own timer starts it, which can be hours late.
+  That's fine on a weekend. The Robot Timer isn't involved.
+- **What it costs:** never more than US$4 a run, and most weeks well under
+  that. Before every question it works out the most that question could cost,
+  and stops if that could go past US$4. A run that stops this way shows red
+  and saves nothing, so last week's scan stays up.
+- **Once a week:** if the week's scan is already there, it stops before asking
+  Claude. If a run was already started that week, by hand or not, the
+  Saturday timer won't pay for a second one.
+- **Run it now:** Actions tab → Scanner (weekly market scan) → Run workflow.
+  After a failed run, this (or "Re-run") is your choice and can cost up to
+  US$4 more. **The dry-run box shows the scan in the log without saving it,
+  but it still asks Claude, so it costs the same.**
+- **Pause it:** open the Scanner on the Actions tab, tap "..." and choose
+  "Disable workflow".
 - **Editing by hand:** the fields are listed at the top of `scan.js`. Each
   mover's `change` is the week's move in percent (`12.3` means +12.3%).
   Set `"week"` to `""` to hide the scan and show "first scan lands
@@ -1360,16 +1374,17 @@ you can see how good the calls really are over time.
 | **Release Writer** | Writes the player-friendly "What's new" line for game releases (`release-lines.yml`) | Twice a day, 6:53 AM and PM |
 | **Forecaster** | Writes the journal's forecast for the coming week (`journal-forecast.yml`) | Sundays 7:45 pm (batch) |
 | **Scorekeeper** | Grades that week's journal calls (`journal-grade.yml`) | Sundays 11:35 am (batch) |
-| **Scanner** | The weekly market scan on Agent Fleet (a Claude routine on your own plan, not a workflow) | Saturdays 8:55 am |
+| **Scanner** | Writes the weekly market scan on Agent Fleet (`weekly-scan.yml`) | Saturdays 8:55 am or later |
 
 On the Actions tab each workflow shows as its name with what it does in
 brackets, and its commits are signed with its name (morning-writer,
-grader, coach, devlog-writer, release-writer, forecaster, scorekeeper).
+grader, coach, devlog-writer, release-writer, forecaster, scorekeeper,
+scanner).
 
 ### The Robot Timer (what starts the robots on time)
 
 GitHub's own timers started the robots 3.5 to 7 hours late, so the six
-robots with set times (all but the Release Writer) no longer have a GitHub
+robots with set times (all but the Release Writer and the Scanner) no longer have a GitHub
 timer. Instead the **Robot Timer**, a free Cloudflare Worker, wakes every
 5 minutes and presses "Run workflow" for whichever robot is due. They start
 within seconds of the time in the table above.
