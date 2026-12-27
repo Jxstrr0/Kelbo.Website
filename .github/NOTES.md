@@ -1411,6 +1411,17 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   page's clock is stepped, `night.theirs()` plays by itself, and
   `nosebleeds.room.tricks.pickUp()` lifts your cards. The card clip hides
   the buttons; its first frame is the cover.
+  Tired Metal was filmed on 27 Dec 2026 from its 0.12.1.0 build, clock
+  stepped. Card clip: no interface, three shots with a camera of our own
+  that rides beside the plane (`TM.skip = true`, step `TM.frame(1/60)`, aim
+  `camera` from `src/play/stage.js`, render `strip.scene`): the 25.5 m wing
+  leaving Gravel Lake, a 2042 hydrogen jet at Copper Mesa, and the pull
+  until a wing snaps. The cover is its first frame. Tall clip, 360×720 at
+  2x with the real interface: the stock plane runs out of runway, the wing
+  slider goes to 25.5 m, it flies, it snaps, the 1992 airline, the 2042
+  jet. Later years come from airlines `tools/balance.mjs` played. Wait for
+  the sky and ground pictures after `strip.set`, stepping the clock, or the
+  sky has no clouds.
   On the Record (the courtroom career game, ontherecord.longlight.games,
   repo `Jxstrr0/On-The-Record`) was added hidden (Kelbo, 2026-12-04) and
   went on the site the same day at 0.90.8.0 (Kelbo), first in the order and

@@ -255,7 +255,7 @@ their own addresses.
 | Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
 | Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
-| Tired Metal | In development | 0.10.0.2 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2050; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
+| Tired Metal | In development | 0.12.1.0 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2050; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 | Nosebleed Stakes | In development, **Level 2** | 0.9.0.0 | Poker career: no-limit hold'em at a table of four, room by room, against people who each play their own way | A casino at night; you're the night cleaner ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
@@ -613,7 +613,7 @@ are as of this snapshot.
 
 ### Tired Metal (repo `Tired-Metal`)
 
-- **Status:** "In development", listed for everyone since 26 December 2026 (Kelbo, in Bump Stop's place), added for Supporters the day before; 0.10.0.2. Repo made the same week. Address `https://tiredmetal.longlight.games/` (DNS line in longlight-assets). The idea is its `HANDOFF.md`; how it's built is its `CLAUDE.md`.
+- **Status:** "In development", listed for everyone since 26 December 2026 (Kelbo, in Bump Stop's place), added for Supporters the day before; 0.12.1.0. Repo made the same week. Address `https://tiredmetal.longlight.games/` (DNS line in longlight-assets). The idea is its `HANDOFF.md`; how it's built is its `CLAUDE.md`.
 - **Pitch:** run an airline and design the planes it flies. Every place asks for something different (a short runway, a long trip, thin ice), and every storm and every year wears the metal out. Test fly a design, build it, fly a year at a time, and look the planes over yourself for cracks: drill, patch, rebuild, or design the problem out.
 - **Setting and tone:** Northern Canada first, then south, 1980 to 2050. Invented places and airlines. Light: pilots parachute, damaged planes get down, nobody dies.
 - **Look:** "Cheatline" (Kelbo's pick, 25 December 2026): the amber, red and maroon stripes painted along an airliner are the edge of every panel, the buttons and the bars, over bright, detailed daylight. Dark maroon words on white. Righteous for titles and money, Outfit for the rest, self-hosted. Planes wear 1980s regional-airline stripes, a new set of colours for each model.

@@ -392,6 +392,8 @@
     "link": "https://tiredmetal.longlight.games/",
     "code": "https://github.com/Jxstrr0/Tired-Metal",
     "image": "assets/covers/tired-metal.jpg",
+    "clip": "assets/clips/tired-metal.mp4",
+    "cardClip": "assets/clips/tired-metal-card.mp4",
     "featured": false,
     "shots": [
       {
@@ -400,23 +402,23 @@
       },
       {
         "src": "assets/shots/tired-metal-2.jpg",
-        "alt": "A test flight: the plane climbs over a pine forest, its shadow on the treetops, under the words She flies, off the ground in 740 m"
-      },
-      {
-        "src": "assets/shots/tired-metal-3.jpg",
         "alt": "The design screen: the plane on a gravel strip, with bars for runway, range, wing strength and flying on one engine, and a slider for how wide the wings are"
       },
       {
+        "src": "assets/shots/tired-metal-3.jpg",
+        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and tumbling over the plane above the forest"
+      },
+      {
         "src": "assets/shots/tired-metal-4.jpg",
-        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and the plane falling in pieces over the forest"
+        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
       },
       {
         "src": "assets/shots/tired-metal-5.jpg",
-        "alt": "The airline in 1989: planes on dotted routes over a map of forest, farms and a river, three things to deal with, and what each route earns"
+        "alt": "The airline in 1992: planes on dotted routes over a map of mountains, forest and farms, a rival on the way, and four planes that need work"
       },
       {
         "src": "assets/shots/tired-metal-6.jpg",
-        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
+        "alt": "The end in 2050: you're the biggest airline of all, with a bar for each airline's size and a graph of how all four grew since 1980"
       }
     ],
     "guide": {
