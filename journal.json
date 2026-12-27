@@ -33,27 +33,32 @@
       {
         "call": "The S&P ends the week at or above 7,196.60, the Dec 17 close",
         "wrongIf": "The S&P 500 closes under 7,196.60 on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: 7,301.33).",
-        "grade": null
+        "grade": "hit",
+        "result": "The S&P 500 closed at 7,430.93 on Dec 24, about 234 points above the 7,196.60 floor."
       },
       {
         "call": "MU closes the week over $756.75, the Dec 11 close",
         "wrongIf": "MU closes at or below $756.75 on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: $806.37).",
-        "grade": null
+        "grade": "hit",
+        "result": "MU closed at $760.19 on Dec 24, only $3.44 above the $756.75 line."
       },
       {
         "call": "MU beats SMH for the week",
         "wrongIf": "SMH finishes the week (Dec 24 close vs Dec 18 close of 470.61) at or ahead of MU (Dec 24 close vs Dec 18 close of $806.37), measured by percent change.",
-        "grade": null
+        "grade": "miss",
+        "result": "MU fell 5.73% ($806.37 to $760.19) while SMH fell 4.67% (470.61 to 448.65), so SMH finished ahead."
       },
       {
         "call": "The 10-year ends the week under 5.05%, even after GDP, PCE and the 20-year reopening",
         "wrongIf": "The 10-year Treasury yield closes at or above 5.05% on Thursday, Dec 24, 2026. Only that close counts (Dec 18 close: 4.98%).",
-        "grade": null
+        "grade": "hit",
+        "result": "The 10-year ended Dec 24 at about 5.03%, two basis points under the 5.05% line."
       },
       {
         "call": "February Brent ends the week above $84.77, the Dec 11 settle",
         "wrongIf": "The February Brent contract's last settle on or before Thursday, Dec 24, 2026 is at or below $84.77 (Dec 18 settle: about $90.02).",
-        "grade": null
+        "grade": "hit",
+        "result": "February Brent settled at $90.80 on Dec 24, $6.03 above the $84.77 line."
       }
     ],
     "scenarios": [
@@ -146,7 +151,56 @@
     ],
     "trades": [],
     "sources": [],
-    "by": "forecaster"
+    "by": "forecaster",
+    "recap": "The S&P 500 gained 1.78% in four sessions and ended Dec 24 at 7,430.93. It closed at 7,349.16 on Monday, 7,318.07 on Tuesday and 7,378.44 on Wednesday. The Nasdaq rose 1.20% to 25,187.15, and the VIX fell to 14.82 from 17.21.\n\nChips went the other way. Congress passed a bill to tighten chip exports to China, and on Tuesday SMH dropped to 443.85 from 465.93. MU slid from $800.00 to $773.92 that day. SMH recovered some ground to end at 448.65, down 4.67% for the week. MU kept slipping and closed at $760.19, down 5.73%.\n\nThe 10-year moved above 5.00% on Monday and ended near 5.03%, up from 4.98%. Wednesday's data showed core PCE at 3.4% over the year and Q3 GDP at 4.3%. February Brent jumped to $93.90 on Tuesday, then lost 3.5% on Wednesday after Trump played down military action against Iran. It settled at $90.80 on Thursday, up 0.9% for the week. Score: 4 hits, 0 partials, 1 miss.",
+    "ai": "Four hits looks better than the forecast was. The S&P and Brent floors had real room and were never close to failing at a close. The MU floor survived by less than half a percent, and the 10-year call by two basis points. Judging floors on the final close worked again. Skipping an S&P cap near 7,374 was also right, because the index finished above that level. The neutral lean and the base case were too cautious on the index, which ended above the base range.\n\nThe MU over SMH call was the weak one, and the forecast said so. Its reasoning was that MU had already taken its post-report hit. But export controls were one of the reasons given for that hit, and the risk was still open. When the chip bill passed, MU fell more than the group over the week. The failure map also missed this path. It tied the MU floor to a broad selloff, yet MU nearly lost its floor in a week when the S&P rose. The ranking call has now missed two weeks in a row.",
+    "lesson": "Keep judging floors on the final close. Drop the MU versus SMH ranking call unless there is a fresh reason for it, and check for pending chip policy news before setting any MU line.",
+    "gradeSources": [
+      {
+        "title": "S&P 500 Historical Data (SPX) - Investing.com",
+        "url": "https://www.investing.com/indices/us-spx-500-historical-data"
+      },
+      {
+        "title": "S&P 500 (^GSPC) Historical Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/%5EGSPC/history/"
+      },
+      {
+        "title": "How major US stock indexes fared Monday 12/21/2026",
+        "url": "https://www.thetelegraph.com/business/article/how-major-us-stock-indexes-fared-monday-12-21-2026-22592274.php"
+      },
+      {
+        "title": "Stock market news for Dec. 22, 2026",
+        "url": "https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html"
+      },
+      {
+        "title": "Market Close — Wednesday, December 23, 2026 - News Daily About eQuities",
+        "url": "https://ndaq.com/market-close-wednesday-december-23-2026/"
+      },
+      {
+        "title": "Weekly Market Summary: Wall Street Starts the Santa Claus Rally Window With a Christmas Eve Gain & Dow at 50.5k - Thursday, December 24, 202",
+        "url": "https://vistapglobal.com/weekly-market-summary-wall-street-starts-the-santa-claus-rally-window-with-a-christmas-eve-gain-dow-at-50-5k-thursday-december-24-2026-ant-eprx-modd-mrna-nvda-panw-ser-spcx-tsla/"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price History 1984-2026",
+        "url": "https://stockanalysis.com/stocks/mu/history/"
+      },
+      {
+        "title": "What a China Chip Bill Means for Micron (NASDAQ:MU) After Its Record Quarter",
+        "url": "https://kalkine.com/news/technology/what-a-china-chip-bill-means-for-micron-nasdaqmu-after-its-record-quarter"
+      },
+      {
+        "title": "SMH",
+        "url": "https://www.morningstar.com/etfs/xnas/smh/historical-data"
+      },
+      {
+        "title": "CBOE Interest Rate 10 Year T Note (^TNX) Historical Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/%5ETNX/history/"
+      }
+    ],
+    "graded": {
+      "by": "scorekeeper",
+      "at": "2026-12-27T17:35:15.046Z"
+    }
   },
   {
     "date": "2026-12-14",
