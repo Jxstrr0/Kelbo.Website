@@ -688,5 +688,35 @@
     "line": "Guests' words now match when they're really asking for something.",
     "title": "v1.51.3.1 - Guest words match when they really ask (1.51.3.1)",
     "at": "2026-12-27T00:57:16.124Z"
+  },
+  "350Chev@v1.76.230.1": {
+    "line": "Two phones can no longer replace each other's cloud copy.",
+    "title": "v1.76.230.1 - two phones can't replace each other's cloud copy (#461)",
+    "at": "2026-12-27T12:57:06.113Z"
+  },
+  "On-The-Record@v1.17.2.0": {
+    "line": "Two phones can no longer replace each other's cloud copy.",
+    "title": "v1.17.2.0: 1.17.2.0: two phones can't replace each other's cloud copy (#220)",
+    "at": "2026-12-27T12:57:06.114Z"
+  },
+  "Scrapline@v0.1.82.4": {
+    "line": "Two phones can no longer replace each other's cloud copy.",
+    "title": "v0.1.82.4 - two phones can't replace each other's cloud copy (#179)",
+    "at": "2026-12-27T12:57:06.114Z"
+  },
+  "Tired-Metal@v0.12.1.0": {
+    "line": "Rivals get bigger for the years to 2050.",
+    "title": "v0.12.1.0 - Bigger rivals for the years to 2050 (0.12.1.0)",
+    "at": "2026-12-27T12:57:06.114Z"
+  },
+  "Funded@v0.16.2.2": {
+    "line": "Two phones can no longer replace each other's cloud copy.",
+    "title": "v0.16.2.2 - 0.16.2.2: two phones can't replace each other's cloud copy",
+    "at": "2026-12-27T12:57:06.114Z"
+  },
+  "Late-Checkout@v1.51.3.2": {
+    "line": "Two phones can no longer replace each other's cloud copy.",
+    "title": "v1.51.3.2 - 1.51.3.2: two phones can't replace each other's cloud copy",
+    "at": "2026-12-27T12:57:06.114Z"
   }
 }
