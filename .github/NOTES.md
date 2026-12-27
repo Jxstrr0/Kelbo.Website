@@ -1931,8 +1931,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
 - Scanner (weekly market scan): `weekly-scan.yml` (GitHub cron `55 14 * * 6`
   = Saturday 8:55 am America/Regina, not the Robot Timer, so it can start
   hours late) runs `weekly-scan.mjs` (`claude-fable-5-2` like the Grader,
-  effort medium): five short research requests (movers, market, reasons,
-  earnings, economy; at most 11 searches in all), then one request without
+  effort medium): six short research requests (gainers, losers, market,
+  earnings, economy, then reasons, which is skipped if it no longer fits
+  under the cap; at most 12 searches in all), then one request without
   search that writes the JSON. `buildScan` checks every field: week, types,
   lengths, plain text, sane percents that are in the notes with the same
   sign, dates in the coming week, no advice or orders to buy or sell, no web
