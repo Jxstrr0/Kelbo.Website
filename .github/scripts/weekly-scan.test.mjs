@@ -114,7 +114,7 @@ test("a normal week: five questions, one write-up, a scan in scan.js's shape", (
   const searches = r.sent.reduce((n, b) => n + (b.tools?.[0].max_uses ?? 0), 0);
   assert.ok(searches >= 9 && searches <= 15, `${searches} searches allowed`);
   // Nothing that could run the bill up unseen: no page reads, no searches from code.
-  for (const b of r.sent) for (const t of b.tools ?? []) assert.deepEqual([t.name, t.allowed_callers], ["web_search", ["direct"]]);
+  for (const b of r.sent) for (const t of b.tools ?? []) assert.deepEqual([t.name, t.allowed_callers, t.blocked_domains], ["web_search", ["direct"], ["apnews.com"]]);
 });
 test("a dry run asks, shows the scan and saves nothing", () => {
   const r = run([...FIVE, answer(good())], { env: { DRY_RUN: "1" } });

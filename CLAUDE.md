@@ -59,7 +59,8 @@ wait for a yes in this conversation. A yes covers that one action, not
 later ones.
 
 - Running a robot that uses the robot key (`LL_ROBOT_KEY`) by hand ("Run workflow",
-  re-running a failed run), except a dry run. Check recent Cost notes
+  re-running a failed run), except a dry run (not the Scanner's, which
+  asks Claude). Check recent Cost notes
   for a rough price instead of guessing.
 - Making a robot cost more: a new robot, a new or more frequent schedule,
   a pricier model, higher effort or `max_tokens`, or more web searches.

@@ -125,7 +125,9 @@ async function send(purse, { system, user, searches, maxTokens }, worst) {
           // each search is one turn that can be counted.
           ...(searches && {
             cache_control: { type: "ephemeral" },
-            tools: [{ type: "web_search_20260209", name: "web_search", max_uses: searches, allowed_callers: ["direct"] }],
+            // AP article addresses end in a 32-character id, which the privacy
+            // check refuses, and one refused source can fail the whole run.
+            tools: [{ type: "web_search_20260209", name: "web_search", max_uses: searches, allowed_callers: ["direct"], blocked_domains: ["apnews.com"] }],
           }),
         }),
       });
