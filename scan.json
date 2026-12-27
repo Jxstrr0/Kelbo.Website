@@ -1,53 +1,41 @@
 {
-  "week": "2026-10-30",
-  "updated": "2026-10-30",
-  "summary": "Big tech earnings set the tone. Amazon and Alphabet both missed, which brought back worries about how much Big Tech is spending on AI, and Intel crashed on a weak outlook, so Friday was the worst day of the week (Nasdaq down 2.9%). The Fed held rates steady in a split vote while inflation rose, and higher oil prices from Middle East tension added to the pressure. The Nasdaq finished October down about 5%, its worst month since March 2025, while small companies (Russell 2000) gained 1.3% for the week.",
+  "week": "2026-12-24",
+  "updated": "2026-12-26",
+  "summary": "Stocks rose in a four-day holiday week. The S&P 500 gained 1.78%, the Dow 1.95% and the Nasdaq Composite 1.2%, helped by a six-month extension of the US-China trade truce. Chip stocks fell after Congress passed tighter limits on AI chip exports to China, and Cadence Design Systems had the biggest loss in the S&P 500. In the coming week almost no well-known companies report results, and US stocks do not trade on Jan 1.",
   "indexes": [
-    { "name": "S&P 500", "change": -0.6 },
-    { "name": "Nasdaq Composite", "change": -2.0 },
-    { "name": "Dow", "change": -0.9 }
+    { "name": "S&P 500", "change": 1.8 },
+    { "name": "Nasdaq Composite", "change": 1.2 },
+    { "name": "Dow", "change": 2 }
   ],
   "up": [
-    { "symbol": "PNR", "name": "Pentair", "change": 19.8 },
-    { "symbol": "VRT", "name": "Vertiv Holdings", "change": 19.6 },
-    { "symbol": "CVNA", "name": "Carvana", "change": 18.1 },
-    { "symbol": "GEN", "name": "Gen Digital", "change": 17.1 },
-    { "symbol": "GPN", "name": "Global Payments", "change": 16.9 }
+    { "symbol": "HPQ", "name": "HP", "change": 10.4 },
+    { "symbol": "COIN", "name": "Coinbase Global", "change": 8.6, "why": "The gain is tied to a rebound in bitcoin." },
+    { "symbol": "GM", "name": "General Motors", "change": 7.7, "why": "The gain is tied to the company joining the Nasdaq-100." },
+    { "symbol": "TPR", "name": "Tapestry", "change": 7.2 }
   ],
   "down": [
-    { "symbol": "RDDT", "name": "Reddit", "change": -36.4 },
-    { "symbol": "NOW", "name": "ServiceNow", "change": -33.9 },
-    { "symbol": "FFIV", "name": "F5", "change": -25.7 },
-    { "symbol": "INTC", "name": "Intel", "change": -24.4, "why": "A disappointing outlook for the fourth quarter after its earnings." },
-    { "symbol": "FTNT", "name": "Fortinet", "change": -24.4 }
+    { "symbol": "CDNS", "name": "Cadence Design Systems", "change": -13.8, "why": "Chip-related stocks fell after Congress passed tighter limits on AI chip exports to China." },
+    { "symbol": "SNPS", "name": "Synopsys", "change": -11.5, "why": "The chip-design software maker fell with rival Cadence after Congress passed tighter limits on AI chip exports to China." },
+    { "symbol": "AMAT", "name": "Applied Materials", "change": -9.4 }
   ],
-  "earnings": [
-    { "when": "Mon Nov 2", "what": "Marriott (MAR), Estée Lauder (EL), Fox (FOXA) and IDEXX (IDXX), before the open" },
-    { "when": "Mon Nov 2", "what": "Vertex (VRTX), Onsemi (ON), Roku (ROKU) and Clorox (CLX), after the close" },
-    { "when": "Tue Nov 3", "what": "Shopify (SHOP), Pfizer (PFE), Eaton (ETN), Apollo (APO) and Yum! Brands (YUM), before the open" },
-    { "when": "Tue Nov 3", "what": "AMD, Booking (BKNG), Arista (ANET), Amgen (AMGN) and Super Micro (SMCI), after the close" },
-    { "when": "Wed Nov 4", "what": "Uber (UBER), Novo Nordisk (NVO), McDonald's (MCD), CVS and Datadog (DDOG), before the open" },
-    { "when": "Wed Nov 4", "what": "Qualcomm (QCOM), AppLovin (APP), Arm (ARM), MercadoLibre (MELI) and DoorDash (DASH), after the close" },
-    { "when": "Thu Nov 5", "what": "ConocoPhillips (COP), Toyota (TM), Sony (SONY), Cigna (CI) and Duke Energy (DUK), before the open" },
-    { "when": "Thu Nov 5", "what": "Airbnb (ABNB), Cloudflare (NET), Atlassian (TEAM), DraftKings (DKNG) and Lyft (LYFT), after the close" },
-    { "when": "Fri Nov 6", "what": "Moderna (MRNA), Charter (CHTR), Vistra (VST) and Humana (HUM), before the open" }
-  ],
+  "earnings": [],
   "economy": [
-    { "when": "Mon Nov 2", "what": "Construction spending (September), 10:00 AM ET, and the Fed's Senior Loan Officer Survey, 2:00 PM ET" },
-    { "when": "Tue Nov 3", "what": "Job openings (JOLTS, September) and factory orders (September), 10:00 AM ET" },
-    { "when": "Wed Nov 4", "what": "Trade balance (September), 8:30 AM ET" },
-    { "when": "Thu Nov 5", "what": "Productivity and labour costs (Q3, first estimate), 8:30 AM ET" },
-    { "when": "Fri Nov 6", "what": "October jobs report, 8:30 AM ET; consumer sentiment (early November), 10:00 AM ET; consumer credit (September), 3:00 PM ET. No Fed meeting this week; the next is Dec 8-9" }
+    { "when": "Mon Dec 28", "what": "Advance goods trade balance (November), 8:30 AM ET" },
+    { "when": "Mon Dec 28", "what": "Preliminary wholesale inventories (November), 8:30 AM ET" },
+    { "when": "Mon Dec 28", "what": "Dallas Fed manufacturing index (December), 10:30 AM ET" },
+    { "when": "Tue Dec 29", "what": "FHFA monthly home price index and Case-Shiller 20-city index (October), 9:00 AM ET" },
+    { "when": "Tue Dec 29", "what": "Dallas Fed services survey (December), 10:30 AM ET" },
+    { "when": "Wed Dec 30", "what": "Chicago PMI (December), 9:45 AM ET" },
+    { "when": "Wed Dec 30", "what": "Fed meeting minutes, 2:00 PM (time zone not stated)" },
+    { "when": "Thu Dec 31", "what": "Weekly jobless claims, 8:30 AM ET" }
   ],
   "sources": [
-    { "name": "AP, How major US stock indexes fared Friday 10/30/2026 (on AOL)", "url": "https://www.aol.com/articles/major-us-stock-indexes-fared-202111000.html" },
-    { "name": "My Weekly Stock, Weekly market recap Oct 26-30 (weekly movers)", "url": "https://myweeklystock.substack.com/p/weekly-market-recap-oct-26-30-tech" },
-    { "name": "Trefis, S&P 500 movers to Oct 29 (cross-check)", "url": "https://www.trefis.com/stock/spy/articles/621470/sp-500-movers-winners-gen-cvna-nclh-losers-now-ftnt-mrvl/2026-10-30" },
-    { "name": "Yahoo Finance, Stock market today Oct 30", "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-october-30-dow-sp-500-nasdaq-amazon-intel-131609630.html" },
-    { "name": "Earnings Whispers, earnings calendar Nov 2-6", "url": "https://www.earningswhispers.com/calendar/20261102" },
-    { "name": "BLS release schedule, November 2026", "url": "https://www.bls.gov/schedule/2026/11_sched.htm" },
-    { "name": "Census economic indicator calendar 2026", "url": "https://www.census.gov/economic-indicators/calendar-listview-2026.html" },
-    { "name": "Federal Reserve calendar, November 2026", "url": "https://www.federalreserve.gov/newsevents/2026-november.htm" },
-    { "name": "University of Michigan, Surveys of Consumers", "url": "https://www.sca.isr.umich.edu/" }
+    { "name": "Wall Street Ends Higher in Shortened Christmas Eve Session as Dow Gains 432.69 Points to 50,539.15", "url": "https://gsmglobalnews.com/article/d20261224-mktclose1.html" },
+    { "name": "Weekly Winners", "url": "https://www.itiger.com/news/1191373602" },
+    { "name": "S&P 500: 422 Winners Defy the Chip Sell-Off", "url": "https://aktiencheck.de/en/artikel/sp-500-analyse-der-woche-26-12-2026" },
+    { "name": "US Weekend Wrap 26 Dec 2026: S&P 500 +1.78%", "url": "https://swingfolio.com/daily/us/2026-12-26/weekend" },
+    { "name": "Weekly Event Calendar: 12/27/2026 - 12/31/2026 - Investrade", "url": "https://investrade.com/weekly-event-calendar-12-27-2026-12-31-2026/" },
+    { "name": "Maybe Santa came early: What investors are watching heading into the final week of 2026", "url": "https://cnbc.com/2026/12/24/stock-market-next-week-outlook-for-dec-28-2026-jan-1-2027.html" },
+    { "name": "Calendar of Economic Release Dates (December 2026)", "url": "https://www.scotiabank.com/ca/en/about/economics/economics-publications/post.other-publications.calendar-of-economic-release-dates.calendar-of-economic-release-dates--december-2026-.html" }
   ]
 }
