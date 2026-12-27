@@ -1,11 +1,11 @@
 /* ==========================================================================
    scan.js — the weekly scan on the Agent Fleet page (agent-fleet.html).
    --------------------------------------------------------------------------
-   Reads scan.json and shows the latest scan. A Claude routine on Kelbo's
-   Claude plan rewrites scan.json every Saturday morning (see "The weekly
-   scan" in README.md), so there's no API key anywhere. It can also be
-   edited by hand. Every part is optional:
-     week       "2026-10-16": the Friday the week ended. Empty = no scan yet
+   Reads scan.json and shows the latest scan. The Scanner robot
+   (.github/workflows/weekly-scan.yml) rewrites scan.json every Saturday (see
+   "The weekly scan" in README.md). Its key never touches the site. The file
+   can also be edited by hand. Every part is optional:
+     week       "2026-10-16": the last trading day of the week. Empty = no scan yet
      updated    "2026-10-17": the day the scan was written
      summary    two or three sentences on the week
      indexes    [{ name: "S&P 500", change: 1.2 }]: the week's % move
@@ -96,7 +96,7 @@ function renderScan(box, scan) {
     "Week ending " + scanDay(scan.week) + (scan.updated ? " · written " + scanDay(scan.updated) : "");
   box.append(top);
 
-  // The routine that writes it can miss weeks: don't let an old one pass as news
+  // The robot that writes it can miss weeks: don't let an old one pass as news
   if (scanIsOld(scan.week)) {
     box.append(el("p", "entry__note", "There hasn't been a newer scan yet, so \"next week\" below means the week after that."));
   }

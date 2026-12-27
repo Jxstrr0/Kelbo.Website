@@ -158,8 +158,8 @@
       </ul>
     </section>
 
-    <!-- 3. The weekly scan. scan.js fills this in from scan.json, which a
-         Claude routine rewrites every Saturday morning. -->
+    <!-- 3. The weekly scan. scan.js fills this in from scan.json, which the
+         Scanner robot rewrites every Saturday. -->
     <section class="section wrap" aria-labelledby="scan-heading" data-reveal>
       <h2 id="scan-heading">Latest scan</h2>
       <div class="entry scan" data-scan>
@@ -208,14 +208,15 @@
       <h2 id="how-heading">How it'll work</h2>
       <div class="prose">
         <p>
-          The weekly scan runs as a scheduled task on my own Claude plan. Once
-          a week it reads the market news, writes the scan into this site and
-          publishes it, so there are no API keys involved.
+          The weekly scan is a small script that runs on GitHub. Once a week
+          it asks Claude to search the market news, checks the answer, writes
+          the scan into this site and publishes it. It has a spending limit, so
+          it stops before it can run up a bill.
         </p>
         <p>
-          Bots that need to run more often, or pull from paid market data,
-          will need private keys. This site is public, so those keys can't
-          live here. They'll run somewhere separate that keeps the keys safe.
+          The bots need a private key to use Claude. This site is public, so
+          the key can't live here. GitHub keeps it locked away and only hands
+          it to the bots while they run.
         </p>
         <p><a class="more-link" href="trading.html">&larr; Back to Trading</a></p>
       </div>

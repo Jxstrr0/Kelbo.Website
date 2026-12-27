@@ -1,0 +1,97 @@
+# The weekly market scan on the Agent Fleet page: the Scanner.
+#
+# Every Saturday morning, this:
+#   1. runs .github/scripts/weekly-scan.mjs, which asks Claude (with web
+#      search) about the week that just ended and rewrites scan.json,
+#   2. runs the Site check on it, and only if it passes commits scan.json
+#      to main,
+#   3. starts the "Deploy site" run so the Agent Fleet page shows it.
+#
+# It costs money: at most US$4 a run (the script's own cap, set by Kelbo),
+# normally about half that or less. A week that already has its scan stops
+# before asking Claude, and so does the Saturday timer if a run was already
+# started by hand that week. A run that fails or hits the cap saves nothing.
+#
+# It uses the LL_ROBOT_KEY secret in the robots environment. "Run workflow"
+# on the Actions tab runs it now; that, and "Re-run" after a failure, can cost
+# up to US$4 more each. To stop it, open it on the Actions tab, tap "..." and
+# choose "Disable workflow".
+name: Scanner (weekly market scan)
+
+# 14:55 UTC Saturday = 8:55 am Saskatoon. This is GitHub's own timer, which
+# can start hours late; for a weekend scan that doesn't matter. (The Robot
+# Timer in Cloudflare starts most of the other robots, not this one.)
+on:
+  schedule:
+    - cron: "55 14 * * 6"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: show the scan in the log, save nothing (still asks Claude, up to US$4)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # to commit scan.json
+  actions: write # to start the Deploy site run, and see this week's earlier runs
+
+concurrency:
+  group: weekly-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: Write the weekly scan
+    runs-on: ubuntu-latest
+    # The job runs in the "robots" Environment (Settings → Environments). The
+    # API key is kept there and only main may use it, so a workflow on any
+    # other branch can't read the key.
+    environment: robots
+    timeout-minutes: 75 # each request is cut off at 10 minutes; 7 at most
+    steps:
+      # ref main: a run that waited behind another one must see the scan that
+      # one saved, not the repo as it was when it was queued.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Research the week and write the scan
+        run: node .github/scripts/weekly-scan.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.LL_ROBOT_KEY }}
+          GH_TOKEN: ${{ github.token }} # only to list this workflow's own runs
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '' }}
+
+      # Runs the Site check (with its privacy scan) on the new file
+      # first. If it doesn't pass, the run stops here and nothing is
+      # saved: everything in the repo is public for good.
+      - name: Check it before saving
+        if: inputs.dry_run != true
+        run: node .github/scripts/check-before-save.mjs
+
+      - name: Commit it to main
+        id: commit
+        if: inputs.dry_run != true
+        run: |
+          git config user.name "scanner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scan.json
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "Weekly scan $(TZ=America/Regina date +%F)"
+          git pull --rebase
+          git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Put the site live
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1637,12 +1637,11 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   dates he gives (his weekday labels can be off; the page shows dates only).
   The old 29 options trades are in the git history.
 - The weekly scan on `agent-fleet.html` is `scan.json` (fields at the top
-  of `scan.js`). The **Scanner**, a Claude Code routine on Kelbo's own Claude plan ("Longlight
-  weekly scan", Saturdays 8:55 am America/Regina) rewrites it from web
-  searches and merges it, so no API key exists for it. When running as that
-  routine: only touch `scan.json`, use real figures from sources found that
-  run (list them in `sources`), never guess a number, and leave out anything
-  that can't be confirmed.
+  of `scan.js`). The **Scanner** workflow (`weekly-scan.yml`, Saturdays) rewrites
+  it from web searches; see "The robots". Until December 2026 it was a Claude
+  routine on Kelbo's own plan. Writing it by hand: only touch `scan.json`, use
+  real figures from sources (list them in `sources`), never guess a number, and
+  leave out anything that can't be confirmed.
 - The pre-market brief is `briefs.html` + `briefs.js` + `briefs.css`. The
   **Morning Writer** workflow (`.github/workflows/premarket-brief.yml`,
   started by the Robot Timer weekdays at 12:30 and 13:15 UTC = 6:30 and
@@ -1788,7 +1787,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   **Forecaster** = weekly journal forecast (`journal-forecast.yml`,
   forecaster), **Scorekeeper** = weekly journal grades
   (`journal-grade.yml`, scorekeeper),
-  **Scanner** = the "Longlight weekly scan" routine. Each workflow's
+  **Scanner** = weekly market scan (`weekly-scan.yml`, scanner). Each workflow's
   `name:` is "<Name> (<what it does>)".
 - **The key is locked to `main`.** Each robot job has `environment: robots`.
   The `robots` Environment (Settings → Environments) holds
@@ -1857,7 +1856,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   token, this repo only, Actions read/write, renewed yearly) and logs only
   "<robot>: started / failed (status)". Every extra start stops at the
   "already exists" check (or picks up a saved batch) before any API call.
-  Release Writer and Deploy site keep their own crons. To change a time,
+  Release Writer, Scanner and Deploy site keep their own crons. To change a time,
   edit `TIMETABLE` in both copies (times on a 5-minute mark, in UTC).
 - Coach (brief lessons): `brief-lessons.yml` (Sundays 17:45 UTC = 11:45 am,
   beside the Devlog Writer and Scorekeeper, plus a 23:25 UTC pickup run that stops at once if today's lessons exist and
@@ -1929,6 +1928,38 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `askClaudeWeb`, `logWebCost` and the source filter (`resultPages`,
   `pickSources`, `seenSources`, `sameAddress`) live at the bottom of
   `claude.mjs`.
+- Scanner (weekly market scan): `weekly-scan.yml` (GitHub cron `55 14 * * 6`
+  = Saturday 8:55 am America/Regina, not the Robot Timer, so it can start
+  hours late) runs `weekly-scan.mjs` (`claude-fable-5-2` like the Grader,
+  effort medium): five short research requests (movers, market, reasons,
+  earnings, economy; at most 11 searches in all), then one request without
+  search that writes the JSON. `buildScan` checks every field: week, types,
+  lengths, plain text, sane percents that are in the notes with the same
+  sign, dates in the coming week, no advice or orders to buy or sell, no web
+  address in any form (a bare name like Booking.com is fine), no invisible
+  characters, at least one economic report, and a `source` per row that this
+  run's searches returned. One problem refuses the lot. A research request
+  with no working search counts as failed (the API sends search errors with
+  HTTP 200), so an empty earnings list means a search found none. Then
+  `check-before-save.mjs`, commit as scanner, deploy.yml.
+  - **The cap** (`CAP`, US$4; Kelbo, 26 Dec 2026). `worstCost` prices the
+    worst a request can do: every search used, every turn as long as
+    `max_tokens`, everything re-read at the cache-write price.
+    `askInsideCap` sends it only if that fits, with room kept for the
+    write-up, using fewer searches when it's tight. `max_tokens` is per model
+    turn, not per request, so `send` counts turns in the stream and hangs up
+    past the planned number. No `web_fetch`: its size limit doesn't cover
+    PDFs. Searches are `allowed_callers: ["direct"]`, or turns couldn't be
+    counted. A broken-off reply counts at its worst. One retry a run.
+    The one assumption: the API has no limit on how big a search result is.
+    `SEARCH_TOKENS` allows 15,000 each and goes up if a run sees bigger.
+  - **Once a week.** `scan.json` already on that week: no call. On the timer
+    it also lists this workflow's runs since Saturday 00:00 America/Regina
+    and stops if there was an earlier one. Runs and re-runs by hand aren't
+    held back: each can cost up to US$4 more, dry runs too.
+  - **Week:** `weekDates`, the last trading day of the last finished week
+    (a Thursday when Friday was a holiday). Tests:
+    `weekly-scan.test.mjs`, pretend answers only.
 - Release Writer: `release-lines.yml` (cron `53 0,12 * * *`, twice a day; Kelbo's cap, 5 Dec 2026, was every 6 hours) runs
   `release-lines.mjs` (`claude-sonnet-5-6`, effort high): each game's
   latest release; keys `<repo>@<tag>` missing from `release-lines.json`
@@ -2001,7 +2032,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
     Coach, Devlog Writer); the Morning Writer logs its headline's length,
     not the headline. The Devlog Writer's pull request shows each draft
     inside a `~~~~text` box, so no link, picture or heading in it renders.
-  - **Check before save.** The six robots that commit to `main` (all but
+  - **Check before save.** The seven robots that commit to `main` (all but
     the Devlog Writer, whose pull request gets the Site check anyway) run
     `check-before-save.mjs` between writing and committing. It runs
     `check-site.mjs` on the tree; errors the robot's files brought in fail

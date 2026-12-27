@@ -59,7 +59,8 @@ wait for a yes in this conversation. A yes covers that one action, not
 later ones.
 
 - Running a robot that uses the robot key (`LL_ROBOT_KEY`) by hand ("Run workflow",
-  re-running a failed run), except a dry run. Check recent Cost notes
+  re-running a failed run), except a dry run (not the Scanner's, which
+  asks Claude). Check recent Cost notes
   for a rough price instead of guessing.
 - Making a robot cost more: a new robot, a new or more frequent schedule,
   a pricier model, higher effort or `max_tokens`, or more web searches.
@@ -165,10 +166,11 @@ keep the Co-Authored-By trailer for Claude in each message.
 - **No secrets.** The repo is public. Never commit API keys, tokens, or
   passwords. If a tool needs a key, talk through options with Kelbo first.
   The one key that exists is the `LL_ROBOT_KEY` secret (an Anthropic API key),
-  used by seven workflows: the Morning Writer (pre-market brief), the
+  used by eight workflows: the Morning Writer (pre-market brief), the
   Grader (after-close report card), the Coach (brief lessons), the Devlog
-  Writer, the Release Writer, the Forecaster (weekly journal forecast) and
-  the Scorekeeper (weekly journal grades). It is only ever referenced as
+  Writer, the Release Writer, the Forecaster (weekly journal forecast),
+  the Scorekeeper (weekly journal grades) and the Scanner (weekly market
+  scan). It is only ever referenced as
   `${{ secrets.LL_ROBOT_KEY }}` in those workflows (passed to the scripts as
   `ANTHROPIC_API_KEY`); `deploy.yml` and `site-check.yml` stay key-free.
   Each of those jobs has `environment: robots`: the key is kept in the
@@ -344,12 +346,15 @@ that part, and update it when how something works changes. The short map:
   the weekly scan (`scan.json`), the pre-market brief (`briefs.*`,
   `briefs/`) and the report card (`report-cards/`). Never invent trades or
   results; coach notes judge the trade in a general voice, never "you". Don't
-  hand-edit `briefs/`, `report-cards/` or `lessons/`. When running as the
-  Scanner routine, only touch `scan.json` and use only confirmed figures with
-  sources. Notes: "Trading".
+  hand-edit `briefs/`, `report-cards/` or `lessons/`. The Scanner
+  only ever writes `scan.json`, with confirmed figures and their sources; the
+  same goes for a hand edit. Notes: "Trading".
 - **Robots:** Morning Writer, Grader, Coach, Devlog Writer, Release Writer,
-  Forecaster, Scorekeeper (workflows in `.github/workflows/`, scripts in
-  `.github/scripts/`), plus the Scanner routine. Use their names with Kelbo.
+  Forecaster, Scorekeeper, Scanner (workflows in `.github/workflows/`, scripts in
+  `.github/scripts/`). Use their names with Kelbo.
+  The Scanner stops itself at US$4 a run, one paid run a week (Kelbo, 26 Dec
+  2026): never raise `CAP` or loosen `worstCost` without his yes. Its dry run
+  asks Claude too, so it needs his yes like any paid run.
   The Devlog Writer's PR can be merged like any other once it's green.
   Keep the `US$<n>` start of
   each Cost note; add any new robot workflow to the cost-log routine. Notes:

@@ -231,7 +231,7 @@ export const tripsPrivacy = (text) =>
    with "pause_turn"; the loop sends it back to carry on, up to 5 times.
    Searches cost US$10 per 1,000 on top of the tokens.
    ===================================================================== */
-const SEARCH_PRICE = 0.01; // US$ per web search
+export const SEARCH_PRICE = 0.01; // US$ per web search
 
 // The most of one opened page a robot reads, in tokens (web_fetch's
 // max_content_tokens). A normal news or quote page is well under it; a
