@@ -1,0 +1,2 @@
+tapsel #on; wait 9000
+until "wings" 20000
