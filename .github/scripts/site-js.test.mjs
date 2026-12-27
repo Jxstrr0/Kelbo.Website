@@ -101,10 +101,11 @@ test("where the sun sets after midnight, or not at all, the sky says so", () => 
   assert.deepEqual(tromso("2026-12-21T11:00Z"), { rise: null, set: null, inHours: null });
 });
 
-// ---- briefs.js: US market holidays -------------------------------------
-test("the briefs page knows the same market days as the robots", () => {
+// ---- main.js and briefs.js: US market days -----------------------------
+const marketDays = () => slice("main.js", "function easterSunday(", "/* ---------- Market light on");
+test("the site knows the same market days as the robots", () => {
   const page = vm.createContext({ Intl });
-  vm.runInContext(slice("briefs.js", "function easterSunday(", "/* ---------- The trading day strip"), page);
+  vm.runInContext(marketDays() + slice("briefs.js", "function nextMarketDay(", "/* ---------- The trading day strip"), page);
   for (let year = 2026; year <= 2040; year++) {
     assert.deepEqual([...page.marketHolidays(year)], robots.marketHolidays(year));
   }
@@ -112,6 +113,63 @@ test("the briefs page knows the same market days as the robots", () => {
   assert.equal(page.isMarketDay("2026-12-28"), true);
   assert.equal(page.nextMarketDay("2026-12-25"), "Monday");
   assert.equal(page.nextMarketDay("2027-01-17"), "Tuesday"); // the Sunday before Martin Luther King Jr. Day
+});
+
+test("the market light knows holidays, weekends and early closes, and a page left open keeps up", () => {
+  const clock = clockAt("2026-12-23T14:29:00Z");
+  const node = { classList: { toggle: (name, on) => { node.lit = on; } } };
+  let tick; // what the page runs every minute
+  const page = vm.createContext({
+    Intl, Date: clock.Date, now: () => new clock.Date(), YXE: {},
+    document: { querySelector: () => node }, setInterval: (run) => { tick = run; },
+  });
+  vm.runInContext("const partsSeen = new Map(), partsFormats = {};" + slice("main.js", "function localParts(", '// "6:41 PM"')
+    + marketDays() + slice("main.js", "function setUpMarketLight(", "/* ---------- USD/CAD"), page);
+  page.setUpMarketLight();
+  const at = (iso, open) => {
+    clock.ms = Date.parse(iso);
+    tick();
+    assert.equal(node.textContent, open ? "Market open" : "Market closed", iso);
+    assert.equal(node.lit, open, iso);
+  };
+  at("2026-12-23T09:29-05:00", false);
+  at("2026-12-23T09:30-05:00", true); // an ordinary Wednesday
+  at("2026-12-23T15:59-05:00", true);
+  at("2026-12-23T16:00-05:00", false);
+  at("2026-12-24T12:59-05:00", true); // Christmas Eve closes at 1:00
+  at("2026-12-24T13:00-05:00", false);
+  at("2026-12-25T11:00-05:00", false); // Christmas
+  at("2026-12-26T11:00-05:00", false); // Saturday
+  at("2026-12-28T11:00-05:00", true);
+  at("2026-12-31T15:00-05:00", true); // New Year's Eve is a full day
+  at("2027-01-01T11:00-05:00", false); // New Year's Day, a Friday
+  at("2027-01-04T11:00-05:00", true);
+  at("2026-11-25T15:00-05:00", true);
+  at("2026-11-26T11:00-05:00", false); // Thanksgiving
+  at("2026-11-27T12:00-05:00", true); // the day after closes at 1:00
+  at("2026-11-27T14:00-05:00", false);
+  at("2029-11-23T14:00-05:00", false); // the earliest that Friday can be
+  at("2028-11-17T14:00-05:00", true); // the Friday the week before
+  at("2026-07-02T15:00-04:00", true);
+  at("2026-07-03T11:00-04:00", false); // July 4 is a Saturday, so the day off is Friday
+  at("2028-07-03T14:00-04:00", false); // an early close
+  at("2027-12-24T11:00-05:00", false); // Christmas is a Saturday, so the day off is Friday
+});
+
+test("the briefs page's session line knows an early close", () => {
+  const clock = clockAt("2026-12-24T12:00-05:00");
+  const parts = {};
+  const part = (name) => (parts[name] ??= { style: {}, querySelector: part });
+  const page = vm.createContext({ Intl, Date: clock.Date, document: { querySelector: part } });
+  vm.runInContext('const SK_ZONE = "America/Regina", ET_ZONE = "America/New_York";' + marketDays()
+    + slice("briefs.js", "function nextMarketDay(", "/* ---------- The briefs ----------"), page);
+  const says = (iso) => { clock.ms = Date.parse(iso); page.drawSession(); return parts["[data-session-status]"].textContent; };
+  assert.equal(says("2026-12-24T12:00-05:00"), "Market open. Closes in 1 h 0 min, at 12:00 pm.");
+  assert.equal(says("2026-12-24T13:00-05:00"), "Closed for the day at 12:00 pm. After-hours trading runs until 4:00 pm.");
+  assert.equal(parts['[data-tick="close"]'].textContent, "Close 12:00 pm");
+  assert.match(says("2026-12-24T17:00-05:00"), /^Closed for the day\. /);
+  assert.equal(says("2026-12-23T12:00-05:00"), "Market open. Closes in 4 h 0 min, at 3:00 pm.");
+  assert.match(says("2026-12-25T12:00-05:00"), /^Closed today for a US market holiday/);
 });
 
 // ---- scan.js: is the weekly scan old? ----------------------------------
