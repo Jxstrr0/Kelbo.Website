@@ -913,8 +913,10 @@ Two small extras ride along on the home page:
   and next time the home page offers that game again under "Pick a game".
   **Pick another** clears it. Nothing is sent anywhere.
 - **Market light** on the Trading tile says "Market open" during New York
-  Stock Exchange hours (9:30 to 4:00 Eastern, Monday to Friday). It doesn't
-  know about holidays.
+  Stock Exchange hours (9:30 to 4:00 Eastern, Monday to Friday). It knows the
+  US market holidays, worked out from the calendar, and the days that close
+  early at 1:00 (July 3, Christmas Eve and the day after Thanksgiving). The
+  briefs page's session strip uses the same sums.
 
 And one on the Trading page:
 

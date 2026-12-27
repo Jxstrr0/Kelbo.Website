@@ -1192,7 +1192,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   since 21 Dec 2026 two plain lines (`.studio-lines`) instead of cards.
   `setUpStudioRow` fills the Trading line with
   the Trading projects' titles joined by " · " (`[data-trading-names]`);
-  its `[data-market]` is the market light (`setUpMarketLight`, NYSE hours).
+  its `[data-market]` is the market light (`setUpMarketLight`, NYSE
+  hours, holidays and 1:00 pm early closes: `isMarketDay` and
+  `marketClose` in `main.js`, which `briefs.js` uses too).
   The Devlog line (`[data-devlog-latest]`) shows the newest post from
   `loadDevlog` whose `game` is empty or a shown game (so posts about hidden
   games stay off, as on devlog.html): the title, the body's first sentence
@@ -1716,7 +1718,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   card if a brief can't be sorted. From 64rem the cards sit side by side
   in a grid, `--wrap` 120rem on that page, Sources and the lead full
   width), draws the
-  4 am to 8 pm ET session strip in Saskatoon time, and routes the archive
+  4 am to 8 pm ET session strip in Saskatoon time (to 5 pm on an early
+  close, `marketClose` in `main.js`), and routes the archive
   by `#YYYY-MM-DD`. The page speaks in Kelbo's first person; it is a
   Trading project in `projects.json`, in `sitemap.xml` and `sw.js` `CORE`.
   Don't hand-edit the files in `briefs/`.
@@ -1758,7 +1761,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `role="tablist"`, arrow keys; `showTab`/`pickTab`): Pre-market
   (`#panel-pre`: `showBrief`, plus `addCardLink`'s one-line "How it did"
   pointer under the TLDR, or today's waiting note, not on a US market
-  holiday: `isMarketDay` in `briefs.js` is a copy of the robots' sums in
+  holiday: `isMarketDay` in `main.js` is a copy of the robots' sums in
   `market-days.mjs`, and a test compares them) and After close
   (`#panel-post`: `[data-report-tally]` from `showTally`, `showCard`
   with a "Read that brief" link). Each tab ends in its own archive
