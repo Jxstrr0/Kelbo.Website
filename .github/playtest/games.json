@@ -1,4 +1,0 @@
-[
-  { "id": "tmnew",  "name": "Tired Metal", "repo": "Tired-Metal", "build": "none", "dir": ".", "cap": 5, "steps": 140 },
-  { "id": "tmlate", "name": "Tired Metal", "repo": "Tired-Metal", "build": "none", "dir": ".", "cap": 5, "steps": 140, "save": "late-airline.mjs" }
-]
