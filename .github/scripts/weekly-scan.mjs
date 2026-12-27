@@ -4,7 +4,7 @@
 // shape listed at the top of scan.js. It never writes any other file.
 // Needs ANTHROPIC_API_KEY in the environment.
 //
-// It works in small steps, each its own request: five short research
+// It works in small steps, each its own request: six short research
 // questions with a few searches each, then one request with no search that
 // turns the notes into the scan. This script then checks every field, and
 // one bad field means nothing is saved and the old scan stays.
@@ -211,7 +211,7 @@ export async function askInsideCap(purse, ask, keep = 0) {
       if (purse.spent + worst + keep <= CAP) break;
       request = null;
     }
-    if (!request) throw new Error(`The next step could go past the US$${CAP} cap (US$${purse.spent.toFixed(2)} counted so far), so the run stopped. Nothing saved.`);
+    if (!request) throw Object.assign(new Error(`The next step could go past the US$${CAP} cap (US$${purse.spent.toFixed(2)} counted so far), so the run stopped. Nothing saved.`), { capped: true });
     try {
       return await send(purse, request, worst);
     } catch (err) {
@@ -235,11 +235,15 @@ Rules:
 const range = (d) => `the trading week that ended ${shortDay(d.week)}, ${d.week.slice(0, 4)}`;
 const coming = (d) => `${shortDay(d.nextDays[0])} to ${shortDay(d.nextDays[4])}, ${d.nextDays[4].slice(0, 4)}`;
 const QUESTIONS = [
-  { name: "movers", searches: 3, ask: (d) => `Which 5 S&P 500 stocks rose most and which 5 fell most over ${range(d)}? For each: ticker, company name, the full week's % move, and the reason if a source gives one.` },
+  // Gainers and losers are asked apart: one shared question came back with fewer
+  // than the 3 gainers a scan needs (the first dry run, 26 Dec 2026).
+  { name: "gainers", searches: 2, ask: (d) => `Which 5 S&P 500 stocks rose most over ${range(d)}? For each: ticker, company name, the full week's % move, and the reason if a source gives one.` },
+  { name: "losers", searches: 2, ask: (d) => `Which 5 S&P 500 stocks fell most over ${range(d)}? For each: ticker, company name, the full week's % move, and the reason if a source gives one.` },
   { name: "market", searches: 2, ask: (d) => `How much did the S&P 500, the Nasdaq Composite and the Dow each move over the whole of ${range(d)}, in percent, and what were the two or three main reasons?` },
-  { name: "reasons", searches: 2, ask: (d) => `These notes list the biggest weekly movers for ${range(d)}. For the ones with no reason yet, find the news that moved them. If none is missing, check the reason for the biggest gainer.` },
   { name: "earnings", searches: 2, ask: (d) => `Which well-known US-listed companies report earnings from ${coming(d)}? For each: the date, the company, the ticker, and before the open or after the close if known. At most 25. If there are almost none that week, say so.` },
   { name: "economy", searches: 2, ask: (d) => `Which main US economic reports and Federal Reserve events are scheduled from ${coming(d)}? For each: the date, the report and the month it covers, and the time in ET. Prefer the agencies' own calendars.` },
+  // Last, and skipped if it no longer fits: a scan can go out without a reason on every mover.
+  { name: "reasons", searches: 2, optional: true, ask: (d) => `These notes list the biggest weekly movers for ${range(d)}. For the ones with no reason yet, find the news that moved them. If none is missing, check the reason for the biggest gainer.` },
 ];
 
 const WRITER = `You turn research notes into the weekly market scan on a public website. You have no web access: the notes are all you know.
@@ -297,7 +301,7 @@ export function buildScan(raw, d, notes, pages) {
   const listOf = (key, min, max) => {
     const list = raw?.[key];
     if (Array.isArray(list) && list.length >= min && list.length <= max && list.every((r) => r && typeof r === "object")) return list;
-    bad(key, `must be a list of ${min} to ${max} rows`);
+    bad(key, `must be a list of ${min} to ${max} rows (got ${Array.isArray(list) ? list.length : "no list"})`);
     return [];
   };
 
@@ -424,18 +428,27 @@ export async function run(now = new Date()) {
     const notes = [];
     const blocks = [];
     for (const q of QUESTIONS) {
-      const found = q.name === "reasons" ? `\n\n<notes>\n${notes[0]}\n</notes>` : "";
-      const answer = await askInsideCap(purse, {
-        system: RESEARCH,
-        user: (n) => `${q.ask(d)}\n\nYou have ${n === 1 ? "one search" : `${n} searches`} for this. Then answer.${found}`,
-        searches: q.searches,
-        maxTokens: TURN_TOKENS,
-      }, forWriting);
+      const found = q.name === "reasons" ? `\n\n<notes>\n${notes[0]}\n${notes[1]}\n</notes>` : ""; // the gainers and losers
+      let answer;
+      try {
+        answer = await askInsideCap(purse, {
+          system: RESEARCH,
+          user: (n) => `${q.ask(d)}\n\nYou have ${n === 1 ? "one search" : `${n} searches`} for this. Then answer.${found}`,
+          searches: q.searches,
+          maxTokens: TURN_TOKENS,
+        }, forWriting);
+      } catch (err) {
+        if (!q.optional || !err.capped) throw err;
+        console.log(`${q.name}: skipped, it no longer fits under the cap.`);
+        continue;
+      }
       let text = noTags(answer.text, "notes").trim();
       if (text.length > NOTE_CHARS) text = text.slice(0, text.lastIndexOf("\n", NOTE_CHARS) + 1); // whole lines only
       notes.push(text);
       blocks.push(...answer.blocks);
-      console.log(`${q.name}: about US$${purse.spent.toFixed(2)} so far, ${purse.searches} searches.`);
+      // Counts only: enough to tell thin research from a bad write-up.
+      const figures = text.split("\n").filter((line) => /\d\s?(?:%|percent)/.test(line)).length;
+      console.log(`${q.name}: about US$${purse.spent.toFixed(2)} so far, ${purse.searches} searches, ${figures} lines with a percent.`);
     }
 
     const allNotes = notes.join("\n\n");

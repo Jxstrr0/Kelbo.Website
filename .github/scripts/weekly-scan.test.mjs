@@ -95,13 +95,17 @@ function run(answers, { week = "2026-12-18", now = "2026-12-26T14:55:00Z", env =
   const note = Number(r.stdout.match(/title=Cost::US\$(\d+\.\d\d)/)?.[1] ?? NaN);
   return { ok: r.status === 0, out: r.stdout + r.stderr, sent, after, kept: after === before, note };
 }
-const FIVE = [{}, {}, {}, {}, {}];
+const SIX = [{}, {}, {}, {}, {}, {}];
 
 // ---- A normal run ----------------------------------------------------------
-test("a normal week: five questions, one write-up, a scan in scan.js's shape", () => {
-  const r = run([...FIVE, answer(good())]);
+test("a normal week: six questions, one write-up, a scan in scan.js's shape", () => {
+  const r = run([...SIX, answer(good())]);
   assert.ok(r.ok, r.out);
-  assert.equal(r.sent.length, 6);
+  assert.equal(r.sent.length, 7);
+  assert.match(r.sent[0].messages[0].content, /rose most/);
+  assert.match(r.sent[1].messages[0].content, /fell most/);
+  assert.match(r.sent[5].messages[0].content, /FFF -15\.5%[\s\S]*FFF -15\.5%/); // both lists go to "reasons", asked last
+  assert.match(r.out, /gainers: .*, 5 lines with a percent\./);
   const scan = JSON.parse(r.after);
   assert.deepEqual(Object.keys(scan), ["week", "updated", "summary", "indexes", "up", "down", "earnings", "economy", "sources"]);
   assert.equal(scan.week, "2026-12-24"); // Friday was Christmas
@@ -117,7 +121,7 @@ test("a normal week: five questions, one write-up, a scan in scan.js's shape", (
   for (const b of r.sent) for (const t of b.tools ?? []) assert.deepEqual([t.name, t.allowed_callers, t.blocked_domains], ["web_search", ["direct"], ["apnews.com"]]);
 });
 test("a dry run asks, shows the scan and saves nothing", () => {
-  const r = run([...FIVE, answer(good())], { env: { DRY_RUN: "1" } });
+  const r = run([...SIX, answer(good())], { env: { DRY_RUN: "1" } });
   assert.ok(r.ok && r.kept, r.out);
   assert.match(r.out, /"week": "2026-12-24"/);
   assert.match(r.out, /title=Cost::.*dry run/);
@@ -134,10 +138,10 @@ test("the Saturday timer never pays twice in a week; by hand still works", () =>
   const timer = { GITHUB_EVENT_NAME: "schedule", GITHUB_RUN_ATTEMPT: "1", GITHUB_RUN_ID: "50", GITHUB_REPOSITORY: "x/y", GH_TOKEN: "t" };
   const second = run([], { env: timer, earlier: [50, 40] });
   assert.ok(second.ok && second.kept && !second.sent.length, second.out);
-  const all = [...FIVE, answer(good())];
-  assert.equal(run(all, { env: timer, earlier: [50] }).sent.length, 6);
-  assert.equal(run(all, { env: { ...timer, GITHUB_RUN_ATTEMPT: "2" }, earlier: [50, 40] }).sent.length, 6);
-  assert.equal(run(all, { env: { ...timer, GITHUB_EVENT_NAME: "workflow_dispatch" }, earlier: [50, 40] }).sent.length, 6);
+  const all = [...SIX, answer(good())];
+  assert.equal(run(all, { env: timer, earlier: [50] }).sent.length, 7);
+  assert.equal(run(all, { env: { ...timer, GITHUB_RUN_ATTEMPT: "2" }, earlier: [50, 40] }).sent.length, 7);
+  assert.equal(run(all, { env: { ...timer, GITHUB_EVENT_NAME: "workflow_dispatch" }, earlier: [50, 40] }).sent.length, 7);
 });
 
 // ---- The cap ---------------------------------------------------------------
@@ -148,22 +152,30 @@ test("dear answers: it stops under US$4, red, with nothing saved", () => {
   assert.match(r.out, /could go past the US\$4 cap/);
   assert.ok(r.sent.length < 5 && r.note <= CAP && r.note > 1, r.out);
 });
+test("when money runs short the reasons are skipped and the scan still goes out", () => {
+  const pricey = { usage: { input_tokens: 0, cache_creation_input_tokens: 40000, output_tokens: 1500, server_tool_use: { web_search_requests: 2 } } };
+  const r = run([pricey, pricey, pricey, pricey, pricey, answer(good())]);
+  assert.ok(r.ok && !r.kept && r.sent.length === 6 && r.note <= CAP, r.out);
+  assert.match(r.out, /reasons: skipped/);
+});
 test("a reply that takes too many turns is cut off and counted at its worst", () => {
   const r = run([{ turns: 9 }, {}]);
   assert.ok(!r.ok && r.kept, r.out);
   assert.equal(r.sent.length, 1);
   assert.match(r.out, /cut off/);
-  assert.ok(r.note > 3 && r.note <= CAP, r.out);
+  assert.ok(r.note > 2 && r.note <= CAP, r.out); // two searches, counted at their most
 });
 test("one retry in a run, inside the cap, and never for a costly drop", () => {
-  const busy = run([{ status: 529 }, ...FIVE, answer(good())]); // turned away: free
+  const busy = run([{ status: 529 }, ...SIX, answer(good())]); // turned away: free
   assert.ok(busy.ok, busy.out);
   const twice = run([{ status: 429 }, { status: 429 }, {}]);
   assert.ok(!twice.ok && twice.kept && twice.sent.length === 2 && twice.note === 0, twice.out);
   assert.doesNotMatch(twice.out, /secret words/);
-  // The first question's reply broke off: it may have cost US$3, so no second try fits.
-  const dropped = run([{ drop: true }, ...FIVE]);
-  assert.ok(!dropped.ok && dropped.kept && dropped.sent.length === 1 && dropped.note <= CAP, dropped.out);
+  // The first question's reply broke off: it may have cost US$2, so the second
+  // try gets one search, and nothing after it fits.
+  const dropped = run([{ drop: true }, ...SIX]);
+  assert.ok(!dropped.ok && dropped.kept && dropped.sent.length === 2 && dropped.sent[1].tools[0].max_uses === 1 && dropped.note <= CAP, dropped.out);
+  assert.match(dropped.out, /could go past the US\$4 cap/);
   const refused = run([{ status: 400 }, {}]);
   assert.ok(!refused.ok && refused.sent.length === 1 && refused.note === 0);
 });
@@ -283,8 +295,8 @@ test("anything out of order is refused", () => {
 });
 test("a question whose searches all failed is never written up", () => {
   const noSearch = { failed: 9, text: "Nothing is scheduled." };
-  for (const n of [0, 3, 4]) { // movers, earnings, economy
-    const all = [...FIVE, answer(good())];
+  for (const n of [0, 1, 3, 4]) { // gainers, losers, earnings, economy
+    const all = [...SIX, answer(good())];
     all.splice(n, 1, noSearch, noSearch);
     const r = run(all);
     assert.ok(!r.ok && r.kept && r.sent.length === n + 2 && r.note > 0 && r.note <= CAP, r.out);
@@ -292,13 +304,13 @@ test("a question whose searches all failed is never written up", () => {
   }
   assert.ok(!run([{ turns: 0 }, { turns: 0 }]).ok, "an answer from memory got through");
   // One retry that works, or one search of two that works, is enough.
-  assert.ok(run([...FIVE.slice(1), noSearch, {}, answer(good())]).ok);
-  assert.ok(run([...FIVE.slice(1), { failed: 1 }, answer(good())]).ok);
+  assert.ok(run([...SIX.slice(1), noSearch, {}, answer(good())]).ok);
+  assert.ok(run([...SIX.slice(1), { failed: 1 }, answer(good())]).ok);
   // The searches worked and found no one reporting: that is an answer.
-  const quiet = run([...FIVE, answer({ ...good(), earnings: [] })]);
+  const quiet = run([...SIX, answer({ ...good(), earnings: [] })]);
   assert.ok(quiet.ok && JSON.parse(quiet.after).earnings.length === 0, quiet.out);
   const half = answer({ ...good(), economy: [] });
-  assert.ok(run([...FIVE, half, half]).kept, "half a scan was saved");
+  assert.ok(run([...SIX, half, half]).kept, "half a scan was saved");
 });
 test("planted addresses and orders to buy or sell are refused, ordinary news isn't", () => {
   const why = (text) => problems((s) => { s.up[0].why = text; });
@@ -322,12 +334,12 @@ test("planted addresses and orders to buy or sell are refused, ordinary news isn
 });
 test("a bad write-up gets one more go, then the old scan stays", () => {
   const bad = { ...good(), up: [] };
-  const fixed = run([...FIVE, answer(bad), answer(good())]);
+  const fixed = run([...SIX, answer(bad), answer(good())]);
   assert.ok(fixed.ok && !fixed.kept, fixed.out);
-  assert.match(fixed.sent[6].messages[0].content, /refused for these reasons[\s\S]*up: must be a list/);
+  assert.match(fixed.sent[7].messages[0].content, /refused for these reasons[\s\S]*up: must be a list of 3 to 5 rows \(got 0\)/);
   for (const second of [answer(bad), { text: "Sorry, no scan." }]) {
-    const still = run([...FIVE, answer(bad), second, answer(good())]);
-    assert.ok(!still.ok && still.kept && still.sent.length === 7 && still.note > 0, still.out);
+    const still = run([...SIX, answer(bad), second, answer(good())]);
+    assert.ok(!still.ok && still.kept && still.sent.length === 8 && still.note > 0, still.out);
   }
 });
 
