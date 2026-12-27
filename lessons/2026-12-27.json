@@ -1,0 +1,103 @@
+{
+  "updated": "2026-12-27T17:49:22.825Z",
+  "window": {
+    "from": "2026-11-30",
+    "to": "2026-12-27"
+  },
+  "cards": 19,
+  "lessons": [
+    {
+      "text": "For MU, when the newest pre-market print is about 3.5% or more from the prior close, set the centre of the gap call about one and a half points beyond the print (further from the prior close) and build the usual range around that centre instead of centring on the print.",
+      "evidence": {
+        "count": "6 of 6 MU opens after a print 3.5% or more from the prior close landed beyond the print, 5 of them by about 1.3 to 2.5 points; 2 of the 6 landed at the very edg",
+        "dates": [
+          "2026-11-30",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-16",
+          "2026-12-18",
+          "2026-12-22"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, when the newest pre-market print is within about 2.5% of the prior close, write the headline call as one band running from about half a point on the other side of flat to about two points past the print, instead of stopping at flat or at one point past the print.",
+      "evidence": {
+        "count": "2 of 5 band-style MU gap calls missed (12-21 opened just the other side of flat, 12-23 about 1.5 points past the print) and a third (12-15) opened about 0.8 poi",
+        "dates": [
+          "2026-12-03",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-21",
+          "2026-12-23",
+          "2026-12-24"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, keep wording each support and resistance trigger around where price settles or closes, not the first trade through it, and keep telling the reader that pokes of two to three percent are common before a level holds and that a few have run to about five percent.",
+      "evidence": {
+        "count": "29 of 40 MU levels graded held were traded through before holding; with the 20 that broke, only 11 of 60 tested levels stopped price without a breach; 3 held le",
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-18",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24"
+        ]
+      },
+      "status": "kept"
+    },
+    {
+      "text": "For MU, when the newest pre-market print is about 2.5% or more from the prior close, stop the ladder behind the gap at the gap-fill zone around the prior close and spend the freed slots on further levels ahead of the gap, in the direction of the print.",
+      "evidence": {
+        "count": "10 of 10 MU levels listed beyond the prior close on the gap-fill side went untested on the 9 mornings with a print 2.5% or more from the prior close, while 17 o",
+        "dates": [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-22"
+        ]
+      },
+      "status": "new"
+    },
+    {
+      "text": "For MU, do not list a same-morning pre-market high, low or print by itself as first support or resistance; anchor each level to a prior session's close, high, low or open and mention the morning print only as a note beside it.",
+      "evidence": {
+        "count": "Fixed on the newest cards: 0 of 23 MU levels on the 4 newest cards (12-21 to 12-24) were built only on a same-morning print, and 6 of 7 tested first levels ther",
+        "dates": [
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14",
+          "2026-12-17",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24"
+        ]
+      },
+      "status": "retired"
+    }
+  ]
+}
