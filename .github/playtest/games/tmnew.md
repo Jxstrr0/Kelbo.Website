@@ -12,7 +12,8 @@ start screen in one step, and mention it only if something there is broken.
 3. **Kelbo's own worry, look hard at this (about 30 steps).** Kelbo finds it hard to tell which plane is on which route, and why a
    plane or route makes money one year and loses it the next. Once you own two or more planes, answer both from the screens
    alone: write down one route's result each year, and when it swings, find out why. Say which screen told you, how many
-   taps it took, and whether the reason given fits the numbers. A change for this may have gone in this week.
+   taps it took, and whether the reason given fits the numbers. A change
+   meant to fix this went in today: say how well it works, and what is still missing.
 4. **Airline and Factory (about 15 steps).** Switch between the two sides. Is it clear which side does what? Try Overhaul once.
 5. **Checks (about 10 steps).** Reload and continue. One look at `size 360 740`.
 
