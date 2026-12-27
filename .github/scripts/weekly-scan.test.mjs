@@ -274,7 +274,7 @@ test("anything out of order is refused", () => {
     "no source": (s) => { delete s.economy[0].source; },
     "a missing index": (s) => { s.indexes.pop(); },
     "the wrong index": (s) => { s.indexes[2].name = "FTSE 100"; },
-    "too few movers": (s) => { s.up.length = 2; },
+    "too many movers": (s) => { s.up.push(mover("KKK", 7.1)); },
     "the same stock twice": (s) => { s.up[1].symbol = "AAA"; },
     "a symbol that isn't one": (s) => { s.up[0].symbol = "<b>"; },
     "markup": (s) => { s.up[0].why = "<img src=x> up"; },
@@ -292,6 +292,8 @@ test("anything out of order is refused", () => {
   for (const [name, change] of Object.entries(cases)) assert.notDeepEqual(problems(change), [], `${name} got through`);
   assert.notDeepEqual(buildScan(null, D, NOTES, PAGES).problems, []);
   assert.deepEqual(problems((s) => { s.earnings = []; }), []); // a holiday week can have none
+  assert.deepEqual(problems((s) => { s.up.length = 2; }), []); // and the movers can come up short
+  assert.deepEqual(problems((s) => { s.up = []; s.down = []; }), []);
 });
 test("a question whose searches all failed is never written up", () => {
   const noSearch = { failed: 9, text: "Nothing is scheduled." };
@@ -333,10 +335,10 @@ test("planted addresses and orders to buy or sell are refused, ordinary news isn
   }
 });
 test("a bad write-up gets one more go, then the old scan stays", () => {
-  const bad = { ...good(), up: [] };
+  const bad = { ...good(), indexes: [] };
   const fixed = run([...SIX, answer(bad), answer(good())]);
   assert.ok(fixed.ok && !fixed.kept, fixed.out);
-  assert.match(fixed.sent[7].messages[0].content, /refused for these reasons[\s\S]*up: must be a list of 3 to 5 rows \(got 0\)/);
+  assert.match(fixed.sent[7].messages[0].content, /refused for these reasons[\s\S]*indexes: must be a list of 3 to 3 rows \(got 0\)/);
   for (const second of [answer(bad), { text: "Sorry, no scan." }]) {
     const still = run([...SIX, answer(bad), second, answer(good())]);
     assert.ok(!still.ok && still.kept && still.sent.length === 8 && still.note > 0, still.out);
