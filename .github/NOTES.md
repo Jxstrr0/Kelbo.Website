@@ -1939,7 +1939,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   sign, dates in the coming week, no advice or orders to buy or sell, no web
   address in any form (a bare name like Booking.com is fine), no invisible
   characters, at least one economic report, and a `source` per row that this
-  run's searches returned. One problem refuses the lot. A research request
+  run's searches returned. A gainers or losers list may be short or empty (Kelbo, 26 Dec 2026); the
+  page leaves an empty one out. One problem refuses the lot. A research request
   with no working search counts as failed (the API sends search errors with
   HTTP 200), so an empty earnings list means a search found none. Then
   `check-before-save.mjs`, commit as scanner, deploy.yml.

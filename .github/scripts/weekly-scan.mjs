@@ -262,7 +262,7 @@ Output the line ${MARKER} and then one JSON object, with nothing after it:
   "earnings": [ { "date": "YYYY-MM-DD", "what": "<Company (TICKER) and Company (TICKER), before the open>", "source": "<address>" } ],
   "economy": [ { "date": "YYYY-MM-DD", "what": "<report (month), time ET>", "source": "<address>" } ]
 }
-"up" and "down" hold 5 each, biggest move first; 3 or 4 if the notes confirm no more. "earnings" and "economy" are in date order, at most 10 rows each. "economy" needs at least one row; "earnings" is [] only if the notes say almost no one reports. Put companies that report on the same day at the same time in one row.`;
+"up" and "down" hold 5 each, biggest move first; fewer if the notes confirm no more, [] if they confirm none. "earnings" and "economy" are in date order, at most 10 rows each. "economy" needs at least one row; "earnings" is [] only if the notes say almost no one reports. Put companies that report on the same day at the same time in one row.`;
 
 /* ---------- Checking what came back ---------- */
 const PRIVATE = [...privacyShapes(), ...MINE];
@@ -331,8 +331,10 @@ export function buildScan(raw, d, notes, pages) {
   };
 
   const index = listOf("indexes", 3, 3);
-  const up = listOf("up", 3, 5);
-  const down = listOf("down", 3, 5);
+  // Short or empty lists are published (Kelbo, 26 Dec 2026): a thin week
+  // shouldn't cost the whole scan, and the page leaves an empty list out.
+  const up = listOf("up", 0, 5);
+  const down = listOf("down", 0, 5);
   const earnings = listOf("earnings", 0, 12);
   const economy = listOf("economy", 1, 12); // every trading week has reports, so none means the search went wrong
 
