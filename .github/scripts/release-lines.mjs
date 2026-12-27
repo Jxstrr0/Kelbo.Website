@@ -59,9 +59,9 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 // Late Checkout is not on it either: Kelbo chose robot-written lines for it
 // when it went on the site (2026-12-05). Flare Stack is not on it: Kelbo
 // chose robot-written lines for it when it went public (2026-12-19), in Bump
-// Stop's place. Tired Metal is on it since it went public (2026-12-26): it
-// ships several releases a day, and Kelbo hasn't said yes to the cost.
-const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab", "Tired-Metal"]);
+// Stop's place. Tired Metal is not on it: Kelbo chose robot-written lines for
+// it the day it went public (2026-12-26).
+const SKIP_REPOS = new Set(["SeasonTicket", "Lombard", "FrontierLab"]);
 // Level 2 games ("supporters": true) are off the public lists too.
 const projects = JSON.parse(await readFile("projects.json", "utf8")).filter((p) => !p.hidden && p.supporters !== true);
 const fresh = []; // { key, game, title, notes }
