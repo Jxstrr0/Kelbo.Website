@@ -18,8 +18,6 @@
 name: Playtests (one-off)
 
 on:
-  push: # rehearsals only; taken out before merging
-    branches: [claude/tired-metal-playtest]
   workflow_dispatch:
     inputs:
       mode:
