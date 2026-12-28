@@ -718,5 +718,10 @@
     "line": "Two phones can no longer replace each other's cloud copy.",
     "title": "v1.51.3.2 - 1.51.3.2: two phones can't replace each other's cloud copy",
     "at": "2026-12-27T12:57:06.114Z"
+  },
+  "Tired-Metal@v0.14.1.1": {
+    "line": "A forced landing is now always shown, even after you pick a new version.",
+    "title": "v0.14.1.1 - A forced landing is always shown, even after you pick a new version (0.14.1.1)",
+    "at": "2026-12-28T00:59:20.763Z"
   }
 }
