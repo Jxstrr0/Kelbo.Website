@@ -112,73 +112,61 @@
     }
   },
   {
-    "title": "On the Record",
-    "tagline": "Win the case, build the record, earn the corner office.",
-    "kind": "a courtroom career game",
-    "genre": "Courtroom drama",
-    "age": "13+",
-    "colour": "#C9A45C",
-    "daily": {
-      "name": "Case of the day",
-      "line": "Argue the day's case to a verdict."
-    },
-    "status": "Released",
+    "title": "Tired Metal",
+    "tagline": "Design the planes, run the airline, watch for cracks.",
+    "colour": "#F6A01A",
+    "kind": "an airline and plane design game",
+    "genre": "Airline tycoon",
+    "age": "all ages",
+    "status": "In development",
     "category": "Game",
-    "summary": "A courtroom career game with 118 cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
-    "version": "0.90.8.0",
-    "latest": "Voice: the last 1,215 key moments, every case voiced",
-    "link": "https://ontherecord.longlight.games/",
-    "code": "https://github.com/Jxstrr0/On-The-Record",
-    "image": "assets/covers/on-the-record.jpg",
-    "clip": "assets/clips/on-the-record.mp4",
-    "cardClip": "assets/clips/on-the-record-card.mp4",
-    "featured": true,
+    "summary": "Run an airline in Northern Canada from 1980 to 2050, with planes you design yourself. Every storm wears the metal out, so look for cracks, fix what you find, and draw a better plane.",
+    "version": "0.3.0.0",
+    "latest": "A start screen, backup codes and cloud backup",
+    "link": "https://tiredmetal.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Tired-Metal",
+    "image": "assets/covers/tired-metal.jpg",
+    "clip": "assets/clips/tired-metal.mp4",
+    "cardClip": "assets/clips/tired-metal-card.mp4",
+    "featured": false,
     "shots": [
       {
-        "src": "assets/shots/on-the-record-1.jpg",
-        "alt": "Your docket: R. v. Dupuis on the desk, a mischief case in the Flats, with the judge, the Crown and four prep days"
+        "src": "assets/shots/tired-metal-1.jpg",
+        "alt": "The start page: a white and red propeller plane parked in a hangar at dusk, over amber, red and maroon stripes and a First flight button"
       },
       {
-        "src": "assets/shots/on-the-record-2.jpg",
-        "alt": "The case board: eight leads to follow, each costing prep days, from meeting the client to canvassing for doorbell cameras"
+        "src": "assets/shots/tired-metal-2.jpg",
+        "alt": "The design screen: the plane on a gravel strip, with bars for runway, range, wing strength and flying on one engine, and a slider for how wide the wings are"
       },
       {
-        "src": "assets/shots/on-the-record-5.jpg",
-        "alt": "An objection before the answer: Hearsay, Relevance, Leading or Speculation, each costing one action, or let it go"
+        "src": "assets/shots/tired-metal-3.jpg",
+        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and tumbling over the plane above the forest"
       },
       {
-        "src": "assets/shots/on-the-record-6.jpg",
-        "alt": "A King's Bench jury trial: senior Crown Desmond Achterberg speaks under the issues board, with the opening's themes to pick from"
+        "src": "assets/shots/tired-metal-4.jpg",
+        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
       },
       {
-        "src": "assets/shots/on-the-record-7.jpg",
-        "alt": "The Court of Appeal: Crown counsel for the respondent, and the questions the appeal turns on, each with its own meter"
+        "src": "assets/shots/tired-metal-5.jpg",
+        "alt": "The airline in 1992: planes on dotted routes over a map of mountains, forest and farms, a rival on the way, and four planes that need work"
       },
       {
-        "src": "assets/shots/on-the-record-8.jpg",
-        "alt": "Your own firm in stage 4: choose what the firm is known for, criminal defence, corporate litigation or personal injury"
-      },
-      {
-        "src": "assets/shots/on-the-record-9.jpg",
-        "alt": "Your career: every verdict framed on the office wall, with a list of wins and the keepsake each case left for the office"
-      },
-      {
-        "src": "assets/shots/on-the-record-10.jpg",
-        "alt": "Bench mode: the view from the judge's chair with a constable on the stand, and a hearsay objection to sustain or overrule"
+        "src": "assets/shots/tired-metal-6.jpg",
+        "alt": "The end in 2050: you're the biggest airline of all, with a bar for each airline's size and a graph of how all four grew since 1980"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap Start your career and pick your chair: Defence (an articling student) or Crown (a junior Crown). You can switch until your first case starts.",
-        "On your docket, tap Open the file on Case 1, read the intake, then tap Open the case board. Every lead costs prep days, and there are more leads than days.",
-        "Tap Done investigating, pick a theory (and a motion if your notes back one), then Go to court. Choose two opening themes and play the trial one move at a time."
+        "Tap First flight, then Take off. The first plane is too heavy for the runway, so it ends up in the trees, and the next screen says why.",
+        "Pick one of the fixes, or move the sliders until no bar is bright red, then tap Test fly.",
+        "Tap Build, choose how many, then tap Fly spring to run your first half year."
       ],
       "tips": [
-        "Every move costs actions, shown on its button: a question is 1, Press and Impeach are 2. Spend them on the witnesses who hurt your case most.",
-        "Impeach only opens with something you found in prep that contradicts the witness, so the leads you follow on the case board become your best moves in court.",
-        "Object only when you're sure of the ground. A sustained objection raises the judge's patience, a wrong one costs it, and patience decides how many actions you get."
+        "A bar with a pale end means you're still guessing. A test flight turns the guess into a number before you pay for real planes.",
+        "The red and amber stripes under the map are what needs you most this year, so read those first.",
+        "If the same joint keeps cracking, patching won't end it. Change the design so the next planes don't have the problem."
       ],
-      "mistake": "Closing on a point nobody said in court. A closing argument has to be on the record, something a witness said on the stand, or it backfires and costs the judge's patience. Get it said in testimony first."
+      "mistake": "Flying every plane flat out for the money. It wears the metal out years sooner, and a crack nobody has found keeps growing."
     }
   },
   {
@@ -324,115 +312,73 @@
     }
   },
   {
-    "title": "Lombard",
-    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
-    "kind": "a pawn-shop sim",
-    "genre": "Shop sim",
+    "title": "On the Record",
+    "tagline": "Win the case, build the record, earn the corner office.",
+    "kind": "a courtroom career game",
+    "genre": "Courtroom drama",
     "age": "13+",
+    "colour": "#C9A45C",
     "daily": {
-      "name": "Five at the counter",
-      "line": "Five sellers, one purse. Spot the fakes."
+      "name": "Case of the day",
+      "line": "Argue the day's case to a verdict."
     },
-    "colour": "#8A6A3A",
     "status": "Released",
     "category": "Game",
-    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
-    "version": "0.1.1.0",
-    "latest": "A pawn-ticket loading screen and a home screen icon",
-    "link": "https://lombard.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Lombard",
-    "image": "assets/covers/lombard.jpg",
-    "clip": "assets/clips/lombard.mp4",
-    "cardClip": "assets/clips/lombard-card.mp4",
-    "featured": false,
+    "summary": "A courtroom career game with 118 cases. Take each one from intake to verdict: follow the leads, weigh the offer, then fight the trial round by round in a 3D courtroom. Rise from articling student or junior Crown through the Provincial Court, King's Bench juries and the Court of Appeal to your own firm, then take the judge's chair. Every verdict goes on your record. Set in the fictional province of Northmark.",
+    "version": "0.90.8.0",
+    "latest": "Voice: the last 1,215 key moments, every case voiced",
+    "link": "https://ontherecord.longlight.games/",
+    "code": "https://github.com/Jxstrr0/On-The-Record",
+    "image": "assets/covers/on-the-record.jpg",
+    "clip": "assets/clips/on-the-record.mp4",
+    "cardClip": "assets/clips/on-the-record-card.mp4",
+    "featured": true,
     "shots": [
       {
-        "src": "assets/shots/lombard-1.jpg",
-        "alt": "A customer at the counter with a ship's brass barometer on the mat"
+        "src": "assets/shots/on-the-record-1.jpg",
+        "alt": "Your docket: R. v. Dupuis on the desk, a mischief case in the Flats, with the judge, the Crown and four prep days"
       },
       {
-        "src": "assets/shots/lombard-2.jpg",
-        "alt": "A brass samovar under the loupe, with a finding ticket that says Good sign"
+        "src": "assets/shots/on-the-record-2.jpg",
+        "alt": "The case board: eight leads to follow, each costing prep days, from meeting the client to canvassing for doorbell cameras"
       },
       {
-        "src": "assets/shots/lombard-3.jpg",
-        "alt": "Offering 25,000 rubles for the samovar on the keypad while the seller waits"
+        "src": "assets/shots/on-the-record-5.jpg",
+        "alt": "An objection before the answer: Hearsay, Relevance, Leading or Speculation, each costing one action, or let it go"
       },
       {
-        "src": "assets/shots/lombard-4.jpg",
-        "alt": "The Evening Mostograd front page announcing the shop's new owner"
+        "src": "assets/shots/on-the-record-6.jpg",
+        "alt": "A King's Bench jury trial: senior Crown Desmond Achterberg speaks under the issues board, with the opening's themes to pick from"
+      },
+      {
+        "src": "assets/shots/on-the-record-7.jpg",
+        "alt": "The Court of Appeal: Crown counsel for the respondent, and the questions the appeal turns on, each with its own meter"
+      },
+      {
+        "src": "assets/shots/on-the-record-8.jpg",
+        "alt": "Your own firm in stage 4: choose what the firm is known for, criminal defence, corporate litigation or personal injury"
+      },
+      {
+        "src": "assets/shots/on-the-record-9.jpg",
+        "alt": "Your career: every verdict framed on the office wall, with a list of wins and the keepsake each case left for the office"
+      },
+      {
+        "src": "assets/shots/on-the-record-10.jpg",
+        "alt": "Bench mode: the view from the judge's chair with a constable on the stand, and a hearsay objection to sustain or overrule"
       }
     ],
     "guide": {
       "start": [
-        "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
-        "Read the two short story cards (or tap Skip), then tap Begin, Open shop, and Open the door once you have read the morning paper.",
-        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then tap Make an offer, type what it is worth, tap Set estimate and name your price. Short tips walk you through the first deal."
+        "On the title screen, tap Start your career and pick your chair: Defence (an articling student) or Crown (a junior Crown). You can switch until your first case starts.",
+        "On your docket, tap Open the file on Case 1, read the intake, then tap Open the case board. Every lead costs prep days, and there are more leads than days.",
+        "Tap Done investigating, pick a theory (and a motion if your notes back one), then Go to court. Choose two opening themes and play the trial one move at a time."
       ],
       "tips": [
-        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
-        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
-        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+        "Every move costs actions, shown on its button: a question is 1, Press and Impeach are 2. Spend them on the witnesses who hurt your case most.",
+        "Impeach only opens with something you found in prep that contradicts the witness, so the leads you follow on the case board become your best moves in court.",
+        "Object only when you're sure of the ground. A sustained objection raises the judge's patience, a wrong one costs it, and patience decides how many actions you get."
       ],
-      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
-    }
-  },
-  {
-    "title": "Tired Metal",
-    "tagline": "Design the planes, run the airline, watch for cracks.",
-    "colour": "#F6A01A",
-    "kind": "an airline and plane design game",
-    "genre": "Airline tycoon",
-    "age": "all ages",
-    "status": "In development",
-    "category": "Game",
-    "summary": "Run an airline in Northern Canada from 1980 to 2050, with planes you design yourself. Every storm wears the metal out, so look for cracks, fix what you find, and draw a better plane.",
-    "version": "0.3.0.0",
-    "latest": "A start screen, backup codes and cloud backup",
-    "link": "https://tiredmetal.longlight.games/",
-    "code": "https://github.com/Jxstrr0/Tired-Metal",
-    "image": "assets/covers/tired-metal.jpg",
-    "clip": "assets/clips/tired-metal.mp4",
-    "cardClip": "assets/clips/tired-metal-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/tired-metal-1.jpg",
-        "alt": "The start page: a white and red propeller plane parked in a hangar at dusk, over amber, red and maroon stripes and a First flight button"
-      },
-      {
-        "src": "assets/shots/tired-metal-2.jpg",
-        "alt": "The design screen: the plane on a gravel strip, with bars for runway, range, wing strength and flying on one engine, and a slider for how wide the wings are"
-      },
-      {
-        "src": "assets/shots/tired-metal-3.jpg",
-        "alt": "A test that went too far: the word Snap at 2.4 g, with a wing torn off and tumbling over the plane above the forest"
-      },
-      {
-        "src": "assets/shots/tired-metal-4.jpg",
-        "alt": "A close look at a wing: a ringed crack in the bare metal, 6 cm long, with a choice to drill it, patch it or rebuild the joint"
-      },
-      {
-        "src": "assets/shots/tired-metal-5.jpg",
-        "alt": "The airline in 1992: planes on dotted routes over a map of mountains, forest and farms, a rival on the way, and four planes that need work"
-      },
-      {
-        "src": "assets/shots/tired-metal-6.jpg",
-        "alt": "The end in 2050: you're the biggest airline of all, with a bar for each airline's size and a graph of how all four grew since 1980"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap First flight, then Take off. The first plane is too heavy for the runway, so it ends up in the trees, and the next screen says why.",
-        "Pick one of the fixes, or move the sliders until no bar is bright red, then tap Test fly.",
-        "Tap Build, choose how many, then tap Fly spring to run your first half year."
-      ],
-      "tips": [
-        "A bar with a pale end means you're still guessing. A test flight turns the guess into a number before you pay for real planes.",
-        "The red and amber stripes under the map are what needs you most this year, so read those first.",
-        "If the same joint keeps cracking, patching won't end it. Change the design so the next planes don't have the problem."
-      ],
-      "mistake": "Flying every plane flat out for the money. It wears the metal out years sooner, and a crack nobody has found keeps growing."
+      "mistake": "Closing on a point nobody said in court. A closing argument has to be on the record, something a witness said on the stand, or it backfires and costs the judge's patience. Get it said in testimony first."
     }
   },
   {
@@ -488,6 +434,60 @@
         "A day only counts if you make at least one trade, and you need 3 counted days before you can pass."
       ],
       "mistake": "Holding any position at the 16:00 closing bell gets you fired on the spot. When the BELL countdown appears in the last 20 seconds, tap FLATTEN."
+    }
+  },
+  {
+    "title": "Lombard",
+    "tagline": "Run a canal-side pawn shop: inspect, spot the fakes, haggle.",
+    "kind": "a pawn-shop sim",
+    "genre": "Shop sim",
+    "age": "13+",
+    "daily": {
+      "name": "Five at the counter",
+      "line": "Five sellers, one purse. Spot the fakes."
+    },
+    "colour": "#8A6A3A",
+    "status": "Released",
+    "category": "Game",
+    "summary": "A first-person pawn shop sim on a canal in Mostograd, a made-up Russian river city in the 2010s. Inspect what people bring in, spot the fakes, haggle, and decide how much trouble a good deal is worth.",
+    "version": "0.1.1.0",
+    "latest": "A pawn-ticket loading screen and a home screen icon",
+    "link": "https://lombard.longlight.games/",
+    "code": "https://github.com/Jxstrr0/Lombard",
+    "image": "assets/covers/lombard.jpg",
+    "clip": "assets/clips/lombard.mp4",
+    "cardClip": "assets/clips/lombard-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/lombard-1.jpg",
+        "alt": "A customer at the counter with a ship's brass barometer on the mat"
+      },
+      {
+        "src": "assets/shots/lombard-2.jpg",
+        "alt": "A brass samovar under the loupe, with a finding ticket that says Good sign"
+      },
+      {
+        "src": "assets/shots/lombard-3.jpg",
+        "alt": "Offering 25,000 rubles for the samovar on the keypad while the seller waits"
+      },
+      {
+        "src": "assets/shots/lombard-4.jpg",
+        "alt": "The Evening Mostograd front page announcing the shop's new owner"
+      }
+    ],
+    "guide": {
+      "start": [
+        "On the title screen, tap Open the shop, name your shop or keep Lombard No. 7, then tap Next.",
+        "Read the two short story cards (or tap Skip), then tap Begin, Open shop, and Open the door once you have read the morning paper.",
+        "When a customer walks in, tap Inspect, check the item with the Loupe, Scale and Magnet, then tap Make an offer, type what it is worth, tap Set estimate and name your price. Short tips walk you through the first deal."
+      ],
+      "tips": [
+        "Every tool costs time on the shop clock, and people in the queue give up and leave if you take too long.",
+        "On day 1 the clock stops while you inspect an item and type a price, so use that day to learn the tools.",
+        "Before your first buy on day 1 the reference book's price range is shown free; after that, tap Reference to see a range."
+      ],
+      "mistake": "Paying too much for a fake is the main way to lose money, so check with the tools and start from the 40% or 60% keys, which work from your own estimate. Don't go much lower: an offer under about a quarter of what the seller thinks it's worth is an insult."
     }
   },
   {
@@ -547,6 +547,127 @@
       }
     ],
     "featured": false
+  },
+  {
+    "title": "Bump Stop",
+    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
+    "kind": "a rally-truck builder",
+    "genre": "Rally · Vehicle builder",
+    "age": "all ages",
+    "daily": {
+      "name": "Shakedown",
+      "line": "Three runs to make the day's truck last."
+    },
+    "colour": "#FF4FB2",
+    "status": "Released",
+    "category": "Game",
+    "summary": "Build a rally truck part by part, run it on the test track until the suspension gives up, read why, and fix it. Then race it across Birchland, a made-up northern country, in raids that last for days, where every dent and cooked shock carries into the next stage. Light 4x4s, heavy trucks and side-by-sides, summer and winter, in a career from 1985 to 2025.",
+    "version": "1.56.0.0",
+    "latest": "A coached first run, and breaks you can feel",
+    "link": "https://bumpstop.longlight.games/",
+    "code": "https://github.com/Jxstrr0/BumpStop",
+    "image": "assets/covers/bump-stop.jpg",
+    "clip": "assets/clips/bump-stop.mp4",
+    "cardClip": "assets/clips/bump-stop-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/bump-stop-1.jpg",
+        "alt": "The jump-off at the Sawbuck fall fair: the orange truck in the air at 62 km/h, wheels hanging, tents and flags behind it"
+      },
+      {
+        "src": "assets/shots/bump-stop-2.jpg",
+        "alt": "The build screen: the orange 4x4 on the workshop turntable with its body see-through, showing the frame, axles and magenta springs"
+      },
+      {
+        "src": "assets/shots/bump-stop-3.jpg",
+        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with the truck in slow motion"
+      },
+      {
+        "src": "assets/shots/bump-stop-4.jpg",
+        "alt": "The report after the run: damper fade at 80 km/h, and the crew chief saying the damper oil is cooked"
+      },
+      {
+        "src": "assets/shots/bump-stop-5.jpg",
+        "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap Start. You watch a truck cook its shocks on the washboard, fit bigger ones and send it out again. It takes about half a minute.",
+        "On the Career tab, start a career in 1985 and take the privateer's job. Open Tires on the Build tab and fit studded ones: the first raid runs on ice and snow.",
+        "On the Test tab, tap Run until it breaks, read the report, tap a fix and run it again. When it lasts, hand the truck over."
+      ],
+      "tips": [
+        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
+        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
+        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
+      ],
+      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
+    }
+  },
+  {
+    "title": "Nosebleed Stakes",
+    "tagline": "Outplay the regulars and climb to the top table.",
+    "colour": "#BDF2DF",
+    "kind": "a poker career game",
+    "genre": "Poker",
+    "age": "17+",
+    "daily": {
+      "name": "The daily table",
+      "line": "Twelve hands, the same for everyone."
+    },
+    "status": "In development",
+    "category": "Game",
+    "supporters": true,
+    "summary": "You're the night cleaner at a casino, and you've watched these tables for years. Tonight you sit down. Real no-limit hold'em for pretend money, against people who each play their own way, from the staff game up to the nosebleeds.",
+    "version": "0.9.0.0",
+    "latest": "Backup codes, cloud backup and a help page",
+    "link": "https://nbs.longlight.games/",
+    "code": "https://github.com/Jxstrr0/NosebleedStakes",
+    "image": "assets/covers/nosebleed-stakes.jpg",
+    "clip": "assets/clips/nosebleed-stakes.mp4",
+    "cardClip": "assets/clips/nosebleed-stakes-card.mp4",
+    "featured": false,
+    "shots": [
+      {
+        "src": "assets/shots/nosebleed-stakes-1.jpg",
+        "alt": "The title screen: a glass poker table lit from inside, in front of a city at night, under a Continue button"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-2.jpg",
+        "alt": "The lobby on night 17 with $4,210: four tables to pick from, with the nosebleeds $790 away"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-3.jpg",
+        "alt": "The staff game: a straight flush in hearts, with Dot still in and only $4 in the pot"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-4.jpg",
+        "alt": "The high-limit room: ten and nine of clubs against Terry, with $128 in the pot"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-5.jpg",
+        "alt": "The nosebleeds: Dominic bets $1,750 into the pot, and you have a pair of queens"
+      },
+      {
+        "src": "assets/shots/nosebleed-stakes-6.jpg",
+        "alt": "The end of a hand: You win $425 with a pair, and Dominic was bluffing"
+      }
+    ],
+    "guide": {
+      "start": [
+        "Tap New career, then Sit down with $200. The lobby shows who's playing at each table.",
+        "Read the card about the three people you're up against, then tap Deal.",
+        "Tap your cards to look at them, then pick Fold, Check or Call, or set a bet with the slider."
+      ],
+      "tips": [
+        "People play differently. Someone who calls nearly everything won't fold to a bluff, so bet your good hands and leave the bluffs for someone else.",
+        "Your Notes keep what you've learned about each person, and Hand ranks shows what beats what.",
+        "You can cash out between hands, and the money goes back to your bankroll for the next night."
+      ],
+      "mistake": "Moving up as soon as you can afford the next room. One bad night there takes most of what you have, so wait until you can lose a buy-in and still play."
+    }
   },
   {
     "title": "Burn Rate",
@@ -692,128 +813,6 @@
         "alt": "The city map of Tokyo in indigo, with the lab first in the race and $1.86B in cash"
       }
     ]
-  },
-  {
-    "title": "Bump Stop",
-    "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
-    "kind": "a rally-truck builder",
-    "genre": "Rally · Vehicle builder",
-    "age": "all ages",
-    "daily": {
-      "name": "Shakedown",
-      "line": "Three runs to make the day's truck last."
-    },
-    "colour": "#FF4FB2",
-    "status": "Released",
-    "category": "Game",
-    "supporters": true,
-    "summary": "Build a rally truck part by part, run it on the test track until the suspension gives up, read why, and fix it. Then race it across Birchland, a made-up northern country, in raids that last for days, where every dent and cooked shock carries into the next stage. Light 4x4s, heavy trucks and side-by-sides, summer and winter, in a career from 1985 to 2025.",
-    "version": "1.56.0.0",
-    "latest": "A coached first run, and breaks you can feel",
-    "link": "https://bumpstop.longlight.games/",
-    "code": "https://github.com/Jxstrr0/BumpStop",
-    "image": "assets/covers/bump-stop.jpg",
-    "clip": "assets/clips/bump-stop.mp4",
-    "cardClip": "assets/clips/bump-stop-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/bump-stop-1.jpg",
-        "alt": "The jump-off at the Sawbuck fall fair: the orange truck in the air at 62 km/h, wheels hanging, tents and flags behind it"
-      },
-      {
-        "src": "assets/shots/bump-stop-2.jpg",
-        "alt": "The build screen: the orange 4x4 on the workshop turntable with its body see-through, showing the frame, axles and magenta springs"
-      },
-      {
-        "src": "assets/shots/bump-stop-3.jpg",
-        "alt": "The washboard test on lap 9: the rear left shock boxed in red at 131 degrees, over the limit, with the truck in slow motion"
-      },
-      {
-        "src": "assets/shots/bump-stop-4.jpg",
-        "alt": "The report after the run: damper fade at 80 km/h, and the crew chief saying the damper oil is cooked"
-      },
-      {
-        "src": "assets/shots/bump-stop-5.jpg",
-        "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap Start. You watch a truck cook its shocks on the washboard, fit bigger ones and send it out again. It takes about half a minute.",
-        "On the Career tab, start a career in 1985 and take the privateer's job. Open Tires on the Build tab and fit studded ones: the first raid runs on ice and snow.",
-        "On the Test tab, tap Run until it breaks, read the report, tap a fix and run it again. When it lasts, hand the truck over."
-      ],
-      "tips": [
-        "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
-        "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
-        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
-      ],
-      "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
-    }
-  },
-  {
-    "title": "Nosebleed Stakes",
-    "tagline": "Outplay the regulars and climb to the top table.",
-    "colour": "#BDF2DF",
-    "kind": "a poker career game",
-    "genre": "Poker",
-    "age": "17+",
-    "daily": {
-      "name": "The daily table",
-      "line": "Twelve hands, the same for everyone."
-    },
-    "status": "In development",
-    "category": "Game",
-    "supporters": true,
-    "summary": "You're the night cleaner at a casino, and you've watched these tables for years. Tonight you sit down. Real no-limit hold'em for pretend money, against people who each play their own way, from the staff game up to the nosebleeds.",
-    "version": "0.9.0.0",
-    "latest": "Backup codes, cloud backup and a help page",
-    "link": "https://nbs.longlight.games/",
-    "code": "https://github.com/Jxstrr0/NosebleedStakes",
-    "image": "assets/covers/nosebleed-stakes.jpg",
-    "clip": "assets/clips/nosebleed-stakes.mp4",
-    "cardClip": "assets/clips/nosebleed-stakes-card.mp4",
-    "featured": false,
-    "shots": [
-      {
-        "src": "assets/shots/nosebleed-stakes-1.jpg",
-        "alt": "The title screen: a glass poker table lit from inside, in front of a city at night, under a Continue button"
-      },
-      {
-        "src": "assets/shots/nosebleed-stakes-2.jpg",
-        "alt": "The lobby on night 17 with $4,210: four tables to pick from, with the nosebleeds $790 away"
-      },
-      {
-        "src": "assets/shots/nosebleed-stakes-3.jpg",
-        "alt": "The staff game: a straight flush in hearts, with Dot still in and only $4 in the pot"
-      },
-      {
-        "src": "assets/shots/nosebleed-stakes-4.jpg",
-        "alt": "The high-limit room: ten and nine of clubs against Terry, with $128 in the pot"
-      },
-      {
-        "src": "assets/shots/nosebleed-stakes-5.jpg",
-        "alt": "The nosebleeds: Dominic bets $1,750 into the pot, and you have a pair of queens"
-      },
-      {
-        "src": "assets/shots/nosebleed-stakes-6.jpg",
-        "alt": "The end of a hand: You win $425 with a pair, and Dominic was bluffing"
-      }
-    ],
-    "guide": {
-      "start": [
-        "Tap New career, then Sit down with $200. The lobby shows who's playing at each table.",
-        "Read the card about the three people you're up against, then tap Deal.",
-        "Tap your cards to look at them, then pick Fold, Check or Call, or set a bet with the slider."
-      ],
-      "tips": [
-        "People play differently. Someone who calls nearly everything won't fold to a bluff, so bet your good hands and leave the bluffs for someone else.",
-        "Your Notes keep what you've learned about each person, and Hand ranks shows what beats what.",
-        "You can cash out between hands, and the money goes back to your bankroll for the next night."
-      ],
-      "mistake": "Moving up as soon as you can afford the next room. One bad night there takes most of what you have, so wait until you can lose a buy-in and still play."
-    }
   },
   {
     "title": "Pre-market brief",

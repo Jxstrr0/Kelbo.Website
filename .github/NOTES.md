@@ -30,15 +30,17 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - `projects.json` is the single source of truth for projects. `main.js`
   renders it. Its order is the display order everywhere (Games, Projects,
   What's new, the home grid, "More games"): Kelbo's own ranking, games
-  first. Kelbo's lineup (2026-12-26), in three levels: everyone, Flare
+  first. Kelbo's lineup (2026-12-28), in three levels: everyone, Flare
   Stack (the home spotlight, the first `featured` game), Prairie Engine
-  Works, On the Record, Scrapline, Season Ticket, Lombard, Tired Metal (in
-  development), Funded, Late Checkout; Supporters (`"supporters": true`, the Workbench), Burn
-  Rate, Hull Down, Frontier Lab, Bump Stop, Nosebleed Stakes (added 26 Dec 2026, in development); hidden, none. Flare Stack (added
+  Works, Tired Metal (in development), Scrapline, Season Ticket, On the
+  Record, Funded, Lombard, Late Checkout, Bump Stop; Supporters
+  (`"supporters": true`, the Workbench), Nosebleed Stakes (added 26 Dec
+  2026, in development), Burn Rate, Hull Down, Frontier Lab; hidden, none. Flare Stack (added
   17 Dec 2026 as Doghouse for Supporters, renamed 18 Dec) went public on
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
   to everyone on 22 Dec. On 26 Dec it swapped levels with Tired Metal (added
-  25 Dec for Supporters); Kelbo turned the Release Writer on for it that day. `genre` (32 letters at most) is
+  25 Dec for Supporters); Kelbo turned the Release Writer on for it that day.
+  On 28 Dec Bump Stop came back for everyone, tenth. `genre` (32 letters at most) is
   the pill on each finished game's card, on home and the Games page, in
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
@@ -1368,8 +1370,10 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about
   US$0.05 a call, up to 4 a day while it ships daily: about US$2 to US$6 a
-  month), so it is not on `SKIP_REPOS`; he chose the same again when it came back
-  for everyone on 2026-12-22.
+  month), so it was not on `SKIP_REPOS`; he chose the same again when it came back
+  for everyone on 2026-12-22. It went to Supporters on 2026-12-26 and came
+  back on 2026-12-28; it's on `SKIP_REPOS` since then, until Kelbo says yes
+  to the cost again.
   How the clips are made (22 Dec 2026, Kelbo: "highest quality and best promo
   stuff we can"), the same for every game: filmed from a local copy of the
   real game with outside addresses blocked, the page's clock faked and
@@ -1981,7 +1985,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   entries never overwritten (Kelbo may hand-edit them; broken JSON stops
   the script). Commits as release-writer, then runs deploy.yml.
   `SKIP_REPOS` (Season Ticket, Lombard, Frontier Lab; Kelbo,
-  2026-11-11) are never sent: their cards show the release title as is.
+  2026-11-11; Bump Stop since 2026-12-28, waiting for his yes) are never sent: their cards show the release title as is.
   `sync-releases.mjs` uses that `line` for the exact repo@tag as `latest`,
   else the cleaned release title or the notes' first line
   (missing/broken file = the same).

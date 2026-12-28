@@ -223,12 +223,13 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic). Kelbo's lineup since 26 Dec 2026: everyone = Flare
-  Stack, Prairie Engine Works, On the Record, Scrapline, Season Ticket,
-  Lombard, Tired Metal (in development), Funded, Late Checkout; Supporters = Burn Rate,
-  Hull Down, Frontier Lab, Bump Stop, Nosebleed Stakes (added 26 Dec 2026, in
-  development); hidden = none. Tired Metal (added 25 Dec 2026 for Supporters) and
-  Bump Stop swapped levels on 26 Dec 2026 (Kelbo). Flare Stack (added 17 Dec 2026
+  real traffic). Kelbo's lineup since 28 Dec 2026: everyone = Flare
+  Stack, Prairie Engine Works, Tired Metal (in development), Scrapline,
+  Season Ticket, On the Record, Funded, Lombard, Late Checkout, Bump Stop;
+  Supporters = Nosebleed Stakes (added 26 Dec 2026, in development), Burn
+  Rate, Hull Down, Frontier Lab; hidden = none. Tired Metal (added 25 Dec 2026 for Supporters) and
+  Bump Stop swapped levels on 26 Dec 2026 (Kelbo), and Bump Stop came back for
+  everyone on 28 Dec. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
   Supporters (Kelbo) until 22 Dec 2026, when it came back to everyone
