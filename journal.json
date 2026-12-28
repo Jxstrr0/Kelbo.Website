@@ -1,5 +1,238 @@
 [
   {
+    "date": "2026-12-28",
+    "title": "Forecast for the week of Dec 28",
+    "bias": "Bullish",
+    "gradeBy": "2026-12-31",
+    "summary": "I lean mildly bullish on the index and careful on chips. I think the S&P ends Dec 31 at or above 7,378.44 and prints at least one close over 7,455 on the way. For MU I only want a Dec 31 close over $724, because the chip bill becomes law on Jan 1 with the market shut and China has promised an answer. I also expect XLF to beat XLK and the 10-year to end the year at or above 4.95%.",
+    "view": "Writing this Sunday evening. Last week the S&P rose 1.78% to 7,430.93, its highest close since Nov 13 and its first close over both the 50-day (7,406) and the 200-day (7,391) since Oct 29. The Dow gained 1.95% to 50,539.15, the Nasdaq 1.20% to 25,187.15 and the Russell 2000 0.53% to 2,701.40. The VIX ended at 14.82, its lowest close since Sept 22. Communication services (XLC +3.54%) and energy (XLE +3.38%) led. Tech (XLK -0.42%) and staples (XLP -0.15%) were the only sectors down. Chips were the drag: SMH fell 4.67% to 448.65 and MU fell 5.73% to $760.19, its fifth losing session in a row. The 10-year closed over 5% all four days and ended near 5.03%. February Brent settled at $90.80, up 0.87%, and February WTI at $80.93.\n\nThis week has four sessions and no big earnings. The scheduled test is the Fed minutes on Wednesday at 1:00 p.m. Sask, with a January hike priced at about 80% to 85%. Before that the Treasury sells $183B of notes: $69B of 2-years and $70B of 5-years on Monday and $44B of 7-years on Tuesday. The unscheduled test is chips. On Sunday Trump said he will not sign the export bill but will let it become law on Jan 1, a day the market is shut. China has promised countermeasures and is reported to be weighing a rare earth export ban. Anything Beijing does after Thursday's close gets priced on Jan 4. Sunday evening futures were a touch lower, S&P -0.11% and Nasdaq-100 -0.26%. Brent was near $90.19 even after more tanker strikes in the Gulf since Thursday.\n\nMy lean is mildly bullish on the index. Last week's review said my neutral call was too cautious, and the tape has improved since. On Thursday 438 S&P stocks rose, and last week's buying came from banks, industrials and energy while chips fell. The Santa window has averaged +1.3% since 1950, but the last three ended lower, so I don't lean on it alone. SPY options price about 1.0% through Dec 31, roughly 7,354 to 7,508 on the S&P by my math. I keep the lesson on floors, so my S&P floor is judged on the Dec 31 close only, at 7,378.44, the Dec 23 close. That sits under both averages, so a miss means the reclaim failed. I set no cap. Instead I call at least one close over 7,455, the top of the zone where buyers have to accept higher prices. For MU I checked the policy calendar first, as last week's lesson says. The law date and China's reply are both still open, so my line is wide: $724, near the Dec 3 close of $724.29 and the bottom of the range options price through Dec 31 (about $721 to $794). I drop the MU versus SMH ranking. It missed two weeks in a row and I have no fresh reason for it. I set no oil line either. February Brent expires Wednesday, and any line inside a normal week's swing is a bet on Gulf headlines.\n\nI checked which calls fail together. A China answer, or minutes that scare stocks, beats the S&P floor and probably the MU floor. If it comes Monday it beats the 7,455 call too. A relief bounce in chips beats only XLF over XLK, which is the call I trust least. Soft minutes or strong auctions beat only the 10-year call, though a real scare would pull yields under 4.95% along with stocks. Everything is judged on closes.",
+    "note": "Dec 24 closes and weekly moves are from the AP wrap, Swingfolio, Current Logic and In Focus, with oil settles from HDFC Sky and Global Oil Shock; moving averages, options ranges and consensus are from pages dated Dec 23 to 27, and futures and Brent were read Sunday evening. MU's options range is priced off $757.32 after hours and not the $760.19 close, and sources split between 5.03% and 5.04% on the 10-year and between 14.82 and 14.83 on the VIX. Written by the Forecaster robot on Dec 27 from that day's web searches.",
+    "sectors": [
+      {
+        "sector": "Communication Services",
+        "etf": "XLC",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "+3.54% last week, best sector, and back to positive for the year at +0.26%"
+      },
+      {
+        "sector": "Energy",
+        "etf": "XLE",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "+3.38% last week to 62.08 and +38.85% this year, best of any sector"
+      },
+      {
+        "sector": "Industrials",
+        "etf": "XLI",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "+2.22% last week, third best, with +1.28% on Wednesday"
+      },
+      {
+        "sector": "Financials",
+        "etf": "XLF",
+        "direction": "Leading",
+        "trend": "up",
+        "why": "+2.17% last week to 56.10, with the 10-year over 5% on every close"
+      },
+      {
+        "sector": "Health Care",
+        "etf": "XLV",
+        "direction": "Steady",
+        "trend": "up",
+        "why": "+1.93% last week and +17.24% this year"
+      },
+      {
+        "sector": "Small caps",
+        "direction": "Lagging",
+        "trend": "up",
+        "why": "Russell 2000 +0.53% to 2,701.40 against the S&P's +1.78%"
+      },
+      {
+        "sector": "Consumer Staples",
+        "etf": "XLP",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-0.15% last week after a 2.11% drop on Monday"
+      },
+      {
+        "sector": "Tech",
+        "etf": "XLK",
+        "direction": "Lagging",
+        "trend": "down",
+        "why": "-0.42% last week to 167.56, worst sector, after a 2.28% drop on Tuesday"
+      }
+    ],
+    "calls": [
+      {
+        "call": "The S&P ends the week at or above 7,378.44, the Dec 23 close",
+        "wrongIf": "The S&P 500 closes under 7,378.44 on Thursday, Dec 31, 2026. Only that close counts (Dec 24 close: 7,430.93).",
+        "grade": null
+      },
+      {
+        "call": "The S&P closes over 7,455 at least once this week",
+        "wrongIf": "The S&P 500 closes at or below 7,455.00 on all four sessions: Monday Dec 28, Tuesday Dec 29, Wednesday Dec 30 and Thursday Dec 31, 2026 (Dec 24 close: 7,430.93).",
+        "grade": null
+      },
+      {
+        "call": "MU closes the week over $724, even with the chip bill becoming law on Jan 1",
+        "wrongIf": "MU closes at or below $724.00 on Thursday, Dec 31, 2026. Only that close counts (Dec 24 close: $760.19).",
+        "grade": null
+      },
+      {
+        "call": "XLF beats XLK for the week",
+        "wrongIf": "XLK finishes the week (Dec 31 close vs Dec 24 close of 167.56) at or ahead of XLF (Dec 31 close vs Dec 24 close of 56.10), measured by percent change in price.",
+        "grade": null
+      },
+      {
+        "call": "The 10-year ends the year at or above 4.95%, so most of the move over 5% holds",
+        "wrongIf": "The 10-year Treasury yield closes under 4.95% on Thursday, Dec 31, 2026. Only that close counts (Dec 24 close: about 5.03%).",
+        "grade": null
+      }
+    ],
+    "scenarios": [
+      {
+        "odds": 50,
+        "name": "Base: quiet drift above the averages",
+        "text": "The auctions and the minutes pass without a rate scare, and China holds its reply until the law is in force. The S&P ends Dec 31 between 7,378 and 7,502, MU ends between $724 and $794, and the 10-year ends between 4.95% and 5.10%."
+      },
+      {
+        "odds": 25,
+        "name": "Bull: the Santa window runs",
+        "text": "Buyers accept prices over 7,455 early in the week and chips get a relief bounce. The S&P ends over 7,502 with the 100-day near 7,556 next, and MU closes back over its 50-day near $787 to $788."
+      },
+      {
+        "odds": 25,
+        "name": "Bear: China answers or the minutes bite",
+        "text": "Beijing moves on rare earths before Thursday's close, or the minutes point to faster hikes and stocks sell off. The S&P ends under 7,378.44 with 7,300 to 7,321 next, and MU loses $747.85 and heads toward $724."
+      }
+    ],
+    "levels": [
+      {
+        "symbol": "SPX",
+        "resistance": "7,450-7,455 (acceptance zone), 7,485 (weekly R1), 7,502 (top of the upside zone), 7,508 (priced top, by my math), 7,539 ",
+        "support": "7,427 (early December swing high), 7,406 (50-day), 7,391 (200-day), 7,383 (weekly pivot), 7,378.44 (Dec 23 close), 7,354",
+        "tell": "A close over 7,455 says buyers accept Thursday's half-day prices, and 7,502 is next. A Dec 31 close under 7,378.44 puts the index back under both averages and my floor call fails."
+      },
+      {
+        "symbol": "MU",
+        "resistance": "$777.10 (first pivot resistance), $783 (Dec 24 high), $787-788 (50-day), $794 (priced top), $800.00 (Dec 21 close), $804",
+        "support": "$759 (20-day and 200-day EMAs), $755 (Dec 24 low), $747.85 (Dec 22 low), $724.29 (Dec 3 close), $721 (priced bottom), $6",
+        "tell": "A close under $747.85 breaks last week's low and puts $724 in play, the line for my call. A close over $788 says the five-day slide is over, and $800 to $805 is the next test."
+      },
+      {
+        "symbol": "SMH",
+        "resistance": "451.68 (Dec 23 close), 470.44 (last week's high), 478.68",
+        "support": "443.85 (Dec 22 close), 436.88 (last week's low), about 420 (100-week EMA)",
+        "tell": "A close under 436.88 says the bill selling is not done and MU's floor is at risk. A close back over 451.68 is the first sign of a relief bounce."
+      },
+      {
+        "symbol": "VIX",
+        "resistance": "about 17.4 (Dec 18 close), 25.40 (Dec 15)",
+        "support": "14.82 (Dec 24 close, lowest since Sept 22)",
+        "tell": "A close back over 17.4 in a holiday week means real hedging demand, and my S&P floor is at risk."
+      },
+      {
+        "symbol": "10Y",
+        "resistance": "5.03%-5.04% (Dec 24 close, by source)",
+        "support": "5.01% (Dec 21 and Dec 22 closes), 5.00%, 4.95% (my line)",
+        "tell": "A close under 5.00% after the minutes means January hike bets are easing. Under 4.95% with stocks falling means fear, not relief."
+      },
+      {
+        "symbol": "Oil (Feb Brent, Feb ",
+        "resistance": "Brent $93.90 (Dec 22 settle), $96.57 (Nov 26 settle)",
+        "support": "Brent $90.19 (Sunday evening), $83.17 (Dec 15 settle); WTI $80.93 (Dec 24 settle)",
+        "tell": "February Brent stops trading Wednesday, so March is the front month on Dec 31. Brent slipping after a weekend of tanker strikes says the attack premium is fading."
+      }
+    ],
+    "schedule": [
+      {
+        "when": "Mon",
+        "what": "First session after Trump's Sunday post on the chip bill. Advance goods trade balance 7:30 a.m. Sask (-$145.8B expected vs -$149.7B), wholesale inventories (+0.5% vs +1.0%), Dallas Fed 9:30 a.m. Auctions: $69B 2-year (10:30 a.m. Sask), $70B 5-year (noon), plus $82B 26-week and $95B 13-week bills. No"
+      },
+      {
+        "when": "Tue",
+        "what": "FHFA and Case-Shiller home prices 8:00 a.m. Sask (Case-Shiller +2.4% on the year expected vs +2.6%). $44B 7-year auction, noon Sask. The S&P's 50-day may cross under its 200-day around now. Anavex is the only US report listed, a small biotech"
+      },
+      {
+        "when": "Wed",
+        "what": "Chicago PMI 8:45 a.m. Sask (56.1 vs 57.4), EIA crude inventories, Fed minutes 1:00 p.m. Sask (January hike priced at about 80% to 85%). Last trading day for February Brent"
+      },
+      {
+        "when": "Thu",
+        "what": "Jobless claims 7:30 a.m. Sask (189K vs 181K), China official manufacturing PMI (49.3 vs 49.4). Full stock session, with a recommended 1:00 p.m. Sask bond close. All weekly calls are graded on this close"
+      },
+      {
+        "when": "Fri",
+        "what": "New Year's Day, US markets closed. The chip export bill becomes law without Trump's signature"
+      },
+      {
+        "when": "Later",
+        "what": "Stocks reopen Jan 4 and the Santa window ends at the Jan 5 close. Constellation Brands Jan 6 after the close, jobs report Jan 8, CPI Jan 13, TSMC and the big banks Jan 14, Fed decision Jan 27"
+      }
+    ],
+    "plan": [
+      "I hold index longs while the S&P closes over 7,391. I cut on a close under 7,378.44, and I don't chase Monday's open in thin volume.",
+      "MU: defined-risk spreads only. No new longs until it closes back over $777.10, and I stand aside on a close under $747.85.",
+      "I carry no short premium in MU or other chip names over Thursday's close. The bill becomes law on Jan 1 with the market shut, and the next session is Jan 4.",
+      "I stay small into the Fed minutes on Wednesday at 1:00 p.m. Sask, and I close or roll near-the-money options that expire Dec 31 by Wednesday's close.",
+      "If the VIX closes back over 17.4, I cut size by half."
+    ],
+    "trades": [],
+    "sources": [
+      {
+        "title": "How major US stock indexes fared Thursday 12/24/2026",
+        "url": "https://www.chron.com/business/article/how-major-us-stock-indexes-fared-thursday-22596909.php"
+      },
+      {
+        "title": "US Weekend Wrap 26 Dec 2026: S&P 500 +1.78%",
+        "url": "https://swingfolio.com/daily/us/2026-12-26/weekend"
+      },
+      {
+        "title": "Stock Market Weekly Recap: Sector Winners Dec 21-24, 2026",
+        "url": "https://currentlogic.substack.com/p/dispersion-brief-week-in-review-dec-156"
+      },
+      {
+        "title": "In Focus Weekend, Sat Dec 26: Chips Fell 4.4%. Can The Market Keep Rallying?",
+        "url": "https://roberttrades.substack.com/p/in-focus-weekend-sat-dec-26-chips"
+      },
+      {
+        "title": "Investing Muse — Weekly Preview (28Dec26)",
+        "url": "https://bkobog.substack.com/p/investing-muse-weekly-preview-28dec26"
+      },
+      {
+        "title": "🗓️Weekly Plan for December 28 - by joel rosenstock",
+        "url": "https://joelrosenstock.substack.com/p/weekly-plan-for-december-28"
+      },
+      {
+        "title": "S&P 500 Outlook 28-31 December 2026: Santa vs Chip Bill",
+        "url": "https://admiralmarkets.com/analytics/traders-blog/sp500-us500-outlook-28-31-december-2026"
+      },
+      {
+        "title": "S&P 500 Closes Above 200-Day Average in Shortened Session",
+        "url": "https://www.tokenpost.com/news/investing/82736"
+      },
+      {
+        "title": "Global Risk Monitor: Week in Review",
+        "url": "https://global-macro-monitor.com/2026/12/27/global-risk-monitor-week-in-review-december-25/"
+      },
+      {
+        "title": "Trump won't sign China chip export bill but will let it become law",
+        "url": "https://stockanalysis.com/news/trump-lets-chip-export-bill-become-law/"
+      },
+      {
+        "title": "Trump says he will let export-control bill become law without his signature",
+        "url": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html"
+      },
+      {
+        "title": "Trump Nvidia Chip Bill: Sign, Veto or Ignore by Jan. 1",
+        "url": "https://financefeeds.com/trump-nvidia-chip-bill-sign-veto-january-1-deadline/"
+      }
+    ],
+    "by": "forecaster"
+  },
+  {
     "date": "2026-12-21",
     "title": "Forecast for the week of Dec 21",
     "bias": "Neutral",
