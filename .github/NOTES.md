@@ -1365,7 +1365,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   a local build with `?tier=ultra`. The card clip is a jump at 62 km/h in the
   Sawbuck Fall Fair Jump-Off, painted Hunter orange, with a camera hook added
   to a scratch copy of `trackView.ts` only, half speed in the air; it opens
-  on the truck over the jump, which is also the cover.
+  on the truck over the jump, which is also the cover. Phone screenshots 6
+  (the co-driver's question in a raid, Cold Start 300) and 7 (Shakedown) were
+  added on 28 Dec from 1.62.7.0; the rest still match the game.
   Its `publish-release.yml`
   publishes a release when `VERSION` changes. Kelbo chose
   (2026-11-27) to have the Release Writer write its card lines (about

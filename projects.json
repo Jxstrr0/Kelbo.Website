@@ -590,6 +590,14 @@
       {
         "src": "assets/shots/bump-stop-5.jpg",
         "alt": "A winter raid: the orange truck on packed snow, catching a purple privateer's truck, with the co-driver calling it"
+      },
+      {
+        "src": "assets/shots/bump-stop-6.jpg",
+        "alt": "A winter raid stage among snowy firs: the co-driver asks how to take 3 km of rock garden, with Ease off, Hold the pace and Send it, and what each one costs"
+      },
+      {
+        "src": "assets/shots/bump-stop-7.jpg",
+        "alt": "Shakedown, the daily: the day's badly set up heavy truck, its road, and the distances for gold, silver and bronze"
       }
     ],
     "guide": {
@@ -601,7 +609,7 @@
       "tips": [
         "The washboard ladder goes 5 km/h faster every lap, so it finds the speed where your truck gives up. The report's fixes jump straight to the part or slider to change.",
         "Damper heat is the big one: watch each corner's oil go from Normal to Warm to Over the limit. Fewer clicks of rebound makes less heat.",
-        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck."
+        "On a raid, Push is faster but cooks the shocks and wears the parts. Carry spares, and use the bivouac each night to patch the truck. When the co-driver asks how to take a rough stretch, each answer says what it costs."
       ],
       "mistake": "Sending a truck out with no spares. Every roadside fix becomes a bodge that costs time, and the damage carries over to the next stage."
     }
