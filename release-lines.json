@@ -723,5 +723,15 @@
     "line": "A forced landing is now always shown, even after you pick a new version.",
     "title": "v0.14.1.1 - A forced landing is always shown, even after you pick a new version (0.14.1.1)",
     "at": "2026-12-28T00:59:20.763Z"
+  },
+  "350Chev@v1.76.233.0": {
+    "line": "The game now opens more quickly when you come back.",
+    "title": "v1.76.233.0 - a quicker opening when you come back (#464)",
+    "at": "2026-12-28T12:57:30.250Z"
+  },
+  "Tired-Metal@v0.18.0.0": {
+    "line": "Money is easier on small airlines, and large jets are now within reach.",
+    "title": "v0.18.0.0 - Ease money for small airlines, and put large jets within reach",
+    "at": "2026-12-28T12:57:30.250Z"
   }
 }
