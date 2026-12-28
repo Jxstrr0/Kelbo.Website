@@ -1,4 +1,86 @@
 {
+  "2026-12-28": {
+    "date": "2026-12-28",
+    "time": "2026-12-28T22:46:49.000Z",
+    "summary": "The gap call was a hit (called down 4% to 5.5%, opened down 4.53%), first support held, first resistance broke on the rebound, and the two higher resistance bands capped the close.",
+    "gap": {
+      "call": "Gap down about 4% to 5.5%, most likely $717–$729",
+      "result": "MU opened at 725.78, down 4.53% from the 760.19 previous close and inside the called band.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 760.19,
+      "open": 725.78,
+      "high": 752.88,
+      "low": 725.32,
+      "close": 746.26,
+      "open_pct": -4.53,
+      "close_pct": -1.83
+    },
+    "levels": [
+      {
+        "level": "First support $719.56–$727.78 (Dec. 11 low and open)",
+        "result": "The open and the 725.32 low were inside the band, and MU closed well above it at 746.26.",
+        "grade": "held"
+      },
+      {
+        "level": "Next support $705.00–$709.77 (Dec. 10 low and close)",
+        "result": "The 725.32 low stayed about 2.2% above the top of the band.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $678.12–$690.46 (Dec. 7 close and Nov. 30 close)",
+        "result": "The day's low never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "Last support $653.88–$665.15 (Dec. 7 low and Dec. 8 close)",
+        "result": "The day's low never came near it.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $732.52–$739.65 (pre-market prints, 20-day average, Dec. 14 close)",
+        "result": "MU climbed through the band and closed above it at 746.26.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next resistance $742.00–$747.85 (Dec. 15 low and last Tuesday's low)",
+        "result": "The 752.88 high poked above the band, but the 746.26 close was back inside it, under the top.",
+        "grade": "held"
+      },
+      {
+        "level": "Gap-fill resistance $755.28–$760.19 (Thursday's low and close)",
+        "result": "The 752.88 high came within 0.4% of the band, and MU closed below it.",
+        "grade": "held"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Micron Technology (MU) Stock Price: After-Hours & 24/7",
+        "url": "https://www.coinglass.com/stocks/MU"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price Today, News, Chart, Earnings",
+        "url": "https://www.coinbase.com/en-fr/stock/MU"
+      },
+      {
+        "title": "Micron Technology Inc (MU: NASDAQ) Stock price and news",
+        "url": "https://www.google.com/finance/quote/MU:NASDAQ?hl=en-GB&sei=LNkya8O2G92_1sQPx9b0wAw&sgst=1798494509_AeR99zmhhy874WrxpcNzIQ7UV8d7VbZpHe4C7cdcwql5XFw1_w"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Price, News, Quote & History - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/"
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Historical Prices & Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/history/"
+      },
+      {
+        "title": "Trade Micron Technology (MU) Stock After-hours on Public.com",
+        "url": "https://public.com/stocks/mu/after-hours"
+      }
+    ]
+  },
   "2026-12-24": {
     "date": "2026-12-24",
     "time": "2026-12-24T22:47:46.882Z",
