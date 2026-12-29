@@ -31,10 +31,10 @@ export function handy(lo) {
 
   /* ---------- the whole station again ---------- */
   function away() {
-    if (st.mode === 'in' || st.playing || !lo.cur) return false; const f = lo.fit(lo.cur.def), far = lo.cam.position.distanceTo(lo.orbit.target) / f.p.distanceTo(f.t);
+    if (st.mode === 'in' || st.playing || st.sizes || !lo.cur) return false; const f = lo.fit(lo.cur.def), far = lo.cam.position.distanceTo(lo.orbit.target) / f.p.distanceTo(f.t);
     return lo.orbit.target.distanceTo(f.t) > lo.cur.def.size * .1 || far < .6 || far > 1.7;
   }
-  function whole() { const f = lo.fit(lo.cur.def), d = lo.side(); lo.select(null); lo.flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t)), f.t); }
+  function whole() { if (st.sizes) { const v = lo.row.view(); return lo.flyTo(v.p, v.t); } const f = lo.fit(lo.cur.def), d = lo.side(); lo.select(null); lo.flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t)), f.t); }
   $('whole').onclick = whole; setInterval(() => { $('whole').hidden = !away(); }, 300);
   addEventListener('keydown', e => { if (e.key === 'c' && !e.ctrlKey && !e.metaKey && st.mode !== 'in' && !lo.openSheet()) whole(); });
 
@@ -49,13 +49,15 @@ export function handy(lo) {
   }
   $('bParts').onclick = openParts;
 
-  /* ---------- links: #mir, #iss/cupola, #iss/cupola/inside, #iss/step3, #iss/xray ---------- */
+  /* ---------- links: #sizes, #mir, #iss/cupola, #iss/cupola/inside, #iss/step3, #iss/xray ---------- */
   function address() {
+    if (st.sizes) return '#sizes';
     const D = lo.cur.def, a = [D.id], part = st.mode === 'in' ? st.room?.d.id : st.sel?.d.id, view = Object.keys(VIEW).find(k => VIEW[k] === st.mode);
     if (st.step !== (D.start ?? D.steps.length - 1)) a.push('step' + (st.step + 1)); if (part) a.push(part); if (view && (part || view !== 'inside')) a.push(view);
     return a.length === 1 && D.id === 'iss' ? '' : '#' + a.join('/');
   }
   function follow(hash) {
+    if (hash === '#sizes') { if (!st.sizes) lo.row.toggle(); return; }
     const [id, ...rest] = hash.replace(/^#/, '').toLowerCase().split('/'), D = lo.STATIONS.find(s => s.id === id); if (!D) return;
     lo.show(D); const n = +rest.find(w => /^step\d+$/.test(w))?.slice(4); if (n) { lo.setStep(n - 1, true); lo.measure(); }
     const view = VIEW[rest.find(w => Object.hasOwn(VIEW, w))], part = rest.find(w => lo.cur.els.has(w));
@@ -72,8 +74,8 @@ export function handy(lo) {
      While a panel, a card or a room is open there is one extra entry in the browser's history (lo: 1). Back uses it up, which closes
      the top one instead of leaving the page. Closing it by hand takes the entry away again. */
   let extra = history.state?.lo === 1, undoing = false, timer;
-  const anyOpen = () => !!(lo.openSheet() || st.sel || st.mode === 'in');
-  function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (st.sel) lo.select(null); else if (st.mode === 'in') lo.setMode('out'); }
+  const anyOpen = () => !!(lo.openSheet() || st.sel || st.sizes || st.mode === 'in');
+  function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (st.sel) lo.select(null); else if (st.sizes) lo.row.toggle(); else if (st.mode === 'in') lo.setMode('out'); }
   function settle() {
     if (undoing) return; const open = anyOpen(), url = location.pathname + location.search + address();
     if (!open && extra) { undoing = true; extra = false; history.back(); return; }

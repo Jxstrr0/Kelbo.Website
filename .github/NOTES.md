@@ -2497,6 +2497,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     picture that won't download is tried twice, then the loading screen says
     so with Try again. Raise `?v=` on `main.js` in `index.html` when a script
     needs the page's new markup.
+  - *Sizes* (`js/sizes.js`, 29 Dec 2026): all six stations at once, at the
+    same scale, seen from above (`#sizes`). The ISS stays put and the other
+    five are set down beside it, packed by their measured sizes, so a new
+    hull needs nothing. The labels show each one's `Mass` in `stats`.
+    `show()` puts everything back. A scene change that takes a moment goes
+    through `travel()` in `main.js`, which dips to black.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and
