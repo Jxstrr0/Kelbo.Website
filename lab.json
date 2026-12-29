@@ -24,7 +24,6 @@
   },
   {
     "slug": "low-orbit",
-    "hidden": true,
     "title": "Low Orbit",
     "kind": "Tool",
     "topic": "Space",
@@ -34,7 +33,7 @@
     "price": "free",
     "status": "Live",
     "image": "assets/covers/low-orbit.jpg",
-    "link": "https://claude.ai/artifact/Fi1mvZN7XP5CaTjdzmirDQ",
+    "link": "low-orbit/",
     "linkLabel": "Open Low Orbit",
     "summary": "Explore six space stations in 3D. Turn the International Space Station over a moving Earth, peel back its hull, slice it open or float inside from room to room. A timeline puts it together piece by piece from 1998 to today, and tapping any part tells you what it does. Then go back to the stations before it, from Salyut 1 in 1971 to Mir, or across to Tiangong.",
     "facts": "6 stations, 1971 to today · Sizes follow published dimensions, simplified by hand",

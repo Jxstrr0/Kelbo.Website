@@ -2428,10 +2428,24 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   PDF in `assets/lab/` (`fileLabel` names it); an item with a file and no
   `link` opens its page from the row (Read), so the page's words come
   first. The Site check makes sure the file is there.
+- **Low Orbit lives in `low-orbit/`** (Kelbo, 29 Dec 2026: a folder in this
+  repo, not a repo of its own), at `longlight.games/low-orbit/`. It is a copy
+  of his claude.ai artifact as it was that day, so later changes to the
+  artifact don't reach it: copy the files again, then redo the differences.
+  They are: three.js 0.170.0 from `assets/vendor/` in place of a CDN (the
+  import map), its own security tag, page details and visit counter, a
+  "More from the Lab" link in place of Claude's share button, and
+  `tex/aux.jpg` renamed `land-clouds.jpg` (Windows can't hold a file called
+  aux) and the biggest 32-bit number written in hex, so the privacy scan
+  doesn't take it for an account number. `csp-hashes.mjs` only rewrites the
+  top pages: after changing an inline script here, put the fingerprint the
+  Site check names in its tag. `tiles/` (19 MB) is fetched a few pictures at
+  a time as you zoom in, and `sw.js` never saves it. A Lab `link` may be a
+  folder like this one.
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
-  Claude), Low Orbit (29 Dec 2026, also his public artifact: six space
+  Claude), Low Orbit (29 Dec 2026: six space
   stations in 3D, free, no Claude needed; its cover and screenshots are
-  frames of the app itself; `"hidden"` until its link opens for everyone), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
+  frames of the app itself; hosted here, see above), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
   says the bound isn't a record). Every Lab PDF shows the studio email,
   the Longlight support address, on its title page and in its availability line
@@ -2707,8 +2721,8 @@ recordings, a stored id or a consent bar back without asking him.
   Supporter answer, a save code or typed text to a note.
 - **From other code**: `window.LLAnalytics.track(name, props)`; also
   `turnOff`, `turnOn`, `status` (`"on"` or `"off"`).
-- **`assets/vendor/`** is empty now; `VENDOR` in `check-site.mjs` still
-  pins anything put there by fingerprint.
+- **`assets/vendor/`** holds GSAP and three.js; `VENDOR` in `check-site.mjs`
+  pins everything in it by fingerprint.
 - **The token** in `analytics.js` is public by design: it can only send
   events, never read them.
 - **`privacy.html`** says all of this in plain words (what, why, where it
