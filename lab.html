@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-9LgghwqBu/sauqLGxZMadCSn7UhgeaaHWXAjkRPgpbA=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Lab · Longlight Interactive</title>
-  <meta name="description" content="The Longlight Lab: things that aren't games, like tools and research. Some are free, some come with being a Supporter.">
+  <meta name="description" content="The Longlight Lab: things that aren't games, like research and interactives. Some are free, some come with being a Supporter.">
   <!-- Link preview: the card that shows up when this page is shared in a
        text, Discord, X, etc. These links have to be full web addresses
        (not relative), because the apps that read them aren't on this site.
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Longlight Interactive">
   <meta property="og:title" content="Lab · Longlight Interactive">
-  <meta property="og:description" content="The Longlight Lab: things that aren't games, like tools and research. Some are free, some come with being a Supporter.">
+  <meta property="og:description" content="The Longlight Lab: things that aren't games, like research and interactives. Some are free, some come with being a Supporter.">
   <meta property="og:url" content="https://longlight.games/lab.html">
   <meta property="og:image" content="https://longlight.games/assets/social-preview.jpg?v=27">
   <meta property="og:image:width" content="1200">
@@ -105,7 +105,7 @@
         <h1>Lab</h1>
         <p class="page-head__line">
           Things I make that aren't games: research first, and a few
-          small tools.
+          things to explore.
         </p>
         <!-- The live horizon: main.js puts the sun where the real sun is
              over Saskatoon right now. -->
@@ -129,12 +129,12 @@
          the tools"). On a phone the two sections stack, Research on top, and
          this strip jumps between them; main.js fills in the counts
          (data-lab-jump) and hides a link whose section is empty. On a
-         computer (.lab-duo, 62rem and up) Tools sit in a narrow column
+         computer (.lab-duo, 62rem and up) Interactives sit in a narrow column
          beside Research, so the strip hides itself. -->
     <nav class="lab-jump wrap" aria-label="On this page">
       <span class="lab-jump__label">On this page</span>
       <a class="lab-jump__link lab-jump__link--main" href="#research">Research <b data-lab-jump="Research"></b></a>
-      <a class="lab-jump__link" href="#tools">Tools <b data-lab-jump="Tool"></b></a>
+      <a class="lab-jump__link" href="#interactives">Interactives <b data-lab-jump="Tool"></b></a>
     </nav>
 
     <!-- The Lab in sections (Kelbo, 12 Dec 2026). main.js (setUpLab) fills
@@ -187,23 +187,24 @@
       </ol>
     </section>
 
-    <!-- Tools: the band is an app window (Kelbo, 13 Dec 2026). A title bar
+    <!-- Interactives (called Tools until 29 Dec 2026, Kelbo; class names and
+         lab.json's "kind" still say tool): the band is an app window. A title bar
          with three dots, an open tab and an address pill, a code comment
-         ("// Longlight Lab") as the eyebrow, the title "Tools" and
+         ("// Longlight Lab") as the eyebrow, the title and
          line, a small editor with a run panel, and a status bar whose
          count main.js fills in (data-lab-tool-count). The code is only a
          picture: screen readers skip it. -->
-    <section id="tools" class="section wrap lab-section lab-section--tools" aria-labelledby="lab-tools">
+    <section id="interactives" class="section wrap lab-section lab-section--tools" aria-labelledby="lab-interactives">
       <header class="lab-band lab-band--tools">
         <div class="lab-ide__bar" aria-hidden="true">
           <span class="lab-ide__dots"><i></i><i></i><i></i></span>
-          <span class="lab-ide__tab">tools<b>&times;</b></span>
+          <span class="lab-ide__tab">interactives<b>&times;</b></span>
           <span class="lab-ide__url">longlight.games/lab</span>
         </div>
         <div class="lab-band__text">
           <p class="lab-band__eyebrow"><span aria-hidden="true">// </span>Longlight Lab</p>
-          <h2 id="lab-tools" class="lab-band__title">Tools</h2>
-          <p class="lab-band__line">Small apps that teach or help. Nothing to install: they run right in your browser.</p>
+          <h2 id="lab-interactives" class="lab-band__title">Interactives</h2>
+          <p class="lab-band__line">Small apps to learn from and play with. Nothing to install: they run right in your browser.</p>
         </div>
         <div class="lab-ide__pane" aria-hidden="true">
           <pre class="lab-ide__code"><span class="n">1</span><span class="c"># your first program</span>
@@ -216,7 +217,7 @@
           </div>
         </div>
         <p class="lab-ide__status">
-          <span><i class="lab-ide__live"></i><span data-lab-tool-count>Tools</span></span>
+          <span><i class="lab-ide__live"></i><span data-lab-tool-count>Interactives</span></span>
           <span>Runs in your browser</span>
         </p>
       </header>
