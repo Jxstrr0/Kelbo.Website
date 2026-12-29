@@ -1,4 +1,5 @@
-// Stylized people: no real astronaut is modelled. Built from soft shapes with painted vertices, posed at the joints.
+// The crew. Nobody here is a real astronaut: the faces are made up. The good figures come from .github/low-orbit/crew.py, one file
+// a station, fetched the first time you look inside. Until then the simple ones built below from soft shapes stand in.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { matcap } from './textures.js';
@@ -9,6 +10,51 @@ const col = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.
 const limb = (r0, r1, L, c, seg = 14) => { const p = []; for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i / 5 * Math.PI / 2; p.push(new THREE.Vector2(Math.cos(a) * r1, -L + Math.sin(a) * r1)); } for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; p.push(new THREE.Vector2(Math.max(.0001, Math.cos(a) * r0), Math.sin(a) * r0)); } return col(new THREE.LatheGeometry(p, seg), c); };
 const ball = (r, c, sx = 1, sy = 1, sz = 1, x = 0, y = 0, z = 0) => col(new THREE.SphereGeometry(r, 18, 14).scale(sx, sy, sz).translate(x, y, z), c);
 const box = (a, b, d, c, x = 0, y = 0, z = 0) => col(new THREE.BoxGeometry(a, b, d).translate(x, y, z), c);
+
+/* ---------- the good figures ---------- */
+let art; const files = new Map();
+const skin = load => art ||= load('models/crew/people.webp').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide }); });
+async function unpack(id) {
+  const res = await fetch(`models/crew/${id}.bin.gz`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
+  const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size))), out = {};
+  let at = 4 + size; // saved as steps from the point before, low bytes first, like the station
+  const read = (n, cols, bytes, put) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { v = v + a[k] + (bytes > 1 ? a[k + n * cols] << 8 : 0) & max; put(i, c, v); } at += a.length; };
+  const lin = Uint16Array.from({ length: 256 }, (_, i) => { const x = i / 255; return 65535 * (x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); });
+  for (const [name, h] of Object.entries(head)) {
+    const n = h.n, g = new THREE.BufferGeometry(), F = (k, a, w, norm) => (g.setAttribute(k, new THREE.BufferAttribute(a, w, norm)), a), p = F('position', new Float32Array(n * 3), 3), nr = F('normal', new Int8Array(n * 4), 4, true), uv = F('uv', new Uint16Array(n * 2), 2, true), c = F('color', new Uint16Array(n * 4), 4, true);
+    read(n, 3, 2, (i, k, v) => { p[i * 3 + k] = h.lo[k] + v / 65535 * h.size[k]; }); read(n, 3, 1, (i, k, v) => { nr[i * 4 + k] = v - 128; }); read(n, 2, 2, (i, k, v) => { uv[i * 2 + k] = v; }); read(n, 3, 1, (i, k, v) => { c[i * 4 + k] = lin[v]; c[i * 4 + 3] = 65535; });
+    if (h.j) { const b = F('skinIndex', new Uint8Array(n * 4), 4), w = F('skinWeight', new Uint8Array(n * 4), 4, true); read(n, 3, 1, (i, k, v) => { if (k < 2) b[i * 4 + k] = v; else { w[i * 4] = v; w[i * 4 + 1] = 255 - v; } }); }
+    const t = new Uint16Array(h.t * 3); read(t.length, 1, 2, (i, k, v) => { t[i] = v; }); g.setIndex(new THREE.BufferAttribute(t, 1)); out[name] = { g, j: h.j };
+  }
+  return out;
+}
+const UP = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9]; // each joint's parent: hips, back, head, then upper and lower arms and legs, left first
+function figure({ g, j }, m) {
+  const bones = j.map(() => new THREE.Bone()); bones.forEach((b, i) => { const u = UP[i]; b.position.set(...j[i].map((v, k) => v - (u < 0 ? 0 : j[u][k]))); if (u >= 0) bones[u].add(b); });
+  const o = new THREE.SkinnedMesh(g, m); o.add(bones[0]); o.bind(new THREE.Skeleton(bones)); const [, sp, hd, a, b, c, d, e, f, h, k] = bones;
+  const r = new THREE.Group(); r.add(o); r.userData = { sp, hd, A: [[a, b], [c, d]], G: [[e, f], [h, k]], good: 1 }; return r;
+}
+// Swaps a built station's stand-ins for the good figures, which the file holds in the order the station lists its people. `load` is main.js's picture loader.
+export async function dressCrew(S, load) {
+  const id = S.def.id; if (files.has(id)) return files.get(id);
+  const job = Promise.all([unpack(id), skin(load)]).then(([all, m]) => { Object.values(all).forEach((f, i) => { const g = S.people[i], o = figure(f, m); g.remove(...g.children); g.add(o); g.userData.fig = o; }); }); files.set(id, job); return job;
+}
+
+// The same for a spacesuit made with suit() and bake() below. .github/low-orbit/suits.py makes the good ones.
+export async function dressSuit(o, name) {
+  const id = 'suit-' + name; if (!files.has(id)) files.set(id, unpack(id)); const { suit, visor } = await files.get(id);
+  [suit, visor].forEach((k, i) => { o.children[i].geometry.dispose(); o.children[i].geometry = k.g; });
+}
+
+// A little life: they breathe, sway, and look over when you float up to them.
+const seen = new THREE.Vector3(); let turned;
+export function idle(g, t, dt, eye) {
+  const { fig, ph, p } = g.userData, u = fig.userData; if (!u.good) return; const { sp, hd, A, G } = u, near = eye && p.pose !== 'sleep';
+  let yaw = Math.sin(t * .23 + ph) * .16, nod = Math.sin(t * .37 + ph) * .04; if (p.pose === 'sleep') yaw = 0;
+  if (near) { seen.copy(eye); g.worldToLocal(seen).sub(turned ||= new THREE.Vector3(0, .7, 0)); const d = seen.length(), a = Math.atan2(seen.x, seen.z); if (d < 3 && Math.abs(a) < 1.5) { yaw = Math.max(-.95, Math.min(.95, a)); nod = Math.max(-.35, Math.min(.35, -Math.asin(seen.y / d))); } }
+  const k = 1 - Math.exp(-dt * 2.6); hd.rotation.y += (yaw - hd.rotation.y) * k; hd.rotation.x += (nod - hd.rotation.x) * k; if (p.run) return;
+  sp.rotation.x = Math.sin(t * .9 + ph) * .012; A.forEach(([a, b], i) => { a.rotation.x = Math.sin(t * .5 + ph + i * 2) * .035; b.rotation.x = Math.sin(t * .7 + ph + i) * .04; }); if (p.pose !== 'sleep') G.forEach(([a, b], i) => { a.rotation.x = Math.sin(t * .33 + ph + i * 2.4) * .05; b.rotation.x = Math.sin(t * .29 + ph + i * 2) * .05; });
+}
 
 // People face +z, head toward +y. Pose angles are in radians.
 export const POSE = {
