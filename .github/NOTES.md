@@ -2539,6 +2539,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     draws it. The buttons step aside (`body.docking`) and a drag brings them
     back while the ship carries on. `RING` lists the ships that dock ring to
     ring; the rest use a probe and a cone. Less motion: a short, still view.
+  - *The tour* (`js/tour.js`, 29 Dec 2026): eight stops round the ISS, about a
+    minute, in `STOPS` (where to look from, the light, two short lines). It
+    moves on by itself; a drag holds it until Next, and with less motion it
+    cuts and always waits. Offered on a first visit until answered (`tour` in
+    `kelbo.lowOrbit`), and from About and Settings. The buttons step aside
+    (`body.touring`), and the light goes back to the visitor's pick after.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and

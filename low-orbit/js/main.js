@@ -15,6 +15,7 @@ import { handy } from './handy.js';
 import { sizes } from './sizes.js';
 import { windowsLit, unlit } from './windows-lit.js';
 import { docking, docks } from './dock.js';
+import { tour as tours } from './tour.js';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -45,7 +46,7 @@ let place; // the conveniences in handy.js, once the page is up
 const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: kept.light, tags: kept.tags, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0, sizes: false };
 const built = {}; let cur;
 const orbit = new OrbitControls(cam, canvas); Object.assign(orbit, { enableDamping: true, dampingFactor: .07, rotateSpeed: .75, zoomSpeed: 1.1, enablePan: true, screenSpacePanning: true, autoRotateSpeed: .28 });
-orbit.addEventListener('start', () => { st.spin = false; tween = null; if (!dock.free()) hint(''); });
+orbit.addEventListener('start', () => { tour.hold(); st.spin = false; tween = null; if (!dock.free()) hint(''); });
 
 /* ---------- building a station ---------- */
 const dirQ = d => d ? DIR[d] : new THREE.Quaternion();
@@ -196,7 +197,7 @@ function insideTick(dt) {
 /* ---------- pointer ---------- */
 const drag = { on: false, x: 0, y: 0, moved: 0, t: 0, pts: new Map() }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); ray.layers.enable(1);
 const rayAt = (x, y) => { ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(ndc, cam); return ray; };
-canvas.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); if (drag.pts.size === 1) Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), multi: false }); else { drag.multi = true; drag.d = dist(); } if (st.mode === 'in') canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); if (st.mode === 'in') tour.hold(); if (drag.pts.size === 1) Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), multi: false }); else { drag.multi = true; drag.d = dist(); } if (st.mode === 'in') canvas.setPointerCapture(e.pointerId); });
 const dist = () => { const [a, b] = [...drag.pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
 canvas.addEventListener('pointermove', e => {
   const p = drag.pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; drag.pts.set(e.pointerId, [e.clientX, e.clientY]); drag.moved += Math.abs(dx) + Math.abs(dy); if (st.mode !== 'in') return;
@@ -210,14 +211,14 @@ canvas.addEventListener('wheel', e => { if (st.mode === 'in') { e.preventDefault
 const owner = o => { while (o) { if (o.userData.el) return o.userData.el; o = o.parent; } }, crewOf = o => { while (o) { if (o.userData.crew) return o.userData.crew; o = o.parent; } };
 const solids = () => { const o = []; for (const el of cur.els.values()) if (el.want && el.g.visible) for (const g of el.parts) g.traverse(m => m.isMesh && m.userData.solid && m.visible && o.push(m)); return o; };
 function tap(x, y) {
-  if (document.body.classList.contains('bare')) return bare(false); const r = rayAt(x, y); if (st.busy) return; if (st.sizes) return row.tap(r.ray);
+  if (document.body.classList.contains('bare')) return bare(false); if (tour.on) return; const r = rayAt(x, y); if (st.busy) return; if (st.sizes) return row.tap(r.ray);
   const folk = [...(st.mode === 'out' ? [] : cur.people), ...cur.outs].filter(o => o.visible && o.parent.visible), h = r.intersectObjects(folk, true).find(q => q.object.visible);
   if (st.mode === 'in') { const w = r.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
   const w = r.intersectObjects(solids(), false).find(q => q.point.y < cut.constant); if (h && (st.mode !== 'out' || !w || h.distance < w.distance)) return openCrew(crewOf(h.object));
   select(w ? owner(w.object) : null);
 }
 const now2 = { t: 0 }; canvas.addEventListener('dblclick', () => { if (st.sel) closeUp(st.sel); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (walk.win) offWindow(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (tour.on) tour.end(); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (walk.win) offWindow(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
 
 /* ---------- selection and the info card ---------- */
 const glow = [];
@@ -295,10 +296,10 @@ function life(box, id) {
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); }; }
 
 /* ---------- controls ---------- */
-let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
+let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t || tour?.on) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
 const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAttribute('aria-pressed', on); $('hide').setAttribute('aria-label', on ? 'Show the controls again' : 'Hide everything but the view'); $('hide').lastElementChild.textContent = on ? 'Show' : 'Hide'; if (on) select(null); };
 function ui(full) {
   place?.moved();
@@ -324,12 +325,14 @@ $('eras').append(...STATIONS.map(d => { const b = document.createElement('button
 $('title').onclick = () => { if (!st.sizes) openAbout(); }; $('bCrew').onclick = () => openCrew(); $('hide').onclick = () => bare(!document.body.classList.contains('bare'));
 const pressed = () => { $('bTags').setAttribute('aria-pressed', st.tags); $('bLight').setAttribute('aria-pressed', st.light > 0); $('bLight').setAttribute('aria-label', 'Light: ' + LIGHTS[st.light][0]); }; pressed();
 $('bTags').onclick = () => { keep('tags', st.tags = !st.tags); pressed(); tags(); };
-$('bSet').onclick = () => { st.playing = 0; openSettings({ sheet, touch, apply: k => { if (k === 'picture') quality(); else if (st.sel) select(st.sel); } }); };
+$('bSet').onclick = () => { st.playing = 0; openSettings({ sheet, touch, tour: () => { close('settings'); tour.start(); }, apply: k => { if (k === 'picture') quality(); else if (st.sel) select(st.sel); } }); };
 $('bSound').onclick = e => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); hint(on ? 'Sound on. Go inside to hear the fans.' : 'Sound off', 2600); };
 $('bLight').onclick = () => { keep('light', st.light = (st.light + 1) % LIGHTS.length); pressed(); hint('Light: ' + LIGHTS[st.light][0], 1600); };
 $('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.currentTarget.setAttribute('aria-pressed', st.field); if (st.field) { layField(); const f = fit(cur.def); if (cur.def.id !== 'iss') flyTo(f.p.sub(f.t).multiplyScalar(110 / cur.def.size * .75).add(f.t), f.t); hint(`An American football field, end zones included: ${kept.units === 'feet' ? '360 ft. A Canadian one is longer, at 450 ft.' : '110 m. A Canadian one is longer, at 137 m.'}`, 7000); } };
 
 const dock = docking({ st, cam, orbit, select, flyTo, say: hint, sound: k => sound.hit(k), calm: () => calm, outside: () => { st.playing = 0; setMode('out'); ui(); } });
+
+const tour = tours({ st, ISS, X, canvas, calm, kept, keep, units, hint, ui, get cur() { return cur; }, travel, show, select, setStep, setMode, measure, fit, shot, flyTo, moved: () => place.moved(), goTo: (id, inside) => place.goTo(id, inside) });
 
 /* ---------- loop ---------- */
 let still = 2; // frames left to draw behind an open sheet, where the picture then rests to save heat
@@ -347,7 +350,7 @@ function frame(t) {
   if (n > 90 && raw < .5) { slow = slow * .96 + raw * .04; if (slow > .042 && dpr > floor) { dpr = Math.max(floor, dpr - .25); R.setPixelRatio(dpr); size(); slow = .03; n = 30; } }
   if (st.playing && !(st.playing -= dt, st.playing > 0)) { if (st.step < cur.def.steps.length - 1) { setStep(st.step + 1); st.playing = 1.75; frameUp(); } else { st.playing = 0; ui(); } }
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
-  dock.tick(dt); const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
+  dock.tick(dt); tour.tick(dt); const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
   for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
@@ -360,8 +363,8 @@ function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userD
 await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); unlit(S); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
-place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row });
+place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
-await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
-self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row };
+await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || tour.on || tour.invite() || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
+self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row, tour };
