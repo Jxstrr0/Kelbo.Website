@@ -2321,6 +2321,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   between Trading and Other. `lab.json` is its own list (not
   `projects.json`, so nothing in the Lab reaches the game lists, the feed
   or the robots); its order is the page's order.
+- **Tools is called Interactives on the page** (Kelbo, 29 Dec 2026). In the
+  code it is still `"kind": "Tool"`, `.lab-band--tools` and so on;
+  `labKindName` in `main.js` gives the name visitors see, and the anchor is
+  `lab.html#interactives`. Notes below that say Tools mean this section.
 - Two sections (Kelbo, 12 Dec 2026), each with its own band (eyebrow,
   title, a line, art drawn in inline SVG): **Tools** (`.lab-band--tools`,
   restyled 13 Dec 2026 as an app window, dark in both themes: a title bar
@@ -2425,7 +2429,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `link` opens its page from the row (Read), so the page's words come
   first. The Site check makes sure the file is there.
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
-  Claude), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
+  Claude), Low Orbit (29 Dec 2026, also his public artifact: six space
+  stations in 3D, free, no Claude needed; its cover and screenshots are
+  frames of the app itself; `"hidden"` until its link opens for everyone), then Kelbo's cap set paper ("A new lower bound on the cap set capacity: Λ > 2.2296568641", 12 Dec 2026, free,
   `assets/lab/cap-set-two-score.pdf`: a draft, not refereed; the page
   says the bound isn't a record). Every Lab PDF shows the studio email,
   the Longlight support address, on its title page and in its availability line

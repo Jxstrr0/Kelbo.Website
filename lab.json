@@ -5,7 +5,7 @@
     "kind": "Tool",
     "topic": "Learning",
     "stage": "live",
-    "genre": "Tool · Learn to code",
+    "genre": "Interactive · Learn to code",
     "tagline": "Learn Python by running real code in your browser, with a step-by-step debugger and a Claude tutor.",
     "price": "free",
     "needs": "Claude",
@@ -20,6 +20,45 @@
       "Graded challenges that check your answer.",
       "Step-through mode: run one line at a time and watch the Variables panel.",
       "A Claude tutor for when you're stuck."
+    ]
+  },
+  {
+    "slug": "low-orbit",
+    "hidden": true,
+    "title": "Low Orbit",
+    "kind": "Tool",
+    "topic": "Space",
+    "stage": "live",
+    "genre": "Interactive · Space stations",
+    "tagline": "Turn, slice open and float through the International Space Station and five others, in 3D above a turning Earth.",
+    "price": "free",
+    "status": "Live",
+    "image": "assets/covers/low-orbit.jpg",
+    "link": "https://claude.ai/artifact/Fi1mvZN7XP5CaTjdzmirDQ",
+    "linkLabel": "Open Low Orbit",
+    "summary": "Explore six space stations in 3D. Turn the International Space Station over a moving Earth, peel back its hull, slice it open or float inside from room to room. A timeline puts it together piece by piece from 1998 to today, and tapping any part tells you what it does. Then go back to the stations before it, from Salyut 1 in 1971 to Mir, or across to Tiangong.",
+    "facts": "6 stations, 1971 to today · Sizes follow published dimensions, simplified by hand",
+    "inside": [
+      "Four ways to look: outside, X-ray, cutaway and inside.",
+      "A timeline that builds each station piece by piece.",
+      "Salyut 1, Skylab, Salyut 7, Mir, the International Space Station and Tiangong.",
+      "Tap a part to read what it does, or turn on the name tags.",
+      "Illustrated crew posters about life on board.",
+      "Earth pictures: NASA Blue Marble, with clouds and city lights from Solar System Scope (CC BY 4.0)."
+    ],
+    "shots": [
+      {
+        "src": "assets/shots/low-orbit-1.jpg",
+        "alt": "X-ray view: half of the International Space Station's hull is see-through blue, showing the lit rooms inside"
+      },
+      {
+        "src": "assets/shots/low-orbit-2.jpg",
+        "alt": "Cutaway view: the station sliced open from the top, with small crew figures in its rooms, above the Earth"
+      },
+      {
+        "src": "assets/shots/low-orbit-3.jpg",
+        "alt": "Inside view: floating in the Destiny lab, equipment racks on every wall and the door to Harmony ahead"
+      }
     ]
   },
   {

@@ -1649,6 +1649,12 @@ function cleanLabItem(item) {
   };
 }
 
+// The name visitors see for a kind. "Tool" in lab.json reads "Interactive"
+// since 29 Dec 2026 (Kelbo renamed the section from Tools).
+function labKindName(kind) {
+  return kind === "Tool" ? "Interactive" : kind;
+}
+
 // "needs": what it runs on, e.g. "Claude" for Pocket Python (Kelbo,
 // 12 Dec 2026). A chip with that name in clay, the way the tool itself
 // writes Claude's name.
@@ -1739,8 +1745,8 @@ function labRow(item) {
 function labFilters(boxEl, list, items) {
   const kinds = [...new Set(items.map((i) => i.kind).filter(Boolean))];
   if (kinds.length < 2) return;
-  // "Tool" -> "Tools"; "Research" stays as it is.
-  const plural = (k) => (/(ch|s)$/i.test(k) ? k : k + "s");
+  // "Tool" -> "Interactives"; "Research" stays as it is.
+  const plural = (k) => (/(ch|s)$/i.test(k) ? k : labKindName(k) + "s");
   const row = el("div", "lab-filters");
   motionPills();
   row.setAttribute("role", "group");
@@ -1788,12 +1794,12 @@ function setUpLabShelf(boxEl, items) {
     return;
   }
   if (boxEl.dataset.kind === "Tool") {
-    // The status bar of the Tools band counts the tools: "1 tool live",
-    // or "3 tools · 2 live" once some are still a prototype or in beta.
+    // The status bar of the Tools band counts them: "1 interactive live",
+    // or "3 interactives · 2 live" once some are still a prototype or in beta.
     const count = section && section.querySelector("[data-lab-tool-count]");
     if (count) {
       const live = mine.filter((i) => (i.stage || "live") === "live").length;
-      const n = mine.length + (mine.length === 1 ? " tool" : " tools");
+      const n = mine.length + (mine.length === 1 ? " interactive" : " interactives");
       count.textContent = live === mine.length ? n + " live" : n + " \u00b7 " + live + " live";
     }
     labSorted(boxEl, mine, LAB_SORT_TOOLS);
@@ -1841,8 +1847,8 @@ const LAB_SORT_PAPERS = {
 const LAB_SORT_TOOLS = {
   look: "tools",
   area: "Category",
-  one: "tool",
-  many: "tools",
+  one: "interactive",
+  many: "interactives",
   item: (p, grouped) => labApp(p.item, grouped ? "h4" : "h3"),
   // A category heading reads like a code comment: "// Learning".
   head: (topic, t, n) => {
@@ -2155,7 +2161,7 @@ function setUpLabItem(boxEl, items) {
   const needs = labNeeds(item);
   if (needs) meta.append(needs);
   if (item.status && !item.stage) meta.append(statusPill(findStatus(item.status)));
-  if (item.kind) meta.append(el("span", "project__category", item.topic ? item.kind + " \u00b7 " + item.topic : item.kind));
+  if (item.kind) meta.append(el("span", "project__category", item.topic ? labKindName(item.kind) + " \u00b7 " + item.topic : labKindName(item.kind)));
   info.append(meta);
   const stage = labStage(item);
   if (stage) info.append(stage);

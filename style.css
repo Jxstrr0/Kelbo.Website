@@ -8837,6 +8837,9 @@ html.bp .horizon > .bp-hz {
   font-weight: 700;
   text-decoration: none;
 }
+/* "Interactives" is long: on a narrow phone the label steps aside so both
+   links fit on one row (the nav keeps its name for screen readers). */
+@media (max-width: 26rem) { .lab-jump__label { display: none; } }
 .lab-jump__link b { font-weight: 400; font-variant-numeric: tabular-nums; opacity: 0.75; }
 .lab-jump__link b:empty { display: none; }
 .lab-jump__link--main { background: var(--ll-purple); border-color: var(--ll-purple); color: var(--ll-ivory); }
