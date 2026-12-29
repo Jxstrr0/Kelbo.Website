@@ -2450,6 +2450,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     never arrives. A module moved in `iss.js` takes its NASA shape along.
     Indoors, anything of NASA's that pokes into a room is left out
     (`clearRooms`). The other stations are still made by hand.
+  - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
+    rooms are square and hulls are round, so `js/fit.js` says how far each
+    room's corners tuck in along its length. It is measured from the models:
+    after changing a hull or a room's size, serve the site and run
+    `.github/low-orbit/fit.cjs` (its top says how). NASA's Russian half sits
+    73 cm higher than the American half, as the real one does: `lift` in
+    `iss.js` raises those rooms and their crew, `lean` tilts PMA-1 to meet
+    them, and both are off in Inside, where the floors stay level
+    (`lift()`, `main.js`). A `joint` is a sleeve that closes the gap between
+    two hulls, hidden in Inside. Check a change in Cutaway from below and
+    from both sides, not only from above.
   - *Blankets*: `tex/blanket.jpg`, creases from ambientCG's Foil001 (CC0),
     made by `.github/low-orbit/blanket.py`.
   - *Getting around* (`js/handy.js`, 29 Dec 2026, Kelbo picked all eight

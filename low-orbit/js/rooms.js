@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { interiorAtlas, rnd, srand, pick, ATLAS } from './textures.js';
 import { V, cut } from './parts.js';
+import { reach, tuck, STEP } from './fit.js';
 
 export let roomMat; const PAD = 0.004;
 export function makeRoomMaterial(scale) { roomMat = new THREE.MeshBasicMaterial({ map: interiorAtlas(scale), vertexColors: true, clippingPlanes: [cut] }); return roomMat; }
@@ -30,20 +31,23 @@ export class Room {
   }
   shade(p, n) { const w = this.o.w, y = p.y / w; const f = n.y > .5 ? 1 : n.y < -.5 ? .74 : .88; return f * (.93 + .09 * y) * (Math.abs(n.x) > .5 ? .86 : 1); }
   quad(a, b, c, d, inward, tint, k = 0, flip = false) { // a b c d around the edge; uv 0,0 / 1,0 / 1,1 / 0,1
-    let [u0, v0, u1, v1] = cell(k); if (this.span) [v0, v1] = [lerp(v0, v1, this.span[0]), lerp(v0, v1, this.span[1])]; const n = b.clone().sub(a).cross(d.clone().sub(a)).normalize(), j = this.p.length / 3, t = new THREE.Color(tint), P = [a, b, c, d];
+    let [u0, v0, u1, v1] = cell(k); if (this.span) [v0, v1] = [lerp(v0, v1, this.span[0]), lerp(v0, v1, this.span[1])]; if (this.along) { const [s, e] = flip ? this.along.map(q => 1 - q).reverse() : this.along; [u0, u1] = [lerp(u0, u1, s), lerp(u0, u1, e)]; } const n = b.clone().sub(a).cross(d.clone().sub(a)).normalize(), j = this.p.length / 3, t = new THREE.Color(tint), P = [a, b, c, d];
     const uv = k ? [[u0, v0], [u1, v0], [u1, v1], [u0, v1]] : Array(4).fill([(u0 + u1) / 2, (v0 + v1) / 2]); const s = n.dot(inward) < 0;
     P.forEach((q, m) => { const h = this.shade(q, inward) * (this.ao ? this.ao[m] : 1); this.p.push(q.x, q.y, q.z); this.c.push(t.r * h, t.g * h, t.b * h); this.u.push(...uv[flip ? (m ^ 1) : m]); });
     this.i.push(...(s ? [j, j + 2, j + 1, j, j + 3, j + 2] : [j, j + 1, j + 2, j, j + 2, j + 3]));
   }
+  // where a round hull is close, the walls are cut into short lengths so they can follow it
+  steps(x0, x1) { const t = this.o.fit, m = Math.ceil((x1 - x0) / STEP); if (!t || m < 2) return 1; for (let i = 0; i <= m; i++) for (let q = 0; q < 4; q++) if (reach(t, lerp(x0, x1, i / m), q % 2 ? 1 : -1, q > 1 ? 1 : -1) < this.o.w * 1.8) return m; return 1; }
   // rectangle on face f from x0..x1, across s0..s1, at distance w
-  face(f, x0, x1, s0, s1, w, tint, k = 0, flip) { const [n, s] = F[f], P = (x, t) => V(x, 0, 0).addScaledVector(n, w).addScaledVector(s, t); const full = s1 - s0 > 1.5 * w, st = full ? [0, .14, .34, .66, .86, 1] : [0, 1], nn = n.clone().negate(); // corners sit in soft shadow
+  face(f, x0, x1, ...rest) { const m = this.steps(x0, x1); for (let i = 0; i < m; i++) { this.along = [i / m, (i + 1) / m]; this.strip(f, lerp(x0, x1, i / m), lerp(x0, x1, (i + 1) / m), ...rest); } this.along = null; }
+  strip(f, x0, x1, s0, s1, w, tint, k = 0, flip) { const [n, s] = F[f], P = (x, t) => V(x, 0, 0).addScaledVector(n, w).addScaledVector(s, t); const full = s1 - s0 > 1.5 * w, st = full ? [0, .14, .34, .66, .86, 1] : [0, 1], nn = n.clone().negate(); // corners sit in soft shadow
     for (let i = 0; i < st.length - 1; i++) { const a = lerp(s0, s1, st[i]), b = lerp(s0, s1, st[i + 1]); this.span = [st[i], st[i + 1]]; this.ao = [a, a, b, b].map(q => .66 + .34 * Math.min(1, (this.o.w - Math.abs(q)) / (this.o.w * .5))); this.quad(P(x0, a), P(x1, a), P(x1, b), P(x0, b), nn, tint, k, flip); } this.span = this.ao = null; }
   prop(geo, tint, glow = false) { // any solid thing inside the room
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]); const t = new THREE.Color(tint), P = geo.attributes.position, N = geo.attributes.normal, n = P.count, c = new Float32Array(n * 3), u = new Float32Array(n * 2), [u0, v0, u1, v1] = cell(0), a = V(), b = V();
     for (let i = 0; i < n; i++) { const h = glow ? 1 : this.shade(a.fromBufferAttribute(P, i), b.fromBufferAttribute(N, i)); c[i * 3] = t.r * h; c[i * 3 + 1] = t.g * h; c[i * 3 + 2] = t.b * h; u[i * 2] = (u0 + u1) / 2; u[i * 2 + 1] = (v0 + v1) / 2; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', P); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(geo.index); this.geos.push(g);
   }
-  bx(x, y, z, a, b, c, tint, glow) { this.prop(new THREE.BoxGeometry(a, b, c).translate(x, y, z), tint, glow); }
+  bx(x, y, z, a, b, c, tint, glow) { this.prop(new THREE.BoxGeometry(a, b, c, a > STEP ? this.steps(x - a / 2, x + a / 2) : 1).translate(x, y, z), tint, glow); }
   tunnel(f, x, h, d0, d1, tint) { // square passage through a wall
     const [n, s] = F[f], P = (a, b, d) => V(x + a, 0, 0).addScaledVector(n, d).addScaledVector(s, b);
     for (const [a0, b0, a1, b1] of [[-h, -h, h, -h], [h, -h, h, h], [h, h, -h, h], [-h, h, -h, -h]]) { const inn = V(-(a0 + a1) / 2).addScaledVector(s, -(b0 + b1) / 2).normalize(); this.quad(P(a0, b0, d0), P(a1, b1, d0), P(a1, b1, d1), P(a0, b0, d1), inn, tint); }
@@ -51,14 +55,15 @@ export class Room {
   build() {
     const { a, b, w, L, h, ends, ports, bay = 1.06 } = this.o, S = this.S; let k = 0;
     for (const f of ['u', 'd', 'l', 'r']) {
-      const cuts = ports.filter(p => p.f === f).sort((p, q) => p.x - q.x); let x = a; const run = (x0, x1) => { const n = Math.max(1, Math.round((x1 - x0) / bay)), s = (x1 - x0) / n; if (x1 - x0 < .05) return; for (let i = 0; i < n; i++) { const c = f === 'd' && S.floor ? 0 : S.racks[(k++ * 7 + (f === 'l' ? 3 : 0)) % S.racks.length]; this.face(f, x0 + s * i + .015, x0 + s * (i + 1) - .015, -w, w, w, f === 'd' && S.floor ? S.floor : S.tint, c, f === 'r' || f === 'd'); } this.face(f, x0, x1, -w, w, w + .03, '#55585a'); };
+      const cuts = ports.filter(p => p.f === f).sort((p, q) => p.x - q.x); let x = a; const run = (x0, x1) => { const n = Math.max(1, Math.round((x1 - x0) / bay)), s = (x1 - x0) / n; if (x1 - x0 < .05) return; for (let i = 0; i < n; i++) { const c = f === 'd' && S.floor ? 0 : S.racks[(k++ * 7 + (f === 'l' ? 3 : 0)) % S.racks.length]; this.face(f, x0 + s * i + .015, x0 + s * (i + 1) - .015, -w, w, w, f === 'd' && S.floor ? S.floor : S.tint, c, f === 'r' || f === 'd'); } for (let i = 0; i <= n; i++) this.face(f, Math.max(x0, x0 + s * i - .015), Math.min(x1, x0 + s * i + .015), -w, w, w, '#55585a'); }; // the dark seams between racks
       for (const p of cuts) { const h = p.h || this.o.h, e = h + .1; run(x, p.x - e); this.face(f, p.x - e, p.x - h, -w, w, w, S.frame); this.face(f, p.x + h, p.x + e, -w, w, w, S.frame); this.face(f, p.x - h, p.x + h, -w, -h, w, S.frame); this.face(f, p.x - h, p.x + h, h, w, w, S.frame); if (p.shut) this.face(f, p.x - h, p.x + h, -h, h, w + .12, '#9ba3a9'); this.tunnel(f, p.x, h, w, p.shut ? w + .13 : p.d, '#dfe2e2'); this.rim(f, p.x, h, w); x = p.x + e; }
       run(x, b);
     }
     [[a, this.o.x0 || 0, ends[0], 1], [b, L, ends[1], -1]].forEach(([x, xo, he, s]) => { // end walls with their hatch
       const n = V(s), P = (y, z, q = x) => V(q, y, z);
-      if (!he) { this.quad(P(-w, -w), P(-w, w), P(w, w), P(w, -w), n, S.frame, 0); this.bx(x + s * .04, 0, 0, .05, 1.2, 1.2, '#aeb6bb'); this.bx(x + s * .09, 0, 0, .06, .5, .1, '#4b5157'); return; }
-      this.quad(P(-w, -w), P(-w, w), P(-he, w), P(-he, -w), n, S.frame); this.quad(P(he, -w), P(he, w), P(w, w), P(w, -w), n, S.frame); this.quad(P(-he, -w), P(-he, -he), P(he, -he), P(he, -w), n, S.frame); this.quad(P(-he, he), P(-he, w), P(he, w), P(he, he), n, S.frame);
+      const m = [-1, -.72, -.32, .32, .72, 1].map(q => q * w).concat(he ? [-he, he] : []).sort((p, q) => p - q); // the same corners as the walls, so no gap opens where they bend
+      for (let i = 1; i < m.length; i++) for (let j = 1; j < m.length; j++) { const mid = Math.max(Math.abs(m[i] + m[i - 1]), Math.abs(m[j] + m[j - 1])) / 2; if (mid > he - 1e-4 && m[i] - m[i - 1] > 1e-4 && m[j] - m[j - 1] > 1e-4) this.quad(P(m[i - 1], m[j - 1]), P(m[i - 1], m[j]), P(m[i], m[j]), P(m[i], m[j - 1]), n, S.frame); }
+      if (!he) { this.bx(x + s * .04, 0, 0, .05, 1.2, 1.2, '#aeb6bb'); this.bx(x + s * .09, 0, 0, .06, .5, .1, '#4b5157'); return; }
       for (const [y0, z0, y1, z1] of [[-he, -he, -he, he], [-he, he, he, he], [he, he, he, -he], [he, -he, -he, -he]]) this.quad(P(y0, z0), P(y1, z1), P(y1, z1, xo), P(y0, z0, xo), V(0, -(y0 + y1) / 2, -(z0 + z1) / 2).normalize(), '#dfe2e2');
       for (const q of [-1, 1]) { this.bx(x + s * .02, q * (he + .035), 0, .05, .07, he * 2 + .14, '#a5adb3'); this.bx(x + s * .02, 0, q * (he + .035), .05, he * 2 + .14, .07, '#a5adb3'); }
     });
@@ -76,7 +81,12 @@ export class Room {
   mesh() {
     if (this.o.node) { const x = this.o.node, n = new Room({ L: x * 2, a: x - .75, b: x + .75, w: .72, h: .42, style: this.o.style, seed: 21, ends: [0, .42], ports: ['u', 'd', 'l', 'r'].map(f => ({ x, f, h: .42, d: x - .05 })) }); this.geos.push(...n.raw()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
-    const m = new THREE.Mesh(mergeGeometries([g, ...this.geos], false), roomMat); m.userData.room = this; return m;
+    const all = mergeGeometries([g, ...this.geos], false); this.squeeze(all.attributes.position); const m = new THREE.Mesh(all, roomMat); m.userData.room = this; return m;
+  }
+  // Rooms are square and hulls are round: ease every corner in under the skin. Open ports lead out to a neighbour, so those are left alone
+  squeeze(P) {
+    const { fit, w, node } = this.o, p = V(); if (!fit) return; const ports = [...this.o.ports, ...(node ? 'udlr' : '').split('').map(f => ({ f, x: node, h: .42 }))]; const out = { u: q => [q.y, q.z], d: q => [-q.y, q.z], r: q => [q.z, q.y], l: q => [-q.z, q.y] };
+    for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); if (ports.some(q => { const [up, side] = out[q.f](p), h = (q.h || this.o.h) + .02; return !q.shut && up > w + .05 && Math.abs(p.x - q.x) < h && Math.abs(side) < h; })) continue; tuck(fit, p); P.setXYZ(i, p.x, p.y, p.z); }
   }
   raw() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); return [g, ...this.geos]; }
 }
