@@ -2475,6 +2475,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (`lift()`, `main.js`). A `joint` is a sleeve that closes the gap between
     two hulls, hidden in Inside. Check a change in Cutaway from below and
     from both sides, not only from above.
+  - *Shadows* are only redrawn when something moves, and then in the same
+    frame (`drawnAt` in `lightTick`). A frame late, the long wings shade
+    themselves and flash black (Kelbo, 29 Dec 2026).
   - *Blankets*: `tex/blanket.jpg`, creases from ambientCG's Foil001 (CC0),
     made by `.github/low-orbit/blanket.py`.
   - *Getting around* (`js/handy.js`, 29 Dec 2026, Kelbo picked all eight

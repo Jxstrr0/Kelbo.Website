@@ -247,7 +247,7 @@ const field = new THREE.Group(); { const p = [], a = 54.85, w = 24.4, ln = (x1, 
 function layField() { let low = cur.def.spinAxis ? cur.def.spinAxis[1] - 35 : -12; for (const el of cur.els.values()) if (!el.box.isEmpty()) low = Math.min(low, el.box.min.y); field.position.set(cur.def.home[0] + (cur.def.id === 'iss' ? 4 : 0), low - 5, 0); }
 
 /* ---------- light ---------- */
-const LIGHTS = [['moving with the orbit', null], ['day', 1.12], ['sunrise', 5.96], ['night', 4.6]]; let phi = LIGHTS[st.light][1] ?? 1, shadowDirty = 2, envK = '', lastPhi = 9;
+const LIGHTS = [['moving with the orbit', null], ['day', 1.12], ['sunrise', 5.96], ['night', 4.6]]; let phi = LIGHTS[st.light][1] ?? 1, shadowDirty = 2, envK = '', drawnAt = [];
 function lightTick(dt) {
   const w = LIGHTS[st.light][1]; if (w === null) phi = (phi + dt * Math.PI * 2 / 300) % 6.2832; else { let d = ((w - phi + 9.4248) % 6.2832) - 3.1416; phi += d * (calm ? 1 : 1 - Math.exp(-dt * 1.6)); }
   const s = sky.sun.set(Math.cos(phi), Math.sin(phi), .42).normalize(), down = Math.acos(clamp(-s.y, -1, 1)), vis = smooth(LIMB - .035, LIMB + .05, down), warm = smooth(LIMB + .5, LIMB, down);
@@ -255,7 +255,8 @@ function lightTick(dt) {
   sun.color.setRGB(1, lerp(.97, .5, warm), lerp(.92, .22, warm)); sun.intensity = 3.7 * vis; const under = smooth(-.35, .7, s.y); shine.intensity = .1 + 1.15 * under; moon.intensity = 1.25 * (1 - vis); sky.starMat.uniforms.k.value = lerp(1.5, .55, vis); windowsLit(Object.values(built), st.mode === 'out' ? 1 - vis : 0, cam, canvas.height);
   const k = vis < .3 ? 'night' : warm > .45 ? 'dusk' : 'day'; if (k !== envK) { envK = k; scene.environment = ENV[k]; } scene.environmentIntensity = k === 'night' ? 3 : lerp(.35, .72, under) * (.3 + .7 * vis);
   for (const g of cur.spins || []) { const target = Math.atan2(s.y, s.x) - Math.PI / 2; let d = ((target - g.rotation.z + 9.4248) % 6.2832) - 3.1416; g.rotation.z += d * (dt ? 1 - Math.exp(-dt * 1.4) : 1); }
-  if (Math.abs(phi - lastPhi) > .012) { lastPhi = phi; shadowDirty = Math.max(shadowDirty, 1); } M.lamp.color.set('#fff3d6');
+  // The shadows are redrawn in the very frame the sun or a wing has turned a tenth of a degree. Any later and the wings, 34 m long, would shade themselves and flash black
+  if (vis > 0) { const at = [phi, ...(cur.spins || []).map(g => g.rotation.z)]; if (at.length !== drawnAt.length || at.some((a, i) => Math.abs(a - drawnAt[i]) > .002)) { drawnAt = at; shadowDirty = Math.max(shadowDirty, 1); } } M.lamp.color.set('#fff3d6');
 }
 
 /* ---------- sheets ---------- */
@@ -339,7 +340,7 @@ function frame(t) {
   for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
   if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; cam.position.lerpVectors(tween.p0, tween.p, k); orbit.target.lerpVectors(tween.t0, tween.t, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
-  sky.update(dt); lightTick(dt); if (shadowDirty && (n % 2 === 0 || shadowDirty > 1)) { R.shadowMap.needsUpdate = true; shadowDirty--; }
+  sky.update(dt); lightTick(dt); if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty--; }
   R.clear(); sky.render(R, cam); R.clearDepth(); R.render(scene, cam); if (tagEls.length) tagTick();
 }
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
