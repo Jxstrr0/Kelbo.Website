@@ -1,0 +1,8 @@
+wait 1500
+tapsel #on; wait 4000
+shot rehearsal
+tap "Keep flying"; wait 2000
+js (document.querySelector('#yr') ? (document.querySelector('#yr').click(), (document.querySelector('#season') || {}).textContent) : 'no fly button')
+wait 2500; shot flight
+js [...document.querySelectorAll('#cash i, #when i')].map((i) => [i.textContent, i.clientWidth, i.scrollWidth]).concat([[document.querySelector('#hud .plate').clientWidth, document.querySelector('#hud .plate').scrollWidth]])
+restart; wait 3000
