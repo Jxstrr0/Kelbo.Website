@@ -1,4 +1,5 @@
-// Every surface here is drawn in code on a canvas. Only the three Earth images are photographs (NASA, public domain).
+// Every surface here is drawn in code on a canvas. The pictures in tex/ are the rest: NASA's Earth, NASA's station model (station.jpg,
+// made by .github/low-orbit/station.py) and the creases of a real foil blanket (blanket.jpg, from ambientCG's CC0 scan, blanket.py).
 import * as THREE from 'three';
 
 let seed = 7;
@@ -41,21 +42,17 @@ function panels(base, spread, { cols = 4, rows = 3, bump = false, rivets = true,
     if (!bump) for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(70,60,40,${rnd(.015, .05)})`; const r = rnd(8, 70); g.beginPath(); g.ellipse(rnd(w), rnd(h), r, r * rnd(.2, 1), rnd(3), 0, 7); g.fill(); }
   };
 }
-// Quilted thermal blanket, the look of the Russian modules.
-function quilt(base, { bump = false, s = 23, seam = 'rgba(70,66,52,.5)' } = {}) {
+// Quilted thermal blanket, the look of the Russian modules. Its creases and stitching are tex/blanket.jpg; this is only the colour.
+function quilt(base, { s = 23, seam = 'rgba(70,66,52,.5)' } = {}) {
   return (g, w, h) => {
     srand(s);
-    g.fillStyle = bump ? grey(140) : base; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2600; i++) {
-      const x = rnd(w), y = rnd(h), l = rnd(10, 60), a = rnd(6.3), v = rnd();
-      g.strokeStyle = bump ? `rgba(${v > .5 ? '255,255,255' : '0,0,0'},.16)` : `rgba(${v > .5 ? '255,255,250' : '60,58,46'},${rnd(.04, .14)})`;
-      g.lineWidth = rnd(1, 7); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd(-14, 14), y + rnd(-14, 14), x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
-    }
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(${rnd() > .45 ? '78,68,46' : '255,252,240'},${rnd(.012, .045)})`; const r = rnd(8, 90); g.beginPath(); g.ellipse(rnd(w), rnd(h), r, r * rnd(.15, .8), rnd(3), 0, 7); g.fill(); }
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) {
       const x = i * w / 6, y = j * h / 6;
-      if (!bump && rnd() < .16) { g.fillStyle = pick(['rgba(96,104,82,.3)', 'rgba(255,255,255,.3)', 'rgba(120,112,92,.28)']); g.fillRect(x, y, w / 6, h / 6); }
-      g.strokeStyle = bump ? grey(50) : seam; g.lineWidth = 3; g.strokeRect(x, y, w / 6, h / 6);
-      g.fillStyle = bump ? grey(230) : 'rgba(40,40,36,.6)'; g.beginPath(); g.arc(x + w / 12, y + h / 12, 4, 0, 7); g.fill();
+      if (rnd() < .16) { g.fillStyle = pick(['rgba(96,104,82,.26)', 'rgba(255,255,255,.22)', 'rgba(120,112,92,.24)']); g.fillRect(x, y, w / 6, h / 6); }
+      g.strokeStyle = seam; g.lineWidth = 2; g.strokeRect(x, y, w / 6, h / 6);
+      g.fillStyle = 'rgba(40,40,36,.6)'; g.beginPath(); g.arc(x + w / 12, y + h / 12, 3, 0, 7); g.fill();
     }
   };
 }
@@ -79,7 +76,7 @@ export function hullTextures() {
     us: canvasTex(P, P, panels('#c6c2b8', .1)), usB: canvasTex(P, P, panels('', 0, { bump: true }), { srgb: false }),
     wht: canvasTex(P, P, panels('#d6d4cd', .045, { cols: 5, rows: 5, s: 61, rivets: false })),
     jem: canvasTex(P, P, panels('#b4b8bc', .13, { cols: 3, rows: 4, s: 31 })), jemB: canvasTex(P, P, panels('', 0, { cols: 3, rows: 4, s: 31, bump: true }), { srgb: false }),
-    ru: canvasTex(P, P, quilt('#cfcdc2')), ruB: canvasTex(P, P, quilt('', { bump: true }), { srgb: false }),
+    ru: canvasTex(P, P, quilt('#cfcdc2')),
     soy: canvasTex(P, P, quilt('#5f6358', { s: 41, seam: 'rgba(20,22,18,.6)' })),
     grn: canvasTex(P, P, quilt('#7f8a72', { s: 47 })),
     gold: canvasTex(512, 512, quilt('#c08a35', { s: 53, seam: 'rgba(90,50,10,.5)' })),

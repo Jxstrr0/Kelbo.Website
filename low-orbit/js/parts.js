@@ -15,16 +15,17 @@ export const scanInv = new THREE.Plane(V(1, 0, 0), -1e4);  // keeps x > constant
 export const cut = new THREE.Plane(V(0, -1, 0), 1e4);      // keeps y < constant
 
 export let M, glass, picked, liner;
-export function makeMaterials() {
+export function makeMaterials(blanket) {
+  blanket.wrapS = blanket.wrapT = THREE.RepeatWrapping; blanket.anisotropy = 8; const crease = k => ({ normalMap: blanket, normalScale: new THREE.Vector2(k, k) });
   const t = hullTextures();
   const S = (o, b = 0) => { const m = new THREE.MeshStandardMaterial({ clippingPlanes: [scan, cut], clipShadows: true, ...o }); if (b) m.bumpScale = b; return m; };
   M = {
     us: S({ map: t.us, bumpMap: t.usB, roughness: .52, metalness: .28 }, 1.2),
     jem: S({ map: t.jem, bumpMap: t.jemB, roughness: .36, metalness: .62 }, 1.2),
-    ru: S({ map: t.ru, bumpMap: t.ruB, roughness: .82, metalness: .04 }, 2.4),
-    soy: S({ map: t.soy, bumpMap: t.ruB, roughness: .8, metalness: .05 }, 2.4),
-    grn: S({ map: t.grn, bumpMap: t.ruB, roughness: .8, metalness: .05 }, 2.4),
-    gold: S({ map: t.gold, bumpMap: t.ruB, roughness: .34, metalness: .75 }, 2.4),
+    ru: S({ map: t.ru, ...crease(0.9), roughness: .82, metalness: .04 }),
+    soy: S({ map: t.soy, ...crease(1), roughness: .8, metalness: .05 }),
+    grn: S({ map: t.grn, ...crease(1), roughness: .8, metalness: .05 }),
+    gold: S({ map: t.gold, ...crease(1.1), roughness: .34, metalness: .75 }),
     white: S({ map: t.wht, bumpMap: t.usB, roughness: .55, metalness: .05 }, .5),
     truss: S({ color: '#a9abad', roughness: .42, metalness: .65 }),
     grey: S({ color: '#6d7175', roughness: .55, metalness: .45 }),
@@ -33,7 +34,7 @@ export function makeMaterials() {
     brown: S({ color: '#4a372c', roughness: .75 }),
     orange: S({ color: '#e0662a', roughness: .6 }),
     red: S({ color: '#b32c22', roughness: .6 }),
-    fabric: S({ color: '#d9d4c6', roughness: .9 }),
+    fabric: S({ color: '#d9d4c6', roughness: .9, ...crease(1) }),
     saw: S({ map: t.saw, roughness: .32, metalness: .35 }),
     sawB: S({ map: t.sawB, roughness: .55, metalness: .3 }),
     ro: S({ map: t.ro, roughness: .3, metalness: .4 }),
@@ -43,7 +44,7 @@ export function makeMaterials() {
     rad: S({ map: t.rad, roughness: .35, metalness: .05, side: THREE.DoubleSide }),
     suit: S({ vertexColors: true, roughness: .72, metalness: .02 }),
     visor: S({ color: '#e0a63a', roughness: .06, metalness: 1 }),
-    nodeR: S({ map: t.ru, bumpMap: t.ruB, roughness: .82, metalness: .04 }, 2.4), nodeW: S({ map: t.wht, roughness: .55, metalness: .05 }), nodeF: S({ color: '#cfcabc', roughness: .9, bumpMap: t.ruB }, 3),
+    nodeR: S({ map: t.ru, ...crease(0.9), roughness: .82, metalness: .04 }), nodeW: S({ map: t.wht, roughness: .55, metalness: .05 }), nodeF: S({ color: '#cfcabc', roughness: .9, ...crease(1.3) }),
     lamp: new THREE.MeshBasicMaterial({ color: '#fff3d6', clippingPlanes: [scan, cut] }),
   };
   const fres = (col, base, k, side) => new THREE.ShaderMaterial({
@@ -226,7 +227,7 @@ export function tks(b) { stepped(b, [[0, .7], [.5, 1.2], [1.6, 1.45], [6, 1.45],
 
 /* ---------- arms ---------- */
 export function arm(len = 7.1, r = .19, mat = 'white') { // two booms with joints; returns {root, yaw, sh, el, wr, tip}
-  const N = () => new THREE.Group(), yaw = N(), sh = N(), el = N(), wr = N(), tip = N();
+  const N = name => Object.assign(new THREE.Group(), { name }), yaw = N('yaw'), sh = N('sh'), el = N('el'), wr = N('wr'), tip = N('tip');
   const joint = g => { const b = new B(3); b.cyl('white', -.28, .28, .24, .24, { cap: 1, seg: 16 }); const m = b.mesh(); m.rotation.y = Math.PI / 2; g.add(m); };
   let b = new B(4); b.box('grey', 0, .15, 0, .7, .3, .7).rod('white', V(0, 0, 0), V(0, 1, 0), .22, 14); yaw.add(b.mesh()); sh.position.y = 1; yaw.add(sh); joint(sh);
   for (const [g, nx] of [[sh, el], [el, wr]]) { b = new B(5); b.cyl(mat, 0, len, r, r, { seg: 16 }).cyl('grey', len * .3, len * .3 + .12, r + .02).cyl('grey', len * .7, len * .7 + .12, r + .02).box('white', len * .5, r + .1, 0, .3, .2, .24); g.add(b.mesh()); nx.position.x = len; g.add(nx); joint(nx); }

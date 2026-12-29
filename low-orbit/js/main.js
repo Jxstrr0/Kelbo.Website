@@ -5,6 +5,8 @@ import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
 import { person, suit, bake, live } from './crew.js';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
+import { sound } from './sound.js';
+import { loadStation, fitStation, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 
@@ -20,9 +22,10 @@ R.autoClear = false; R.localClippingEnabled = true; R.toneMapping = THREE.ACESFi
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
 const L = new THREE.TextureLoader(), load = u => L.loadAsync(u);
-const [day, aux] = await Promise.all([load('tex/day.jpg'), load('tex/land-clouds.jpg')]);
+const fine = loadStation(load('tex/station.jpg')).catch(e => console.warn(e)); // the detailed station; the page doesn't wait for it long
+const [day, aux, blanket] = await Promise.all(['day', 'land-clouds', 'blanket'].map(n => load(`tex/${n}.jpg`)));
 await boot('Painting hull panels…', 38);
-makeMaterials(); const roomMat = makeRoomMaterial(Math.min(1, R.capabilities.maxTextureSize / 4096) * (touch ? .75 : 1));
+makeMaterials(blanket); const roomMat = makeRoomMaterial(Math.min(1, R.capabilities.maxTextureSize / 4096) * (touch ? .75 : 1));
 await boot('Lighting the scene…', 58);
 const sky = new Sky({ day, aux }, R.capabilities.getMaxAnisotropy(), R);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .5, 900), pm = new THREE.PMREMGenerator(R);
@@ -78,7 +81,7 @@ function setStep(i, snap = false) {
     const d = el.d; let on = d.t <= t && (!d.t1 || t < d.t1); if (on && d.onlyWith) on = news.some(n => n !== d && n.ride && d.onlyWith.test(n.ride)); el.want = on ? 1 : 0; if (snap) el.show = el.want;
     if (d.at) { const [p, q] = placeAt(d, t); el.p = p; el.q = q; if (snap || el.show < .01) { el.g.position.copy(p); el.g.quaternion.copy(q); } }
   }
-  covers(); shadowDirty = 2; if (st.sel && !st.sel.want) select(null); ui(); if (snap) pose(0);
+  covers(); shadowDirty = 2; if (st.sel && !st.sel.want) select(null); ui(); if (snap) pose(0); else if (news.some(d => d.cat === 'ship')) sound.hit('thrust');
 }
 const visible = id => id && cur.els.get(id)?.want;
 function covers() { for (const el of cur.els.values()) for (const c of el.covers) c.visible = st.mode === 'out' || !visible(c.userData.to); }
@@ -86,7 +89,7 @@ const APP = { fwd: V(1), aft: V(-1), zen: V(0, 1), nad: V(0, -1), port: V(0, 0, 
 function pose(dt) { // fly pieces in and out
   let moving = false;
   for (const el of cur.els.values()) {
-    if (el.show !== el.want) { el.show = clamp(el.show + Math.sign(el.want - el.show) * dt / 1.25, 0, 1); moving = true; }
+    if (el.show !== el.want) { el.show = clamp(el.show + Math.sign(el.want - el.show) * dt / 1.25, 0, 1); moving = true; if (el.show === 1 && dt) sound.hit('dock'); }
     const k = 1 - ease(el.show), d = el.d, off = k * 26, on = el.show > .004 && !(st.mode === 'cut' && d.high);
     if (el.p) { el.g.position.lerp(el.p, el.show >= 1 && dt ? 1 - Math.exp(-dt * 3) : 1); if (el.g.position.distanceToSquared(el.p) > 1e-4) moving = true; el.g.quaternion.slerp(el.q, dt ? 1 - Math.exp(-dt * 3) : 1); tv.copy(d.cat === 'arm' ? APP.zen : d.dir ? tv.set(1, 0, 0).applyQuaternion(el.q) : d.truss && d.spin !== 'both' && Math.abs(el.box.min.z + el.box.max.z) > 20 ? tv.set(0, 0, Math.sign(el.box.min.z + el.box.max.z)) : APP.zen); if (el.show < 1) el.g.position.copy(el.p).addScaledVector(tv, off); }
     for (const g of el.parts) { g.visible = on; if (g !== el.g) { const s = g.userData.side; g.position.set(0, d.spin === 'both' ? off * .6 : 0, d.spin === 'both' ? 0 : s * off); } }
@@ -108,7 +111,7 @@ function dress() {
   const m = st.mode, B0 = cur.bounds;
   cur.g.traverse(o => { const t = o.userData.twin; if (t === 'glass') o.visible = m === 'xray'; else if (t === 'liner') o.visible = m === 'cut'; else if (/^node/.test(o.userData.mat)) o.visible = m !== 'in'; });
   for (const el of cur.els.values()) if (el.rm) el.rm.visible = m !== 'out'; for (const p of cur.people) p.visible = m !== 'out';
-  covers(); clips();
+  if (cur.fine) goIndoors(cur, m === 'in'); covers(); clips();
 }
 function clips() {
   const b = cur.bounds, m = st.mode, x = m === 'xray' ? lerp(b.max.x + 1, b.min.x - 1, st.peel) : 1e4; scan.constant = x; scanInv.constant = -x;
@@ -142,9 +145,9 @@ async function enter(id) {
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
 function doors(el) { const r = el.d.room, o = []; r.to.forEach((t, i) => { if (visible(t)) o.push({ to: t, p: at(el, i ? r.L : 0), a: at(el, i ? r.b - .4 : r.a + .4) }); }); for (const p of r.ports || []) if (visible(p.to)) { const n = V(0, 1, 0).applyAxisAngle(V(1), FACE[p.f]); o.push({ to: p.to, p: at(el, p.x, n.y * p.d, n.z * p.d), a: at(el, p.x) }); }
   for (const [t, x, y, z] of r.doors || []) if (visible(t)) o.push({ to: t, p: at(el, x, y, z), a: at(el, x) }); return o; }
-function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(x => x.to === id); if (!d) return; const e = doors(b).find(x => x.to === a.d.id), pts = [d.a, d.p]; if (e && e.a.distanceTo(d.p) > .3) pts.push(e.a); pts.push(mid(b)); walk.path = { pts, i: 0, to: b }; hint(''); }
+function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(x => x.to === id); if (!d) return; const e = doors(b).find(x => x.to === a.d.id), pts = [d.a, d.p]; if (e && e.a.distanceTo(d.p) > .3) pts.push(e.a); pts.push(mid(b)); walk.path = { pts, i: 0, to: b }; sound.hit('float'); hint(''); }
 function goRay(ray) {
-  const hit = ray.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; hint('');
+  const hit = ray.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
 }
 const inv = new THREE.Matrix4();
 function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
@@ -156,7 +159,7 @@ function insideTick(dt) {
 }
 
 /* ---------- pointer ---------- */
-const drag = { on: false, x: 0, y: 0, moved: 0, t: 0, pts: new Map() }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const drag = { on: false, x: 0, y: 0, moved: 0, t: 0, pts: new Map() }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); ray.layers.enable(1);
 const rayAt = (x, y) => { ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(ndc, cam); return ray; };
 canvas.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); if (drag.pts.size === 1) Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), multi: false }); else { drag.multi = true; drag.d = dist(); } if (st.mode === 'in') canvas.setPointerCapture(e.pointerId); });
 const dist = () => { const [a, b] = [...drag.pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
@@ -185,7 +188,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('crew').hidd
 const glow = [];
 function select(el) {
   for (const g of glow) g.parent?.remove(g); glow.length = 0; st.sel = el; const box = $('info'); if (!el) { box.hidden = true; return; }
-  for (const p of el.parts) p.traverse(o => { if (o.isMesh && o.userData.solid) glow.push(Object.assign(new THREE.Mesh(o.geometry, picked), { renderOrder: 6, _p: o })); }); for (const g of glow) g._p.add(g);
+  for (const p of el.parts) p.traverse(o => { if (o.isMesh && isDrawn(o)) glow.push(Object.assign(new THREE.Mesh(o.geometry, picked), { renderOrder: 6, _p: o })); }); for (const g of glow) g._p.add(g);
   const d = el.d; box.replaceChildren(); const add = (tag, txt, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; box.append(e); return e; };
   add('h2', d.name); const x = add('button', '', 'x'); x.setAttribute('aria-label', 'Close'); x.innerHTML = X; x.onclick = () => select(null);
   if (d.ru || d.jp) { const p = add('p', '', 'ru'); const b = document.createElement('b'); b.textContent = d.ru || d.jp; p.append(b, ` means “${d.mean}”`); } else if (d.sub) add('p', d.sub, 'ru');
@@ -228,23 +231,24 @@ function lightTick(dt) {
 }
 
 /* ---------- sheets ---------- */
-let backTo; const close = id => { $(id).hidden = true; backTo?.focus?.({ preventScroll: true }); };
+let backTo; const close = id => { $(id).hidden = true; sound.suit(false); backTo?.focus?.({ preventScroll: true }); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1">${html}<button class="x" aria-label="Close">${X}</button></div>`; e.hidden = false; e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
 function openCrew(id) {
-  st.playing = 0; const ids = Object.keys(CREW); id = CREW[id] ? id : ids.find(k => CREW[k].st === cur.def.id);
+  st.playing = 0; const ids = Object.keys(CREW); id = CREW[id] ? id : ids.find(k => CREW[k].st === cur.def.id); sound.suit(cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
   const e = sheet('crew', `<h2>Life on board</h2><p class="lead">Six stations, one job description: keep the place running and don’t drift into the wall.</p><div class="row" tabindex="0">${ids.map(k => { const c = CREW[k]; return `<article class="card" id="c-${k}">${poster(k)}<div><h3>${esc(c.role)}</h3><span>${esc(c.where)}</span><p>${esc(c.text)}</p><p>${esc(c.fact)}</p></div></article>`; }).join('')}</div><div class="nav"><button class="btn" data-d="-1">Previous</button><button class="btn" data-d="1">Next</button></div>`);
   const row = e.querySelector('.row'), go = (i, b) => { const c = row.children[i]; row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: b }); }; go(ids.indexOf(id), 'instant');
   e.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">Shapes and sizes follow published dimensions, simplified by hand. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures are invented people. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (CC BY 4.0). Made by Kelbo with Claude.</p><p class="nav"><a class="btn" href="../lab.html">More from the Lab</a></p>`); }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures are invented people. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><a class="btn" href="../lab.html">More from the Lab</a></p>`); }
 
 /* ---------- controls ---------- */
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = t; h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
 const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAttribute('aria-pressed', on); $('hide').setAttribute('aria-label', on ? 'Bring the controls back' : 'Hide everything but the view'); if (on) select(null); };
 function ui(full) {
-  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { $('tName').textContent = innerWidth < 520 && D.name.length > 16 ? 'Space Station' : D.name; if (D.id === 'iss' && innerWidth < 520) $('tName').textContent = 'The ISS'; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
+  sound.place(st.mode === 'in' && st.room ? st.room.d.room.style || 'us' : null);
+  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { $('tName').textContent = innerWidth < 760 && D.name.length > 16 ? 'Space Station' : D.name; if (D.id === 'iss' && innerWidth < 760) $('tName').textContent = 'The ISS'; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
   $('tSub').innerHTML = m === 'in' && st.room ? `You’re in <i>${esc(st.room.d.name)}</i>` : `${esc(D.years)} · <i>About it</i>`;
   const tl = m === 'out' || m === 'in'; $('play').hidden = m !== 'out'; $('slide').style.visibility = m === 'in' ? 'hidden' : ''; $('slide').style.display = m === 'in' ? 'none' : '';
   if (tl) { r.max = D.steps.length - 1; r.step = 1; r.value = st.step; r.setAttribute('aria-label', 'Build timeline'); $('sA').textContent = s[1]; $('sB').textContent = Math.floor(s[0]); r.setAttribute('aria-valuetext', `${Math.floor(s[0])}: ${s[1]}`); }
@@ -260,6 +264,7 @@ for (const b of $('modes').children) b.onclick = () => { st.playing = 0; if (b.d
 $('eras').append(...STATIONS.map(d => { const b = document.createElement('button'); b.innerHTML = `<b>${esc(d.short)}</b><span>${d.from}</span>`; b.onclick = async () => { if (d === cur.def || st.busy) return; st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, 290)); show(d); await R.compileAsync(scene, cam).catch(() => 0); $('fade').style.opacity = 0; st.busy = false; hint(d.line, 6500); }; return b; }));
 $('title').onclick = openAbout; $('bCrew').onclick = () => openCrew(); $('hide').onclick = () => bare(!document.body.classList.contains('bare'));
 $('bTags').onclick = e => { st.tags = !st.tags; e.currentTarget.setAttribute('aria-pressed', st.tags); tags(); };
+$('bSound').onclick = e => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); hint(on ? 'Sound on. Go inside to hear the fans.' : 'Sound off', 2600); };
 $('bLight').onclick = e => { st.light = (st.light + 1) % LIGHTS.length; const n = LIGHTS[st.light][0]; e.currentTarget.setAttribute('aria-label', 'Lighting: ' + n); e.currentTarget.setAttribute('aria-pressed', st.light > 0); hint('Light: ' + n, 1600); };
 $('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.currentTarget.setAttribute('aria-pressed', st.field); if (st.field) { layField(); const f = fit(cur.def); if (cur.def.id !== 'iss') flyTo(f.p.sub(f.t).multiplyScalar(110 / cur.def.size * .75).add(f.t), f.t); hint('An American football field, end zones included: 110 m. A Canadian one is longer, at 137 m.', 7000); } };
 
@@ -282,7 +287,10 @@ function frame(t) {
 }
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
-await boot('Bolting modules together…', 74); show(ISS); await boot('Waking the crew…', 92); lightTick(0);
+await boot('Bolting modules together…', 74); show(ISS);
+const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = true; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
+await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
+await boot('Waking the crew…', 92); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
 await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
 self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, closeUp, R, scene, openCrew, openAbout, clips };
