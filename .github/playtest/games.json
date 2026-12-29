@@ -1,3 +1,0 @@
-[
-  { "id": "tmsmall", "name": "Tired Metal", "repo": "Tired-Metal", "build": "none", "dir": ".", "cap": 5, "steps": 140, "save": "small-airline.mjs" }
-]
