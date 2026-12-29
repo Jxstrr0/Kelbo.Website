@@ -22,6 +22,7 @@ You have about 28 flights to the ending: use no more than 4 or 5 steps on most y
 4. **The ending (about 15 steps).** If you reach 2050: do the numbers agree with your airline, and does the ending feel fair to a small
    one? Then fly one more year.
 5. **Checks (about 10 steps).** Reload and continue. One look at `size 360 740` on the main screen, and once while a flight is under way.
+   While planes fly, look closely at the year, season and money at the top: is anything cut off, or is there odd text?
 
 If the airline goes broke, that is a result, not a failure: note the year, what sank it, whether you were warned, and what the last page
 says. If more than 40 steps are left, use the kit's command `restart` (it puts the 2036 airline back) once, and try a different way.
