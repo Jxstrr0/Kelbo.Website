@@ -1,0 +1,91 @@
+// The conveniences around the 3D: the Whole station button, the parts list, links to a place, and the Back button.
+// main.js runs the scene and hands over what this file needs to steer it (`lo`).
+import { Raycaster, Vector3 } from 'three';
+const $ = id => document.getElementById(id);
+const VIEW = { xray: 'xray', cutaway: 'cut', inside: 'in' }; // the words a link uses for the views
+
+export function handy(lo) {
+  const { st, esc, hint } = lo;
+
+  /* ---------- going to a part or a room ---------- */
+  // The step to be at to see a part: this one if it's there, otherwise the last one it was
+  function stepWith(d) { if (lo.present(d, st.step)) return st.step; for (let i = lo.cur.def.steps.length - 1; i >= 0; i--) if (lo.present(d, i)) return i; return -1; }
+  // A side the part can be seen from: the one you're on if nothing is in the way, otherwise the clearest of ten
+  const SIDES = [[.6, .5, .8], [-.6, .5, .8], [.6, .5, -.8], [-.6, .5, -.8], [.5, -.7, .7], [-.5, -.7, .7], [.5, -.7, -.7], [-.5, -.7, -.7], [0, -1, .25], [0, 1, .25]].map(v => new Vector3(...v).normalize()), ray = new Raycaster(); ray.layers.enable(1); // layer 1: the plain shapes behind NASA's model
+  function clearSide(el) {
+    const now = lo.side(), c = el.box.getCenter(new Vector3()), z = el.box.getSize(new Vector3()), all = lo.solids(); let best = now, most = -1;
+    const spots = [[0, 0, 0], [.25, 0, 0], [-.25, 0, 0], [0, 0, .25], [0, 0, -.25]].map(k => new Vector3(...k).multiply(z).add(c));
+    for (const side of [now, ...SIDES]) {
+      const from = lo.shot(el, side, true).p, n = spots.filter(p => { ray.set(from, p.clone().sub(from).normalize()); const hit = ray.intersectObjects(all, false)[0]; return hit && lo.owner(hit.object) === el; }).length;
+      if (n > most) { most = n; best = side; } if (n >= 4) break;
+    }
+    return best;
+  }
+  function goTo(id, inside) {
+    const el = lo.cur.els.get(id), i = el ? stepWith(el.d) : -1; if (i < 0) return false; const travelled = i !== st.step; inside &&= !!el.room;
+    if (!inside && (st.mode === 'in' || st.mode === 'cut' && !el.room)) lo.setMode('out'); // Cutaway hides much of what isn't a room
+    if (travelled) { st.playing = 0; lo.setStep(i, true); lo.measure(); }
+    if (st.mode === 'in') lo.enter(id); else { lo.select(el); if (inside) lo.setMode('in'); else lo.closeUp(el, clearSide(el), true); }
+    if (travelled && !inside) hint(`Moved to ${Math.floor(lo.cur.def.steps[i][0])}, when it was there.`); return true;
+  }
+
+  /* ---------- the whole station again ---------- */
+  function away() {
+    if (st.mode === 'in' || st.playing || !lo.cur) return false; const f = lo.fit(lo.cur.def), far = lo.cam.position.distanceTo(lo.orbit.target) / f.p.distanceTo(f.t);
+    return lo.orbit.target.distanceTo(f.t) > lo.cur.def.size * .1 || far < .6 || far > 1.7;
+  }
+  function whole() { const f = lo.fit(lo.cur.def), d = lo.side(); lo.select(null); lo.flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t)), f.t); }
+  $('whole').onclick = whole; setInterval(() => { $('whole').hidden = !away(); }, 300);
+  addEventListener('keydown', e => { if (e.key === 'c' && !e.ctrlKey && !e.metaKey && st.mode !== 'in' && !lo.openSheet()) whole(); });
+
+  /* ---------- the parts list ---------- */
+  const GROUPS = [['Rooms', d => d.room], ['Ships', d => d.cat === 'ship'], ['Arms and robots', d => d.cat === 'arm'], ['Backbone and solar wings', d => d.truss], ['Everything else', () => true]];
+  function openParts() {
+    st.playing = 0; const left = [...lo.cur.els.values()].map(e => e.d).filter(d => !d.same && stepWith(d) >= 0), here = st.mode === 'in' ? st.room?.d.id : st.sel?.d.id;
+    const row = d => `<li><button class="pick" data-go="${d.id}"${d.id === here ? ' aria-current="true"' : ''}><b>${esc(d.name)}</b><span>${esc([d.sub || (d.mean && `“${d.mean}”`), d.when].filter(Boolean).join(' · '))}</span></button>${d.room ? `<button class="btn" data-in="${d.id}" aria-label="Go inside ${esc(d.name)}">Go inside</button>` : ''}</li>`;
+    const html = GROUPS.map(([name, is]) => { const mine = left.filter(is); for (const d of mine) left.splice(left.indexOf(d), 1); return mine.length ? `<h3>${name}</h3><ul class="list">${mine.map(row).join('')}</ul>` : ''; }).join('');
+    const e = lo.sheet('parts', `<h2>Parts</h2><p class="lead">Tap one to fly to it.</p>${html}`);
+    e.querySelectorAll('[data-go],[data-in]').forEach(b => b.onclick = () => { lo.close('parts'); goTo(b.dataset.go || b.dataset.in, !!b.dataset.in); });
+  }
+  $('bParts').onclick = openParts;
+
+  /* ---------- links: #mir, #iss/cupola, #iss/cupola/inside, #iss/step3, #iss/xray ---------- */
+  function address() {
+    const D = lo.cur.def, a = [D.id], part = st.mode === 'in' ? st.room?.d.id : st.sel?.d.id, view = Object.keys(VIEW).find(k => VIEW[k] === st.mode);
+    if (st.step !== (D.start ?? D.steps.length - 1)) a.push('step' + (st.step + 1)); if (part) a.push(part); if (view && (part || view !== 'inside')) a.push(view);
+    return a.length === 1 && D.id === 'iss' ? '' : '#' + a.join('/');
+  }
+  function follow(hash) {
+    const [id, ...rest] = hash.replace(/^#/, '').toLowerCase().split('/'), D = lo.STATIONS.find(s => s.id === id); if (!D) return;
+    lo.show(D); const n = +rest.find(w => /^step\d+$/.test(w))?.slice(4); if (n) { lo.setStep(n - 1, true); lo.measure(); }
+    const view = VIEW[rest.find(w => Object.hasOwn(VIEW, w))], part = rest.find(w => lo.cur.els.has(w));
+    if (view === 'xray' || view === 'cut') lo.setMode(view); if (part) goTo(part, view === 'in'); else if (view === 'in') lo.setMode('in');
+  }
+  async function share(b) {
+    const say = text => { const was = b.textContent; b.textContent = text; setTimeout(() => { b.textContent = was; }, 2600); };
+    const url = location.origin + location.pathname + address(), title = `${st.sel?.d.name || st.room?.d.name || lo.cur.def.name} | Low Orbit`;
+    if (lo.touch && navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); say('Link copied'); } catch { say('Copy it from the address bar'); }
+  }
+
+  /* ---------- the Back button ----------
+     While a panel, a card or a room is open there is one extra entry in the browser's history (lo: 1). Back uses it up, which closes
+     the top one instead of leaving the page. Closing it by hand takes the entry away again. */
+  let extra = history.state?.lo === 1, undoing = false, timer;
+  const anyOpen = () => !!(lo.openSheet() || st.sel || st.mode === 'in');
+  function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (st.sel) lo.select(null); else if (st.mode === 'in') lo.setMode('out'); }
+  function settle() {
+    if (undoing) return; const open = anyOpen(), url = location.pathname + location.search + address();
+    if (!open && extra) { undoing = true; extra = false; history.back(); return; }
+    if (open && !extra) { extra = true; history.pushState({ lo: 1 }, '', url); } else if (location.hash !== address() || !history.state) history.replaceState({ lo: +extra }, '', url);
+  }
+  const moved = () => { clearTimeout(timer); timer = setTimeout(settle, 250); }; // main.js calls this whenever the place changes
+  addEventListener('popstate', e => {
+    if (!e.state) return; // a new link was typed: hashchange has it
+    extra = e.state.lo === 1; if (undoing) undoing = false; else if (!extra) closeTop(); moved();
+  });
+  addEventListener('hashchange', () => { if (history.state) return; const s = lo.openSheet(); if (s) lo.close(s.id); extra = false; follow(location.hash); moved(); });
+  function start() { const h = location.hash; history.replaceState({ lo: +extra }, ''); if (h) follow(h); moved(); }
+
+  return { moved, start, share, goTo };
+}

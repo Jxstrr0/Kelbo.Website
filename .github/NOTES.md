@@ -2452,6 +2452,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (`clearRooms`). The other stations are still made by hand.
   - *Blankets*: `tex/blanket.jpg`, creases from ambientCG's Foil001 (CC0),
     made by `.github/low-orbit/blanket.py`.
+  - *Getting around* (`js/handy.js`, 29 Dec 2026, Kelbo picked all eight
+    conveniences): the Whole station button (shown once the station is off
+    centre or far too near; the C key too), the parts list, and links.
+    An address names a view: `#mir`, `#iss/cupola`, `#iss/cupola/inside`,
+    `#iss/step3`, `/xray` or `/cutaway` on the end. It follows what you
+    open, a reload comes back to it, and Back closes what is open first
+    (one extra history entry, never one per tap). Going to a part from the
+    list or a link stands you on whichever side shows it best (`clearSide`).
+    While a sheet is open the rest of the page is `inert`.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and
