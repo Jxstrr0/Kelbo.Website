@@ -2503,6 +2503,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     hull needs nothing. The labels show each one's `Mass` in `stats`.
     `show()` puts everything back. A scene change that takes a moment goes
     through `travel()` in `main.js`, which dips to black.
+  - *Night* (29 Dec 2026): the stars are the 8,404 you can see by eye, from
+    the Yale Bright Star Catalogue (`tex/stars.bin`, 67 kB, made by
+    `.github/low-orbit/stars.py`), and they rise and set with the orbit. The
+    Milky Way is on its real line in the sky, its clouds are made up
+    (`milkyWay` in `js/earth.js`). Windows light up at night
+    (`js/windows-lit.js`): `PANES` lists each module's, and a ray finds the
+    hull there, so a new hull needs nothing but `unlit()` if it arrives late.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and
