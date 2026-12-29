@@ -18,8 +18,6 @@
 name: Playtests (one-off)
 
 on:
-  push: # REHEARSAL ONLY, taken out before the merge
-    branches: [claude/tired-metal-2040s]
   workflow_dispatch:
     inputs:
       mode:
