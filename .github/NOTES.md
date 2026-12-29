@@ -2449,7 +2449,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     which stay for taps, X-ray and the cutaway, and are all you see if it
     never arrives. A module moved in `iss.js` takes its NASA shape along.
     Indoors, anything of NASA's that pokes into a room is left out
-    (`clearRooms`). The other stations are still made by hand.
+    (`clearRooms`).
   - *The crews* (29 Dec 2026, Kelbo: a major pass on the astronauts, more
     real people, bios by country, a record book). The figures are MakeHuman
     people (CC0) and our own suits, built by `.github/low-orbit/crew.py` and
@@ -2464,7 +2464,6 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
-<<<<<<< HEAD
   - **Windows are real holes** (Kelbo, 29 Dec 2026). A room lists them in
     `windows` (`iss.js`): `{ x, f, s, r }` in a wall, `{ end: 1, y, z, r }` in
     the far wall, or `{ at, dir, r }` for a room that makes its own hole.
@@ -2472,7 +2471,6 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     `el.room.views` to `main.js`, which adds the "Look out" tag by itself. What
     you see outside is the station, the Earth and the stars as they are at that
     moment. Only add one where the real module has it.
-=======
   - *Flags, stripes and patches* (29 Dec 2026, Kelbo: themed suits with
     logos). `marks.cjs` draws every flag, name tag and patch into
     `models/crew/marks.webp` and writes where each one sits in `marks.json`,
@@ -2484,7 +2482,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     page explains them (`SUITS` and `PATCHES` in `crewbook.js`); its
     pictures, `suits.webp`, are renders of these same suits. Raise the `?v=`
     in `crew.js` when the figure files change, all of them together.
->>>>>>> origin/main
+  - *Rooms and outsides built in Blender* (30 Dec 2026, Kelbo: "really push
+    interior textures for the modules"). A station with `rooms: true` or
+    `hull: true` in `ancestors.js` gets its rooms or its outside from
+    `.github/low-orbit/rooms/<station>.py` and `<station>_hull.py`. `kit.py`
+    has the shapes and says how to run it: `tiles` photographs the panels,
+    `rooms` bakes the light, `leaks` (two seconds) lists places where you'd
+    see out through a wall, so run it on every room you change. They land in
+    `models/rooms`, `models/hulls` and `tex/` and are fetched when that
+    station is opened (`interiors.js`, `finishHull` in `station.js`); Saver
+    gets the `-lite` pictures. The old drawn shapes stand in until then, and
+    are all you see if a file never comes. No photos are used as textures,
+    and no AI pictures. A room lists its windows in `panes` (`ancestors.js`),
+    where the baked hole ends; the hull outside has to be open there too.
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:
