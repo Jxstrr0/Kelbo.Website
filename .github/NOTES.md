@@ -2464,6 +2464,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
+  - *Flags, stripes and patches* (29 Dec 2026, Kelbo: themed suits with
+    logos). `marks.cjs` draws every flag, name tag and patch into
+    `models/crew/marks.webp` and writes where each one sits in `marks.json`,
+    which `suits.py` and `crew.py` read (change it, then rebuild both).
+    **No agency logos or real mission patches:** NASA's need its written
+    permission, so all seven patches are our own and the tag names are made
+    up. A spacewalker's suit is `wear` in `outside` (`iss.js`,
+    `ancestors.js`), a file `suit-<wear>.bin.gz`. The Crew button's Suits
+    page explains them (`SUITS` and `PATCHES` in `crewbook.js`); its
+    pictures, `suits.webp`, are renders of these same suits. Raise the `?v=`
+    in `crew.js` when the figure files change, all of them together.
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:
