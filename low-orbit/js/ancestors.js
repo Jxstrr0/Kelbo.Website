@@ -1,7 +1,7 @@
 // The stations that came before the ISS, and the one flying beside it. Same units and axes as iss.js.
 import * as THREE from 'three';
 import { V, B, stepped, wings, soyuz, apollo, tks, shuttle, arm } from './parts.js';
-import { suit, bake } from './crew.js?v=2';
+import { suit, bake } from './crew.js?v=3';
 
 const SU = 'Soviet Union', RU = 'Russia', US = 'NASA, United States', CN = 'China';
 const who = (id, x, pose, look, yaw, crew, y = 0, z = 0, extra = {}) => ({ id, x, pose, look, yaw, crew, y, z, ...extra });
@@ -31,14 +31,14 @@ export const SKYLAB = {
     { id: 'ows', name: 'Orbital Workshop', t: 1973.36, when: '14 May 1973', ride: 'The last Saturn V', size: '14.7 m long, 6.6 m wide', by: US, at: [-2, 0, 0], dir: 'aft', text: 'So roomy that crews jogged laps around the ring of lockers. It had a shower, a kitchen table and a window. The gold square is the emergency sunshade, and only one side wing is left.',
       build(b) { b.cyl('white', 0, 1, 3.3).ring('grey', 0, .7, 3.3, -1).cyl('dark', 1, 2.1, 3.3, 3.3).cyl('gold', 2.1, 11.6, 3.28).cyl('white', 11.6, 13.2, 3.3).cyl('white', 13.2, 14.7, 3.3, 1.4).cyl('grey', 14.7, 15.8, .7, 1.1).ring('grey', 14.7, 0, 1.4, 1); for (const x of [2.1, 5, 8, 11.6]) b.cyl('grey', x - .06, x + .06, 3.34); b.box('gold', 6.4, 3.85, 0, 7.2, .05, 6.6); for (const s of [-1, 1]) b.rod('truss', V(6.4, 3.2, 0), V(6.4 + s * 3.4, 3.85, 3.1), .04).rod('truss', V(6.4, 3.2, 0), V(6.4 + s * 3.4, 3.85, -3.1), .04);
         b.box('white', 6.8, 0, 3.75, 9.2, 1.1, .5).box('white', 2.7, 0, 8.4, .7, .6, 9).box('grey', 2.7, 0, 3.4, .8, .8, .6); for (let i = 0; i < 3; i++) b.panel('ruS', 'ruSB', 6.4, .1, 5.7 + i * 2.75, 6.6, 2.5); b.bits(1, 13, 3.3, 14); },
-      room: { L: 14.7, a: 1.2, b: 9.9, w: 2.25, reach: 2.9, round: true, up: [-1, 0, 0], look: [-.45, .8, -.45], start: 6.2, style: 'sky', bay: 1.6, h: .5, ends: [.5, 0], to: ['mda', null] } },
+      room: { L: 14.7, a: 1.2, b: 9.9, w: 2.25, reach: 2.9, round: true, up: [-1, 0, 0], look: [-.45, .8, -.45], start: 6.2, panes: [{ at: [8.25, -.412, 3.133], dir: [0, -.131, .991], r: 0.23 }], style: 'sky', bay: 1.6, h: .5, ends: [.5, 0], to: ['mda', null] } },
     { id: 'mda', name: 'Airlock and docking hall', t: 1973.36, when: '14 May 1973', ride: 'The last Saturn V', size: 'About 10.7 m long, 3.2 m wide', by: US, at: [-2, 0, 0], dir: 'fwd', text: 'The front hallway. It held the airlock, the controls for the solar telescopes, and two docking ports, one of them kept free for a rescue ship.', build(b) { stepped(b, [[0, 1.5], [.2, 1.6], [5.4, 1.6], [10.2, 1.6], [10.7, .8]], 'us', { open: .5 }); b.rails(.4, 10, 1.6, 6).bits(.4, 10, 1.6, 26); for (let i = 0; i < 6; i++) { const g = new THREE.SphereGeometry(.52, 18, 12); g.translate(1.2, 2.15, 0); b.add('white', g, new THREE.Matrix4().makeRotationX(i * 1.047)); } b.cyl('grey', 8.6, 9.8, .55, .55, { y: -1.9, seg: 20, cap: 1 }); },
-      room: { L: 10.7, a: .4, b: 10.2, w: 1, style: 'sky', seed: 7, ends: [.5, 0], to: ['ows', null] } },
+      room: { panes: [{ at: [4.15, 1.061, 1.061], dir: [0, .707, .707], r: 0.2 }, { at: [4.15, -1.061, 1.061], dir: [0, -.707, .707], r: 0.2 }, { at: [4.15, -1.061, -1.061], dir: [0, -.707, -.707], r: 0.2 }, { at: [4.15, 1.061, -1.061], dir: [0, .707, -.707], r: 0.2 }], L: 10.7, a: .4, b: 10.2, w: 1, style: 'sky', seed: 7, ends: [.5, 0], to: ['ows', null] } },
     { id: 'atm', name: 'Solar telescopes', t: 1973.36, when: '14 May 1973', ride: 'The last Saturn V', size: '4.5 m tall, four-armed windmill', by: US, at: [4.2, 3.4, 0], dir: 'zen', text: 'A sun observatory on a hinge, with its own windmill of solar panels. Crews spacewalked up here to change the film.', build(b) { b.cyl('white', 0, 4.4, 1.7, 1.7, { seg: 8 }).ring('white', 4.4, 0, 1.7, 1, { seg: 8 }).ring('grey', 0, 0, 1.7, -1, { seg: 8 }); for (let i = 0; i < 5; i++) b.cyl('pane', 4.41, 4.45, .28, .28, { y: Math.cos(i * 1.257) * 1, z: Math.sin(i * 1.257) * 1, cap: 1, seg: 18 }); for (let i = 0; i < 4; i++) { const c = new B(3); c.panel('ruS', 'ruSB', 8.4, 0, 0, 12.6, 2.6).box('white', 8.4, -.08, 0, 12.6, .1, .2); const m = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).premultiply(new THREE.Matrix4().makeRotationX(i * Math.PI / 2 + Math.PI / 4)).setPosition(3.1, 0, 0); for (const [k, l] of Object.entries(c.g)) for (const g of l) b.add(k, g, m); } for (let i = 0; i < 4; i++) { const t = i * 1.571 + .4; b.rod('truss', V(-2.4, Math.cos(t) * 1.6, Math.sin(t) * 1.6), V(.4, Math.cos(t) * 1.7, Math.sin(t) * 1.7), .07); } } },
     { id: 'csm', name: 'Apollo ferry', cat: 'ship', t: 1973.4, when: 'First docked 25 May 1973', ride: 'Saturn IB rocket', size: '11 m long, 3.9 m wide', by: US, at: [8.7, 0, 0], dir: 'fwd', text: 'The same ship that went to the Moon, used here as a taxi. Three crews came and went in three of them.', build: apollo },
   ],
   people: [who('ows', 2.42, 'run', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#dcae8c', hair: '#4a2f1b' }, 0, 'jogger', -1.55, 0, { run: 1 }), who('ows', 6.4, 'float', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#e2b896', hair: '#7a5530' }, 2.4, 'jogger', .9, 1.1, { drift: 1, front: 1 })],
-  outside: [{ t: 1973.5, at: [2.4, 4.4, 1.4], rot: [0, .6, 0], pose: 'reach', kind: 'a7lb', crew: 'jogger', tether: [2, 1.6, .6] }],
+  outside: [{ t: 1973.5, at: [2.4, 4.4, 1.4], rot: [0, .6, 0], pose: 'reach', kind: 'a7lb', stripe: '#dcdad4', crew: 'jogger', tether: [2, 1.6, .6] }],
   steps: [[1973.37, 'Launched damaged'], [1973.99, 'Repaired and lived in']],
 };
 
@@ -56,7 +56,7 @@ export const SALYUT7 = {
     { id: 'k1686', name: 'Kosmos 1686', cat: 'ship', t: 1985.75, when: 'Docked 2 October 1985', ride: 'Proton rocket', size: 'About 13 m long', by: SU, at: [8, 0, 0], dir: 'fwd', text: 'A heavy ferry that nearly doubled the station. Its design went on to become the Mir add-on modules, and later Zarya on the ISS.', build: tks },
     { id: 't14', name: 'Soyuz T-14', ru: 'Союз', mean: 'union', cat: 'ship', t: 1985.75, when: 'September 1985', ride: 'Soyuz rocket', size: 'About 7 m long', by: SU, at: [-8, 0, 0], dir: 'aft', text: 'The crew ferry, parked at the back door.', build: b => soyuz(b, false, 'grn') },
   ],
-  outside: [{ t: 1984.56, at: [5.6, 1.9, 1.3], rot: [.2, 2.2, 0], pose: 'reach', kind: 'orlan', crew: 'rescuer', tether: [6.6, .9, .6] }],
+  outside: [{ t: 1984.56, at: [5.6, 1.9, 1.3], rot: [.2, 2.2, 0], pose: 'reach', kind: 'orlan', wear: 'orlan-salyut7', crew: 'rescuer', tether: [6.6, .9, .6] }],
   people: [who('core', 6.2, 'reach', { top: '#4e5b46', leg: '#3e463a', long: true, glove: '#4a3524', bulk: 1.16, skin: '#e2b896', hat: '#4a3726', hatTrim: '#7a6046' }, 1.3, 'rescuer', 0, .1), who('core', 10.6, 'type', { top: '#5a4a3a', leg: '#3e3a34', long: true, glove: '#2d2d2d', bulk: 1.16, skin: '#dcae8c', hat: '#6a6f78', hatTrim: '#aeb3ba' }, -1.3, 'rescuer', .05, -.1)],
   steps: [[1982.5, 'Launched'], [1985.45, 'June 1985: the rescue'], [1986.2, 'Fully grown']],
 };
@@ -81,7 +81,7 @@ export const MIR = {
     { id: 'progm', name: 'Progress M', ru: 'Прогресс', mean: 'progress', cat: 'ship', t: 1989.95, when: 'From 1989 on', ride: 'Soyuz rocket', size: 'About 7 m long', by: SU, at: [-17.6, 0, 0], dir: 'aft', text: 'The cargo truck. One of these, Progress M-34, was the ship that hit Spektr during a hand-steered docking test.', build: b => soyuz(b, true) },
     { id: 'atlantis', name: 'Space Shuttle', cat: 'ship', t: 1996.9, t1: 1998.5, when: 'Nine dockings, 1995 to 1998', ride: 'It was the ride', size: '37 m long, 24 m wingspan', by: US, at: [0, 0, -18.1], dir: 'port', text: 'Old rivals, docked together. Seven Americans lived aboard Mir in turn, and what both sides learned made the ISS possible.', build: shuttle },
   ],
-  outside: [{ t: 1990.1, at: [2.9, 9.4, 1.1], rot: [0, -1.4, .1], pose: 'reach', kind: 'orlan', crew: 'longhauler', tether: [1.6, 11.8, .7] }],
+  outside: [{ t: 1990.1, at: [2.9, 9.4, 1.1], rot: [0, -1.4, .1], pose: 'reach', kind: 'orlan', wear: 'orlan-mir', stripe: '#1f4f9c', crew: 'longhauler', tether: [1.6, 11.8, .7] }],
   people: [who('core', 9, 'sip', { top: '#2d5f8c', leg: '#2d5f8c', long: true, skin: '#e2b896', hair: '#5a3a20', prop: 'pouch' }, Math.PI, 'longhauler', .1, .45), who('core', 5, 'float', { top: '#7a2f2a', leg: '#3a4150', skin: '#dcae8c', hair: '#2a1a12', prop: 'guitar' }, .5, 'longhauler', 0, 0), who('kvant2', 6, 'reach', { top: '#c9c4ae', leg: '#4b5560', skin: '#e0b08a', hair: '#8a6236', pony: 1 }, 1.4, 'longhauler', 0, .1)],
   steps: [[1986.14, 'Core module'], [1987.28, 'Kvant-1'], [1989.96, 'Kvant-2'], [1990.45, 'Kristall'], [1995.42, 'Spektr'], [1995.88, 'Docking module'], [1996.33, 'Priroda: complete'], [1997.1, 'A Shuttle comes to visit'], [1999.5, 'Its last full year']],
 };
@@ -102,6 +102,6 @@ export const TIANGONG = {
     { id: 'tz10', name: 'Tianzhou-10', ru: '天舟', mean: 'heavenly vessel', cat: 'ship', t: 2026.36, when: 'Docked 11 May 2026', ride: 'Long March 7', size: 'About 10.6 m long', by: CN, at: [-15.2, 0, 0], dir: 'aft', text: 'The cargo ship, parked at the back.', build(b) { stepped(b, [[0, .8], [.6, 1.3], [1.2, 1.67], [7, 1.67], [7.4, 1.4], [10.6, 1.4]], 'white'); wings(b, 9, 14.9, 2, { root: 1.8, segs: 3, mats: ['ro', 'roB'] }); b.bits(1.4, 7, 1.67, 8); } },
   ],
   people: [who('core', 11.5, 'type', { top: '#2c4f8f', leg: '#2c4f8f', long: true, skin: '#e6bd96', hair: '#14100e', prop: 'laptop' }, 1.2, 'taikonaut', 0, .1), who('wentian', 7, 'reach', { top: '#2c4f8f', leg: '#2c4f8f', long: true, skin: '#deb088', hair: '#14100e', pony: 1 }, 1.3, 'taikonaut', .05, .1)],
-  outside: [{ t: 2022.7, at: [-5.4, 2.6, 5.5], rot: [-.2, 2.6, .1], pose: 'eva', kind: 'feitian', crew: 'taikonaut', tether: [-1, 1.8, 6.5] }],
+  outside: [{ t: 2022.7, at: [-5.4, 2.6, 5.5], rot: [-.2, 2.6, .1], pose: 'eva', kind: 'feitian', stripe: '#1f4f9c', crew: 'taikonaut', tether: [-1, 1.8, 6.5] }],
   steps: [[2021.34, 'Tianhe'], [2022.57, 'Wentian'], [2022.84, 'Mengtian: complete'], [2026.99, 'Today']],
 };

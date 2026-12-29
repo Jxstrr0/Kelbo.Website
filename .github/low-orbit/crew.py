@@ -27,24 +27,25 @@ POSE = {
     'strum': dict(sp=.1, hd=.16, sh=(-.75, -.45), ab=(.5, .3), el=(-1.0, -1.5), hp=(-.9, -.75), kn=(1.1, .95), palm=((0, .6, .8), (0, 1, -.2))),
 }
 G = '#efece4'
+# flag, tag and patch are marks from marks.cjs: whose country, whose (made-up) name, which station
 PEOPLE = {
-    'iss-type': dict(MAN, pose='type', race=dict(caucasian=.7, asian=.3, african=0), skin='young_caucasian_male', hair='short02', hairColour='#1d1612', clothes=[POLO, CARGO], top='#2f5f9e', leg='#7b6f58', prop='laptop'),
-    'iss-run': dict(MAN, muscle=.75, pose='run', race=K, skin='young_african_male', hair='short04', hairColour='#15100d', clothes=[TEE, CARGO], top='#d9d9d4', leg='#2b2e34', sock='#f0522a'),
-    'iss-gaze': dict(WOMAN, pose='gaze', race=C, skin='young_caucasian_female', hair='ponytail01', hairColour='#7a4a26', clothes=[POLO, CARGO], top='#1f7a70', leg='#5d5647'),
-    'iss-sleep': dict(MAN, pose='sleep', race=dict(caucasian=.5, asian=.5, african=0), skin='young_asian_male', hair='short01', hairColour='#2a1a12', clothes=[LONG, CARGO], top='#8a94a3', leg='#8a94a3', prop='bag', closed=1),
-    'iss-sip': dict(MAN, age=.68, pose='sip', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#6d4b2c', eyes='blue', clothes=[POLO, CARGO], top='#b8392b', leg='#4b5560', prop='pouch'),
-    'salyut1-a': dict(MAN, age=.6, pose='reach', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#3a261a', clothes=[LONG, CARGO], top='#5f7352', leg='#5f7352', plain=1),
-    'salyut1-b': dict(MAN, pose='type', race=C, skin='young_caucasian_male', hair='short02', hairColour='#20150f', clothes=[LONG, CARGO], top='#7d6a4a', leg='#7d6a4a', plain=1),
-    'salyut1-c': dict(MAN, age=.5, pose='float', race=C, skin='young_caucasian_male', hair='short04', hairColour='#6b4a2c', eyes='grey', clothes=[LONG, CARGO], top='#5f7352', leg='#5f7352', plain=1),
-    'skylab-run': dict(MAN, age=.62, pose='run', race=C, skin='middleage_caucasian_male', hair='short02', hairColour='#4a2f1b', clothes=[LONG, CARGO], top='#b5792f', leg='#b5792f', plain=1),
-    'skylab-float': dict(MAN, age=.6, pose='float', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#8a6236', eyes='blue', clothes=[LONG, CARGO], top='#b5792f', leg='#b5792f', plain=1),
-    'salyut7-a': dict(MAN, age=.62, pose='reach', race=C, skin='middleage_caucasian_male', hair='short04', hairColour='#3a261a', clothes=[LONG, CARGO], top='#4e5b46', leg='#3e463a', plain=1, bulk=.022, glove='#4a3524', hat='#5a4430'),
-    'salyut7-b': dict(MAN, pose='type', race=C, skin='young_caucasian_male', hair='short02', hairColour='#20150f', clothes=[LONG, CARGO], top='#5a4a3a', leg='#3e3a34', plain=1, bulk=.022, glove='#2d2d2d', hat='#7b8088'),
-    'mir-sip': dict(MAN, age=.6, pose='sip', race=C, skin='middleage_caucasian_male', hair='short02', hairColour='#5a3a20', clothes=[LONG, CARGO], top='#2d5f8c', leg='#2d5f8c', plain=1, prop='pouch'),
-    'mir-guitar': dict(MAN, pose='strum', race=C, skin='young_caucasian_male', hair='mhair02', hairColour='#2a1a12', clothes=[TEE, CARGO], top='#7a2f2a', leg='#3a4150', prop='guitar'),
-    'mir-reach': dict(WOMAN, pose='reach', race=C, skin='young_caucasian_female', hair='ponytail01', hairColour='#8a6236', eyes='green', clothes=[POLO, CARGO], top='#c9c4ae', leg='#4b5560'),
-    'tiangong-type': dict(MAN, pose='type', race=A, skin='young_asian_male', hair='short01', hairColour='#14100e', clothes=[LONG, CARGO], top='#2c4f8f', leg='#2c4f8f', plain=1, prop='laptop'),
-    'tiangong-reach': dict(WOMAN, pose='reach', race=A, skin='young_asian_female', hair='ponytail01', hairColour='#14100e', clothes=[LONG, CARGO], top='#2c4f8f', leg='#2c4f8f', plain=1),
+    'iss-type': dict(MAN, pose='type', race=dict(caucasian=.7, asian=.3, african=0), skin='young_caucasian_male', hair='short02', hairColour='#1d1612', clothes=[POLO, CARGO], top='#2f5f9e', leg='#7b6f58', prop='laptop', flag='it', tag='elio', patch='iss'),
+    'iss-run': dict(MAN, muscle=.75, pose='run', race=K, skin='young_african_male', hair='short04', hairColour='#15100d', clothes=[TEE, CARGO], top='#d9d9d4', leg='#2b2e34', sock='#f0522a', flag='us', patch='iss'),
+    'iss-gaze': dict(WOMAN, pose='gaze', race=C, skin='young_caucasian_female', hair='ponytail01', hairColour='#7a4a26', clothes=[POLO, CARGO], top='#1f7a70', leg='#5d5647', flag='ca', tag='june', patch='iss'),
+    'iss-sleep': dict(MAN, pose='sleep', race=dict(caucasian=.5, asian=.5, african=0), skin='young_asian_male', hair='short01', hairColour='#2a1a12', clothes=[LONG, CARGO], top='#8a94a3', leg='#8a94a3', prop='bag', closed=1, flag='jp'),
+    'iss-sip': dict(MAN, age=.68, pose='sip', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#6d4b2c', eyes='blue', clothes=[POLO, CARGO], top='#b8392b', leg='#4b5560', prop='pouch', flag='ru', tag='timur', patch='iss'),
+    'salyut1-a': dict(MAN, age=.6, pose='reach', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#3a261a', clothes=[LONG, CARGO], top='#5f7352', leg='#5f7352', plain=1, flag='su', tag='cccp', patch='salyut1'),
+    'salyut1-b': dict(MAN, pose='type', race=C, skin='young_caucasian_male', hair='short02', hairColour='#20150f', clothes=[LONG, CARGO], top='#7d6a4a', leg='#7d6a4a', plain=1, flag='su', tag='cccp', patch='salyut1'),
+    'salyut1-c': dict(MAN, age=.5, pose='float', race=C, skin='young_caucasian_male', hair='short04', hairColour='#6b4a2c', eyes='grey', clothes=[LONG, CARGO], top='#5f7352', leg='#5f7352', plain=1, flag='su', tag='cccp', patch='salyut1'),
+    'skylab-run': dict(MAN, age=.62, pose='run', race=C, skin='middleage_caucasian_male', hair='short02', hairColour='#4a2f1b', clothes=[LONG, CARGO], top='#b5792f', leg='#b5792f', plain=1, flag='us', tag='wes', patch='skylab'),
+    'skylab-float': dict(MAN, age=.6, pose='float', race=C, skin='middleage_caucasian_male', hair='mhair02', hairColour='#8a6236', eyes='blue', clothes=[LONG, CARGO], top='#b5792f', leg='#b5792f', plain=1, flag='us', tag='roy', patch='skylab'),
+    'salyut7-a': dict(MAN, age=.62, pose='reach', race=C, skin='middleage_caucasian_male', hair='short04', hairColour='#3a261a', clothes=[LONG, CARGO], top='#4e5b46', leg='#3e463a', plain=1, bulk=.022, glove='#4a3524', hat='#5a4430', flag='su', tag='ussr', patch='salyut7'),
+    'salyut7-b': dict(MAN, pose='type', race=C, skin='young_caucasian_male', hair='short02', hairColour='#20150f', clothes=[LONG, CARGO], top='#5a4a3a', leg='#3e3a34', plain=1, bulk=.022, glove='#2d2d2d', hat='#7b8088', flag='su', tag='ussr', patch='salyut7'),
+    'mir-sip': dict(MAN, age=.6, pose='sip', race=C, skin='middleage_caucasian_male', hair='short02', hairColour='#5a3a20', clothes=[LONG, CARGO], top='#2d5f8c', leg='#2d5f8c', plain=1, prop='pouch', flag='su', tag='ilya', patch='mir'),
+    'mir-guitar': dict(MAN, pose='strum', race=C, skin='young_caucasian_male', hair='mhair02', hairColour='#2a1a12', clothes=[TEE, CARGO], top='#7a2f2a', leg='#3a4150', prop='guitar', flag='su', tag='mark', patch='mir'),
+    'mir-reach': dict(WOMAN, pose='reach', race=C, skin='young_caucasian_female', hair='ponytail01', hairColour='#8a6236', eyes='green', clothes=[POLO, CARGO], top='#c9c4ae', leg='#4b5560', flag='su', tag='nina', patch='mir'),
+    'tiangong-type': dict(MAN, pose='type', race=A, skin='young_asian_male', hair='short01', hairColour='#14100e', clothes=[LONG, CARGO], top='#2c4f8f', leg='#2c4f8f', plain=1, prop='laptop', flag='cn', tag='xiaoyu', patch='tiangong'),
+    'tiangong-reach': dict(WOMAN, pose='reach', race=A, skin='young_asian_female', hair='ponytail01', hairColour='#14100e', clothes=[LONG, CARGO], top='#2c4f8f', leg='#2c4f8f', plain=1, flag='cn', tag='yuxin', patch='tiangong'),
 }
 # The picture every figure shares: (x, y, width, height) out of 2048 x 1024
 SKINS = ['young_caucasian_male', 'middleage_caucasian_male', 'young_african_male', 'young_asian_male', 'young_caucasian_female', 'young_asian_female']
@@ -52,7 +53,11 @@ ATLAS = {f'skin:{s}': (256 * i, 0, 256, 256) for i, s in enumerate(SKINS)}
 ATLAS |= {'hair:short01': (0, 256, 256, 256), 'hair:short02': (256, 256, 256, 256), 'hair:short04': (512, 256, 256, 256), 'hair:mhair02': (768, 256, 256, 256), 'hair:ponytail01': (1024, 256, 512, 512)}
 ATLAS |= {'cloth:polo': (0, 512, 512, 512), 'cloth:cargo_pants': (512, 512, 512, 512), 'cloth:tee_tucked': (1536, 0, 256, 256), 'cloth:sweater': (1536, 256, 512, 512)}
 ATLAS |= {f'eye:{e}': (1792 + 64 * i, 0, 64, 64) for i, e in enumerate(['brown', 'blue', 'green', 'grey'])}
-ATLAS |= {'brow': (1792, 64, 256, 96), 'lash': (1792, 160, 256, 96), 'white': (1024, 800, 32, 32)}
+ATLAS |= {'brow': (1792, 64, 256, 96), 'lash': (1792, 160, 256, 96), 'white': (1984, 900, 32, 32)}
+MARKS = json.loads((Path(__file__).parent / 'marks.json').read_text())   # the crews' flags, tags and patches, copied smaller from marks.webp
+_k = lambda a: [m for m in MARKS if m.startswith(a)]; _tags = [m for m in _k('tag') if m != 'tag:russia']
+ATLAS |= {m: (1024 + 128 * i, 768, 128, 128) for i, m in enumerate(m for m in _k('patch') if m != 'patch:feitian')} | {m: (1024 + 96 * i, 896, 96, 64) for i, m in enumerate(_k('flag'))}
+ATLAS |= {m: ((1792 + 128 * (i % 2), 768 + 43 * (i // 2)) if i < 6 else (1024 + 128 * (i - 6), 964)) + (128, 42) for i, m in enumerate(_tags)}
 W, H = 2048, 1024
 BONES = ['hips', 'spine', 'head', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'caL', 'thR', 'caR']
 
@@ -64,6 +69,22 @@ def srgb(h):
 def rx(a): c, s = math.cos(a), math.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
 def rz(a): c, s = math.cos(a), math.sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 def here(v): return (v[0], -v[2], v[1])   # the page's direction, in Blender's axes
+
+
+def moulded(tree, c, n, up, size, round_=False, grid=(12, 8), lift=.0035):
+    """A flag, tag, patch or stripe laid over cloth: its points, normals, triangles, and where each point sits from -1 to 1."""
+    from mathutils import Vector
+    unit = lambda v: v / np.linalg.norm(v); n = unit(np.array(n, float)); u = np.array(up, float); u = unit(u - n * (u @ n)); x = np.cross(u, n); c = np.array(c, float); gx, gy = grid
+    if round_: G = [(0, 0)] + [(q / 5 * math.cos(a), q / 5 * math.sin(a)) for q in range(1, 6) for a in np.arange(28) / 28 * math.tau]; F = [(0, 1 + i, 1 + (i + 1) % 28) for i in range(28)] + [t for q in range(4) for i in range(28) for a, b in [(1 + q * 28 + i, 1 + q * 28 + (i + 1) % 28)] for t in ((a, a + 28, b + 28), (a, b + 28, b))]
+    else: G = [(i / gx * 2 - 1, j / gy * 2 - 1) for j in range(gy + 1) for i in range(gx + 1)]; F = [t for j in range(gy) for i in range(gx) for a in [j * (gx + 1) + i] for t in ((a, a + 1, a + gx + 2), (a, a + gx + 2, a + gx + 1))]
+    G, F = np.array(G, float), np.array(F); W = c + x * G[:, :1] * size[0] / 2 + u * G[:, 1:] * size[1] / 2; d = np.full(len(G), np.nan)
+    for i, p in enumerate(W):
+        h = tree.ray_cast(Vector(p + n * .2), Vector(-n), .34)
+        if h[0] is not None: d[i] = .2 - h[3]
+    assert np.isfinite(d).any(), 'the mark missed the cloth'; d = np.where(np.isnan(d), np.nanmin(d), d); k = np.exp(-((W[:, None] - W[None]) ** 2).sum(2) / (2 * .009 ** 2)); k /= k.sum(1, keepdims=True); d = np.maximum(k @ np.maximum(k @ d, d), d); W = W + n * (d + lift)[:, None]   # bridges the small folds
+    N = np.zeros_like(W); t = np.cross(W[F[:, 1]] - W[F[:, 0]], W[F[:, 2]] - W[F[:, 0]])
+    for j in range(3): np.add.at(N, F[:, j], t)
+    return W, N / np.linalg.norm(N, axis=1, keepdims=True), F, G
 
 
 def directions(p):
@@ -206,6 +227,7 @@ def make(name, out):
             g = spec['clothes'][0 if k == 'top' else 1][0]; box = 'cloth:' + g
             if spec.get('plain') and k == 'top': box = 'white'
             emit(tl, box, one(spec['top'] if k == 'top' else spec['leg']), box != 'white')
+            if k == 'top': T = P[-1]
         e.to_mesh_clear()
     # soft shapes of our own: socks over the feet, then the props
     def soft(bm, colour, bone, size=.008, smooth=6, tris=500, grow=0, shell=0):
@@ -275,9 +297,15 @@ def make(name, out):
             for p in v: p.co = Vector((p.co.x * r[0], p.co.y * r[1], p.co.z * r[2])) + Vector(d) + c
         soft(bm, spec['hat'], 2, .009, 3, 1300, .004)
         q = P[-1]; q['p'] += q['n'] * (rng.random((len(q['p']), 1)) * .006); q['c'] *= .82 + rng.random((len(q['p']), 1)) * .36
-    if prop != 'bag' and not spec.get('bulk'):   # a name patch, over the left of the chest
-        T = P[[k for k in kind.values()].index('top')]; p = T['p']; s = p[(abs(p[:, 0] - .085) < .03) & (abs(p[:, 2] - chest.z - .0) < .03) & (p[:, 1] < 0)]
-        if len(s): prim('cube', '#f2efe6', 1, Vector((.085, s[:, 1].min() + .004, chest.z)), (.03, .004, .017), lean @ Quaternion((0, 0, 1), .25), .001, size=2)
+    cloth = BVHTree.FromPolygons(T['p'].tolist(), T['f'].tolist())
+    def sew(mark, c, n, up, size, round_=False):
+        W2, N2, F2, G2 = moulded(cloth, c, n, up, size, round_, lift=.0035); piece(W2, N2, np.c_[(G2[:, 0] + 1) / 2, (G2[:, 1] + 1) / 2], np.ones((len(W2), 3)), F2, T['b'][((W2[:, None] - T['p'][None]) ** 2).sum(2).argmin(1)], mark)
+    for k, s in (('l', 1),):   # the flag on the left shoulder, turned a little to the front
+        a, b = at(f'upperarm_{k}'), at(f'lowerarm_{k}'); d = (b - a).normalized(); f = d.cross(Vector((1, 0, 0))); sew('flag:' + spec['flag'], a + (b - a) * (.42 if long else .3), Vector((s * .85, 0, 0)) + f * .5, -d, (.078, .052))
+    if prop != 'bag':
+        up = lean @ Vector((0, 0, 1)); f = lean @ Vector((0, -1, .12)); mid = chest + up * .012
+        if spec.get('tag'): sew('tag:' + spec['tag'], mid + Vector((.082, 0, 0)), f + Vector((.3, 0, 0)), up, (.078, .0256))
+        if spec.get('patch'): sew('patch:' + spec['patch'], mid + Vector((-.082, 0, 0)), f - Vector((.3, 0, 0)), up, (.074, .074) if long else (.06, .06), True)
     # how much open air each point sees
     V = np.concatenate([q['p'] for q in P]); N = np.concatenate([q['n'] for q in P]); o = np.cumsum([0] + [len(q['p']) for q in P]); F = np.concatenate([q['f'] + o[i] for i, q in enumerate(P)])
     tree = BVHTree.FromPolygons(V.tolist(), F.tolist()); rng = np.random.default_rng(1); dirs = rng.normal(size=(40, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True); ao = np.empty(len(V))
@@ -312,7 +340,9 @@ def picture():
         f = L.data(f'community:{n}' if n in L.COMMUNITY else f'{"hair" if a == "hair" else "clothes"}/{n}/{n}.mhclo').parent; m = L.mhmat(next(f.glob('*.mhmat'))); put(k, grey(tex(f / m['diffuseTexture']), .8 if a == 'hair' else .86, a == 'hair'))
     for e in ('brown', 'blue', 'green', 'grey'): t = tex(L.data(f'eyes/materials/{e}_eye.png')); t.putalpha(255); put(f'eye:{e}', t)
     for k, f in (('brow', 'eyebrows/eyebrow001'), ('lash', 'eyelashes/eyelashes01')): d = L.data(f'{f}/{f.split("/")[1]}.mhclo').parent; put(k, grey(tex(d / L.mhmat(next(d.glob('*.mhmat')))['diffuseTexture']), .85))
-    x, y, w, h = ATLAS['white']; im[y:y + h, x:x + w] = 1
+    x, y, w, h = ATLAS['white']; im[y:y + h, x:x + w] = 1; marks = Image.open(OUT / 'marks.webp').convert('RGBA')
+    for m, (x, y, w, h) in MARKS.items():
+        if ':' in m and m in ATLAS: put(m, marks.crop((x, y, x + w, y + h)))
     # colour bleeds past every cut-out edge, so small sizes don't show a dark rim
     from scipy import ndimage
     solid = im[:, :, 3] > .3; idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True); im[:, :, :3] = np.where(solid[:, :, None], im[:, :, :3], im[idx[0], idx[1], :3])

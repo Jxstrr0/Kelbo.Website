@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { interiorAtlas, rnd, srand, pick, ATLAS } from './textures.js';
 import { V, cut } from './parts.js';
 import { reach, tuck, STEP } from './fit.js';
+import { WALL as F, porthole, openings, panes } from './windows.js';
 
 export let roomMat; const PAD = 0.004;
 export function makeRoomMaterial(scale) { roomMat = new THREE.MeshBasicMaterial({ map: interiorAtlas(scale), vertexColors: true, clippingPlanes: [cut] }); return roomMat; }
@@ -22,7 +23,6 @@ export const STYLE = {
   sky: { racks: [12, 15, 12, 13, 15], tint: '#f0e2bd', frame: '#c4b388', light: '#fff0c8', rail: '#4f6fa0', floor: '#a08f63' },
   tg: { racks: [14, 14, 12, 14], tint: '#ffffff', frame: '#eef2f4', light: '#eaf6ff', rail: '#58a9dc' },
 };
-const F = { u: [V(0, 1, 0), V(0, 0, 1)], d: [V(0, -1, 0), V(0, 0, 1)], r: [V(0, 0, 1), V(0, 1, 0)], l: [V(0, 0, -1), V(0, 1, 0)] };
 
 export class Room {
   constructor(o) {
@@ -40,7 +40,7 @@ export class Room {
   steps(x0, x1) { const t = this.o.fit, m = Math.ceil((x1 - x0) / STEP); if (!t || m < 2) return 1; for (let i = 0; i <= m; i++) for (let q = 0; q < 4; q++) if (reach(t, lerp(x0, x1, i / m), q % 2 ? 1 : -1, q > 1 ? 1 : -1) < this.o.w * 1.8) return m; return 1; }
   // rectangle on face f from x0..x1, across s0..s1, at distance w
   face(f, x0, x1, ...rest) { const m = this.steps(x0, x1); for (let i = 0; i < m; i++) { this.along = [i / m, (i + 1) / m]; this.strip(f, lerp(x0, x1, i / m), lerp(x0, x1, (i + 1) / m), ...rest); } this.along = null; }
-  strip(f, x0, x1, s0, s1, w, tint, k = 0, flip) { const [n, s] = F[f], P = (x, t) => V(x, 0, 0).addScaledVector(n, w).addScaledVector(s, t); const full = s1 - s0 > 1.5 * w, st = full ? [0, .14, .34, .66, .86, 1] : [0, 1], nn = n.clone().negate(); // corners sit in soft shadow
+  strip(f, x0, x1, s0, s1, w, tint, k = 0, flip) { const [n, s] = F[f], P = (x, t) => V(x, 0, 0).addScaledVector(n, w).addScaledVector(s, t); const W = this.o.w, st = [s0, ...[-.72, -.32, .32, .72].map(q => q * W).filter(q => q > s0 + .01 && q < s1 - .01), s1].map(q => (q - s0) / (s1 - s0)), nn = n.clone().negate(); // corners sit in soft shadow
     for (let i = 0; i < st.length - 1; i++) { const a = lerp(s0, s1, st[i]), b = lerp(s0, s1, st[i + 1]); this.span = [st[i], st[i + 1]]; this.ao = [a, a, b, b].map(q => .66 + .34 * Math.min(1, (this.o.w - Math.abs(q)) / (this.o.w * .5))); this.quad(P(x0, a), P(x1, a), P(x1, b), P(x0, b), nn, tint, k, flip); } this.span = this.ao = null; }
   prop(geo, tint, glow = false) { // any solid thing inside the room
     if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]); const t = new THREE.Color(tint), P = geo.attributes.position, N = geo.attributes.normal, n = P.count, c = new Float32Array(n * 3), u = new Float32Array(n * 2), [u0, v0, u1, v1] = cell(0), a = V(), b = V();
@@ -53,16 +53,18 @@ export class Room {
     for (const [a0, b0, a1, b1] of [[-h, -h, h, -h], [h, -h, h, h], [h, h, -h, h], [-h, h, -h, -h]]) { const inn = V(-(a0 + a1) / 2).addScaledVector(s, -(b0 + b1) / 2).normalize(); this.quad(P(a0, b0, d0), P(a1, b1, d0), P(a1, b1, d1), P(a0, b0, d1), inn, tint); }
   }
   build() {
-    const { a, b, w, L, h, ends, ports, bay = 1.06 } = this.o, S = this.S; let k = 0;
+    const { a, b, w, L, h, ends, ports, bay = 1.06, windows = [] } = this.o, S = this.S, holes = windows.filter(q => q.f && !q.at).map(q => ({ ...q, e: q.pit ? q.pit + .06 : q.r + .1 })), far = windows.filter(q => q.end); let k = 0;
     for (const f of ['u', 'd', 'l', 'r']) {
-      const cuts = ports.filter(p => p.f === f).sort((p, q) => p.x - q.x); let x = a; const run = (x0, x1) => { const n = Math.max(1, Math.round((x1 - x0) / bay)), s = (x1 - x0) / n; if (x1 - x0 < .05) return; for (let i = 0; i < n; i++) { const c = f === 'd' && S.floor ? 0 : S.racks[(k++ * 7 + (f === 'l' ? 3 : 0)) % S.racks.length]; this.face(f, x0 + s * i + .015, x0 + s * (i + 1) - .015, -w, w, w, f === 'd' && S.floor ? S.floor : S.tint, c, f === 'r' || f === 'd'); } for (let i = 0; i <= n; i++) this.face(f, Math.max(x0, x0 + s * i - .015), Math.min(x1, x0 + s * i + .015), -w, w, w, '#55585a'); }; // the dark seams between racks
-      for (const p of cuts) { const h = p.h || this.o.h, e = h + .1; run(x, p.x - e); this.face(f, p.x - e, p.x - h, -w, w, w, S.frame); this.face(f, p.x + h, p.x + e, -w, w, w, S.frame); this.face(f, p.x - h, p.x + h, -w, -h, w, S.frame); this.face(f, p.x - h, p.x + h, h, w, w, S.frame); if (p.shut) this.face(f, p.x - h, p.x + h, -h, h, w + .12, '#9ba3a9'); this.tunnel(f, p.x, h, w, p.shut ? w + .13 : p.d, '#dfe2e2'); this.rim(f, p.x, h, w); x = p.x + e; }
+      const cuts = [...ports, ...holes].filter(p => p.f === f).sort((p, q) => p.x - q.x); let x = a; const run = (x0, x1) => { const n = Math.max(1, Math.round((x1 - x0) / bay)), s = (x1 - x0) / n; if (x1 - x0 < .05) return; for (let i = 0; i < n; i++) { const c = f === 'd' && S.floor ? 0 : S.racks[(k++ * 7 + (f === 'l' ? 3 : 0)) % S.racks.length]; this.face(f, x0 + s * i + .015, x0 + s * (i + 1) - .015, -w, w, w, f === 'd' && S.floor ? S.floor : S.tint, c, f === 'r' || f === 'd'); } for (let i = 0; i <= n; i++) this.face(f, Math.max(x0, x0 + s * i - .015), Math.min(x1, x0 + s * i + .015), -w, w, w, '#55585a'); }; // the dark seams between racks
+      for (const p of cuts) { if (p.r) { run(x, p.x - p.e); this.pane(f, p); x = p.x + p.e; continue; } const h = p.h || this.o.h, e = h + .1; run(x, p.x - e); this.face(f, p.x - e, p.x - h, -w, w, w, S.frame); this.face(f, p.x + h, p.x + e, -w, w, w, S.frame); this.face(f, p.x - h, p.x + h, -w, -h, w, S.frame); this.face(f, p.x - h, p.x + h, h, w, w, S.frame); if (p.shut) this.face(f, p.x - h, p.x + h, -h, h, w + .12, '#9ba3a9'); this.tunnel(f, p.x, h, w, p.shut ? w + .13 : p.d, '#dfe2e2'); this.rim(f, p.x, h, w); x = p.x + e; }
       run(x, b);
     }
     [[a, this.o.x0 || 0, ends[0], 1], [b, L, ends[1], -1]].forEach(([x, xo, he, s]) => { // end walls with their hatch
       const n = V(s), P = (y, z, q = x) => V(q, y, z);
-      const m = [-1, -.72, -.32, .32, .72, 1].map(q => q * w).concat(he ? [-he, he] : []).sort((p, q) => p - q); // the same corners as the walls, so no gap opens where they bend
-      for (let i = 1; i < m.length; i++) for (let j = 1; j < m.length; j++) { const mid = Math.max(Math.abs(m[i] + m[i - 1]), Math.abs(m[j] + m[j - 1])) / 2; if (mid > he - 1e-4 && m[i] - m[i - 1] > 1e-4 && m[j] - m[j - 1] > 1e-4) this.quad(P(m[i - 1], m[j - 1]), P(m[i - 1], m[j]), P(m[i], m[j]), P(m[i], m[j - 1]), n, S.frame); }
+      const m = [-1, -.72, -.32, .32, .72, 1].map(q => q * w).concat(he ? [-he, he] : [], s < 0 ? far.flatMap(q => [q.y, q.z].flatMap(c => [c - q.r - .06, c + q.r + .06])) : []).sort((p, q) => p - q), glazed = (y, z) => s < 0 && far.some(q => Math.max(Math.abs(y - q.y), Math.abs(z - q.z)) < q.r + .06); // the same corners as the walls, so no gap opens where they bend
+      for (let i = 1; i < m.length; i++) for (let j = 1; j < m.length; j++) { const mid = Math.max(Math.abs(m[i] + m[i - 1]), Math.abs(m[j] + m[j - 1])) / 2; if (mid > he - 1e-4 && !glazed((m[i] + m[i - 1]) / 2, (m[j] + m[j - 1]) / 2) && m[i] - m[i - 1] > 1e-4 && m[j] - m[j - 1] > 1e-4) this.quad(P(m[i - 1], m[j - 1]), P(m[i - 1], m[j]), P(m[i], m[j]), P(m[i], m[j - 1]), n, S.frame); }
+      if (s < 0) for (const q of far) porthole(this, (a, b, d) => V(x + d, q.y + a, q.z + b), q.r + .06, q.r, V(1), S.frame);
+      if (!he && this.o.lock) { const c = (r, d, q, t, y = 0, z = 0) => this.prop(new THREE.CylinderGeometry(r, r, d, 36).rotateZ(Math.PI / 2).translate(x + s * q, y - .32, z), t); c(.62, .1, .05, '#c9ced2'); c(.55, .1, .1, '#eceeee'); c(.13, .04, .17, '#a9afb4', .26); c(.1, .05, .175, '#24303a', .26); c(.05, .14, .2, '#8d959b'); for (let i = 0; i < 8; i++) c(.022, .05, .16, '#7d858b', Math.cos(i * .785 + .4) * .5, Math.sin(i * .785 + .4) * .5); this.bx(x + s * .25, -.32, 0, .03, .04, .5, '#3a75b8'); return; }
       if (!he) { this.bx(x + s * .04, 0, 0, .05, 1.2, 1.2, '#aeb6bb'); this.bx(x + s * .09, 0, 0, .06, .5, .1, '#4b5157'); return; }
       for (const [y0, z0, y1, z1] of [[-he, -he, -he, he], [-he, he, he, he], [he, he, he, -he], [he, -he, -he, -he]]) this.quad(P(y0, z0), P(y1, z1), P(y1, z1, xo), P(y0, z0, xo), V(0, -(y0 + y1) / 2, -(z0 + z1) / 2).normalize(), '#dfe2e2');
       for (const q of [-1, 1]) { this.bx(x + s * .02, q * (he + .035), 0, .05, .07, he * 2 + .14, '#a5adb3'); this.bx(x + s * .02, 0, q * (he + .035), .05, he * 2 + .14, .07, '#a5adb3'); }
@@ -70,18 +72,23 @@ export class Room {
     const Lr = b - a; // ceiling light strips and handrails
     for (const s of [-1, 1]) { const n = Math.max(1, Math.round(Lr / 1.5)); for (let i = 0; i < n; i++) { this.bx(a + Lr * (i + .5) / n, w - .07, s * (w - .07), Lr / n * .7, .07, .07, S.light, true); } for (let i = 0; i < n; i++) { const x = a + Lr * (i + .5) / n; if (rnd() < .8) { this.bx(x, -w + .09, s * (w - .09), Lr / n * .55, .035, .035, S.rail); } } }
     if (Lr > 3 && this.o.style !== 'cold') for (let i = 0; i < Lr / 1.6; i++) { // loose life: laptops, bags, cables
-      const x = rnd(a + .5, b - .5), s = pick([-1, 1]); if (ports.some(p => Math.abs(p.x - x) < .95)) continue; const y = rnd(-.4, .4);
+      const x = rnd(a + .5, b - .5), s = pick([-1, 1]); if ([...ports, ...holes].some(p => Math.abs(p.x - x) < .95)) continue; const y = rnd(-.4, .4);
       if (rnd() < .5 && !/sal|cold|sky/.test(this.o.style)) { this.bx(x, y, s * (w - .2), .36, .025, .26, '#2b2e32'); this.bx(x, y + .13, s * (w - .08), .36, .25, .025, '#6fb1e6', true); this.bx(x + .1, y - .05, s * (w - .1), .02, .02, .2, '#777'); }
       else { this.bx(x, y - .3, s * (w - .13), .4, .28, .22, pick(['#f0eee8', '#d9dcde', '#c7b48a', '#5f7fa8'])); }
       const c = new THREE.CatmullRomCurve3([V(x - .5, w - .1, s * (w - .1)), V(x - .3, .3, s * (w - .16)), V(x + .1, -.1, s * (w - .05)), V(x + .6, -.5, s * (w - .05))]); this.prop(new THREE.TubeGeometry(c, 14, .012, 5), pick(['#2f6fb5', '#d2b23c', '#333', '#c2482f']));
     }
     this.o.extra?.(this);
   }
+  // a window in a wall: the panels around it, a square well if it has one, then the round hole
+  pane(f, { x, s = 0, r, e, pit = e, deep = 0 }) {
+    const { w } = this.o, S = this.S, [n, t] = F[f]; this.face(f, x - e, x + e, -w, s - pit, w, S.frame); this.face(f, x - e, x + e, s + pit, w, w, S.frame); if (e > pit) for (const q of [-1, 1]) this.face(f, x + q * (e + pit) / 2 - (e - pit) / 2, x + q * (e + pit) / 2 + (e - pit) / 2, s - pit, s + pit, w, S.frame);
+    if (deep) this.tunnel(f, x, pit, w, w + deep, '#c4c8ca'); porthole(this, (a, b, d) => V(x + a).addScaledVector(n, w + deep + d).addScaledVector(t, s + b), pit, r, n, deep ? '#b4b9bc' : S.frame);
+  }
   rim(f, x, h, w) { const [n, s] = F[f]; const P = (a, b) => V(x + a, 0, 0).addScaledVector(n, w - .02).addScaledVector(s, b); for (const q of [-1, 1]) { const c = P(0, q * (h + .035)), d = P(q * (h + .035), 0); const long = s.y ? [h * 2 + .14, .07, .05] : f === 'u' || f === 'd' ? [h * 2 + .14, .05, .07] : 0; this.bx(c.x, c.y, c.z, ...long, '#a5adb3'); this.bx(d.x, d.y, d.z, ...(s.y ? [.07, h * 2 + .14, .05] : [.07, .05, h * 2 + .14]), '#a5adb3'); } }
   mesh() {
     if (this.o.node) { const x = this.o.node, n = new Room({ L: x * 2, a: x - .75, b: x + .75, w: .72, h: .42, style: this.o.style, seed: 21, ends: [0, .42], ports: ['u', 'd', 'l', 'r'].map(f => ({ x, f, h: .42, d: x - .05 })) }); this.geos.push(...n.raw()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i);
-    const all = mergeGeometries([g, ...this.geos], false); this.squeeze(all.attributes.position); const m = new THREE.Mesh(all, roomMat); m.userData.room = this; return m;
+    const all = mergeGeometries([g, ...this.geos], false); this.squeeze(all.attributes.position); const m = new THREE.Mesh(all, roomMat); m.userData.room = this; this.views = openings(this.o); const g2 = panes(this.views); if (g2) m.add(g2); return m;
   }
   // Rooms are square and hulls are round: ease every corner in under the skin. Open ports lead out to a neighbour, so those are left alone
   squeeze(P) {
@@ -95,7 +102,7 @@ export function tube(L, h = .39) { return new Room({ L, w: h, a: 0, b: L, h, end
 
 // Seven windows facing Earth. Local +x points down at the planet.
 export class CupolaRoom extends Room {
-  constructor() { super({ L: 1.5, w: 1.2, a: 0, b: 1.5, style: 'node', cupola: true }); }
+  constructor() { super({ L: 1.5, w: 1.2, a: 0, b: 1.5, style: 'node', cupola: true, windows: [{ at: [1.28, 0, 0], dir: [1, 0, 0], r: .42 }] }); }
   shade(p) { return 1.05 - p.x * .22; }
   build() {
     const R = 1.32, R2 = .62, n = 6, P = (i, r, x) => V(x, r * Math.cos(i / n * 6.283 + .5236), r * Math.sin(i / n * 6.283 + .5236)), inn = (a, b, c) => a.clone().add(b).add(c).multiplyScalar(-1).setX(0).normalize();
