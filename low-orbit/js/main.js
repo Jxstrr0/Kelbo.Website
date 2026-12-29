@@ -13,6 +13,7 @@ import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
 import { windowsLit, unlit } from './windows-lit.js';
+import { docking, docks } from './dock.js';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -43,7 +44,7 @@ let place; // the conveniences in handy.js, once the page is up
 const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: kept.light, tags: kept.tags, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0, sizes: false };
 const built = {}; let cur;
 const orbit = new OrbitControls(cam, canvas); Object.assign(orbit, { enableDamping: true, dampingFactor: .07, rotateSpeed: .75, zoomSpeed: 1.1, enablePan: true, screenSpacePanning: true, autoRotateSpeed: .28 });
-orbit.addEventListener('start', () => { st.spin = false; tween = null; hint(''); });
+orbit.addEventListener('start', () => { st.spin = false; tween = null; if (!dock.free()) hint(''); });
 
 /* ---------- building a station ---------- */
 const dirQ = d => d ? DIR[d] : new THREE.Quaternion();
@@ -100,7 +101,7 @@ function pose(dt) { // fly pieces in and out
   for (const el of cur.els.values()) {
     if (el.show !== el.want) { el.show = clamp(el.show + Math.sign(el.want - el.show) * dt / 1.25, 0, 1); moving = true; if (el.show === 1 && dt) sound.hit('dock'); }
     const k = 1 - ease(el.show), d = el.d, off = k * 26, on = el.show > .004 && !(st.mode === 'cut' && d.high);
-    if (el.p) { el.g.position.lerp(el.p, el.show >= 1 && dt ? 1 - Math.exp(-dt * 3) : 1); if (el.g.position.distanceToSquared(el.p) > 1e-4) moving = true; el.g.quaternion.slerp(el.q, dt ? 1 - Math.exp(-dt * 3) : 1); tv.copy(d.cat === 'arm' ? APP.zen : d.dir ? tv.set(1, 0, 0).applyQuaternion(el.q) : d.truss && d.spin !== 'both' && Math.abs(el.box.min.z + el.box.max.z) > 20 ? tv.set(0, 0, Math.sign(el.box.min.z + el.box.max.z)) : APP.zen); if (el.show < 1) el.g.position.copy(el.p).addScaledVector(tv, off); }
+    if (el.p) { el.g.position.lerp(el.p, el.show >= 1 && dt ? 1 - Math.exp(-dt * 3) : 1); if (el.g.position.distanceToSquared(el.p) > 1e-4) moving = true; el.g.quaternion.slerp(el.q, dt ? 1 - Math.exp(-dt * 3) : 1); tv.copy(d.cat === 'arm' ? APP.zen : d.dir ? tv.set(1, 0, 0).applyQuaternion(el.q) : d.truss && d.spin !== 'both' && Math.abs(el.box.min.z + el.box.max.z) > 20 ? tv.set(0, 0, Math.sign(el.box.min.z + el.box.max.z)) : APP.zen); if (el.show < 1) el.g.position.copy(el.p).addScaledVector(tv, off); else if (el.away) { el.g.position.copy(el.p).addScaledVector(tv, el.away); moving = true; } }
     for (const g of el.parts) { g.visible = on; if (g !== el.g) { const s = g.userData.side; g.position.set(0, d.spin === 'both' ? off * .6 : 0, d.spin === 'both' ? 0 : s * off); } }
   }
   if (moving) shadowDirty = 2; return moving;
@@ -220,7 +221,7 @@ function select(el) {
   add('h2', d.name); const x = add('button', '', 'x'); x.setAttribute('aria-label', 'Close'); x.innerHTML = X; x.onclick = () => select(null);
   if (d.ru || d.jp) { const p = add('p', '', 'ru'); const b = document.createElement('b'); b.textContent = d.ru || d.jp; p.append(b, ` means “${d.mean}”`); } else if (d.sub) add('p', d.sub, 'ru');
   add('p', d.text); const dl = add('dl'); for (const [k, v] of [[d.cat === 'ship' ? 'When' : 'Launched', d.when], ['Ride', d.ride], ['Size', d.size], ['By', d.by]]) if (v) { dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); }
-  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { closeUp(el); if (innerWidth < 760) select(null); }; const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); reword(box); box.hidden = false; box.scrollTop = 0; hint('');
+  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { closeUp(el); if (innerWidth < 760) select(null); }; if (docks(d)) { const w = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Watch it dock' }); w.onclick = () => dock.start(el); a.append(w); } const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); reword(box); box.hidden = false; box.scrollTop = 0; hint('');
 }
 const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>';
 
@@ -319,6 +320,8 @@ $('bSound').onclick = e => { const on = sound.toggle(); e.currentTarget.setAttri
 $('bLight').onclick = () => { keep('light', st.light = (st.light + 1) % LIGHTS.length); pressed(); hint('Light: ' + LIGHTS[st.light][0], 1600); };
 $('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.currentTarget.setAttribute('aria-pressed', st.field); if (st.field) { layField(); const f = fit(cur.def); if (cur.def.id !== 'iss') flyTo(f.p.sub(f.t).multiplyScalar(110 / cur.def.size * .75).add(f.t), f.t); hint(`An American football field, end zones included: ${kept.units === 'feet' ? '360 ft. A Canadian one is longer, at 450 ft.' : '110 m. A Canadian one is longer, at 137 m.'}`, 7000); } };
 
+const dock = docking({ st, cam, orbit, select, flyTo, say: hint, sound: k => sound.hit(k), calm: () => calm, outside: () => { st.playing = 0; setMode('out'); ui(); } });
+
 /* ---------- loop ---------- */
 let still = 2; // frames left to draw behind an open sheet, where the picture then rests to save heat
 function size() { still = 2; const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const off = w < h ? h * .035 : h * .03; cam.setViewOffset(w, h, 0, off, w, h); cam.updateProjectionMatrix(); for (const t of tagEls) t.w = 0; }
@@ -335,7 +338,7 @@ function frame(t) {
   if (n > 90 && raw < .5) { slow = slow * .96 + raw * .04; if (slow > .042 && dpr > floor) { dpr = Math.max(floor, dpr - .25); R.setPixelRatio(dpr); size(); slow = .03; n = 30; } }
   if (st.playing && !(st.playing -= dt, st.playing > 0)) { if (st.step < cur.def.steps.length - 1) { setStep(st.step + 1); st.playing = 1.75; frameUp(); } else { st.playing = 0; ui(); } }
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
-  const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
+  dock.tick(dt); const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
   for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }

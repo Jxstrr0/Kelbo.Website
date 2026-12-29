@@ -2524,6 +2524,11 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (`milkyWay` in `js/earth.js`). Windows light up at night
     (`js/windows-lit.js`): `PANES` lists each module's, and a ray finds the
     hull there, so a new hull needs nothing but `unlit()` if it arrives late.
+  - *Watch it dock* (`js/dock.js`, 29 Dec 2026): a button on the card of any
+    ship with its own way in (`dir`). `el.away` is how many metres out `pose()`
+    draws it. The buttons step aside (`body.docking`) and a drag brings them
+    back while the ship carries on. `RING` lists the ships that dock ring to
+    ring; the rest use a probe and a cone. Less motion: a short, still view.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and

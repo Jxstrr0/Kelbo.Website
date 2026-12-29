@@ -145,9 +145,11 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.hi{background:var(--hi);color:#16171a}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 @media (min-width:760px){#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
+.docking #side,.docking #dock,.docking #tags{opacity:0;pointer-events:none;visibility:hidden}
+.docking #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 28px);max-width:min(420px,calc(100vw - 40px))}
 .sizes #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
 /* A phone held sideways */
-@media (max-height:520px){#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
+@media (max-height:520px){#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}.docking #hint{top:auto}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
 </style>
 <div id="hint" role="status"></div>
 <section id="info" hidden aria-live="polite"></section>
