@@ -2,7 +2,7 @@
 // x = direction of flight, y = away from Earth, z = right-hand side (starboard).
 import * as THREE from 'three';
 import { V, B, M, twins, usModule, stepped, wings, trussSeg, sawWing, rosa, pma, ida, soyuz, dragon, cygnus, shuttle, arm } from './parts.js';
-import { person, suit, bake, live } from './crew.js';
+import { person, suit, bake, live } from './crew.js?v=2';
 import { rnd } from './textures.js';
 
 const T = [4.87, 5]; // the truss axis (x, y)

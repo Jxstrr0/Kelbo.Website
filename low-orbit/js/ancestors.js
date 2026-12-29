@@ -1,7 +1,7 @@
 // The stations that came before the ISS, and the one flying beside it. Same units and axes as iss.js.
 import * as THREE from 'three';
 import { V, B, stepped, wings, soyuz, apollo, tks, shuttle, arm } from './parts.js';
-import { suit, bake } from './crew.js';
+import { suit, bake } from './crew.js?v=2';
 
 const SU = 'Soviet Union', RU = 'Russia', US = 'NASA, United States', CN = 'China';
 const who = (id, x, pose, look, yaw, crew, y = 0, z = 0, extra = {}) => ({ id, x, pose, look, yaw, crew, y, z, ...extra });
