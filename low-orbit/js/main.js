@@ -12,6 +12,7 @@ import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
+import { finishRooms } from './interiors.js';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -60,7 +61,7 @@ function build(def) {
     }
     addCovers(el); S.els.set(d.id, el);
   });
-  for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
+  for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.front) g.rotation.set(0, p.yaw, Math.PI / 2, 'ZYX'); else if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
   for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.kind === 'feitian' ? '#1f4f9c' : '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, `${p.kind || 'emu'}-${p.pose}`).catch(e => console.warn(e));
     if (p.tether) { const a = V(...p.tether), b = V(...p.at), m = a.clone().lerp(b, .5).add(V(.5, .6, .4)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 24, .018, 5), M.white); t.userData.p = p; S.g.add(t); S.outs.push(t); } }
   S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva').catch(e => console.warn(e)); } });
@@ -152,7 +153,7 @@ function measure() { cur.g.updateMatrixWorld(true); const all = new THREE.Box3()
 function show(def) {
   if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
   cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); layField(); dress();
-  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags();
+  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags(); finishRooms(cur, load, kept.picture === 'saver').catch(e => console.warn(e));
 }
 function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
 
@@ -162,22 +163,23 @@ const startRoom = () => st.sel?.room ? st.sel.d.id : cur.def.id === 'iss' && vis
 const at = (el, x, y = 0, z = 0) => V(x, y, z).applyQuaternion(el.q).add(el.p);
 const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L / 2 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
 const axis = el => V(1, 0, 0).applyQuaternion(el.q);
-const upOf = el => V(0, 1, 0).applyQuaternion(el.q);
+const upOf = el => V(...el.d.room.up || [0, 1, 0]).applyQuaternion(el.q); // Skylab's floors lay across the station, not along it
 const face = (dir, up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), dir, up));
 async function enter(id) {
   const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 280)); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
-  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
+  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(el.d.room.look ? V(...el.d.room.look).applyQuaternion(el.q).normalize() : axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
 }
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
 function doors(el) { const r = el.d.room, o = []; r.to.forEach((t, i) => { if (visible(t)) o.push({ to: t, p: at(el, i ? r.L : 0), a: at(el, i ? r.b - .4 : r.a + .4) }); }); for (const p of r.ports || []) if (visible(p.to)) { const n = V(0, 1, 0).applyAxisAngle(V(1), FACE[p.f]); o.push({ to: p.to, p: at(el, p.x, n.y * p.d, n.z * p.d), a: at(el, p.x) }); }
   for (const [t, x, y, z] of r.doors || []) if (visible(t)) o.push({ to: t, p: at(el, x, y, z), a: at(el, x) }); return o; }
 function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(x => x.to === id); if (!d) return; const e = doors(b).find(x => x.to === a.d.id), pts = [d.a, d.p]; if (e && e.a.distanceTo(d.p) > .3) pts.push(e.a); pts.push(mid(b)); walk.path = { pts, i: 0, to: b }; sound.hit('float'); hint(''); }
+const walls = () => [...cur.els.values()].filter(e => e.want && e.rm).map(e => e.walls || e.rm); // what stops you, or your finger
 function goRay(ray) {
-  const hit = ray.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
+  const hit = ray.intersectObjects(walls(), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
 }
 const inv = new THREE.Matrix4();
-function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
-function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)); if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = o.w - .3; p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
+function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : r.reach || el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
+function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)); if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = (r.reach || o.w) - .3; if (r.round) { const k = m / Math.max(m, Math.hypot(p.y, p.z)); p.y *= k; p.z *= k; } else { p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
 function insideTick(dt) {
   const P = walk.path; if (P) { const g = P.pts[P.i], d = tv.copy(g).sub(cam.position), L2 = d.length(); if (!P.free && L2 > .5) { const f = d.clone().normalize(); if (Math.abs(f.dot(walk.up)) < .9 || true) { const up = Math.abs(f.dot(walk.up)) > .8 ? V(0, 1, 0).applyQuaternion(walk.q) : walk.up; walk.q.slerp(face(f, up), 1 - Math.exp(-dt * 3.2)); } } P.v = Math.min((P.v || 0) + dt * 5, P.free ? 3.4 : 3.1); const s = Math.min(L2, P.v * dt * Math.min(1, .25 + L2)); if (L2 < .06) { P.i++; if (P.i >= P.pts.length) { walk.path = null; if (P.to) { st.room = P.to; walk.up = upOf(P.to); ui(); } } } else cam.position.addScaledVector(d.normalize(), s); keepIn(); }
   // drift back to level, unless looking straight up or down the module
@@ -203,7 +205,7 @@ const solids = () => { const o = []; for (const el of cur.els.values()) if (el.w
 function tap(x, y) {
   if (document.body.classList.contains('bare')) return bare(false); const r = rayAt(x, y); if (st.busy) return; if (st.sizes) return row.tap(r.ray);
   const folk = [...(st.mode === 'out' ? [] : cur.people), ...cur.outs].filter(o => o.visible && o.parent.visible), h = r.intersectObjects(folk, true).find(q => q.object.visible);
-  if (st.mode === 'in') { const w = r.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
+  if (st.mode === 'in') { const w = r.intersectObjects(walls(), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
   const w = r.intersectObjects(solids(), false).find(q => q.point.y < cut.constant); if (h && (st.mode !== 'out' || !w || h.distance < w.distance)) return openCrew(crewOf(h.object));
   select(w ? owner(w.object) : null);
 }

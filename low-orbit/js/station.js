@@ -4,13 +4,18 @@ import * as THREE from 'three';
 import { B, scan, cut, DIR } from './parts.js';
 import { FIT, reach } from './fit.js';
 
-const HAND = 1; // the layer nothing draws: hand-built shapes that a better one has replaced
+export const HAND = 1; // the layer nothing draws: hand-built shapes that a better one has replaced
 const retire = o => { o.layers.set(HAND); for (const c of o.children) if (c.userData.twin === 'liner') c.layers.set(HAND); };
-export async function loadStation(texture) {
-  const res = await fetch('models/station.bin.gz'); if (!res.ok || !self.DecompressionStream) throw new Error('no station model');
+// Opens one of our packed model files. read hands out its columns in turn; each is saved as steps from the point before, low bytes first
+export async function unpack(file) {
+  const res = await fetch(file); if (!res.ok || !self.DecompressionStream) throw new Error('no ' + file);
   const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size)));
-  let at = 4 + size; // every column is saved as steps from the point before, low bytes first
+  let at = 4 + size;
   const read = (n, cols, bytes, out, wide, shift = 0) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { let d = 0; for (let b = 0; b < bytes; b++) d |= a[k + b * n * cols] << (8 * b); v = (v + d) & max; out[i * wide + c] = v - shift; } at += a.length; return out; };
+  return { head, read };
+}
+export async function loadStation(texture) {
+  const { head, read } = await unpack('models/station.bin.gz');
   const shapes = new Map(); for (const h of head) {
     const g = new THREE.BufferGeometry(), n = h.v, put = (name, arr, w, norm = true) => g.setAttribute(name, new THREE.BufferAttribute(arr, w, norm)), look = new Uint8Array(n * 4);
     if (h.id.endsWith('~')) for (let i = 3; i < look.length; i += 4) look[i] = 255; // solar wings
