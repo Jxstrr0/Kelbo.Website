@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
 import { FIT } from './fit.js';
 import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
-import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=2';
+import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
@@ -63,9 +63,9 @@ function build(def) {
     addCovers(el); S.els.set(d.id, el);
   });
   for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
-  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.kind === 'feitian' ? '#1f4f9c' : '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, `${p.kind || 'emu'}-${p.pose}`).catch(e => console.warn(e));
+  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.stripe || '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, p.wear || `${p.kind || 'emu'}-${p.pose}`, load).catch(e => console.warn(e));
     if (p.tether) { const a = V(...p.tether), b = V(...p.at), m = a.clone().lerp(b, .5).add(V(.5, .6, .4)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 24, .018, 5), M.white); t.userData.p = p; S.g.add(t); S.outs.push(t); } }
-  S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva').catch(e => console.warn(e)); } });
+  S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva', load).catch(e => console.warn(e)); } });
   return built[def.id] = S;
 }
 // Plates that close a doorway until the next module arrives
@@ -267,7 +267,7 @@ let backTo; const close = id => { $(id).hidden = true; behind(false); sound.suit
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1"><button class="x" aria-label="Close">${X}</button>${html}</div>`; reword(e); e.hidden = false; behind(true); e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
 // The Crew sheet: real people, the record book and the firsts (crewbook.js, fetched when needed), and the posters. Tapping a figure opens its poster.
-const PAGES = [['people', 'People'], ['records', 'Record book'], ['firsts', 'Firsts'], ['life', 'Life on board']]; let crewPage = 'people';
+const PAGES = [['people', 'People'], ['records', 'Record book'], ['firsts', 'Firsts'], ['suits', 'Suits'], ['life', 'Life on board']]; let crewPage = 'people';
 function openCrew(id, page = id ? 'life' : crewPage) {
   st.playing = 0; sound.suit(!!id && cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
   const e = sheet('crew', `<h2>The crews</h2><div class="tabs" role="group" aria-label="Pages">${PAGES.map(([k, n]) => `<button data-page="${k}">${n}</button>`).join('')}</div><div class="page"></div>`), box = e.querySelector('.page');
@@ -275,7 +275,7 @@ function openCrew(id, page = id ? 'life' : crewPage) {
   const turn = async page => {
     crewPage = page; e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
     box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
-    try { const book = await import('./crewbook.js'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
+    try { const book = await import('./crewbook.js?v=2'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
   };
   e.querySelectorAll('[data-page]').forEach(b => b.onclick = () => turn(b.dataset.page)); return turn(page);
 }

@@ -1,6 +1,6 @@
 // The real people behind the stations: bios by country, the record book and the firsts. main.js loads this when one of those pages is opened,
 // and hands over the box to fill plus the few things it needs from the station itself.
-import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js';
+import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js?v=2';
 
 const who = new Map(PEOPLE.map(p => [p.id, p])), land = new Map(COUNTRIES.map(c => [c[0], c]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -10,9 +10,18 @@ const site = u => u.includes('nasa.gov') ? 'NASA' : u.includes('asc-csa') ? 'the
 const credit = p => { const c = CREDIT[p.id]; return c ? `Photo: <a href="${c.page}">${esc(c.by)}</a>, ${c.url ? `<a href="${c.url}">${esc(c.lic)}</a>` : esc(c.lic)}, cropped.` : p.ph ? `Photo: <a href="https://images.nasa.gov/details/${p.ph}">NASA${p.by ? '/' + esc(p.by) : ''}</a>, cropped.` : 'No photo here: we couldn’t find one that is free to use.'; };
 const thumb = (id, name) => { const p = who.get(id); return `<span class="mini">${p && (p.ph || CREDIT[id]) ? face(p) : `<span class="nopic tiny" aria-hidden="true"><i>${esc((p?.n || name).split(' ').slice(0, 2).map(w => w[0]).join(''))}</i></span>`}</span>`; };
 
+// The Suits page. Pictures: models/crew/suits.webp, our own suits in this order. A patch is where it sits in models/crew/marks.webp (see .github/low-orbit/marks.json), its name, and what it shows.
+const SUITS = [
+  ['The American suit', 'International Space Station', 'On a spacewalk one person usually wears red stripes and the other wears none, so people watching on camera can tell them apart. The flag is on the left arm. Ours on the robot arm wears a Canadian flag.'],
+  ['Orlan, the Russian suit', 'Salyut 7, Mir and the ISS', 'One wears red stripes and the other blue. You climb in through a door in the back, with the backpack hinged to it. The flag changes from Soviet on Mir to Russian on the ISS.'],
+  ['Feitian, the Chinese suit', 'Tiangong', 'It looks a lot like the Russian one, back door and all. Ours has blue stripes and the flag on the chest and arm.'],
+  ['The Skylab suit', 'Skylab, 1973', 'An Apollo moon suit, changed for a space station. A long hose from Skylab brought the air, so there was no big backpack.'],
+];
+const PATCHES = [[0, 288, 'Low Orbit', 'The ISS crew'], [256, 288, 'Skylab', 'The workshop and the Sun it studied'], [512, 288, 'Salyut 1', 'The first space station'], [768, 288, 'Salyut 7', 'Three solar wings'], [0, 548, 'Mir', 'Its name in Russian, over the Earth'], [256, 548, 'Tiangong', 'The T-shaped station'], [512, 548, 'Feitian', 'Ribbons, for the flying spirits in cave paintings']];
+
 let group = 'ca'; // the last country picked, kept while the page is open
 
-// box: the element to fill · page: people, records or firsts · id: open this person · api: { cur, STATIONS, visit(def), reword(box), top() }
+// box: the element to fill · page: people, records, firsts or suits · id: open this person · api: { cur, STATIONS, visit(def), reword(box), top() }
 export function fill(box, page, api, id) {
   const here = api.cur, inGroup = p => group === 'here' ? p.st?.includes(here.id) : group === 'all' || p.c === group;
   const done = focus => { api.reword(box); api.top(); if (focus) box.querySelector(focus)?.focus({ preventScroll: true }); };
@@ -56,5 +65,11 @@ export function fill(box, page, api, id) {
     box.innerHTML = `<p class="lead">Who went first, and when.</p><ol class="book line">${FIRSTS.map(([d, n, what, id]) => row(id, n, `<span class="nm"><time>${esc(d)}</time><b>${esc(what)}</b><span>${esc(n)}</span></span>`)).join('')}</ol>`;
     wire(firsts); done();
   }
-  if (id) person(id, people); else ({ people, records, firsts })[page]();
+  function suits() {
+    box.innerHTML = `<p class="lead">Everyone outside wears a white suit. Stripes, flags and patches tell you who is who.</p>
+      <div class="books">${SUITS.map(([h, where, text], i) => `<section><i class="suit" style="background-position:${i / .03}% 0"></i><h3>${esc(h)}</h3><p>${esc(where)}</p><p class="say">${esc(text)}</p></section>`).join('')}</div>
+      <h3 class="cut">The patches here</h3><ul class="patches">${PATCHES.map(([x, y, n, text]) => `<li><i style="background-position:${x / 7.68}% ${y / 7.68}%"></i><b>${esc(n)}</b><span>${esc(text)}</span></li>`).join('')}</ul>
+      <p class="cred">We drew these patches ourselves. The space agencies’ logos and the real mission patches aren’t used here: NASA’s need its permission, and we treat the others the same way. The flags are real. The names on the tags are made up, like the faces.</p>`; done();
+  }
+  if (id) person(id, people); else ({ people, records, firsts, suits })[page]();
 }
