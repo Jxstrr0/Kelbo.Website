@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
+import { FIT } from './fit.js';
 import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
-import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js';
+import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=2';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
@@ -54,7 +55,7 @@ function build(def) {
     if (d.make) d.make(el.g, S.anims);
     if (d.buildSpin) for (const [k, s] of [[0, -1], [1, 1]]) if (d.spin === 'both' || d.spin === 'PS'[k]) { const b = new B(i + 40 + k); d.buildSpin(b, s); const g = new THREE.Group(); b.mesh(g); g.userData.el = el; g.userData.side = s; S.spins[k].add(g); el.parts.push(g); }
     if (d.room) {
-      const r = d.room; el.room = r.tube ? tube(r.L) : r.cupola ? new CupolaRoom() : new Room({ ...r }); el.rm = el.room.mesh(); if (r.at) el.rm.position.set(...r.at); el.g.add(el.rm); el.rm.visible = false;
+      const r = d.room; el.room = r.tube ? tube(r.L) : r.cupola ? new CupolaRoom() : new Room({ ...r, fit: FIT[def.id]?.[d.id] }); el.rm = el.room.mesh(); if (r.at) el.rm.position.set(...r.at); el.g.add(el.rm); el.rm.visible = false;
     }
     addCovers(el); S.els.set(d.id, el);
   });
@@ -113,12 +114,21 @@ function setMode(m) {
   dress(); ui(); shadowDirty = 2;
 }
 let peelTo = null;
+// The real Russian half sits 73 cm higher than the American half, and PMA-1 leans to meet it. Indoors the floors stay level
+function lift(on) {
+  for (const el of cur.els.values()) { const r = el.d.room; if (r?.lean) el.rm.rotation.z = on ? Math.atan2(r.lean, r.L) : 0; if (!r?.lift) continue; const y = on ? r.lift : 0; el.rm.position.y = y; reachOut(el.rm, r, y); el.g.traverse(o => { if (o.userData.twin) o.position.y = r.lift; }); for (const p of cur.people) if (p.userData.el === el) { p.userData.lift = y; p.position.y = p.userData.y0 + y; } }
+}
+// the short ways up and down keep their far ends where the neighbours are
+function reachOut(rm, r, y) {
+  const P = rm.geometry.attributes.position; rm.userData.tips ||= Array.from({ length: P.count }, (_, i) => i).filter(i => r.ports.some(p => Math.abs(P.getY(i) - (p.f === 'u' ? p.d : -p.d)) < .01 && Math.abs(P.getX(i) - p.x) < p.h + .02 && Math.abs(P.getZ(i)) < p.h + .02)).map(i => [i, P.getY(i)]);
+  for (const [i, y0] of rm.userData.tips) P.setY(i, y0 - y); P.needsUpdate = true;
+}
 function dress() {
   const m = st.mode, B0 = cur.bounds;
-  cur.g.traverse(o => { const t = o.userData.twin; if (t === 'glass') o.visible = m === 'xray'; else if (t === 'liner') o.visible = m === 'cut'; else if (/^node/.test(o.userData.mat)) o.visible = m !== 'in'; });
-  for (const el of cur.els.values()) if (el.rm) el.rm.visible = m !== 'out'; for (const p of cur.people) p.visible = m !== 'out';
+  cur.g.traverse(o => { const t = o.userData.twin; if (o.userData.sleeve) o.visible = m !== 'in'; if (t === 'glass') o.visible = m === 'xray'; else if (t === 'liner') o.visible = m === 'cut'; else if (/^node/.test(o.userData.mat)) o.visible = m !== 'in'; });
+  for (const el of cur.els.values()) if (el.rm) { el.rm.visible = m !== 'out'; if (el.d.room.cupola && cur.fine) el.rm.scale.set(1, m === 'in' ? 1 : .82, m === 'in' ? 1 : .82); } for (const p of cur.people) p.visible = m !== 'out';
   if (m !== 'out') dressCrew(cur, load).catch(e => console.warn(e));
-  if (cur.fine) goIndoors(cur, m === 'in'); covers(); clips();
+  if (cur.fine) lift(m !== 'in'); if (cur.fine) { goIndoors(cur, m === 'in'); const side = m === 'cut' ? THREE.DoubleSide : THREE.FrontSide; if (cur.fine.side !== side) { cur.fine.side = side; cur.fine.needsUpdate = true; } } covers(); clips();
 }
 function clips() {
   const b = cur.bounds, m = st.mode, x = m === 'xray' ? lerp(b.max.x + 1, b.min.x - 1, st.peel) : 1e4; scan.constant = x; scanInv.constant = -x;
@@ -318,7 +328,7 @@ function frame(t) {
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
   const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
-  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
+  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
   if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; cam.position.lerpVectors(tween.p0, tween.p, k); orbit.target.lerpVectors(tween.t0, tween.t, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
   sky.update(dt); lightTick(dt); if (shadowDirty && (n % 2 === 0 || shadowDirty > 1)) { R.shadowMap.needsUpdate = true; shadowDirty--; }
@@ -327,7 +337,7 @@ function frame(t) {
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
 await boot('Bolting modules together…', 74); show(ISS);
-const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = true; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
+const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
 place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);

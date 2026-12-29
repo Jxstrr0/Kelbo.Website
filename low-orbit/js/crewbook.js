@@ -8,7 +8,7 @@ const last = p => p.o || p.n; // what a card says when there is no photo we may 
 const face = (p, big) => p.ph || CREDIT[p.id] ? `<img src="people/${p.id}.webp" width="480" height="600" alt="${big ? 'Photo of ' + esc(p.n) : ''}" loading="lazy" decoding="async">` : `<span class="nopic${/\S{12}/.test(last(p)) ? ' small' : ''}" aria-hidden="true"><i>${esc(last(p))}</i></span>`;
 const site = u => u.includes('nasa.gov') ? 'NASA' : u.includes('asc-csa') ? 'the Canadian Space Agency' : u.includes('esa.int') ? 'the European Space Agency' : u.includes('jaxa') ? 'JAXA' : 'Wikipedia';
 const credit = p => { const c = CREDIT[p.id]; return c ? `Photo: <a href="${c.page}">${esc(c.by)}</a>, ${c.url ? `<a href="${c.url}">${esc(c.lic)}</a>` : esc(c.lic)}, cropped.` : p.ph ? `Photo: <a href="https://images.nasa.gov/details/${p.ph}">NASA${p.by ? '/' + esc(p.by) : ''}</a>, cropped.` : 'No photo here: we couldn’t find one that is free to use.'; };
-const thumb = (id, name) => `<span class="mini">${id ? face(who.get(id)) : `<span class="nopic tiny" aria-hidden="true"><i>${name.split(' ').slice(0, 2).map(w => w[0]).join('')}</i></span>`}</span>`;
+const thumb = (id, name) => { const p = who.get(id); return `<span class="mini">${p && (p.ph || CREDIT[id]) ? face(p) : `<span class="nopic tiny" aria-hidden="true"><i>${esc((p?.n || name).split(' ').slice(0, 2).map(w => w[0]).join(''))}</i></span>`}</span>`; };
 
 let group = 'ca'; // the last country picked, kept while the page is open
 
