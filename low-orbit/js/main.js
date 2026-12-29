@@ -8,11 +8,12 @@ import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
-import { loadStation, fitStation, goIndoors, isDrawn } from './station.js';
+import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
+import { finishRooms } from './interiors.js';
 import { windowsLit, unlit } from './windows-lit.js';
 import { docking, docks } from './dock.js';
 import { tour as tours } from './tour.js';
@@ -64,7 +65,7 @@ function build(def) {
     }
     addCovers(el); S.els.set(d.id, el);
   });
-  for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
+  for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.front) g.rotation.set(0, p.yaw, Math.PI / 2, 'ZYX'); else if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
   for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.stripe || '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, p.wear || `${p.kind || 'emu'}-${p.pose}`, load).catch(e => console.warn(e));
     if (p.tether) { const a = V(...p.tether), b = V(...p.at), m = a.clone().lerp(b, .5).add(V(.5, .6, .4)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 24, .018, 5), M.white); t.userData.p = p; S.g.add(t); S.outs.push(t); } }
   S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva', load).catch(e => console.warn(e)); } });
@@ -96,6 +97,7 @@ function setStep(i, snap = false) {
   covers(); shadowDirty = 2; if (st.sel && !st.sel.want) select(null); ui(); if (snap) pose(0); else if (news.some(d => d.cat === 'ship')) sound.hit('thrust');
 }
 const visible = id => id && cur.els.get(id)?.want;
+function reskin(S) { unlit(S); if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; } // a better outside has landed
 function covers() { for (const el of cur.els.values()) for (const c of el.covers) c.visible = st.mode === 'out' || !visible(c.userData.to); }
 const APP = { fwd: V(1), aft: V(-1), zen: V(0, 1), nad: V(0, -1), port: V(0, 0, -1), stbd: V(0, 0, 1) }, tv = V(), tq = new THREE.Quaternion();
 function pose(dt) { // fly pieces in and out
@@ -157,6 +159,7 @@ function show(def) {
   if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
   cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); layField(); dress();
   const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags();
+  const S = cur, lite = kept.picture === 'saver'; for (const p of [finishHull(S, load, lite).then(on => on && reskin(S)), finishRooms(S, load, lite)]) p.catch(e => console.warn(e));
 }
 function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
 
@@ -166,11 +169,11 @@ const startRoom = () => st.sel?.room ? st.sel.d.id : cur.def.id === 'iss' && vis
 const at = (el, x, y = 0, z = 0) => V(x, y, z).applyQuaternion(el.q).add(el.p);
 const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L / 2 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
 const axis = el => V(1, 0, 0).applyQuaternion(el.q);
-const upOf = el => V(0, 1, 0).applyQuaternion(el.q);
+const upOf = el => V(...el.d.room.up || [0, 1, 0]).applyQuaternion(el.q); // Skylab's floors lay across the station, not along it
 const face = (dir, up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), dir, up));
 async function enter(id) {
   const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 280)); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
-  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
+  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(el.d.room.look ? V(...el.d.room.look).applyQuaternion(el.q).normalize() : axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
 }
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
 function doors(el) { const r = el.d.room, o = []; r.to.forEach((t, i) => { if (visible(t)) o.push({ to: t, p: at(el, i ? r.L : 0), a: at(el, i ? r.b - .4 : r.a + .4) }); }); for (const p of r.ports || []) if (visible(p.to)) { const n = V(0, 1, 0).applyAxisAngle(V(1), FACE[p.f]); o.push({ to: p.to, p: at(el, p.x, n.y * p.d, n.z * p.d), a: at(el, p.x) }); }
@@ -180,13 +183,14 @@ function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(
 const views = el => (el.room?.views || []).map(v => ({ ...v, p: at(el, v.p.x + (el.d.room.at?.[0] || 0), v.p.y, v.p.z), n: v.n.clone().applyQuaternion(el.q) }));
 function goWindow(v) { if (walk.win === v) return; const back = v.p.clone().addScaledVector(v.n, -.9); walk.win = v; walk.path = { pts: [...(cam.position.distanceTo(back) > .8 ? [back] : []), v.p.clone().addScaledVector(v.n, -nose(v.r))], i: 0, free: true, look: v.n }; sound.hit('float'); hint('Drag to look around.', 2600); tags(); }
 function offWindow() { const v = walk.win; if (!v) return; walk.win = null; walk.path = { pts: [v.p.clone().addScaledVector(v.n, -1.1)], i: 0, free: true }; sound.hit('float'); tags(); }
+const walls = () => [...cur.els.values()].filter(e => e.want && e.rm).map(e => e.walls || e.rm); // what stops you, or your finger
 function goRay(ray) {
   const v = !walk.win && st.room && views(st.room).find(v => { const d = ray.ray.direction.dot(v.n), k = d > .05 && tv.copy(v.p).sub(cam.position).dot(v.n) / d; return k > 0 && k < 9 && ray.ray.at(k, tv).distanceTo(v.p) < v.r * 1.4; }); if (v) return goWindow(v); if (walk.win && ray.ray.direction.dot(walk.win.n) > .2) return; if (walk.win) { walk.win = null; tags(); }
-  const hit = ray.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
+  const hit = ray.intersectObjects(walls(), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
 }
 const inv = new THREE.Matrix4();
-function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
-function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95 + walk.slack); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)) + walk.slack; if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = o.w - .3 + walk.slack; p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
+function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : r.reach || el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
+function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95 + walk.slack); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)) + walk.slack; if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = (r.reach || o.w) - .3 + walk.slack; if (r.round) { const k = m / Math.max(m, Math.hypot(p.y, p.z)); p.y *= k; p.z *= k; } else { p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
 function insideTick(dt) {
   walk.slack = walk.win ? .6 : Math.max(0, walk.slack - dt * .9);
   const P = walk.path; if (P) { const g = P.pts[P.i], d = tv.copy(g).sub(cam.position), L2 = d.length(); if (P.look) drag.on || walk.q.slerp(face(P.look, Math.abs(P.look.dot(walk.up)) > .8 ? axis(st.room) : walk.up), 1 - Math.exp(-dt * 3)); else if (!P.free && L2 > .5) { const f = d.clone().normalize(); if (Math.abs(f.dot(walk.up)) < .9 || true) { const up = Math.abs(f.dot(walk.up)) > .8 ? V(0, 1, 0).applyQuaternion(walk.q) : walk.up; walk.q.slerp(face(f, up), 1 - Math.exp(-dt * 3.2)); } } P.v = Math.min((P.v || 0) + dt * 5, P.free ? 3.4 : 3.1); const s = Math.min(L2, P.v * dt * Math.min(1, .25 + L2)); if (L2 < .06) { P.i++; if (P.i >= P.pts.length) { walk.path = null; if (P.to) { st.room = P.to; walk.up = upOf(P.to); ui(); } } } else cam.position.addScaledVector(d.normalize(), s); keepIn(); }
@@ -213,7 +217,7 @@ const solids = () => { const o = []; for (const el of cur.els.values()) if (el.w
 function tap(x, y) {
   if (document.body.classList.contains('bare')) return bare(false); if (tour.on) return; const r = rayAt(x, y); if (st.busy) return; if (st.sizes) return row.tap(r.ray);
   const folk = [...(st.mode === 'out' ? [] : cur.people), ...cur.outs].filter(o => o.visible && o.parent.visible), h = r.intersectObjects(folk, true).find(q => q.object.visible);
-  if (st.mode === 'in') { const w = r.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
+  if (st.mode === 'in') { const w = r.intersectObjects(walls(), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
   const w = r.intersectObjects(solids(), false).find(q => q.point.y < cut.constant); if (h && (st.mode !== 'out' || !w || h.distance < w.distance)) return openCrew(crewOf(h.object));
   select(w ? owner(w.object) : null);
 }
@@ -296,7 +300,7 @@ function life(box, id) {
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); }; }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are modelled by hand from published sizes and NASA’s photos. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); }; }
 
 /* ---------- controls ---------- */
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t || tour?.on) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
@@ -361,7 +365,7 @@ function frame(t) {
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
 await boot('Bolting modules together…', 74); show(ISS);
-const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); unlit(S); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
+const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; reskin(S); };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
 place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
