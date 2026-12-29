@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
 import { FIT } from './fit.js';
+import { nose } from './windows.js';
 import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
 import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
 import { Sky, LIMB } from './earth.js';
@@ -160,7 +161,7 @@ function show(def) {
 function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
 
 /* ---------- inside ---------- */
-const walk = { q: new THREE.Quaternion(), path: null, up: V(0, 1), look: null };
+const walk = { q: new THREE.Quaternion(), path: null, up: V(0, 1), look: null, win: null, slack: 0 };
 const startRoom = () => st.sel?.room ? st.sel.d.id : cur.def.id === 'iss' && visible('destiny') ? 'destiny' : [...cur.els.values()].find(e => e.want && e.room && !e.d.room.tube)?.d.id || 'core';
 const at = (el, x, y = 0, z = 0) => V(x, y, z).applyQuaternion(el.q).add(el.p);
 const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L / 2 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
@@ -169,20 +170,26 @@ const upOf = el => V(0, 1, 0).applyQuaternion(el.q);
 const face = (dir, up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), dir, up));
 async function enter(id) {
   const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 280)); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
-  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
+  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
 }
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
 function doors(el) { const r = el.d.room, o = []; r.to.forEach((t, i) => { if (visible(t)) o.push({ to: t, p: at(el, i ? r.L : 0), a: at(el, i ? r.b - .4 : r.a + .4) }); }); for (const p of r.ports || []) if (visible(p.to)) { const n = V(0, 1, 0).applyAxisAngle(V(1), FACE[p.f]); o.push({ to: p.to, p: at(el, p.x, n.y * p.d, n.z * p.d), a: at(el, p.x) }); }
   for (const [t, x, y, z] of r.doors || []) if (visible(t)) o.push({ to: t, p: at(el, x, y, z), a: at(el, x) }); return o; }
-function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(x => x.to === id); if (!d) return; const e = doors(b).find(x => x.to === a.d.id), pts = [d.a, d.p]; if (e && e.a.distanceTo(d.p) > .3) pts.push(e.a); pts.push(mid(b)); walk.path = { pts, i: 0, to: b }; sound.hit('float'); hint(''); }
+function goRoom(id) { const a = st.room, b = cur.els.get(id), d = doors(a).find(x => x.to === id); if (!d) return; const e = doors(b).find(x => x.to === a.d.id), pts = [d.a, d.p]; if (e && e.a.distanceTo(d.p) > .3) pts.push(e.a); pts.push(mid(b)); walk.win = null; walk.path = { pts, i: 0, to: b }; sound.hit('float'); hint(''); }
+// Windows: float up to the glass and look out, or tap anywhere in the room to float back
+const views = el => (el.room?.views || []).map(v => ({ ...v, p: at(el, v.p.x + (el.d.room.at?.[0] || 0), v.p.y, v.p.z), n: v.n.clone().applyQuaternion(el.q) }));
+function goWindow(v) { if (walk.win === v) return; const back = v.p.clone().addScaledVector(v.n, -.9); walk.win = v; walk.path = { pts: [...(cam.position.distanceTo(back) > .8 ? [back] : []), v.p.clone().addScaledVector(v.n, -nose(v.r))], i: 0, free: true, look: v.n }; sound.hit('float'); hint('Drag to look around.', 2600); tags(); }
+function offWindow() { const v = walk.win; if (!v) return; walk.win = null; walk.path = { pts: [v.p.clone().addScaledVector(v.n, -1.1)], i: 0, free: true }; sound.hit('float'); tags(); }
 function goRay(ray) {
+  const v = !walk.win && st.room && views(st.room).find(v => { const d = ray.ray.direction.dot(v.n), k = d > .05 && tv.copy(v.p).sub(cam.position).dot(v.n) / d; return k > 0 && k < 9 && ray.ray.at(k, tv).distanceTo(v.p) < v.r * 1.4; }); if (v) return goWindow(v); if (walk.win && ray.ray.direction.dot(walk.win.n) > .2) return; if (walk.win) { walk.win = null; tags(); }
   const hit = ray.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0], d = hit ? clamp(hit.distance - .75, 0, 7) : 1.4; if (d < .15) return; walk.path = { pts: [cam.position.clone().addScaledVector(ray.ray.direction, d)], i: 0, free: true }; sound.hit('float'); hint('');
 }
 const inv = new THREE.Matrix4();
 function locate() { for (const el of cur.els.values()) if (el.want && el.room) { const r = el.d.room, p = tv.copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()), w = r.cupola ? 1.3 : el.room.o.w; if (p.x > -.02 && p.x < r.L && Math.abs(p.y) < w && Math.abs(p.z) < w) return el; } return null; }
-function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)); if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = o.w - .3; p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
+function keepIn() { const el = locate(); if (!el) return; if (el !== st.room) { st.room = el; ui(); tags(); } const o = el.room.o, r = el.d.room, p = V().copy(cam.position).sub(el.p).applyQuaternion(tq.copy(el.q).invert()); if (r.cupola) { p.x = Math.min(p.x, .95 + walk.slack); const k = Math.hypot(p.y, p.z), mx = lerp(.95, .3, clamp(p.x / .95, 0, 1)) + walk.slack; if (k > mx) { p.y *= mx / k; p.z *= mx / k; } } else if (p.x > o.a && p.x < o.b && !r.tube && !(r.ports || []).some(q => Math.abs(q.x - p.x) < .5)) { const m = o.w - .3 + walk.slack; p.y = clamp(p.y, -m, m); p.z = clamp(p.z, -m, m); } cam.position.copy(p.applyQuaternion(el.q).add(el.p)); }
 function insideTick(dt) {
-  const P = walk.path; if (P) { const g = P.pts[P.i], d = tv.copy(g).sub(cam.position), L2 = d.length(); if (!P.free && L2 > .5) { const f = d.clone().normalize(); if (Math.abs(f.dot(walk.up)) < .9 || true) { const up = Math.abs(f.dot(walk.up)) > .8 ? V(0, 1, 0).applyQuaternion(walk.q) : walk.up; walk.q.slerp(face(f, up), 1 - Math.exp(-dt * 3.2)); } } P.v = Math.min((P.v || 0) + dt * 5, P.free ? 3.4 : 3.1); const s = Math.min(L2, P.v * dt * Math.min(1, .25 + L2)); if (L2 < .06) { P.i++; if (P.i >= P.pts.length) { walk.path = null; if (P.to) { st.room = P.to; walk.up = upOf(P.to); ui(); } } } else cam.position.addScaledVector(d.normalize(), s); keepIn(); }
+  walk.slack = walk.win ? .6 : Math.max(0, walk.slack - dt * .9);
+  const P = walk.path; if (P) { const g = P.pts[P.i], d = tv.copy(g).sub(cam.position), L2 = d.length(); if (P.look) drag.on || walk.q.slerp(face(P.look, Math.abs(P.look.dot(walk.up)) > .8 ? axis(st.room) : walk.up), 1 - Math.exp(-dt * 3)); else if (!P.free && L2 > .5) { const f = d.clone().normalize(); if (Math.abs(f.dot(walk.up)) < .9 || true) { const up = Math.abs(f.dot(walk.up)) > .8 ? V(0, 1, 0).applyQuaternion(walk.q) : walk.up; walk.q.slerp(face(f, up), 1 - Math.exp(-dt * 3.2)); } } P.v = Math.min((P.v || 0) + dt * 5, P.free ? 3.4 : 3.1); const s = Math.min(L2, P.v * dt * Math.min(1, .25 + L2)); if (L2 < .06) { P.i++; if (P.i >= P.pts.length) { walk.path = null; if (P.to) { st.room = P.to; walk.up = upOf(P.to); ui(); } } } else cam.position.addScaledVector(d.normalize(), s); keepIn(); }
   // drift back to level, unless looking straight up or down the module
   const f = V(0, 0, -1).applyQuaternion(walk.q), up = st.room ? upOf(st.room) : walk.up; if (!drag.on && Math.abs(f.dot(up)) < .82) walk.q.slerp(face(f, up), 1 - Math.exp(-dt * 1.1)); cam.quaternion.copy(walk.q); cam.updateMatrixWorld();
 }
@@ -211,7 +218,7 @@ function tap(x, y) {
   select(w ? owner(w.object) : null);
 }
 const now2 = { t: 0 }; canvas.addEventListener('dblclick', () => { if (st.sel) closeUp(st.sel); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (tour.on) tour.end(); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (tour.on) tour.end(); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (walk.win) offWindow(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
 
 /* ---------- selection and the info card ---------- */
 const glow = [];
@@ -231,11 +238,13 @@ let tagEls = [];
 function tags() {
   $('tags').replaceChildren(); tagEls = []; const mk = (txt, cls, f) => { const b = document.createElement('button'); b.className = 'tag ' + cls; b.textContent = txt; b.onclick = f; $('tags').append(b); return b; };
   if (st.sizes) { for (const t of row.labels()) tagEls.push({ e: mk(units(t.text), 'door size', t.go), p: t.p, door: 1 }); return; }
-  if (st.mode === 'in' && st.room) { for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
+  if (st.mode === 'in' && walk.win) { tagEls.push({ e: mk('Back into the room', 'door fix', offWindow), p: V(), fix: 1 }); return; }
+  if (st.mode === 'in' && st.room) { for (const v of views(st.room)) tagEls.push({ e: mk('Look out', 'door out', () => goWindow(v)), p: v.p, door: 1 }); for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
   if (!st.tags) return; for (const el of cur.els.values()) if (!el.d.minor && !el.d.same) tagEls.push({ e: mk(el.d.name.replace(' solar wings', ''), '', () => select(el)), el, pr: el.d.truss ? 1 : el.d.cat ? 2 : 3 }); tagEls.sort((a, b) => b.pr - a.pr);
 }
 function tagTick() {
   const taken = []; for (const t of tagEls) {
+    if (t.fix) { t.e.style.transform = `translate(${(innerWidth - (t.w ||= t.e.offsetWidth)) / 2}px,${innerHeight - 170}px)`; continue; }
     if (t.el) { if (!t.el.want || !t.el.g.visible) { t.e.style.visibility = 'hidden'; continue; } t.el.box.getCenter(tv); tv.y = t.el.d.truss ? tv.y : t.el.box.max.y; if (t.el.d.truss) { const z = t.el.box.getCenter(V()).z; tv.set(cur.def.spinAxis[0], cur.def.spinAxis[1] + 2, z); } if (st.mode === 'cut') tv.y = Math.min(tv.y, cut.constant); } else tv.copy(t.p);
     const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; x -= w / 2; y -= h + 10; if (t.door) { x = clamp(x, 6, innerWidth - w - 6); y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); }
     if (ok) for (const [a, b, c, d] of taken) if (x < a + c + 4 && x + w + 4 > a && y < b + d + 4 && y + h + 4 > b) { ok = false; break; } if (ok) { taken.push([x, y, w, h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } t.e.style.visibility = ok ? 'visible' : 'hidden';
@@ -358,4 +367,4 @@ place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
 await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || tour.on || tour.invite() || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
-self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, closeUp, R, scene, openCrew, openAbout, clips, place, row, tour };
+self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row, tour };

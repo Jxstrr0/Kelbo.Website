@@ -2464,6 +2464,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
+<<<<<<< HEAD
+  - **Windows are real holes** (Kelbo, 29 Dec 2026). A room lists them in
+    `windows` (`iss.js`): `{ x, f, s, r }` in a wall, `{ end: 1, y, z, r }` in
+    the far wall, or `{ at, dir, r }` for a room that makes its own hole.
+    `windows.js` cuts the opening, puts in the frame and the glass, and hands
+    `el.room.views` to `main.js`, which adds the "Look out" tag by itself. What
+    you see outside is the station, the Earth and the stars as they are at that
+    moment. Only add one where the real module has it.
+=======
   - *Flags, stripes and patches* (29 Dec 2026, Kelbo: themed suits with
     logos). `marks.cjs` draws every flag, name tag and patch into
     `models/crew/marks.webp` and writes where each one sits in `marks.json`,
@@ -2475,6 +2484,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     page explains them (`SUITS` and `PATCHES` in `crewbook.js`); its
     pictures, `suits.webp`, are renders of these same suits. Raise the `?v=`
     in `crew.js` when the figure files change, all of them together.
+>>>>>>> origin/main
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:
