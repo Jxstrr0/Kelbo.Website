@@ -10,6 +10,7 @@ import { loadStation, fitStation, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
+import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
@@ -21,8 +22,8 @@ await boot('Loading Earth…', 12);
 const canvas = $('stage'), R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 R.autoClear = false; R.localClippingEnabled = true; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
-let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
-const L = new THREE.TextureLoader(), load = u => L.loadAsync(u);
+const best = Math.min(devicePixelRatio || 1, 2); let dpr = best, floor = best; watch(canvas);
+const L = new THREE.TextureLoader(), load = u => L.loadAsync(u).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => L.loadAsync(u))); // a dropped download gets a second try
 const fine = loadStation(load('tex/station.jpg')).catch(e => console.warn(e)); // the detailed station; the page doesn't wait for it long
 const [day, aux, blanket] = await Promise.all(['day', 'land-clouds', 'blanket'].map(n => load(`tex/${n}.jpg`)));
 await boot('Painting hull panels…', 38);
@@ -31,12 +32,12 @@ await boot('Lighting the scene…', 58);
 const sky = new Sky({ day, aux }, R.capabilities.getMaxAnisotropy(), R);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .5, 900), pm = new THREE.PMREMGenerator(R);
 const ENV = Object.fromEntries(['day', 'dusk', 'night'].map(k => [k, pm.fromScene(sky.envScene(k), .02).texture]));
-const sun = new THREE.DirectionalLight('#fff', 4); sun.castShadow = true; sun.shadow.mapSize.setScalar(touch ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight('#fff', 4); sun.castShadow = true; sun.shadow.bias = -.0004; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
 const shine = new THREE.HemisphereLight('#1a1f2b', '#6ea4e6', .5), moon = new THREE.DirectionalLight('#7f9cd8', 0); moon.position.set(-30, 60, 40); scene.add(shine, moon);
 
 /* ---------- state ---------- */
 let place; // the conveniences in handy.js, once the page is up
-const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: 0, tags: false, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0 };
+const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: kept.light, tags: kept.tags, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0 };
 const built = {}; let cur;
 const orbit = new OrbitControls(cam, canvas); Object.assign(orbit, { enableDamping: true, dampingFactor: .07, rotateSpeed: .75, zoomSpeed: 1.1, enablePan: true, screenSpacePanning: true, autoRotateSpeed: .28 });
 orbit.addEventListener('start', () => { st.spin = false; tween = null; hint(''); });
@@ -205,7 +206,7 @@ function select(el) {
   add('h2', d.name); const x = add('button', '', 'x'); x.setAttribute('aria-label', 'Close'); x.innerHTML = X; x.onclick = () => select(null);
   if (d.ru || d.jp) { const p = add('p', '', 'ru'); const b = document.createElement('b'); b.textContent = d.ru || d.jp; p.append(b, ` means “${d.mean}”`); } else if (d.sub) add('p', d.sub, 'ru');
   add('p', d.text); const dl = add('dl'); for (const [k, v] of [[d.cat === 'ship' ? 'When' : 'Launched', d.when], ['Ride', d.ride], ['Size', d.size], ['By', d.by]]) if (v) { dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); }
-  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { closeUp(el); if (innerWidth < 760) select(null); }; const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); box.hidden = false; box.scrollTop = 0; hint('');
+  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { closeUp(el); if (innerWidth < 760) select(null); }; const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); reword(box); box.hidden = false; box.scrollTop = 0; hint('');
 }
 const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>';
 
@@ -231,7 +232,7 @@ const field = new THREE.Group(); { const p = [], a = 54.85, w = 24.4, ln = (x1, 
 function layField() { let low = cur.def.spinAxis ? cur.def.spinAxis[1] - 35 : -12; for (const el of cur.els.values()) if (!el.box.isEmpty()) low = Math.min(low, el.box.min.y); field.position.set(cur.def.home[0] + (cur.def.id === 'iss' ? 4 : 0), low - 5, 0); }
 
 /* ---------- light ---------- */
-const LIGHTS = [['moving with the orbit', null], ['day', 1.12], ['sunrise', 5.96], ['night', 4.6]]; let phi = 1.0, shadowDirty = 2, envK = '', lastPhi = 9;
+const LIGHTS = [['moving with the orbit', null], ['day', 1.12], ['sunrise', 5.96], ['night', 4.6]]; let phi = LIGHTS[st.light][1] ?? 1, shadowDirty = 2, envK = '', lastPhi = 9;
 function lightTick(dt) {
   const w = LIGHTS[st.light][1]; if (w === null) phi = (phi + dt * Math.PI * 2 / 300) % 6.2832; else { let d = ((w - phi + 9.4248) % 6.2832) - 3.1416; phi += d * (calm ? 1 : 1 - Math.exp(-dt * 1.6)); }
   const s = sky.sun.set(Math.cos(phi), Math.sin(phi), .42).normalize(), down = Math.acos(clamp(-s.y, -1, 1)), vis = smooth(LIMB - .035, LIMB + .05, down), warm = smooth(LIMB + .5, LIMB, down);
@@ -244,10 +245,10 @@ function lightTick(dt) {
 
 /* ---------- sheets ---------- */
 // While a sheet is open the rest of the page is inert, so Tab stays inside it
-const openSheet = () => document.querySelector('.sheet:not([hidden])'), behind = off => { for (const e of document.body.children) if (!e.matches('.sheet')) e.inert = off; place?.moved(); };
+let covered = false; const openSheet = () => document.querySelector('.sheet:not([hidden])'), behind = off => { covered = off; for (const e of document.body.children) if (!e.matches('.sheet')) e.inert = off; place?.moved(); };
 let backTo; const close = id => { $(id).hidden = true; behind(false); sound.suit(false); backTo?.focus?.({ preventScroll: true }); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1"><button class="x" aria-label="Close">${X}</button>${html}</div>`; e.hidden = false; behind(true); e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
+function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1"><button class="x" aria-label="Close">${X}</button>${html}</div>`; reword(e); e.hidden = false; behind(true); e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
 function openCrew(id) {
   st.playing = 0; const ids = Object.keys(CREW); id = CREW[id] ? id : ids.find(k => CREW[k].st === cur.def.id); sound.suit(cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
   const e = sheet('crew', `<h2>Life on board</h2><p class="lead">Six stations, one job description: keep the place running and don’t drift into the wall.</p><div class="row" tabindex="0">${ids.map(k => { const c = CREW[k]; return `<article class="card" id="c-${k}">${poster(k)}<div><h3>${esc(c.role)}</h3><span>${esc(c.where)}</span><p>${esc(c.text)}</p><p>${esc(c.fact)}</p></div></article>`; }).join('')}</div><div class="nav"><button class="btn" data-d="-1">Previous</button><button class="btn" data-d="1">Next</button></div>`);
@@ -258,8 +259,8 @@ function openAbout() { const d = cur.def; st.playing = 0;
   sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures are invented people. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
 
 /* ---------- controls ---------- */
-let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = t; h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
-const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAttribute('aria-pressed', on); $('hide').setAttribute('aria-label', on ? 'Bring the controls back' : 'Hide everything but the view'); if (on) select(null); };
+let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
+const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAttribute('aria-pressed', on); $('hide').setAttribute('aria-label', on ? 'Show the controls again' : 'Hide everything but the view'); $('hide').lastElementChild.textContent = on ? 'Show' : 'Hide'; if (on) select(null); };
 function ui(full) {
   place?.moved();
   sound.place(st.mode === 'in' && st.room ? st.room.d.room.style || 'us' : null);
@@ -278,17 +279,26 @@ let framed; function frameUp() { const k = cur.def.id === 'iss' ? lerp(.46, 1, s
 for (const b of $('modes').children) b.onclick = () => { st.playing = 0; if (b.dataset.m === 'in' && st.mode === 'in') return; setMode(b.dataset.m); };
 $('eras').append(...STATIONS.map(d => { const b = document.createElement('button'); b.innerHTML = `<b>${esc(d.short)}</b><span>${d.from}</span>`; b.onclick = async () => { if (d === cur.def || st.busy) return; st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, 290)); show(d); await R.compileAsync(scene, cam).catch(() => 0); $('fade').style.opacity = 0; st.busy = false; hint(d.line, 6500); }; return b; }));
 $('title').onclick = openAbout; $('bCrew').onclick = () => openCrew(); $('hide').onclick = () => bare(!document.body.classList.contains('bare'));
-$('bTags').onclick = e => { st.tags = !st.tags; e.currentTarget.setAttribute('aria-pressed', st.tags); tags(); };
+const pressed = () => { $('bTags').setAttribute('aria-pressed', st.tags); $('bLight').setAttribute('aria-pressed', st.light > 0); $('bLight').setAttribute('aria-label', 'Light: ' + LIGHTS[st.light][0]); }; pressed();
+$('bTags').onclick = () => { keep('tags', st.tags = !st.tags); pressed(); tags(); };
+$('bSet').onclick = () => { st.playing = 0; openSettings({ sheet, touch, apply: k => { if (k === 'picture') quality(); else if (st.sel) select(st.sel); } }); };
 $('bSound').onclick = e => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); hint(on ? 'Sound on. Go inside to hear the fans.' : 'Sound off', 2600); };
-$('bLight').onclick = e => { st.light = (st.light + 1) % LIGHTS.length; const n = LIGHTS[st.light][0]; e.currentTarget.setAttribute('aria-label', 'Lighting: ' + n); e.currentTarget.setAttribute('aria-pressed', st.light > 0); hint('Light: ' + n, 1600); };
-$('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.currentTarget.setAttribute('aria-pressed', st.field); if (st.field) { layField(); const f = fit(cur.def); if (cur.def.id !== 'iss') flyTo(f.p.sub(f.t).multiplyScalar(110 / cur.def.size * .75).add(f.t), f.t); hint('An American football field, end zones included: 110 m. A Canadian one is longer, at 137 m.', 7000); } };
+$('bLight').onclick = () => { keep('light', st.light = (st.light + 1) % LIGHTS.length); pressed(); hint('Light: ' + LIGHTS[st.light][0], 1600); };
+$('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.currentTarget.setAttribute('aria-pressed', st.field); if (st.field) { layField(); const f = fit(cur.def); if (cur.def.id !== 'iss') flyTo(f.p.sub(f.t).multiplyScalar(110 / cur.def.size * .75).add(f.t), f.t); hint(`An American football field, end zones included: ${kept.units === 'feet' ? '360 ft. A Canadian one is longer, at 450 ft.' : '110 m. A Canadian one is longer, at 137 m.'}`, 7000); } };
 
 /* ---------- loop ---------- */
-function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const off = w < h ? h * .035 : h * .03; cam.setViewOffset(w, h, 0, off, w, h); cam.updateProjectionMatrix(); for (const t of tagEls) t.w = 0; }
-addEventListener('resize', () => { size(); if (cur) ui(true); }); size();
-let last = 0, slow = .016, n = 0, wasMoving = false; const top = dpr, floor = Math.min(top, 1.5);
+let still = 2; // frames left to draw behind an open sheet, where the picture then rests to save heat
+function size() { still = 2; const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const off = w < h ? h * .035 : h * .03; cam.setViewOffset(w, h, 0, off, w, h); cam.updateProjectionMatrix(); for (const t of tagEls) t.w = 0; }
+addEventListener('resize', () => { size(); if (cur) ui(true); });
+let last = 0, slow = .016, n = 0, wasMoving = false;
+// How hard the phone works. Auto lowers the sharpness by itself when frames come slowly; Saver starts low and draws 30 times a second
+function quality() {
+  const q = kept.picture; dpr = q === 'saver' ? Math.min(best, 1.3) : best; floor = q === 'full' ? best : Math.min(dpr, 1.5); slow = .016; n = 0; R.setPixelRatio(dpr); size();
+  sun.shadow.mapSize.setScalar(q === 'saver' ? 1024 : touch ? 2048 : 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; shadowDirty = 2;
+}
+quality();
 function frame(t) {
-  requestAnimationFrame(frame); if (document.hidden) { last = t; return; } const raw = (t - last) / 1000; last = t; const dt = Math.min(raw, .06); st.t += dt; n++;
+  requestAnimationFrame(frame); if (document.hidden) { last = t; still = 2; return; } if (covered && still-- <= 0) { still = 0; last = t; return; } if (kept.picture === 'saver' && t - last < 28) return; const raw = (t - last) / 1000; last = t; const dt = Math.min(raw, .06); st.t += dt; n++;
   if (n > 90 && raw < .5) { slow = slow * .96 + raw * .04; if (slow > .042 && dpr > floor) { dpr = Math.max(floor, dpr - .25); R.setPixelRatio(dpr); size(); slow = .03; n = 30; } }
   if (st.playing && !(st.playing -= dt, st.playing > 0)) { if (st.step < cur.def.steps.length - 1) { setStep(st.step + 1); st.playing = 1.75; frameUp(); } else { st.playing = 0; ui(); } }
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
@@ -306,7 +316,7 @@ await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = true; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
 place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint });
-await boot('Waking the crew…', 92); place.start(); lightTick(0);
+await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
 await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.mode === 'in' || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
 self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, closeUp, R, scene, openCrew, openAbout, clips, place };

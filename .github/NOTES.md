@@ -2461,6 +2461,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (one extra history entry, never one per tap). Going to a part from the
     list or a link stands you on whichever side shows it best (`clearSide`).
     While a sheet is open the rest of the page is `inert`.
+  - *Settings and help* (`js/settings.js`, 29 Dec 2026): the Settings button
+    holds units, picture quality and what each button does. Those picks, the
+    names and the light are kept in `kelbo.lowOrbit` on the device. Write
+    sizes in metric with the unit right after the number ("12.6 m long"):
+    `units()` rewords them for feet and miles as they go on screen. The 3D
+    stops drawing while a sheet is open (`still` in `main.js`), and Saver
+    draws softer, 30 times a second (`quality()`). If the browser drops the
+    3D, `watch()` offers a reload, which comes back to the same place; a
+    picture that won't download is tried twice, then the loading screen says
+    so with Try again. Raise `?v=` on `main.js` in `index.html` when a script
+    needs the page's new markup.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and
