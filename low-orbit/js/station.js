@@ -14,17 +14,19 @@ export async function unpack(file) {
   const read = (n, cols, bytes, out, wide, shift = 0) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { let d = 0; for (let b = 0; b < bytes; b++) d |= a[k + b * n * cols] << (8 * b); v = (v + d) & max; out[i * wide + c] = v - shift; } at += a.length; return out; };
   return { head, read };
 }
-export async function loadStation(texture) {
-  const { head, read } = await unpack('models/station.bin.gz');
+// The older stations' outsides come the same way, from .github/low-orbit/rooms/. Theirs carry two more things at each corner: a colour, and
+// which parts are solar cells
+export async function loadStation(texture, file = 'models/station.bin.gz') {
+  const { head, read } = await unpack(file), tint = !!head[0].tint;
   const shapes = new Map(); for (const h of head) {
     const g = new THREE.BufferGeometry(), n = h.v, put = (name, arr, w, norm = true) => g.setAttribute(name, new THREE.BufferAttribute(arr, w, norm)), look = new Uint8Array(n * 4);
     if (h.id.endsWith('~')) for (let i = 3; i < look.length; i += 4) look[i] = 255; // solar wings
-    put('position', read(n, 3, 2, new Uint16Array(n * 4), 4), 4); put('normal', read(n, 3, 1, new Int8Array(n * 4), 4, 128), 4); put('uv', read(n, 2, 2, new Uint16Array(n * 2), 2), 2); put('look', read(n, 3, 1, look, 4), 4);
+    put('position', read(n, 3, 2, new Uint16Array(n * 4), 4), 4); put('normal', read(n, 3, 1, new Int8Array(n * 4), 4, 128), 4); put('uv', read(n, 2, 2, new Uint16Array(n * 2), 2), 2); put('look', read(n, tint ? 4 : 3, 1, look, 4), 4); if (tint) put('color', read(n, 3, 1, new Uint8Array(n * 4), 4), 4);
     g.setIndex(new THREE.BufferAttribute(read(h.t * 3, 1, 3, new (n > 65535 ? Uint32Array : Uint16Array)(h.t * 3), 1), 1)); shapes.set(h.id, { g, lo: h.lo, s: h.s });
   }
   const map = await texture; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   // One material for the lot. Each corner carries its own soft shade, roughness and shine, and the picture doubles as the bumps.
-  const mat = new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.4, clippingPlanes: [scan, cut], clipShadows: true, shadowSide: THREE.BackSide });
+  const mat = new THREE.MeshStandardMaterial({ map, vertexColors: tint, bumpMap: map, bumpScale: 1.4, clippingPlanes: [scan, cut], clipShadows: true, shadowSide: THREE.BackSide });
   mat.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 look; varying vec4 vLook;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLook = look;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vLook;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vLook.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vLook.z;')
@@ -36,12 +38,17 @@ export async function loadStation(texture) {
 }
 // Puts the good shapes on a built station and stops drawing the hand-built ones they replace
 export function fitStation(S, { shapes, mat }) {
-  clearRooms(S, shapes);
+  const iss = S.def.id === 'iss'; if (iss) clearRooms(S, shapes);
   const hang = (id, to, el, m) => { const p = shapes.get(id); if (!p || !to) return; to.traverse(o => { if (o.userData.solid && !el.covers.includes(o) && !o.userData.keep) retire(o); }); const o = new THREE.Mesh(p.g, mat); o.position.set(...p.lo); o.scale.setScalar(p.s); o.castShadow = o.receiveShadow = true; o.userData.fine = el.d.id; if (m) { const w = new THREE.Group(); w.applyMatrix4(m); w.add(o); to.add(w); } else to.add(o); };
   for (const el of S.els.values()) { const id = el.d.id; if (id === 'arm') { for (const k of ['yaw', 'sh', 'el', 'wr']) hang('arm.' + k, el.g.getObjectByName(k), el); el.g.getObjectByName('base').traverse(o => o.userData.solid && retire(o)); continue; } hang(id, el.g, el); for (const g of el.parts) if (g !== el.g) hang(id + '~', g, el); }
-  for (const el of S.els.values()) if (shapes.has(el.d.id)) for (const c of el.covers) if (!c.userData.to) retire(c); // NASA's model has the real hatches
+  if (iss) for (const el of S.els.values()) if (shapes.has(el.d.id)) for (const c of el.covers) if (!c.userData.to) retire(c); // NASA's model has the real hatches
   for (const el of S.els.values()) if (el.d.joint) { const [a, b, q] = el.d.joint, g = new B().cyl('truss', a, b, q).mesh(); g.traverse(o => { if (o.isMesh && !o.userData.twin) o.userData.solid = el.d.id; }); g.userData.sleeve = true; el.g.add(g); } // a sleeve where NASA's parts don't quite meet
   const old = S.els.get('p6old'); if (old) hang('p6~', old.g, old, new THREE.Matrix4().makeRotationFromQuaternion(DIR.zen.clone().invert()).multiply(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, -1, -35.4, -1, 0, 0, 0, 0, 0, 0, 1)));
+}
+// The older stations' new outsides, fetched when one is opened. Until then the hand-built one stands in. Gives back true once it's on
+export async function finishHull(S, load, lite) {
+  if (!S.def.hull || S.hull) return false; S.hull = true; const id = S.def.id;
+  try { const k = await loadStation(load(`tex/hull-${id}${lite ? '-lite' : ''}.webp`), `models/hulls/${id}.bin.gz`); fitStation(S, k); S.fine = k.mat; return true; } catch (e) { S.hull = false; throw e; }
 }
 // NASA's hatches and rings reach into places where the rooms are, so what lies wholly inside one goes for good. Indoors, so does
 // anything with even a corner inside; from outside that would open holes in the end caps
@@ -73,5 +80,5 @@ function trim(g, m, out, test) {
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1)); return Uint8Array.from(flags);
 }
 // Indoors: the rooms are clear, and the Cupola shows only its hand-built frame because you look out through the glass
-export const goIndoors = (S, inside) => { const el = S.els.get('cupola'); S.g.traverse(o => { const k = o.userData.fine && o.geometry.userData; if (k?.outside) o.geometry.setIndex(inside ? k.indoors : k.outside); }); el.g.traverse(o => { if (o.userData.fine) o.visible = !inside; else if (o.userData.solid && !el.covers.includes(o)) o.layers.set(inside ? 0 : HAND); }); };
+export const goIndoors = (S, inside) => { const el = S.els.get('cupola'); S.g.traverse(o => { const k = o.userData.fine && o.geometry.userData; if (k?.outside) o.geometry.setIndex(inside ? k.indoors : k.outside); }); el?.g.traverse(o => { if (o.userData.fine) o.visible = !inside; else if (o.userData.solid && !el.covers.includes(o)) o.layers.set(inside ? 0 : HAND); }); };
 export const isDrawn = o => o.userData.fine || (o.userData.solid && o.layers.isEnabled(0));

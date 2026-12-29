@@ -3,11 +3,11 @@ Laid out from NASA's photographs and cutaway drawings (S73-23919, 7030268, 70302
 from kit import *
 
 S = Sheet(2048); T = S.tile
-PAINT, CREAM, TAN, GREY, DARK, BLUE = '#c0c8ba', '#dedac9', '#b3a78c', '#8d979b', '#3b3f42', '#3f5f8f'
+PAINT, CREAM, TAN, GREY, DARK, BLUE = '#d6d6cc', '#dedac9', '#b3a78c', '#8d979b', '#3b3f42', '#3f5f8f'
 
 @T('dome', 1.25, 1.0, 250)
 def _(t):  # the painted skin of the tank: welded straps and rivets
-    t.base(PAINT); t.box(-.1, .47, 1.45, .06, 0, .006, '#aeb7a9', .002); t.box(.6, -.1, .05, 1.2, 0, .008, '#aeb7a9', .002)
+    t.base(PAINT); t.box(-.1, .47, 1.45, .06, 0, .006, '#c3c4bb', .002); t.box(.6, -.1, .05, 1.2, 0, .008, '#c3c4bb', .002)
     for i in range(12): t.disc(.05 + i * .105, .44, .006, 0, .004, 'alu', .001, 8); t.disc(.05 + i * .105, .56, .006, 0, .004, 'alu', .001, 8)
     t.box(.14, .12, .2, .14, 0, .012, CREAM, .003); t.screws(.16, .14, .16, .1, .012, r=.005); t.text(.17, .18, .03, 'NO STEP', '#5a2a22', .013)
     t.disc(1.0, .22, .035, 0, .012, '#6f4a34'); t.disc(1.0, .8, .03, 0, .01, 'steel')
@@ -18,7 +18,7 @@ def iso(t, col=TAN, rib='#c4b99f'):
         for i in range(-1, round(t.w / a) + 2):
             x = i * a + (j % 2) * a / 2; t.poly([(x - .005, y), (x + .005, y), (x + a / 2 + .005, y + h), (x + a / 2 - .005, y + h)], 0, .013, rib, .002); t.poly([(x - .005, y), (x + .005, y), (x - a / 2 + .005, y + h), (x - a / 2 - .005, y + h)], 0, .0138, rib, .002); t.disc(x, y, .014, 0, .017, rib, .002, 10)
 T('iso', 1.2, 1.039, 250)(iso)
-T('isoGreen', .9, 1.039, 250)(lambda t: iso(t, '#a9b2a4', '#c3cabc'))
+T('isoGreen', .9, 1.039, 250)(lambda t: iso(t, '#bfc2b8', '#d8d9d0'))
 @T('partition', 1.1, 1.0, 230)
 def _(t): t.base('#a89f8b'); t.box(.02, .02, 1.06, .96, 0, .008, '#b9b09b', .003); t.screws(.05, .05, 1.0, .9, .008, step=.2); t.box(.35, .1, .4, .05, .008, .03, 'alu', .01, .02); t.box(.12, .62, .16, .1, .008, .011, '#e6e2d2', .001); t.text(.14, .655, .034, 'E 624', z=.012)
 def locker(num, col=CREAM, kind=0):
@@ -54,7 +54,7 @@ T('panelA', .9, .6, 420)(console(GREY, 0)); T('panelB', .9, .6, 420)(console('#a
 @T('tank', .9, .9, 200)
 def _(t): t.base('steel'); [t.box(-.1, y, 1.2, .035, 0, .012, '#8b8f90', .004) for y in (.1, .8)]; t.box(.3, .35, .2, .12, 0, .004, CREAM, .001); t.text(.33, .39, .05, 'H2O 4', z=.005); t.wire([(.7, -.05, .02), (.7, 1, .02)], .014, 'alu')
 @T('duct', .3, .5, 300)
-def _(t): t.field(lambda x, y: .012 * math.sin(x * 2 * math.pi / .05) + .008 * noise(x * 20, y * 16), '#b6bab6|cloth', 72, 20); t.box(.13, -.1, .03, .7, .012, .018, '#4a4d50', .002)
+def _(t): t.field(lambda x, y: .012 * math.sin(x * 2 * math.pi / .05) + .008 * noise(x * 20, y * 16), '#e4e4de|cloth', 72, 20); t.box(.13, -.1, .03, .7, .012, .018, '#9a9c9a', .002)
 @T('vault', 1.0, 1.1, 260)
 def _(t):  # the film safe: thick drawers
     t.base('#6f675a'); [(t.box(.02 + i * .49, .02 + j * .27, .47, .25, 0, .025, '#a99d86', .008, .01), t.latch(.02 + i * .49 + .235, .12 + j * .27, .025, .14, .05), t.box(.07 + i * .49, .2 + j * .27, .14, .045, .025, .027, '#efeadb', .001), t.text(.08 + i * .49, .213 + j * .27, .026, f'FILM {i * 4 + j + 1}', z=.028)) for i in range(2) for j in range(4)]
@@ -76,9 +76,11 @@ def _(t):  # the kitchen table: three heated trays round a middle
         for i in range(3): t.ring(cx - .09 + i * .085, cy - .045, .03, .037, .015, .03, 'steel', 18, .002); t.disc(cx - .09 + i * .085, cy - .045, .03, .015, .022, ('#e3dcc4', '#8c4a2f', '#c7a24a')[(i + k) % 3], .004, 14)
 @T('hatch', 1.1, 1.1, 230)
 def _(t):
-    t.base('#98a094'); t.disc(.55, .55, .53, 0, .03, '#b4bcae', .012, 48); t.ring(.55, .55, .4, .44, .03, .045, '#98a094'); t.disc(.55, .55, .13, .03, .05, 'alu'); t.box(.33, .53, .44, .04, .05, .08, 'steel', .01, .015); [t.disc(.55 + .48 * math.cos(i * math.pi / 6), .55 + .48 * math.sin(i * math.pi / 6), .02, .03, .05, 'steel') for i in range(12)]; t.disc(.55, .78, .06, .03, .036, 'glass')
+    t.base('#adb0a8'); t.disc(.55, .55, .53, 0, .03, '#cfd0c8', .012, 48); t.ring(.55, .55, .4, .44, .03, .045, '#a9aca4'); t.disc(.55, .55, .13, .03, .05, 'alu'); t.box(.33, .53, .44, .04, .05, .08, 'steel', .01, .015); [t.disc(.55 + .48 * math.cos(i * math.pi / 6), .55 + .48 * math.sin(i * math.pi / 6), .02, .03, .05, 'steel') for i in range(12)]; t.disc(.55, .78, .06, .03, .036, 'glass')
 @T('tankdome', 1.0, 1.0, 200)
 def _(t): t.field(lambda x, y: .01 * noise(x * 14, y * 14) + .008 * noise(x * 30, y * 8), 'foil', 50, 50); [t.box(-.1, y, 1.2, .04, .012, .018, '#c9b98c', .002) for y in (.24, .74)]
+@T('tray', .6, .22, 300)
+def _(t): t.base('#8f9290'); [t.disc(.05 + i * .1, .11, .032, 0, .001, '#33363a', .0003, 18) for i in range(6)]; t.box(-.1, 0, .8, .014, 0, .012, '#b3b5b1', .002); t.box(-.1, .206, .8, .014, 0, .012, '#b3b5b1', .002)
 @T('lamp', .6, .14, 260)
 def _(t): t.base('#ffffff|lit')
 @T('lampbody', .6, .16, 200)
@@ -109,6 +111,10 @@ def workshop():
     for a in (38, 158, 278):  # air ducts from the dome down to the floors
         r.tube([pol(.95, a - 20, 1.0), pol(1.05, a - 9, 1.65), pol(1.5, a, 2.4), pol(2.2, a, 2.48), pol(3.2, a, 2.42), pol(5, a, 2.5), pol(7.5, a, 2.5)], .17, 'duct', seg=14, smooth=5, lm=12); r.cyl(pol(.78, a - 20, .98), pol(1.0, a - 20, .98), .24, 'metal', seg=6)
         for x in (2.9, 4.4, 5.9): r.cyl(pol(x, a, 2.49), pol(x + .06, a, 2.49), .185, 'dark', seg=14)
+    def tray(pts, w=.22):  # a flat holed tray that carries the cables, with two cables lying in it
+        P = [pol(*p) for p in pts]
+        for p, q, (x, a, _) in zip(P, P[1:], pts): n = unit(-rad(a) + np.array((.6 if x < 1.9 else 0, 0, 0))); d = unit(q - p); e = unit(np.cross(n, d)) * w / 2; r.quad(p + e, q + e, q - e, p - e, 'tray', lm=6); r.quad(p - e + n * .006, q - e + n * .006, q + e + n * .006, p + e + n * .006, 'tray', lm=30); [r.tube([p + e * k + n * .02, q + e * k + n * .02], .013, 'plain', c, seg=5, lm=6) for k, c in ((.4, X('#2d2f33')), (-.3, X('#cfcfc6')))]
+    for a in (70, 190, 340): tray([(.84, a, .75), (.9, a, 1.5), (1.15, a, 2.15), (1.6, a, 2.75), (2.05, a, 2.6)]); tray([(2.8, a, 2.56), (4.6, a, 2.56), (6.4, a, 2.56), (7.45, a, 2.56)])
     # the ring of lockers people jogged round, then the water tanks
     for k in range(25): a = k * 14.4; at_wall(r, 2.42, a, 2.68, (.66, .62, .44), f'locker{rnd.choice((0, 0, 2, 1))}', 'metal', lm=18)
     r.shell([(2.76, 2.66), (2.76, 3.16)], 0, 360, 'metal', seg=50, inward=False, lm=8); r.shell([(2.09, 3.16), (2.09, 2.66)], 0, 360, 'metal', seg=50, inward=False, lm=8)

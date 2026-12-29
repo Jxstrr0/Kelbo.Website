@@ -23,7 +23,7 @@ export const SALYUT1 = {
 };
 
 export const SKYLAB = {
-  id: 'skylab', rooms: true, name: 'Skylab', short: 'Skylab', years: '1973 to 1979', from: 1973, now: 1974, size: 36, home: [1, .5, 0], view: [.9, .55, 1], aboard: '3 aboard',
+  id: 'skylab', rooms: true, hull: true, name: 'Skylab', short: 'Skylab', years: '1973 to 1979', from: 1973, now: 1974, size: 36, home: [1, .5, 0], view: [.9, .55, 1], aboard: '3 aboard',
   line: 'America’s first station: a leftover Moon rocket stage turned into a two-storey house.',
   note: 'Launch tore off its heat shield and one of its two big wings, and jammed the other. The first crew arrived 11 days later, pushed a folding sunshade out through a small airlock, and cut the stuck wing free by hand.',
   stats: [['Launched', '14 May 1973'], ['Length', 'About 36 m with Apollo'], ['Mass', '91 tonnes with Apollo'], ['Workshop width', '6.6 m'], ['Room inside', '352 m³'], ['Longest stay', '84 days'], ['Came down', '11 July 1979']],

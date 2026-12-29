@@ -30,9 +30,9 @@ def lin(h):
 class Sheet:
     """Tiles laid out on a table. 1 unit on the table is 1000 pixels of the sheet."""
     def __init__(s, size=2048, pad=6):
-        s.size, s.pad, s.tiles, s.uv, s.m = size, pad, [], {}, {}
-    def tile(s, name, w, h, ppm):
-        def add(f): s.tiles.append((name, w, h, ppm, f)); return f
+        s.size, s.pad, s.tiles, s.uv, s.m, s.look = size, pad, [], {}, {}, {}
+    def tile(s, name, w, h, ppm, look=(.6, 0)):  # look: how rough and how metal, for the outsides; a third number of 1 marks solar cells
+        def add(f): s.tiles.append((name, w, h, ppm, f)); s.look[name] = (*look, 0)[:3]; return f
         return add
     def pack(s):
         order = sorted(s.tiles, key=lambda t: (-round(t[2] * t[3]), -t[1] * t[3])); shelves = []; y = 0; P = s.pad
@@ -182,7 +182,7 @@ def material(name):
 def unit(v): v = np.asarray(v, float); return v / (np.linalg.norm(v) + 1e-12)
 class Room:
     """Shapes for one module. Every surface is a grid of points; each gets a tile from the sheet and its own patch of the light picture"""
-    def __init__(s, id, sheet, limit=None): s.id, s.S, s.limit = id, sheet, limit; s.P, s.uv, s.lm, s.col, s.F, s.lamp, s.two = [], [], [], [], [], [], []; s.n = 0; s.charts = []; s.xf = None
+    def __init__(s, id, sheet, limit=None): s.id, s.S, s.limit = id, sheet, limit; s.P, s.uv, s.lm, s.col, s.F, s.lamp, s.two = [], [], [], [], [], [], []; s.n = 0; s.charts = []; s.xf = None; s.look = []
     def grid(s, G, tile, tint=(1, 1, 1), sub=(0, 0, 1, 1), lm=22, lit=0, flip=False, cut=False, stretch=None):
         """G[j][i] are points, i along the tile's width and j up its height; it faces the side from which that reads the right way round.
         sub picks a part of the tile (from x, from y, to x, to y). lm is light pixels a metre"""
@@ -192,7 +192,7 @@ class Room:
         if s.xf is not None: G = G @ s.xf[0].T + s.xf[1]
         dw = np.linalg.norm(np.diff(G, axis=1), axis=2).max(0); dh = np.linalg.norm(np.diff(G, axis=0), axis=2).max(1); cw, ch = np.r_[0, np.cumsum(dw)], np.r_[0, np.cumsum(dh)]; W, H = cw[-1] or 1e-6, ch[-1] or 1e-6
         a, b = np.meshgrid(cw / W, ch / H); base = s.n; s.P.append(G.reshape(-1, 3)); s.uv.append(np.stack([u[0] + u[2] * (sub[0] + (sub[2] - sub[0]) * a), u[1] + u[3] * (sub[1] + (sub[3] - sub[1]) * b)], -1).reshape(-1, 2))
-        s.charts.append((base, nj * ni, W * lm, H * lm, lit)); s.lm.append(np.stack([a, b], -1).reshape(-1, 2)); s.col.append(np.tile(np.asarray(tint, float), (nj * ni, 1))); s.n += nj * ni
+        s.charts.append((base, nj * ni, W * lm, H * lm, lit)); s.lm.append(np.stack([a, b], -1).reshape(-1, 2)); s.col.append(np.tile(np.asarray(tint, float), (nj * ni, 1))); s.look.append(np.tile(np.asarray(s.S.look[tile], float), (nj * ni, 1))); s.n += nj * ni
         for j in range(nj - 1):
             for i in range(ni - 1):
                 q = base + j * ni + i, base + j * ni + i + 1, base + (j + 1) * ni + i + 1, base + (j + 1) * ni + i
@@ -250,7 +250,7 @@ class Room:
         if s.xf is not None: raise ValueError('discs are not moved')
         for q in (r0, r):
             for k in range(seg): t = k * 2 * math.pi / seg; P.append(c + (a * math.cos(t) + b * math.sin(t)) * q); U.append((.5 + math.cos(t) * q / r / 2, .5 + math.sin(t) * q / r / 2))
-        U = np.array(U); s.P.append(np.array(P)); s.uv.append(np.stack([u[0] + u[2] * U[:, 0], u[1] + u[3] * U[:, 1]], -1)); s.lm.append(U); s.col.append(np.tile(np.asarray(tint, float), (2 * seg, 1))); s.charts.append((base, 2 * seg, r * 2 * lm, r * 2 * lm, lit)); s.n += 2 * seg
+        U = np.array(U); s.P.append(np.array(P)); s.uv.append(np.stack([u[0] + u[2] * U[:, 0], u[1] + u[3] * U[:, 1]], -1)); s.lm.append(U); s.col.append(np.tile(np.asarray(tint, float), (2 * seg, 1))); s.look.append(np.tile(np.asarray(s.S.look[tile], float), (2 * seg, 1))); s.charts.append((base, 2 * seg, r * 2 * lm, r * 2 * lm, lit)); s.n += 2 * seg
         for k in range(seg):
             j = (k + 1) % seg
             for t in ((base + k, base + seg + k, base + seg + j), (base + k, base + seg + j, base + j)):
@@ -258,6 +258,8 @@ class Room:
     def shell(s, prof, a0, a1, tile, tint=(1, 1, 1), seg=6, inward=True, lm=22, sub=(0, 0, 1, 1), cy=0, cz=0):
         """Part of a round wall: prof is [(x, r)...], angles in degrees from +y towards +z. The tile's width runs along x"""
         G = [[(x, cy + r * math.cos(math.radians(a0 + (a1 - a0) * j / seg)), cz + r * math.sin(math.radians(a0 + (a1 - a0) * j / seg))) for x, r in prof] for j in range(seg + 1)]; s.grid(G, tile, tint=tint, flip=not inward, lm=lm, sub=sub)
+    def ball(s, c, r, tile, tint=(1, 1, 1), seg=16, a0=0, a1=180, lm=14):
+        c = np.asarray(c, float); k = seg // 2; ang = [math.radians(a0 + (a1 - a0) * i / k) for i in range(k + 1)]; s.shell([(c[0] - r * math.cos(t), max(1e-4, r * math.sin(t))) for t in ang], 0, 360, tile, tint, seg, False, lm, cy=c[1], cz=c[2])
     def hole(s, c, n, r, w, h, tile, up=(0, 1, 0), tint=(1, 1, 1), seg=8, lm=22, bend=None):
         """A flat wall panel w by h with a round hole of radius r in the middle"""
         c, n, up = np.asarray(c, float), unit(n), unit(up); a = unit(np.cross(up, n)); b = np.cross(n, a); corner = [(1, -1), (1, 1), (-1, 1), (-1, -1)]; bend = bend or (lambda p: p)
@@ -330,8 +332,41 @@ def write(id, sheet, rooms, LM, light, size):
         head.append(dict(id=r.id, v=len(P), t=len(F), one=int((~two).sum()), lo=[round(float(x), 5) for x in lo], s=round(k, 5))); print(r.id, len(P), 'points', len(F), 'triangles')
     h = json.dumps(dict(range=RANGE, rooms=head), separators=(',', ':')).encode(); raw = struct.pack('<I', len(h)) + h + body; out = f'{SITE}/models/rooms/{id}.bin.gz'; open(out, 'wb').write(gzip.compress(raw, 9, mtime=0)); print(out, os.path.getsize(out) // 1024, 'KB')
 
+# ---------------------------------------------------------------- the outsides
+TURN = {'fwd': np.eye(3), 'aft': np.diag([-1., 1, -1]), 'stbd': np.array([[0., 0, -1], [0, 1, 0], [1, 0, 0]]), 'port': np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]), 'zen': np.array([[0., -1, 0], [1, 0, 0], [0, 0, 1]]), 'nad': np.array([[0., 1, 0], [-1, 0, 0], [0, 0, 1]])}
+def hulls(id, sheet, parts, reach=4):
+    """parts: (shapes, where the module sits, which way it points), the same as in js/. Writes the format loadStation in js/station.js reads:
+    each corner carries its own soft shade, worked out here with the whole station standing"""
+    geo = []
+    for r, at, way in parts:
+        P, U, K, F = np.concatenate(r.P), np.concatenate(r.uv), np.c_[np.concatenate(r.look), np.concatenate(r.col)], np.array(r.F); A = P[F]; n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); L = np.linalg.norm(n, axis=1, keepdims=True); f = n / L
+        _, w = np.unique(np.round(P * 500).astype(np.int64), axis=0, return_inverse=True); w = w.reshape(-1); near = [[] for _ in range(w.max() + 1)]  # corners that meet share their shading, unless the edge is sharp
+        for i, t in enumerate(F):
+            for v in t: near[w[v]].append(i)
+        N = np.empty((len(F), 3, 3))
+        for i, t in enumerate(F):
+            for c, v in enumerate(t): q = near[w[v]]; q = [j for j in q if f[j].dot(f[i]) > .8]; N[i, c] = unit(n[q].sum(0))
+        geo.append((r.id, P, U, K, F, N, P @ TURN[way].T + at))
+    reset(); V = np.concatenate([g[6] for g in geo]); off = np.cumsum([0] + [len(g[1]) for g in geo]); FF = np.concatenate([g[4] + o for g, o in zip(geo, off)]); me = bpy.data.meshes.new('all'); me.from_pydata(V.tolist(), [], FF.tolist()); assert len(me.polygons) == len(FF); ob = bpy.data.objects.new('all', me); sc = bpy.context.scene; sc.collection.objects.link(ob)
+    me.color_attributes.new('ao', 'FLOAT_COLOR', 'POINT'); me.color_attributes.active_color_index = 0; me.materials.append(bpy.data.materials.new('m')); cycles(16 if QUICK else 128); world((1, 1, 1)); sc.world.light_settings.distance = reach; bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); ao = np.empty(len(V) * 4, np.float32); me.color_attributes['ao'].data.foreach_get('color', ao); AO = ao.reshape(-1, 4)[:, 0]; head = []; body = b''
+    def cols(A, bytes):
+        nonlocal body
+        D = [np.diff(np.r_[0, A[:, c]]) & (2 ** (8 * bytes) - 1) for c in range(A.shape[1])]
+        for b in range(bytes): body += b''.join(((d >> (8 * b)) & 255).astype(np.uint8).tobytes() for d in D)
+    for (name, P, U, K, F, N, _), o in zip(geo, off):
+        lo = P.min(0); k = float((P.max(0) - lo).max()); v = F.reshape(-1); q = np.c_[np.round((P[v] - lo) / k * 65535), np.round(N.reshape(-1, 3) * 127) + 128, np.round(U[v] * 65535), np.round(AO[o + v] * 255), np.round(K[v, :2] * 255), np.round(K[v, 2:] * 255)].clip(0, 65535).astype(np.int64)
+        u, first, inv = np.unique(q, axis=0, return_index=True, return_inverse=True); order = np.argsort(first); rank = np.empty(len(u), np.int64); rank[order] = np.arange(len(u)); u = u[order]; tri = rank[inv.reshape(-1)]
+        cols(u[:, :3], 2); cols(u[:, 3:6], 1); cols(u[:, 6:8], 2); cols(u[:, 8:15], 1); cols(tri.reshape(-1, 1), 3); head.append(dict(id=name, v=len(u), t=len(F), tint=1, lo=[round(float(x), 5) for x in lo], s=round(k, 5))); print(name, len(u), 'points', len(F), 'triangles', P.min(0).round(2), P.max(0).round(2))
+    os.makedirs(f'{SITE}/models/hulls', exist_ok=True); art = Image.open(f'{WORK}/{id}.png').convert('RGB'); art.save(f'{SITE}/tex/{id}.webp', quality=86, method=6); art.resize((sheet.size // 2,) * 2, Image.LANCZOS).save(f'{SITE}/tex/{id}-lite.webp', quality=82, method=6)
+    h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); out = f'{SITE}/models/hulls/{id[5:]}.bin.gz'; open(out, 'wb').write(gzip.compress(len(h).to_bytes(4, 'little') + h + body, 9, mtime=0)); print(sum(x['t'] for x in head), 'triangles', out, os.path.getsize(out) // 1024, 'KB')
+
 def run(id, sheet, rooms, **k):
     """rooms is a function, so the sheet can be packed first"""
     if not {'rooms', 'files'} & set(sys.argv): sheet.render(f'{WORK}/{id}.png')
     else: sheet.pack()
     if 'tiles' not in sys.argv: bake(id, sheet, rooms(), **k)
+def run_hull(id, sheet, parts):  # the same words on the command line: tiles, rooms (just the shapes), quick
+    if not {'rooms', 'files'} & set(sys.argv): sheet.render(f'{WORK}/hull-{id}.png')
+    else: sheet.pack()
+    if 'tiles' not in sys.argv: hulls('hull-' + id, sheet, parts())

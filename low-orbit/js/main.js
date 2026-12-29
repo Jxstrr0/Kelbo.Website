@@ -7,7 +7,7 @@ import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
-import { loadStation, fitStation, goIndoors, isDrawn } from './station.js';
+import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
@@ -94,6 +94,7 @@ function setStep(i, snap = false) {
   covers(); shadowDirty = 2; if (st.sel && !st.sel.want) select(null); ui(); if (snap) pose(0); else if (news.some(d => d.cat === 'ship')) sound.hit('thrust');
 }
 const visible = id => id && cur.els.get(id)?.want;
+function reskin(S) { unlit(S); if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; } // a better outside has landed
 function covers() { for (const el of cur.els.values()) for (const c of el.covers) c.visible = st.mode === 'out' || !visible(c.userData.to); }
 const APP = { fwd: V(1), aft: V(-1), zen: V(0, 1), nad: V(0, -1), port: V(0, 0, -1), stbd: V(0, 0, 1) }, tv = V(), tq = new THREE.Quaternion();
 function pose(dt) { // fly pieces in and out
@@ -154,7 +155,8 @@ function measure() { cur.g.updateMatrixWorld(true); const all = new THREE.Box3()
 function show(def) {
   if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
   cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); layField(); dress();
-  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags(); finishRooms(cur, load, kept.picture === 'saver').catch(e => console.warn(e));
+  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags(); { const S = cur, lite = kept.picture === 'saver'; finishHull(S, load, lite).then(on => on && reskin(S)).catch(e => console.warn(e)); }
+  finishRooms(cur, load, kept.picture === 'saver').catch(e => console.warn(e));
 }
 function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
 
@@ -348,7 +350,7 @@ function frame(t) {
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
 await boot('Bolting modules together…', 74); show(ISS);
-const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); unlit(S); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
+const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; reskin(S); };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
 place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
