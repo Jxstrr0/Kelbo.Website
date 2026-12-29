@@ -2429,10 +2429,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `link` opens its page from the row (Read), so the page's words come
   first. The Site check makes sure the file is there.
 - **Low Orbit lives in `low-orbit/`** (Kelbo, 29 Dec 2026: a folder in this
-  repo, not a repo of its own), at `longlight.games/low-orbit/`. It is a copy
-  of his claude.ai artifact as it was that day, so later changes to the
-  artifact don't reach it: copy the files again, then redo the differences.
-  They are: three.js 0.170.0 from `assets/vendor/` in place of a CDN (the
+  repo, not a repo of its own), at `longlight.games/low-orbit/`. It came
+  from his claude.ai artifact, which he plans to delete, so this folder is
+  the master: edit it here. What differs from the original: three.js 0.170.0 from `assets/vendor/` in place of a CDN (the
   import map), its own security tag, page details and visit counter, a
   "More from the Lab" link in place of Claude's share button, and
   `tex/aux.jpg` renamed `land-clouds.jpg` (Windows can't hold a file called
