@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
 import { FIT } from './fit.js';
 import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
-import { person, suit, bake, live } from './crew.js';
+import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=2';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
@@ -60,9 +60,9 @@ function build(def) {
     addCovers(el); S.els.set(d.id, el);
   });
   for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
-  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.kind === 'feitian' ? '#1f4f9c' : '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g);
+  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.kind === 'feitian' ? '#1f4f9c' : '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, `${p.kind || 'emu'}-${p.pose}`).catch(e => console.warn(e));
     if (p.tether) { const a = V(...p.tether), b = V(...p.at), m = a.clone().lerp(b, .5).add(V(.5, .6, .4)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 24, .018, 5), M.white); t.userData.p = p; S.g.add(t); S.outs.push(t); } }
-  S.g.traverse(o => { if (o.name === 'eva') S.outs.push(o); });
+  S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva').catch(e => console.warn(e)); } });
   return built[def.id] = S;
 }
 // Plates that close a doorway until the next module arrives
@@ -127,6 +127,7 @@ function dress() {
   const m = st.mode, B0 = cur.bounds;
   cur.g.traverse(o => { const t = o.userData.twin; if (o.userData.sleeve) o.visible = m !== 'in'; if (t === 'glass') o.visible = m === 'xray'; else if (t === 'liner') o.visible = m === 'cut'; else if (/^node/.test(o.userData.mat)) o.visible = m !== 'in'; });
   for (const el of cur.els.values()) if (el.rm) { el.rm.visible = m !== 'out'; if (el.d.room.cupola && cur.fine) el.rm.scale.set(1, m === 'in' ? 1 : .82, m === 'in' ? 1 : .82); } for (const p of cur.people) p.visible = m !== 'out';
+  if (m !== 'out') dressCrew(cur, load).catch(e => console.warn(e));
   if (cur.fine) lift(m !== 'in'); if (cur.fine) { goIndoors(cur, m === 'in'); const side = m === 'cut' ? THREE.DoubleSide : THREE.FrontSide; if (cur.fine.side !== side) { cur.fine.side = side; cur.fine.needsUpdate = true; } } covers(); clips();
 }
 function clips() {
@@ -259,14 +260,27 @@ let covered = false; const openSheet = () => document.querySelector('.sheet:not(
 let backTo; const close = id => { $(id).hidden = true; behind(false); sound.suit(false); backTo?.focus?.({ preventScroll: true }); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1"><button class="x" aria-label="Close">${X}</button>${html}</div>`; reword(e); e.hidden = false; behind(true); e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
-function openCrew(id) {
-  st.playing = 0; const ids = Object.keys(CREW); id = CREW[id] ? id : ids.find(k => CREW[k].st === cur.def.id); sound.suit(cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
-  const e = sheet('crew', `<h2>Life on board</h2><p class="lead">Six stations, one job description: keep the place running and don’t drift into the wall.</p><div class="row" tabindex="0">${ids.map(k => { const c = CREW[k]; return `<article class="card" id="c-${k}">${poster(k)}<div><h3>${esc(c.role)}</h3><span>${esc(c.where)}</span><p>${esc(c.text)}</p><p>${esc(c.fact)}</p></div></article>`; }).join('')}</div><div class="nav"><button class="btn" data-d="-1">Previous</button><button class="btn" data-d="1">Next</button></div>`);
-  const row = e.querySelector('.row'), go = (i, b) => { const c = row.children[i]; row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: b }); }; go(ids.indexOf(id), 'instant');
-  e.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
+// The Crew sheet: real people, the record book and the firsts (crewbook.js, fetched when needed), and the posters. Tapping a figure opens its poster.
+const PAGES = [['people', 'People'], ['records', 'Record book'], ['firsts', 'Firsts'], ['life', 'Life on board']]; let crewPage = 'people';
+function openCrew(id, page = id ? 'life' : crewPage) {
+  st.playing = 0; sound.suit(!!id && cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
+  const e = sheet('crew', `<h2>The crews</h2><div class="tabs" role="group" aria-label="Pages">${PAGES.map(([k, n]) => `<button data-page="${k}">${n}</button>`).join('')}</div><div class="page"></div>`), box = e.querySelector('.page');
+  const api = { cur: cur.def, STATIONS, reword, top: () => e.firstElementChild.scrollTop = 0, visit(def) { close('crew'); if (cur.def !== def) show(def); } };
+  const turn = async page => {
+    crewPage = page; e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
+    box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
+    try { const book = await import('./crewbook.js'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
+  };
+  e.querySelectorAll('[data-page]').forEach(b => b.onclick = () => turn(b.dataset.page)); return turn(page);
+}
+function life(box, id) {
+  const ids = Object.keys(CREW); id = CREW[id] ? id : ids.find(k => CREW[k].st === cur.def.id);
+  box.innerHTML = `<p class="lead">Six stations, one job description: keep the place running and don’t drift into the wall.</p><div class="row" tabindex="0">${ids.map(k => { const c = CREW[k]; return `<article class="card" id="c-${k}">${poster(k)}<div><h3>${esc(c.role)}</h3><span>${esc(c.where)}</span><p>${esc(c.text)}</p><p>${esc(c.fact)}</p></div></article>`; }).join('')}</div><div class="nav"><button class="btn" data-d="-1">Previous</button><button class="btn" data-d="1">Next</button></div>`; reword(box);
+  const row = box.querySelector('.row'), go = (i, b) => { const c = row.children[i]; row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: b }); }; go(ids.indexOf(id), 'instant');
+  box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures are invented people. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
 
 /* ---------- controls ---------- */
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
@@ -314,7 +328,7 @@ function frame(t) {
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
   const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
-  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
+  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
   if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; cam.position.lerpVectors(tween.p0, tween.p, k); orbit.target.lerpVectors(tween.t0, tween.t, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
   sky.update(dt); lightTick(dt); if (shadowDirty && (n % 2 === 0 || shadowDirty > 1)) { R.shadowMap.needsUpdate = true; shadowDirty--; }

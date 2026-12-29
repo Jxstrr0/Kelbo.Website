@@ -1,0 +1,76 @@
+{
+ "_note": "CC0 clothes and hair from the MakeHuman community asset repository (makehumancommunity.org), fetched once by people_lib.py. Adapted from 350Chev tools/blender/mh-assets.json and On-The-Record art/people/mh-assets.json (29 Dec 2026).",
+ "assets": {
+  "polo": {
+   "nid": 2909,
+   "title": "Male Polo Shirt",
+   "author": "namuhekam",
+   "licence": "CC0",
+   "files": [
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/1798875110/Polo_Height.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/1847474554/Polo_t-shirt.obj",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/20313858/Polo_Roughness.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/221011069/Polo_Normal_OpenGL.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/487786859/Polo_t-shirt.mhmat",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/585503850/Polo_Base_Color.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4402/706596724/Polo_t-shirt.mhclo"
+   ],
+   "part": "top"
+  },
+  "tee_tucked": {
+   "nid": 1203,
+   "title": "T-shirt Basic Tucked",
+   "author": "MargaretToigo",
+   "licence": "CC0",
+   "files": [
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1087643281/T-shirt_basic-bump.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1325045904/t_shirt_basic_tucked.mhclo",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1807494466/t_shirt_basic_tucked.mhmat",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/2143882644/t_shirt_basic_tucked.obj",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/361078542/T-shirt_basic.png"
+   ],
+   "part": "top"
+  },
+  "sweater": {
+   "nid": 1187,
+   "title": "Fisherman Sweater",
+   "author": "MargaretToigo",
+   "licence": "CC0",
+   "files": [
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1275520825/sweater_fisherman.mhclo",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1552483805/sweater_fisherman.obj",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1877840273/sweater_fisherman.mhmat",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/547018862/shirt-knit-NORM.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/1968/550450202/shirt-knit.png"
+   ],
+   "part": "top"
+  },
+  "cargo_pants": {
+   "nid": 2798,
+   "title": "Cargo Pants",
+   "author": "Cortu",
+   "licence": "CC0",
+   "files": [
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4298/613080488/cargo_pants.obj",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4298/2121884150/cargo_pants.mhmat",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4298/1509251512/cargo_pants_norm.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4298/355634570/cargo_pants.mhclo",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4298/370141969/cargo_pants_diff.png"
+   ],
+   "part": "bottom"
+  },
+  "mhair02": {
+   "nid": 2892,
+   "title": "mhair02",
+   "author": "culturalibre",
+   "licence": "CC0",
+   "files": [
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1020592703/mhair02.png",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1207244947/mhair02.mhclo",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1777258466/mhair02.obj",
+    "http://files.makehumancommunity.org/sites/default/files/clothes/4881/412292177/mhair02.mhmat"
+   ],
+   "part": "hair"
+  }
+ }
+}

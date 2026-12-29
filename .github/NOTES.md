@@ -2450,6 +2450,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     never arrives. A module moved in `iss.js` takes its NASA shape along.
     Indoors, anything of NASA's that pokes into a room is left out
     (`clearRooms`). The other stations are still made by hand.
+  - *The crews* (29 Dec 2026, Kelbo: a major pass on the astronauts, more
+    real people, bios by country, a record book). The figures are MakeHuman
+    people (CC0) and our own suits, built by `.github/low-orbit/crew.py` and
+    `suits.py` (Blender's `bpy`; the clothes and hair are listed in
+    `mh-assets.json`) into `models/crew/`, one pack a station. `js/crew.js`
+    draws a plain stand-in first and swaps the real one in when it lands.
+    The Crew button opens `js/crewbook.js` (fetched on the first tap):
+    People, Record book, Firsts, and the old posters as Life on board.
+    Every person, record and first is in `js/people.js`. **They are real
+    people, many living:** check a change against a space agency's page, keep
+    to their public careers, and move `AS_OF` only after checking every
+    record again. Photos are 480x600 crops in `people/`, loaded only when
+    seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
+    with no free photo gets a card with their name in their own script.
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:

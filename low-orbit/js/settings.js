@@ -18,7 +18,7 @@ const PICKS = [
   ['units', 'Units', [['metric', 'Metric'], ['feet', 'Feet and miles']]],
   ['picture', 'Picture', [['auto', 'Auto'], ['saver', 'Saver'], ['full', 'Full']], 'Saver draws a softer picture, half as often. Try it if your phone gets warm or the battery runs down.'],
 ];
-const BUTTONS = [['bParts', 'Every part and room of the station. Go to one, or go straight inside.'], ['bCrew', 'Posters of the people who live on board.'], ['bTags', 'Names on the parts you can see.'], ['bLight', 'Moving with the orbit, or stay in day, sunrise or night.'], ['bField', 'Puts a football field beside the station, for size.'], ['bSound', 'A hum outside, fans inside.'], ['hide', 'Hides the buttons, for a clean view.']];
+const BUTTONS = [['bParts', 'Every part and room of the station. Go to one, or go straight inside.'], ['bCrew', 'Real astronauts by country, the record book, the firsts, and life on board.'], ['bTags', 'Names on the parts you can see.'], ['bLight', 'Moving with the orbit, or stay in day, sunrise or night.'], ['bField', 'Puts a football field beside the station, for size.'], ['bSound', 'A hum outside, fans inside.'], ['hide', 'Hides the buttons, for a clean view.']];
 export function openSettings({ sheet, touch, apply }) {
   const face = id => { const b = document.getElementById(id); return `<li>${b.querySelector('svg').outerHTML}<span><b>${b.querySelector('span').textContent}</b>`; };
   const e = sheet('settings', `<h2>Settings and help</h2>${PICKS.map(([k, name, all, note]) => `<h3 id="h-${k}">${name}</h3><div class="picks" role="group" aria-labelledby="h-${k}">${all.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${kept[k] === v}">${t}</button>`).join('')}</div>${note ? `<p class="note">${note}</p>` : ''}`).join('')}

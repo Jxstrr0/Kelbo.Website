@@ -2,7 +2,7 @@
 // x = direction of flight, y = away from Earth, z = right-hand side (starboard).
 import * as THREE from 'three';
 import { V, B, M, twins, usModule, stepped, wings, trussSeg, sawWing, rosa, pma, ida, soyuz, dragon, cygnus, shuttle, arm } from './parts.js';
-import { person, suit, bake, live } from './crew.js';
+import { person, suit, bake, live } from './crew.js?v=2';
 import { rnd } from './textures.js';
 
 const T = [4.87, 5]; // the truss axis (x, y)
@@ -110,7 +110,7 @@ export const ISS = {
     inside('node3', 2.35, 'run', { top: '#d9d9d4', leg: '#23262b', skin: '#8a5a3c', hair: '#15100d', sock: '#f0522a' }, Math.PI / 2, 'runner', -.02, 0, { run: 1 }),
     inside('cupola', -.35, 'gaze', { top: '#1f7a70', leg: '#5d5647', skin: '#d9a27c', hair: '#5a3318', pony: 1 }, 0, 'gazer', 0, 0, { tilt: 1 }),
     inside('harmony', 2.2, 'sleep', { top: '#8a94a3', leg: '#8a94a3', skin: '#c08a62', hair: '#2a1a12', bag: '#3f7d58' }, 0, 'sleeper', .15, -.72),
-    inside('zvezda', 8.4, 'sip', { top: '#b8392b', leg: '#4b5560', skin: '#e3b796', hair: '#6d4b2c', prop: 'pouch' }, Math.PI, 'tea', .15, .5),
+    inside('zvezda', 7.25, 'sip', { top: '#b8392b', leg: '#4b5560', skin: '#e3b796', hair: '#6d4b2c', prop: 'pouch' }, 1.75, 'tea', .15, .2),
   ],
   outside: [{ t: 2006.7, at: [T[0] + 2.75, T[1] + 1.5, 12.6], rot: [-.35, 1.9, .15], pose: 'reach', crew: 'spacewalker', tether: [T[0] + 2.3, T[1] + .7, 10.4] }],
   steps: [[1998.9, 'First piece: Zarya'], [1998.94, 'Unity joins the two halves'], [2000.54, 'Zvezda: now people can live here'], [2000.79, 'Z1 truss'], [2000.93, 'First giant solar wings'], [2001.11, 'Destiny laboratory'], [2001.31, 'Canadarm2'], [2001.54, 'Quest airlock'], [2001.71, 'Pirs'], [2002.28, 'The backbone begins'], [2002.78, 'Right radiators'], [2002.9, 'Left radiators, then a long pause'], [2006.7, 'Building resumes: left wings'], [2006.95, 'Spacer P5'], [2007.45, 'Right wings'], [2007.61, 'Spacer S5'], [2007.87, 'Harmony, and P6 moves out'], [2008.11, 'Columbus'], [2008.21, 'Dextre'], [2008.43, 'Kibō'], [2009.21, 'Last wings: full length'], [2009.55, 'Kibō’s porch'], [2009.89, 'Poisk and spare parts'], [2010.11, 'Tranquility and the Cupola'], [2010.38, 'Rassvet'], [2011.16, 'Leonardo'], [2011.38, 'AMS-02, near the last Shuttle'], [2015.41, 'Leonardo moves'], [2016.41, 'BEAM inflates'], [2016.64, 'New docking adapter'], [2017.24, 'PMA-3 moves on top'], [2019.65, 'Second docking adapter'], [2020.98, 'Bishop airlock'], [2021.47, 'First roll-out arrays'], [2021.57, 'Nauka replaces Pirs'], [2021.91, 'Prichal'], [2026.99, 'Today, with six ships docked']],
