@@ -11,6 +11,7 @@ import { loadStation, fitStation, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
+import { sizes } from './sizes.js';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -38,7 +39,7 @@ const shine = new THREE.HemisphereLight('#1a1f2b', '#6ea4e6', .5), moon = new TH
 
 /* ---------- state ---------- */
 let place; // the conveniences in handy.js, once the page is up
-const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: kept.light, tags: kept.tags, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0 };
+const st = { s: null, step: 0, mode: 'out', peel: 1, slice: 0, light: kept.light, tags: kept.tags, field: false, sel: null, playing: 0, room: null, busy: false, spin: !calm, t: 0, sizes: false };
 const built = {}; let cur;
 const orbit = new OrbitControls(cam, canvas); Object.assign(orbit, { enableDamping: true, dampingFactor: .07, rotateSpeed: .75, zoomSpeed: 1.1, enablePan: true, screenSpacePanning: true, autoRotateSpeed: .28 });
 orbit.addEventListener('start', () => { st.spin = false; tween = null; hint(''); });
@@ -149,10 +150,11 @@ const side = () => cam.position.clone().sub(orbit.target).normalize();
 function closeUp(el, dir = side(), clear = false) { const s = shot(el, dir, clear); flyTo(s.p, s.t); st.spin = false; }
 function measure() { cur.g.updateMatrixWorld(true); const all = new THREE.Box3(), b = new THREE.Box3(); for (const el of cur.els.values()) { el.box.makeEmpty(); for (const g of el.parts) g.traverse(o => { if (o.isMesh && o.userData.solid) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); el.box.union(b); } }); if (el.want) all.union(el.box); } cur.bounds = all; }
 function show(def) {
-  if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
+  if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
   cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); layField(); dress();
-  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; const r = def.size * .62; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; ui(true); tags();
+  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags();
 }
+function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
 
 /* ---------- inside ---------- */
 const walk = { q: new THREE.Quaternion(), path: null, up: V(0, 1), look: null };
@@ -199,14 +201,14 @@ canvas.addEventListener('wheel', e => { if (st.mode === 'in') { e.preventDefault
 const owner = o => { while (o) { if (o.userData.el) return o.userData.el; o = o.parent; } }, crewOf = o => { while (o) { if (o.userData.crew) return o.userData.crew; o = o.parent; } };
 const solids = () => { const o = []; for (const el of cur.els.values()) if (el.want && el.g.visible) for (const g of el.parts) g.traverse(m => m.isMesh && m.userData.solid && m.visible && o.push(m)); return o; };
 function tap(x, y) {
-  if (document.body.classList.contains('bare')) return bare(false); const r = rayAt(x, y); if (st.busy) return;
+  if (document.body.classList.contains('bare')) return bare(false); const r = rayAt(x, y); if (st.busy) return; if (st.sizes) return row.tap(r.ray);
   const folk = [...(st.mode === 'out' ? [] : cur.people), ...cur.outs].filter(o => o.visible && o.parent.visible), h = r.intersectObjects(folk, true).find(q => q.object.visible);
   if (st.mode === 'in') { const w = r.intersectObjects([...cur.els.values()].filter(e => e.want && e.rm).map(e => e.rm), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
   const w = r.intersectObjects(solids(), false).find(q => q.point.y < cut.constant); if (h && (st.mode !== 'out' || !w || h.distance < w.distance)) return openCrew(crewOf(h.object));
   select(w ? owner(w.object) : null);
 }
 const now2 = { t: 0 }; canvas.addEventListener('dblclick', () => { if (st.sel) closeUp(st.sel); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (st.sel) select(null); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
 
 /* ---------- selection and the info card ---------- */
 const glow = [];
@@ -225,13 +227,14 @@ const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L
 let tagEls = [];
 function tags() {
   $('tags').replaceChildren(); tagEls = []; const mk = (txt, cls, f) => { const b = document.createElement('button'); b.className = 'tag ' + cls; b.textContent = txt; b.onclick = f; $('tags').append(b); return b; };
+  if (st.sizes) { for (const t of row.labels()) tagEls.push({ e: mk(units(t.text), 'door size', t.go), p: t.p, door: 1 }); return; }
   if (st.mode === 'in' && st.room) { for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
   if (!st.tags) return; for (const el of cur.els.values()) if (!el.d.minor && !el.d.same) tagEls.push({ e: mk(el.d.name.replace(' solar wings', ''), '', () => select(el)), el, pr: el.d.truss ? 1 : el.d.cat ? 2 : 3 }); tagEls.sort((a, b) => b.pr - a.pr);
 }
 function tagTick() {
   const taken = []; for (const t of tagEls) {
     if (t.el) { if (!t.el.want || !t.el.g.visible) { t.e.style.visibility = 'hidden'; continue; } t.el.box.getCenter(tv); tv.y = t.el.d.truss ? tv.y : t.el.box.max.y; if (t.el.d.truss) { const z = t.el.box.getCenter(V()).z; tv.set(cur.def.spinAxis[0], cur.def.spinAxis[1] + 2, z); } if (st.mode === 'cut') tv.y = Math.min(tv.y, cut.constant); } else tv.copy(t.p);
-    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? 36 : 28; x -= w / 2; y -= h + 10; if (t.door) { x = clamp(x, 6, innerWidth - w - 6); y = clamp(y, 120, innerHeight - 200); }
+    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; x -= w / 2; y -= h + 10; if (t.door) { x = clamp(x, 6, innerWidth - w - 6); y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); }
     if (ok) for (const [a, b, c, d] of taken) if (x < a + c + 4 && x + w + 4 > a && y < b + d + 4 && y + h + 4 > b) { ok = false; break; } if (ok) { taken.push([x, y, w, h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } t.e.style.visibility = ok ? 'visible' : 'hidden';
   }
 }
@@ -288,8 +291,9 @@ const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAt
 function ui(full) {
   place?.moved();
   sound.place(st.mode === 'in' && st.room ? st.room.d.room.style || 'us' : null);
-  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { $('tName').textContent = innerWidth < 760 && D.name.length > 16 ? 'Space Station' : D.name; if (D.id === 'iss' && innerWidth < 760) $('tName').textContent = 'The ISS'; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
+  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { $('tName').textContent = innerWidth < 760 && D.name.length > 16 ? 'Space Station' : D.name; if (D.id === 'iss' && innerWidth < 760) $('tName').textContent = 'The ISS'; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D && !st.sizes; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
   $('tSub').innerHTML = m === 'in' && st.room ? `You’re in <i>${esc(st.room.d.name)}</i>` : `${esc(D.years)} · <i>About it</i>`;
+  document.body.classList.toggle('sizes', st.sizes); $('bSizes').setAttribute('aria-pressed', st.sizes); if (st.sizes) { $('tName').textContent = 'Side by side'; $('tSub').textContent = 'Six stations, one scale. Tap one.'; }
   const tl = m === 'out' || m === 'in'; $('play').hidden = m !== 'out'; $('slide').style.visibility = m === 'in' ? 'hidden' : ''; $('slide').style.display = m === 'in' ? 'none' : '';
   if (tl) { r.max = D.steps.length - 1; r.step = 1; r.value = st.step; r.setAttribute('aria-label', 'Build timeline'); $('sA').textContent = s[1]; $('sB').textContent = Math.floor(s[0]); r.setAttribute('aria-valuetext', `${Math.floor(s[0])}: ${s[1]}`); }
   else { r.max = 1; r.step = .005; r.value = m === 'xray' ? st.peel : st.slice; r.setAttribute('aria-label', m === 'xray' ? 'How much hull is peeled' : 'Slice height'); $('sA').textContent = m === 'xray' ? 'Slide to peel the hull, front to back' : 'Slide to slice, top to bottom'; $('sB').textContent = ''; r.removeAttribute('aria-valuetext'); }
@@ -300,9 +304,12 @@ $('range').oninput = e => { const v = +e.target.value; bar(); st.spin = st.spin 
 $('play').onclick = () => { if (st.playing) st.playing = 0; else { if (st.step >= cur.def.steps.length - 1) setStep(0); st.playing = 1.5; select(null); frameUp(); } ui(); };
 // Stay close while the station is small, then back away as it grows
 let framed; function frameUp() { const k = cur.def.id === 'iss' ? lerp(.46, 1, smooth(4, 14, st.step)) : 1, f = fit(cur.def); if (st.playing && (k !== framed || !tween)) { framed = k; const d = cam.position.clone().sub(orbit.target).normalize(); flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t) * k), f.t, 1.9); } }
+// Dips to black while the scene changes, so nobody sees it being built
+async function travel(change, line) { if (st.busy) return; st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 30 : 290)); change(); await R.compileAsync(scene, cam).catch(() => 0); $('fade').style.opacity = 0; st.busy = false; hint(line, 6500); }
+const row = sizes({ st, cam, orbit, STATIONS, get cur() { return cur; }, show, travel, flyTo, shade, redraw() { ui(true); tags(); } }); $('bSizes').onclick = row.toggle;
 for (const b of $('modes').children) b.onclick = () => { st.playing = 0; if (b.dataset.m === 'in' && st.mode === 'in') return; setMode(b.dataset.m); };
-$('eras').append(...STATIONS.map(d => { const b = document.createElement('button'); b.innerHTML = `<b>${esc(d.short)}</b><span>${d.from}</span>`; b.onclick = async () => { if (d === cur.def || st.busy) return; st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, 290)); show(d); await R.compileAsync(scene, cam).catch(() => 0); $('fade').style.opacity = 0; st.busy = false; hint(d.line, 6500); }; return b; }));
-$('title').onclick = openAbout; $('bCrew').onclick = () => openCrew(); $('hide').onclick = () => bare(!document.body.classList.contains('bare'));
+$('eras').append(...STATIONS.map(d => { const b = document.createElement('button'); b.innerHTML = `<b>${esc(d.short)}</b><span>${d.from}</span>`; b.onclick = () => { if (d !== cur.def || st.sizes) travel(() => show(d), d.line); }; return b; }));
+$('title').onclick = () => { if (!st.sizes) openAbout(); }; $('bCrew').onclick = () => openCrew(); $('hide').onclick = () => bare(!document.body.classList.contains('bare'));
 const pressed = () => { $('bTags').setAttribute('aria-pressed', st.tags); $('bLight').setAttribute('aria-pressed', st.light > 0); $('bLight').setAttribute('aria-label', 'Light: ' + LIGHTS[st.light][0]); }; pressed();
 $('bTags').onclick = () => { keep('tags', st.tags = !st.tags); pressed(); tags(); };
 $('bSet').onclick = () => { st.playing = 0; openSettings({ sheet, touch, apply: k => { if (k === 'picture') quality(); else if (st.sel) select(st.sel); } }); };
@@ -313,7 +320,7 @@ $('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.c
 /* ---------- loop ---------- */
 let still = 2; // frames left to draw behind an open sheet, where the picture then rests to save heat
 function size() { still = 2; const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const off = w < h ? h * .035 : h * .03; cam.setViewOffset(w, h, 0, off, w, h); cam.updateProjectionMatrix(); for (const t of tagEls) t.w = 0; }
-addEventListener('resize', () => { size(); if (cur) ui(true); });
+addEventListener('resize', () => { const turned = innerWidth < innerHeight !== cam.aspect < 1; size(); if (cur) ui(true); if (st.sizes && turned) { row.again(); tags(); } });
 let last = 0, slow = .016, n = 0, wasMoving = false;
 // How hard the phone works. Auto lowers the sharpness by itself when frames come slowly; Saver starts low and draws 30 times a second
 function quality() {
@@ -339,8 +346,8 @@ function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userD
 await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
-place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint });
+place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
 await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.mode === 'in' || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
-self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, closeUp, R, scene, openCrew, openAbout, clips, place };
+self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, closeUp, R, scene, openCrew, openAbout, clips, place, row };

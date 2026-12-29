@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(255,255,255,.6)}
 .tag.door{background:var(--paper);color:var(--ink);font-weight:700;min-height:36px;padding:0 12px;display:flex;align-items:center}
 .tag.door::after{background:var(--paper);width:2px}
+.tag.size{display:block;white-space:pre;text-align:center;line-height:1.2;padding:5px 9px;font-weight:550}.tag.size::first-line{font-weight:750;font-size:16px}
 </style>
 <div id="tags"></div>
 
@@ -69,7 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tile span{font-size:12px;line-height:1.1;font-weight:650}
 .tile[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
 #side{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 70px);display:grid;gap:7px;transition:opacity .3s}
-@media (min-height:521px) and (max-height:620px){#side{grid-template-columns:auto auto}}
+@media (min-height:521px) and (max-height:700px){#side{grid-template-columns:auto auto}}
 @media (max-height:520px){.tile{width:46px;height:46px;border-radius:50%}.tile span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#side{right:122px!important;grid-auto-flow:column;top:calc(env(safe-area-inset-top) + 12px)}}
 </style>
 <header id="top">
@@ -83,6 +84,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <button id="bTags" class="tile" aria-label="Names on the parts" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L4 11z"/><circle cx="8" cy="8.500" r="1.300"/></svg><span>Names</span></button>
   <button id="bLight" class="tile" aria-label="Light: moving with the orbit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/></svg><span>Light</span></button>
   <button id="bField" class="tile" aria-label="Field: compare with a football field" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8.500v7M22 8.500v7M2 12h20M7 9.800v4.400M12 8.500v7M17 9.800v4.400"/></svg><span>Field</span></button>
+  <button id="bSizes" class="tile" aria-label="Sizes: all six stations side by side" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 4h7v16M11 10h5v10M16 15h4v5M2.500 20h19"/></svg><span>Sizes</span></button>
   <button id="bSound" class="tile" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/></svg><span>Sound</span></button>
 </nav>
 
@@ -113,7 +115,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 @media (min-width:900px){#dock #whole{left:max(28px,calc(50% - 450px))}#dock{padding-inline:28px}#top{padding-inline:28px}#side{right:28px}#dock>*{max-width:900px}}
 .bare #top>#title,.bare #side,.bare #dock,.bare #tags,.bare #hint{opacity:0;pointer-events:none;visibility:hidden}
 .bare #hide{opacity:.55}
-.in #eras,.in #bField{display:none}
+.in #eras,.in #bField,.in #bSizes,.sizes #slide,.sizes #modes,.sizes #bParts,.sizes #bCrew,.sizes #bTags{display:none!important}
 .in #top{padding-bottom:50px;background:linear-gradient(rgba(3,4,6,.72),transparent)}
 </style>
 <footer id="dock">
@@ -143,6 +145,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.hi{background:var(--hi);color:#16171a}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 @media (min-width:760px){#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
+.sizes #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
 /* A phone held sideways */
 @media (max-height:520px){#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
 </style>
@@ -200,7 +203,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div id="about" class="sheet" role="dialog" aria-modal="true" aria-label="About this station" hidden></div>
 <div id="boot"><b>Low Orbit</b><p id="bootT">Loading the 3D engine…</p><div id="bar"><i></i></div></div>
 <script>addEventListener('error',e=>{if(e.target.dataset&&e.target.dataset.cfBeacon)return;const b=document.getElementById('boot'),t=document.getElementById('bootT');if(!t||b.style.opacity==='0'||b.dataset.off)return;b.dataset.off=1;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')&&HTMLScriptElement.supports('importmap')}catch(x){}t.textContent=ok?'Something didn\u2019t load. Check your connection, then try again.':'This browser can\u2019t show the 3D here. A newer browser should, or this one with 3D graphics (WebGL) turned on.';const g=document.createElement('button');g.className='btn hi';g.textContent='Try again';g.onclick=()=>location.reload();b.append(g);if(e.message&&!/object Event/.test(e.message))console.warn(e.message)},true)</script>
-<script type="module" src="js/main.js?v=5"></script>
+<script type="module" src="js/main.js?v=6"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
 </body>
 </html>
