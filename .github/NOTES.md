@@ -2464,6 +2464,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
+<<<<<<< HEAD
   - **Windows are real holes** (Kelbo, 29 Dec 2026). A room lists them in
     `windows` (`iss.js`): `{ x, f, s, r }` in a wall, `{ end: 1, y, z, r }` in
     the far wall, or `{ at, dir, r }` for a room that makes its own hole.
@@ -2471,6 +2472,19 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     `el.room.views` to `main.js`, which adds the "Look out" tag by itself. What
     you see outside is the station, the Earth and the stars as they are at that
     moment. Only add one where the real module has it.
+=======
+  - *Flags, stripes and patches* (29 Dec 2026, Kelbo: themed suits with
+    logos). `marks.cjs` draws every flag, name tag and patch into
+    `models/crew/marks.webp` and writes where each one sits in `marks.json`,
+    which `suits.py` and `crew.py` read (change it, then rebuild both).
+    **No agency logos or real mission patches:** NASA's need its written
+    permission, so all seven patches are our own and the tag names are made
+    up. A spacewalker's suit is `wear` in `outside` (`iss.js`,
+    `ancestors.js`), a file `suit-<wear>.bin.gz`. The Crew button's Suits
+    page explains them (`SUITS` and `PATCHES` in `crewbook.js`); its
+    pictures, `suits.webp`, are renders of these same suits. Raise the `?v=`
+    in `crew.js` when the figure files change, all of them together.
+>>>>>>> origin/main
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:
@@ -2513,6 +2527,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     hull needs nothing. The labels show each one's `Mass` in `stats`.
     `show()` puts everything back. A scene change that takes a moment goes
     through `travel()` in `main.js`, which dips to black.
+  - *Night* (29 Dec 2026): the stars are the 8,404 you can see by eye, from
+    the Yale Bright Star Catalogue (`tex/stars.bin`, 67 kB, made by
+    `.github/low-orbit/stars.py`), and they rise and set with the orbit. The
+    Milky Way is on its real line in the sky, its clouds are made up
+    (`milkyWay` in `js/earth.js`). Windows light up at night
+    (`js/windows-lit.js`): `PANES` lists each module's, and a ray finds the
+    hull there, so a new hull needs nothing but `unlit()` if it arrives late.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and

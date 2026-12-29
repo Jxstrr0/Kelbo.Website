@@ -4,7 +4,7 @@ import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from '.
 import { FIT } from './fit.js';
 import { nose } from './windows.js';
 import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
-import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=2';
+import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
 import { sound } from './sound.js';
@@ -13,6 +13,7 @@ import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
+import { windowsLit, unlit } from './windows-lit.js';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -62,9 +63,9 @@ function build(def) {
     addCovers(el); S.els.set(d.id, el);
   });
   for (const p of def.people || []) { const el = S.els.get(p.id), f = person(p.pose, p.look), o = p.run ? live(f) : bake(f); const g = new THREE.Group(); g.add(o); g.position.set(p.x, p.y, p.z); if (p.tilt) g.rotation.z = -Math.PI / 2; else g.rotation.y = p.yaw; g.userData = { crew: p.crew, p, y0: p.y, ph: S.people.length * 1.7, fig: f, el }; el.g.add(g); S.people.push(g); }
-  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.kind === 'feitian' ? '#1f4f9c' : '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, `${p.kind || 'emu'}-${p.pose}`).catch(e => console.warn(e));
+  for (const p of def.outside || []) { const g = bake(suit(p.pose, { kind: p.kind || 'emu', stripe: p.stripe || '#c5281c' }), true); g.position.set(...p.at); g.rotation.set(...p.rot); g.userData = { crew: p.crew, p, y0: p.at[1], ph: 2 }; S.g.add(g); S.outs.push(g); dressSuit(g, p.wear || `${p.kind || 'emu'}-${p.pose}`, load).catch(e => console.warn(e));
     if (p.tether) { const a = V(...p.tether), b = V(...p.at), m = a.clone().lerp(b, .5).add(V(.5, .6, .4)); const t = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 24, .018, 5), M.white); t.userData.p = p; S.g.add(t); S.outs.push(t); } }
-  S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva').catch(e => console.warn(e)); } });
+  S.g.traverse(o => { if (o.name === 'eva') { S.outs.push(o); dressSuit(o.children[0], 'emu-eva', load).catch(e => console.warn(e)); } });
   return built[def.id] = S;
 }
 // Plates that close a doorway until the next module arrives
@@ -260,7 +261,7 @@ function lightTick(dt) {
   const w = LIGHTS[st.light][1]; if (w === null) phi = (phi + dt * Math.PI * 2 / 300) % 6.2832; else { let d = ((w - phi + 9.4248) % 6.2832) - 3.1416; phi += d * (calm ? 1 : 1 - Math.exp(-dt * 1.6)); }
   const s = sky.sun.set(Math.cos(phi), Math.sin(phi), .42).normalize(), down = Math.acos(clamp(-s.y, -1, 1)), vis = smooth(LIMB - .035, LIMB + .05, down), warm = smooth(LIMB + .5, LIMB, down);
   sun.position.copy(orbit.target).setY(0).addScaledVector(s, (cur.def.size || 60) * 1.25); if (st.mode === 'in') sun.position.copy(homeOf(cur.def)).addScaledVector(s, cur.def.size * 1.25); sun.target.position.copy(sun.position).addScaledVector(s, -cur.def.size * 1.25); sun.target.updateMatrixWorld();
-  sun.color.setRGB(1, lerp(.97, .5, warm), lerp(.92, .22, warm)); sun.intensity = 3.7 * vis; const under = smooth(-.35, .7, s.y); shine.intensity = .1 + 1.15 * under; moon.intensity = 1.25 * (1 - vis);
+  sun.color.setRGB(1, lerp(.97, .5, warm), lerp(.92, .22, warm)); sun.intensity = 3.7 * vis; const under = smooth(-.35, .7, s.y); shine.intensity = .1 + 1.15 * under; moon.intensity = 1.25 * (1 - vis); sky.starMat.uniforms.k.value = lerp(1.5, .55, vis); windowsLit(Object.values(built), st.mode === 'out' ? 1 - vis : 0, cam, canvas.height);
   const k = vis < .3 ? 'night' : warm > .45 ? 'dusk' : 'day'; if (k !== envK) { envK = k; scene.environment = ENV[k]; } scene.environmentIntensity = k === 'night' ? 3 : lerp(.35, .72, under) * (.3 + .7 * vis);
   for (const g of cur.spins || []) { const target = Math.atan2(s.y, s.x) - Math.PI / 2; let d = ((target - g.rotation.z + 9.4248) % 6.2832) - 3.1416; g.rotation.z += d * (dt ? 1 - Math.exp(-dt * 1.4) : 1); }
   // The shadows are redrawn in the very frame the sun or a wing has turned a tenth of a degree. Any later and the wings, 34 m long, would shade themselves and flash black
@@ -274,7 +275,7 @@ let backTo; const close = id => { $(id).hidden = true; behind(false); sound.suit
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function sheet(id, html) { backTo = document.activeElement; const e = $(id); e.innerHTML = `<div tabindex="-1"><button class="x" aria-label="Close">${X}</button>${html}</div>`; reword(e); e.hidden = false; behind(true); e.onclick = q => { if (q.target === e || q.target.closest('.x')) close(id); }; e.firstElementChild.focus({ preventScroll: true }); return e; }
 // The Crew sheet: real people, the record book and the firsts (crewbook.js, fetched when needed), and the posters. Tapping a figure opens its poster.
-const PAGES = [['people', 'People'], ['records', 'Record book'], ['firsts', 'Firsts'], ['life', 'Life on board']]; let crewPage = 'people';
+const PAGES = [['people', 'People'], ['records', 'Record book'], ['firsts', 'Firsts'], ['suits', 'Suits'], ['life', 'Life on board']]; let crewPage = 'people';
 function openCrew(id, page = id ? 'life' : crewPage) {
   st.playing = 0; sound.suit(!!id && cur.outs.some(o => o.userData.crew === id)); // a spacewalker's own breathing
   const e = sheet('crew', `<h2>The crews</h2><div class="tabs" role="group" aria-label="Pages">${PAGES.map(([k, n]) => `<button data-page="${k}">${n}</button>`).join('')}</div><div class="page"></div>`), box = e.querySelector('.page');
@@ -282,7 +283,7 @@ function openCrew(id, page = id ? 'life' : crewPage) {
   const turn = async page => {
     crewPage = page; e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
     box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
-    try { const book = await import('./crewbook.js'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
+    try { const book = await import('./crewbook.js?v=2'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
   };
   e.querySelectorAll('[data-page]').forEach(b => b.onclick = () => turn(b.dataset.page)); return turn(page);
 }
@@ -293,7 +294,7 @@ function life(box, id) {
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are drawn by hand from published dimensions. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); }
 
 /* ---------- controls ---------- */
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
@@ -354,10 +355,10 @@ function frame(t) {
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
 await boot('Bolting modules together…', 74); show(ISS);
-const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
+const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); unlit(S); S.fine = k.mat; if (cur === S) { dress(); if (st.sel) select(st.sel); } shadowDirty = 2; };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
 place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
-await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.mode === 'in' || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
+await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
 self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row };

@@ -13,9 +13,9 @@ const box = (a, b, d, c, x = 0, y = 0, z = 0) => col(new THREE.BoxGeometry(a, b,
 
 /* ---------- the good figures ---------- */
 let art; const files = new Map();
-const skin = load => art ||= load('models/crew/people.webp').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide }); });
+const skin = load => art ||= load('models/crew/people.webp?v=2').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide }); });
 async function unpack(id) {
-  const res = await fetch(`models/crew/${id}.bin.gz`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
+  const res = await fetch(`models/crew/${id}.bin.gz?v=2`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
   const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size))), out = {};
   let at = 4 + size; // saved as steps from the point before, low bytes first, like the station
   const read = (n, cols, bytes, put) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { v = v + a[k] + (bytes > 1 ? a[k + n * cols] << 8 : 0) & max; put(i, c, v); } at += a.length; };
@@ -41,9 +41,11 @@ export async function dressCrew(S, load) {
 }
 
 // The same for a spacesuit made with suit() and bake() below. .github/low-orbit/suits.py makes the good ones.
-export async function dressSuit(o, name) {
-  const id = 'suit-' + name; if (!files.has(id)) files.set(id, unpack(id)); const { suit, visor } = await files.get(id);
-  [suit, visor].forEach((k, i) => { o.children[i].geometry.dispose(); o.children[i].geometry = k.g; });
+let cloth; // the suit's own material, plus the picture that holds the flags and patches
+const marked = (m, load) => cloth ||= load('models/crew/marks.webp?v=2').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; map.needsUpdate = true; const c = m.clone(); c.map = map; c.clippingPlanes = m.clippingPlanes; return c; });
+export async function dressSuit(o, name, load) {
+  const id = 'suit-' + name; if (!files.has(id)) files.set(id, unpack(id)); const [{ suit, visor }, skin] = await Promise.all([files.get(id), marked(o.children[0].material, load)]);
+  [suit, visor].forEach((k, i) => { o.children[i].geometry.dispose(); o.children[i].geometry = k.g; }); o.children[0].material = skin;
 }
 
 // A little life: they breathe, sway, and look over when you float up to them.

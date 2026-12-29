@@ -3,6 +3,7 @@ the Apollo suit Skylab's crews wore (a7lb), Russia's Orlan and China's Feitian.
 
     python3 .github/low-orbit/suits.py low-orbit/models/crew [emu-reach ...]
 
+Flags, tags and patches come from marks.cjs's picture and are moulded onto the cloth. No agency's logo is on any of them.
 Needs bpy, numpy. Each is built in its pose from soft shapes melted into one skin, creased where cloth bunches up, then
 given its hard parts. Axes are the page's own: x left, y up, z forward, hips at the middle. js/crew.js reads the file."""
 import math, sys
@@ -11,17 +12,27 @@ import numpy as np
 from mathutils import Vector, Matrix, noise
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
-from crew import rx, rz, srgb, columns, save
+from crew import rx, rz, srgb, columns, save, moulded, MARKS
 
 EVA, REACH = dict(sp=.06, sh=(-1.05, -1.25), ab=(.4, .35), el=(-.65, -.5), hp=(-.45, -.3), kn=(.65, .55)), dict(sp=.05, sh=(-1.9, -.7), ab=(.25, .3), el=(-.35, -1.2), hp=(-.4, -.7), kn=(.6, 1))
-WHITE, GREY, DARK, METAL = '#f1efe9', '#8b8f94', '#2b2e33', '#a9adb2'
+GREY, DARK, METAL = '#8b8f94', '#2b2e33', '#a9adb2'
+RED, BLUE = '#c5281c', '#1f4f9c'
+# Red and blue tell two spacewalkers apart. `trim` runs the colour down the limbs too, as on the newer Orlan and Feitian.
 SUITS = {
-    'emu-reach': dict(kind='emu', pose=REACH, stripe='#c5281c'),
-    'emu-eva': dict(kind='emu', pose=EVA, stripe=None),
-    'a7lb-reach': dict(kind='a7lb', pose=REACH, stripe='#c5281c'),
-    'orlan-reach': dict(kind='orlan', pose=REACH, stripe='#c5281c'),
-    'feitian-eva': dict(kind='feitian', pose=EVA, stripe='#1f4f9c'),
+    'emu-reach': dict(kind='emu', pose=REACH, stripe=RED, flag='us', patch='iss'),
+    'emu-eva': dict(kind='emu', pose=EVA, stripe=None, flag='ca', patch='iss'),
+    'a7lb-reach': dict(kind='a7lb', pose=REACH, stripe=None, flag='us', patch='skylab'),
+    'orlan-salyut7': dict(kind='orlan', pose=REACH, stripe=RED, flag='su', patch='salyut7', tag='cccp'),
+    'orlan-mir': dict(kind='orlan', pose=REACH, stripe=BLUE, flag='su', patch='mir', tag='cccp'),
+    'orlan-iss': dict(kind='orlan', pose=EVA, stripe=BLUE, flag='ru', patch='iss', tag='russia', trim=1),
+    'feitian-eva': dict(kind='feitian', pose=EVA, stripe=BLUE, flag='cn', patch='feitian', trim=1),
 }
+CLOTH = {'emu': '#f3f2ee', 'a7lb': '#efece2', 'orlan': '#e6dfcd', 'feitian': '#f1f0ec'}
+
+
+def spot(mark, u, v):
+    """A place on the shared picture, u and v from 0 to 1 across the mark, from its top left."""
+    x, y, w, h = MARKS[mark]; return np.c_[(x + 1.5 + np.asarray(u) * (w - 3)) / 1024, 1 - (y + 1.5 + np.asarray(v) * (h - 3)) / 1024]
 
 
 def mat(r=np.eye(3), t=(0, 0, 0)): m = np.eye(4); m[:3, :3] = r; m[:3, 3] = t; return m
@@ -29,7 +40,7 @@ def at(m, *p): return (m @ np.array([*p, 1]))[:3]
 
 
 def build(name):
-    S = SUITS[name]; P, kind, us = S['pose'], S['kind'], S['kind'] in ('emu', 'a7lb'); bpy.ops.wm.read_factory_settings(use_empty=True); parts, visor, soft = [], [], []
+    S = SUITS[name]; P, kind, us = S['pose'], S['kind'], S['kind'] in ('emu', 'a7lb'); WHITE = CLOTH[kind]; bpy.ops.wm.read_factory_settings(use_empty=True); parts, visor, soft = [], [], []
     sp = mat(t=(0, .1, 0)) @ mat(rx(P['sp'])); hd = sp @ mat(t=(0, .665, .03)); arms, legs = [], []
     for i, s in enumerate((1, -1)):
         sh = sp @ mat(t=(s * .235, .455, 0)) @ mat(rz(s * P['ab'][i]) @ rx(P['sh'][i])); el = sh @ mat(t=(0, -.3, 0)) @ mat(rx(P['el'][i])); arms.append((s, sh, el))
@@ -84,6 +95,11 @@ def build(name):
     for i, v in enumerate(me.vertices): p = v.co; k = float(which[i]); wob = noise.noise(p * 7 + Vector((k * 5,) * 3)) * 2.6 + noise.noise(p * 17 + Vector((k,) * 3)) * .8; v.co += v.normal * ((abs(math.sin(y[i] * 62 + wob * 1.6)) ** .6 - .7) * .0125 * w[i] + noise.noise(p * 26) * .003)
     m = o.modifiers.new('s2', 'SMOOTH'); m.iterations = 1; m.factor = .4; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, 6200 / (len(me.polygons) * 2)); take(o, WHITE, smooth=True)
 
+    skin = BVHTree.FromPolygons(parts[0]['p'].tolist(), parts[0]['f'].tolist())
+    def sew(m, c, out, size, mark=None, colour='#ffffff', round_=False, grid=(14, 10)):   # a flag, tag, patch or stripe laid over the folds
+        W, N, F, G = moulded(skin, at(m, *c), m[:3, :3] @ np.array(out, float), m[:3, 1], size, round_, grid)
+        parts.append(dict(p=W, n=N, c=np.repeat(srgb(colour)[None], len(W), 0), f=F, u=spot(mark, (G[:, 0] + 1) / 2, (1 - G[:, 1]) / 2) if mark else None))
+
     # helmet and visor
     R = {'emu': .165, 'a7lb': .158, 'orlan': .17, 'feitian': .17}[kind]
     def dome(lim, r, colour, to=None, sq=(1, 1.06, 1), back=False):   # part of a ball: the shell round the face opening, or the visor that fills it
@@ -120,17 +136,21 @@ def build(name):
     elif kind == 'a7lb':
         for x, y, c in ((-.085, .38, '#c5281c'), (.085, .38, '#2f5ea8'), (-.085, .27, '#2f5ea8'), (.085, .27, '#c5281c')): ring(sp @ mat(rx(math.pi / 2), (x, y, .155)), 0, .001, .032, .018, METAL); ring(sp @ mat(rx(math.pi / 2), (x, y, .172)), 0, .001, .024, .012, c)
         hard(sp, (0, .17, .175), (.1, .055, .035), '#d9d7d0', .014); hose([(.085, .27, .17), (.12, .12, .27), (.24, -.02, .16), (.32, -.2, -.05), (.36, -.3, -.4)], .021, '#d9d3c0'); hard(legs[1][1], (-.135, -.18, .02), (.035, .11, .07), WHITE, .02); ring(root, .08, .165, .014, .024, '#d5d2c9', 1.12, .95)
-        hard(sp, (0, .4, -.175), (.17, .17, .04), WHITE, .025)
+        hard(sp, (0, .4, -.175), (.17, .17, .04), WHITE, .025); sew(sp, (-.0, .475, 0), (0, .3, 1), (.07, .07), 'patch:' + S['patch'], round_=True)
     else:
         hard(sp, (0, .4, -.24), (.245, .37, .1), WHITE, .05); hard(sp, (0, .41, -.342), (.17, .27, .008), '#e4e2db', .006); hard(sp, (0, .81, -.17), (.15, .05, .08), WHITE, .03)
         ring(sp @ mat(rx(math.pi / 2), (0, .4, -.15)), 0, .205, .022, .014, METAL, 1.15, 1.6)
         hard(sp, (0, .23, .19), (.115, .075, .04), '#cfd0cc', .012); hard(sp, (0, .25, .232), (.085, .035, .003), DARK, .001); [ring(sp @ mat(rx(math.pi / 2), (x, .185, .235)), 0, .001, .013, .01, c, seg=12) for x, c in ((-.07, '#c5281c'), (-.025, METAL), (.025, METAL), (.07, S['stripe']))]
         hose([(.12, .24, .2), (.22, .3, .16), (.22, .42, .1), (.17, .56, .1)], .015, '#6d7277'); hose([(-.12, .24, .2), (-.23, .2, .14), (-.25, .1, 0), (-.22, .12, -.18)], .015, '#6d7277'); ring(root, .07, .17, .014, .022, '#b9bbb8', 1.12, .95)
-        hard(sp, (0, .5, .158), (.075, .022, .006), S['stripe'], .003)   # where the flag and name go
+        sew(sp, (0, .395, 0), (0, .12, 1), (.15, .05), 'tag:' + S['tag']) if S.get('tag') else sew(sp, (0, .4, 0), (0, .12, 1), (.105, .07), 'flag:' + S['flag'])
+        if S['stripe']: [hard(sp, (s * .213, .4, -.24), (.036, .374, .03), S['stripe'], .028) for s in (1, -1)]   # round the edge of the pack
     # arms, gloves, boots
     for i, (s, sh, el) in enumerate(arms):
         ring(sh, -.05, .108 * fat, .012, .012, METAL if us else '#d9d7d0'); ring(el, -.225, .062 * fat, .02, .016, METAL)
-        if S['stripe'] and (us or True): ring(sh, -.17, .102 * fat, .009, .024, S['stripe'])
+        sew(sh, (0, -.118, 0), (s * .85, .12, .5), (.108,) * 2 if i else (.129, .086), ('patch:' + S['patch']) if i else 'flag:' + S['flag'], round_=bool(i))
+        if S['stripe'] and kind != 'emu': ring(sh, -.2, .099 * fat, .009, .018, S['stripe'])
+        if S.get('trim'): sew(sh, (0, -.15, 0), (s, 0, -.45), (.016, .27), colour=S['stripe'], grid=(2, 20)); sew(el, (0, -.11, 0), (s, 0, -.45), (.016, .2), colour=S['stripe'], grid=(2, 16))
+        if kind == 'emu' and not i: hard(el, (0, -.165, .088), (.036, .026, .006), '#f5f4ee', .002); hard(el, (0, -.147, .0955), (.03, .003, .001), BLUE, 0); [hard(el, (0, -.158 - k * .009, .0955), (.028, .0012, .001), '#8b8f94', 0) for k in range(3)]   # the list on the cuff
         hn = el @ mat(t=(0, -.245, 0)); bm = bmesh.new(); curl = .5 if i == 0 else .75
         tube(bm, hn, (0, 0, 0), (0, -.03, 0), .056, .05, 16); ball(bm, hn, (0, -.085, .004), (.03, .06, .052), 18)   # fingers curl toward the palm, which faces in
         tips = []
@@ -144,6 +164,7 @@ def build(name):
         T = np.array(tips); take(o, lambda p: np.where((np.linalg.norm(p[:, None] - T[None], axis=2).min(1) < .026)[:, None], srgb('#b9a88f' if us else '#5d6166'), srgb('#e3e1da')), smooth=True)
     for s, hp, kn in legs:
         if S['stripe']: ring(hp, -.24, .118 * fat, .01, .026, S['stripe'])
+        if S.get('trim'): sew(hp, (0, -.2, 0), (s, 0, -.1), (.018, .36), colour=S['stripe'], grid=(2, 24)); sew(kn, (0, -.16, 0), (s, 0, -.1), (.018, .3), colour=S['stripe'], grid=(2, 20))
         ring(kn, -.33, .09 * fat, .012, .014, METAL if us else '#b9bbb8'); ft = kn @ mat(t=(0, -.4, 0)) @ mat(rx(.12)); bm = bmesh.new(); tube(bm, ft, (0, .06, 0), (0, -.01, 0), .092, .085, 18); ball(bm, ft, (0, -.035, .06), (.068, .055, .135)); ball(bm, ft, (0, -.035, -.01), (.07, .06, .085))
         o = link(bm); m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .011; m = o.modifiers.new('s', 'SMOOTH'); m.iterations = 4; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .16; take(o, '#e9e7e0', smooth=True)
         bm = bmesh.new(); n = 26; prof = [(math.cos(a) * (.066 + .008 * math.sin(a)), .045 + math.sin(a) * .152) for a in np.arange(n) / n * math.tau]; low, up = [[bm.verts.new(at(ft, x, y, z)) for x, z in prof] for y in (-.1, -.066)]; bm.faces.new(low[::1]); [bm.faces.new((low[k], up[k], up[(k + 1) % n], low[(k + 1) % n])) for k in range(n)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); take(link(bm), GREY if us else '#4c5056')
@@ -167,5 +188,5 @@ def shade(parts, others):
 if __name__ == '__main__':
     for name in sys.argv[2:] or SUITS:
         parts, visor = build(name); head, body = {}, b''
-        for k, Q, ao in (('suit', parts, 1), ('visor', visor, None)): V, N, C, F = shade(Q, ao); h, b = columns(V, N, np.zeros((len(V), 2)), C, F); head[k] = h; body += b
+        for k, Q, ao in (('suit', parts, 1), ('visor', visor, None)): V, N, C, F = shade(Q, ao); h, b = columns(V, N, np.concatenate([q['u'] if q.get('u') is not None else np.repeat(spot('white', .5, .5), len(q['p']), 0) for q in Q]), C, F); head[k] = h; body += b
         save(Path(sys.argv[1]) / f'suit-{name}.bin.gz', head, body)
