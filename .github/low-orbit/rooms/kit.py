@@ -3,7 +3,7 @@
 Needs: python3 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy numpy pillow
 Run:   /tmp/bl/bin/python .github/low-orbit/rooms/skylab.py   (or mir.py, salyut.py, tiangong.py)
 Words: "tiles" makes only the picture sheet, "rooms" only the shapes and their light, "files" writes the files again
-from the last light picture, "quick" is rough and fast.
+from the last light picture, "leaks" only looks for gaps in the walls, "quick" is rough and fast.
 
 Two steps, both in Blender's Cycles:
 1. Sheet: every kind of panel, locker, control desk, cloth and hose is modelled flat on a table and photographed from above, so
@@ -182,7 +182,7 @@ def material(name):
 def unit(v): v = np.asarray(v, float); return v / (np.linalg.norm(v) + 1e-12)
 class Room:
     """Shapes for one module. Every surface is a grid of points; each gets a tile from the sheet and its own patch of the light picture"""
-    def __init__(s, id, sheet, limit=None): s.id, s.S, s.limit = id, sheet, limit; s.P, s.uv, s.lm, s.col, s.F, s.lamp, s.two = [], [], [], [], [], [], []; s.n = 0; s.charts = []; s.xf = None; s.look = []
+    def __init__(s, id, sheet, limit=None): s.id, s.S, s.limit = id, sheet, limit; s.P, s.uv, s.lm, s.col, s.F, s.lamp, s.two = [], [], [], [], [], [], []; s.n = 0; s.charts = []; s.xf = None; s.look = []; s.out = []
     def grid(s, G, tile, tint=(1, 1, 1), sub=(0, 0, 1, 1), lm=22, lit=0, flip=False, cut=False, stretch=None):
         """G[j][i] are points, i along the tile's width and j up its height; it faces the side from which that reads the right way round.
         sub picks a part of the tile (from x, from y, to x, to y). lm is light pixels a metre"""
@@ -262,6 +262,7 @@ class Room:
         c = np.asarray(c, float); k = seg // 2; ang = [math.radians(a0 + (a1 - a0) * i / k) for i in range(k + 1)]; s.shell([(c[0] - r * math.cos(t), max(1e-4, r * math.sin(t))) for t in ang], 0, 360, tile, tint, seg, False, lm, cy=c[1], cz=c[2])
     def hole(s, c, n, r, w, h, tile, up=(0, 1, 0), tint=(1, 1, 1), seg=8, lm=22, bend=None):
         """A flat wall panel w by h with a round hole of radius r in the middle"""
+        s.out.append((bend(np.asarray(c, float)) if bend else np.asarray(c, float), r))
         c, n, up = np.asarray(c, float), unit(n), unit(up); a = unit(np.cross(up, n)); b = np.cross(n, a); corner = [(1, -1), (1, 1), (-1, 1), (-1, -1)]; bend = bend or (lambda p: p)
         for k in range(4):
             (x0, y0), (x1, y1) = corner[k], corner[(k + 1) % 4]; O = []; I = []; uvO = []
@@ -317,6 +318,26 @@ def bake(id, sheet, rooms, lamp=9, ambient=.0, size=2048, samples=96, fine=1):
     im = Image.fromarray((np.clip(A / RANGE, 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)[::-1]); used = min(size, 256 * math.ceil(used / 256)); im.save(f'{WORK}/{id}-light.png'); print('mean light', float(A[A > 0].mean()))
     write(id, sheet, rooms, LM, im, size)
 
+def leaks(r):
+    """Looks round from the middle of a room, all along it: every way you look there has to be something facing you, apart from windows and doorways.
+    r.door lists the doorways that aren't at the ends: (middle, radius), r.eyes how far along you can go, r.mouth how wide the end doorways are"""
+    from mathutils.bvhtree import BVHTree; from mathutils import Vector as Vec
+    P = np.concatenate(r.P); T = BVHTree.FromPolygons(P.tolist(), [tuple(map(int, f)) for f in r.F]); q = random.Random(1); x0, x1 = P[:, 0].min(), P[:, 0].max(); bad = []; n = 9000; open_ = r.out + getattr(r, 'door', [])
+    for i in range(n):
+        e0, e1 = getattr(r, 'eyes', (x0, x1)); o = Vec((e0 + (e1 - e0) * (.02 + .96 * q.random()), q.uniform(-.3, .3), q.uniform(-.3, .3))); d = Vec((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, 1))).normalized(); p = o.copy(); last = None
+        for _ in range(40):
+            h, m, _, _ = T.ray_cast(p, d)
+            if h is None or m.dot(d) < 0: break
+            last = h; p = h + d * 1e-4
+        if h is not None or last is None and abs(d.x) > .9: continue
+        t = [((Vec(c) - o).dot(d), Vec(c), k) for c, k in open_]; e = last or o + d * 2
+        if any((o + d * a - c).length < k * 1.5 for a, c, k in t if a > 0): continue
+        ends = [(x - o.x) / d.x for x in (x0, x1) if d.x and (x - o.x) / d.x > 0]
+        if ends and math.hypot(*(o + d * min(ends))[1:]) < getattr(r, 'mouth', .6): continue
+        bad.append((round(e.x, 1), round(math.degrees(math.atan2(e.z, e.y)) / 20) * 20))
+    from collections import Counter
+    print(r.id, 'ways out that should be shut:', len(bad), 'of', n, Counter(bad).most_common(6))
+
 def write(id, sheet, rooms, LM, light, size):
     os.makedirs(f'{SITE}/models/rooms', exist_ok=True); art = Image.open(f'{WORK}/{id}.png').convert('RGB')
     art.save(f'{SITE}/tex/rooms-{id}.webp', quality=84, method=6); art.resize((sheet.size // 2,) * 2, Image.LANCZOS).save(f'{SITE}/tex/rooms-{id}-lite.webp', quality=80, method=6); light.save(f'{SITE}/tex/rooms-{id}-light.webp', quality=82, method=6)
@@ -363,6 +384,7 @@ def hulls(id, sheet, parts, reach=4):
 
 def run(id, sheet, rooms, **k):
     """rooms is a function, so the sheet can be packed first"""
+    if 'leaks' in sys.argv: sheet.pack(); [leaks(r) for r in rooms()]; return
     if not {'rooms', 'files'} & set(sys.argv): sheet.render(f'{WORK}/{id}.png')
     else: sheet.pack()
     if 'tiles' not in sys.argv: bake(id, sheet, rooms(), **k)

@@ -100,7 +100,7 @@ def rail(r, pts, tint, q=.016, posts=()): r.tube(pts, q, 'plain', tint, seg=6, l
 def lamp(r, c, n, up, w=.6): r.box(c, (w, .16, .1), 'lampbody', n=n, up=up, back=True, lm=8); c = np.asarray(c, float) + unit(n) * .052; a = unit(np.cross(up, n)) * w * .46; b = unit(up) * .055; r.quad(c - a - b, c + a - b, c + a + b, c - a + b, 'lamp', lit=1, tint=WARM)
 
 def workshop():
-    r = Room('ows', S, lambda x: 3.21); R = 3.16; rnd = random.Random(3); C = lambda x: R * math.sqrt(max(0, 1 - ((2.05 - x) / 1.5) ** 2)) if x < 2.05 else R
+    r = Room('ows', S, lambda x: 3.21); r.eyes = 0, 9.8; R = 3.16; rnd = random.Random(3); C = lambda x: R * math.sqrt(max(0, 1 - ((2.05 - x) / 1.5) ** 2)) if x < 2.05 else R
     # the way in, and the domed front wall
     r.shell([(0, .5), (.3, .5), (.62, .5)], 0, 360, 'dome', seg=28); x0 = .62; prof = [(x0 + (2.05 - x0) * (1 - math.cos(i / 10 * math.pi / 2)) , 0) for i in range(11)]; prof = [(x, max(.5, C(x)) if i else .5) for i, (x, _) in enumerate(prof)]
     r.shell([(.62, .5), (.6, .56), (.7, .62), (.76, .6)], 0, 360, 'metal', seg=28)
@@ -201,7 +201,7 @@ def hall():
     for x in (.9, 2.0, 3.1): r.cyl((x, 0, 0), (x + .07, 0, 0), .84, 'metal', seg=30, caps=False); r.shell([(x, .86), (x, .8), (x + .07, .8), (x + .07, .86)], 0, 360, 'metal', seg=30, lm=10)
     for a in (30, 150, 270): rail(r, [pol(.7, a, .76), pol(3.3, a, .76)], BLU, .015, [(pol(x, a, .76), pol(x, a, .86)) for x in (.7, 1.5, 2.4, 3.3)])
     d = pol(2.6, 225, .62); r.box(d, (.5, .9, .1), 'hatch', 'metal', n=-rad(225), up=UP); lamp(r, pol(1.5, 90, .78), -rad(90), rad(0), .45); lamp(r, pol(2.75, 0, .78), -rad(0), tan(0), .45); lamp(r, pol(1.0, 200, .78), -rad(200), tan(200), .45)
-    r.shell([(3.48, .86), (3.48, R)], 0, 360, 'dome', seg=36, inward=False, lm=14)
+    r.shell([(3.48, .86), (3.48, R)], 0, 360, 'dome', seg=36, lm=14)
     # the control deck, with its four windows
     for k in range(4):
         a = k * 90 + 45; r.hole((4.15, 0, 0), -rad(a), .2, .9, 1.34, 'partition', up=UP, bend=lambda p, a=a: pol(p[0], a + math.degrees(p.dot(tan(a)) / R), R), seg=6)

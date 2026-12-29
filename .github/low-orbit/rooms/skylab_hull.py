@@ -52,9 +52,9 @@ def hall():
     for k in range(6): a = k * 60 + 30; r.ball(pol(1.15, a, 2.25), .56, 'foil', X('#d9d6cc'), 16); r.shell([(1.12, .575), (1.18, .575)], 0, 360, 'metal', STEEL, 16, False, cy=pol(0, a, 2.25)[1], cz=pol(0, a, 2.25)[2]); [r.tube([pol(x, a - 14, 3.0 if x < .2 else 1.6), pol(1.15 if x < 1 else 2.6, a - 14, 2.9 if x < 1 else 1.6)], .05, 'plain', STEEL, seg=6) for x in (.1, 2.2)]
     for k in range(6): a = k * 60; r.ball(pol(2.35, a, 1.95), .36, 'metal', TITAN, 12)
     for k in range(12): a = k * 30; r.tube([pol(.0, a, 3.1), pol(3.3, a + (15 if k % 2 else -15), 1.62)], .045, 'plain', X('#dcdcd8'), seg=5)
-    # the control deck, wrapped in radiators, with four windows
+    # the control deck, wrapped in radiators, with four windows. Their rims are open at the back, or you couldn't see out from inside
     band(r, 3.5, 1.58, STEEL); sector(r, [(3.5, 1.6), (5.0, 1.6)], 8, 'radiator', X('#f4f4f0')); band(r, 5.0, 1.6, STEEL)
-    for k in range(4): a = k * 90 + 45; r.cyl(pol(4.15, a, 1.56), pol(4.15, a, 1.66), .3, 'metal', 'port', seg=20); r.tube([pol(4.15 - .36, a, 1.68), pol(4.15 - .36, a, 1.9)], .02, 'plain', GREY, seg=4); r.disc(pol(4.15 - .62, a, 1.72), rad(a), .27, 'plain', X('#e8e8e4'), 16)
+    for k in range(4): a = k * 90 + 45; r.cyl(pol(4.15, a, 1.56), pol(4.15, a, 1.66), .3, 'metal', seg=20, caps=False); r.disc(pol(4.15, a, 1.66), rad(a), .3, 'port', seg=20); r.tube([pol(4.15 - .36, a, 1.68), pol(4.15 - .36, a, 1.9)], .02, 'plain', GREY, seg=4); r.disc(pol(4.15 - .62, a, 1.72), rad(a), .27, 'plain', X('#e8e8e4'), 16)
     for x in (5.0, 6.75, 8.5): sector(r, [(x, 1.6), (x + 1.7, 1.6)], 10, 'plate', W, 3, off=x * 9); band(r, x + 1.7, 1.6, GREY, .06, .025)
     sector(r, [(10.2, 1.6), (10.62, .82), (10.7, .8)], 8, 'plate', X('#dfe0dc')); r.cyl((10.6, 0, 0), (10.72, 0, 0), .55, 'metal', 'dock', seg=28)
     r.cyl((9.2, -1.5, 0), (9.2, -2.35, 0), .55, 'plate', 'dock', seg=24); r.cyl((9.2, -2.1, 0), (9.2, -2.2, 0), .62, 'ringbolts', seg=24)  # the spare port, kept for a rescue
