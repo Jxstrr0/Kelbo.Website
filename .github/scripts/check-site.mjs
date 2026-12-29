@@ -357,7 +357,9 @@ if (lab !== undefined) {
       if (it.price !== undefined && !LAB_PRICES.includes(it.price)) error("lab.json", `${name}: "price" must be one of ${LAB_PRICES.join(", ")}, or left out.`);
       if (it.status && !KNOWN_STATUS.includes(it.status)) warn("lab.json", `${name} has the status "${it.status}", which the site hasn't seen before.`);
       if (typeof it.genre === "string" && it.genre.trim().length > 32) error("lab.json", `${name}: "genre" is longer than 32 letters.`);
-      if (it.link && !/^https:\/\/[^\s<>"]+$/.test(it.link)) error("lab.json", `${name}: "link" must be a full https:// address.`);
+      // A Lab link is a full https:// address, or a folder on this site ("low-orbit/").
+      const ownFolder = /^[a-z0-9-]+\/$/.test(it.link || "") && exists(it.link + "index.html");
+      if (it.link && !ownFolder && !/^https:\/\/[^\s<>"]+$/.test(it.link)) error("lab.json", `${name}: "link" must be a full https:// address, or a folder on this site with an index.html (like "low-orbit/").`);
       if (it.file !== undefined && !/^assets\/lab\/[a-z0-9-]+\.pdf$/.test(String(it.file))) error("lab.json", `${name}: "file" must be a PDF in assets/lab/, named with small letters, numbers and dashes.`);
       else if (it.file && !exists(it.file)) error("lab.json", `${name}: the file "${it.file}" doesn't exist.`);
       if (it.image && !exists(it.image)) error("lab.json", `${name}: the cover "${it.image}" doesn't exist.`);
@@ -697,6 +699,11 @@ const PRIVACY = privacyShapes(BEACON);
 const VENDOR = {
   // gsap@3.15.1 from npm, dist/gsap.min.js, unchanged.
   "assets/vendor/gsap-3.15.1.min.js": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b",
+  // three@0.170.0 from npm (MIT), for Low Orbit: build/three.module.min.js and two files from examples/jsm/, unchanged.
+  "assets/vendor/three-0.170.0.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
+  "assets/vendor/three-0.170.0.OrbitControls.js": "80efaadea4f8a636a65fb0bd08bfef62f3d93a0bb94e2e7500f23176c5c07f4e",
+  "assets/vendor/three-0.170.0.BufferGeometryUtils.js": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+  "assets/vendor/three-0.170.0.LICENSE.txt": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
 };
 const vendored = new Set();
 for (const f of allFiles.filter((f) => rel(f).startsWith("assets/vendor/"))) {

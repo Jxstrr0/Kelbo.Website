@@ -106,6 +106,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return; // weather and other sites: not ours to save
   if (url.pathname.endsWith(".mp4")) return; // game clips: let the browser stream them itself
+  if (url.pathname.includes("/low-orbit/tiles/")) return; // Low Orbit's close-up Earth pictures: 19 MB in all, too much to keep
 
   // Pictures, fonts and sounds (everything in assets/): the saved copy
   // straight away, and a fresh copy fetched quietly and saved for next

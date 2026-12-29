@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The browser may only run and load what this tag lists: the site's own files
+     and Cloudflare's visit counter. Change an inline script below and its
+     sha256 here must change too (the Site check names the new one). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3ujXVs66bD8hPULPwkHpYPSue3+oBx9cCT522zZ5UX0=' 'sha256-K0RQ+mU2GzynnCr1KUZlnAfu0CScmNGieY4HqJ75/OY=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<title>Low Orbit | Longlight Interactive</title>
+<meta name="description" content="Explore six space stations in 3D. Turn the International Space Station over a moving Earth, slice it open or float inside from room to room.">
+<link rel="canonical" href="https://longlight.games/low-orbit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Longlight Interactive">
+<meta property="og:title" content="Low Orbit">
+<meta property="og:description" content="Explore six space stations in 3D. Turn the International Space Station over a moving Earth, slice it open or float inside from room to room.">
+<meta property="og:url" content="https://longlight.games/low-orbit/">
+<meta property="og:image" content="https://longlight.games/assets/covers/low-orbit@2x.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050608">
+<link rel="icon" href="../assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-180.png?v=3">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:"Sofia Sans";src:url(fonts/sofia-sans-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Sofia Sans";src:url(fonts/sofia-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Sofia Sans";src:url(fonts/sofia-sans-cyrillic-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:"Sofia Sans Extra Condensed";src:url(fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Sofia Sans Extra Condensed";src:url(fonts/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Sofia Sans Extra Condensed";src:url(fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+:root{color-scheme:dark;--ink:#16171a;--paper:#f3f0e8;--hi:#ff5a1f;--veil:rgba(16,17,20,.62);--line:rgba(255,255,255,.22);--cond:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050608;color:#fff;font:16px/1.45 "Sofia Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;touch-action:none;display:block;width:100%;height:100%}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"../assets/vendor/three-0.170.0.module.min.js","three/addons/controls/OrbitControls.js":"../assets/vendor/three-0.170.0.OrbitControls.js","three/addons/utils/BufferGeometryUtils.js":"../assets/vendor/three-0.170.0.BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-label="3D space station. Drag to turn it, pinch or scroll to zoom, tap a part to read about it." tabindex="0"></canvas>
+<div id="fade"></div>
+
+<style>
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:650;font-size:14px;line-height:1;padding:7px 10px;background:var(--veil);border-radius:4px;pointer-events:auto;will-change:transform}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(255,255,255,.6)}
+.tag.door{background:var(--paper);color:var(--ink);font-weight:700;min-height:36px;padding:0 12px;display:flex;align-items:center}
+.tag.door::after{background:var(--paper);width:2px}
+</style>
+<div id="tags"></div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;display:flex;gap:12px;align-items:flex-start;pointer-events:none;transition:opacity .3s}
+#top button{pointer-events:auto}
+#title{text-align:left;text-shadow:0 1px 14px rgba(0,0,0,.65)}
+#title b{display:block;font:800 clamp(34px,7vw,52px)/.92 var(--cond);letter-spacing:-.005em}
+#title span{display:block;font-size:15px;margin-top:5px;font-weight:550}
+#title i{font-style:normal;border-bottom:2px solid var(--hi)}
+#hide{margin-left:auto;flex:none}
+.round{width:46px;height:46px;border-radius:50%;background:var(--veil);border:1px solid var(--line);display:grid;place-items:center}
+.round svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.round[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#side{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 70px);display:grid;gap:9px;transition:opacity .3s}
+@media (max-height:520px){#side{grid-auto-flow:column;top:calc(env(safe-area-inset-top) + 12px);right:70px}}
+</style>
+<header id="top">
+  <button id="title" aria-haspopup="dialog"><b id="tName">International Space Station</b><span id="tSub"></span></button>
+  <button id="hide" class="round" aria-label="Hide everything but the view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</header>
+<nav id="side" aria-label="View options">
+  <button id="bCrew" class="round" aria-label="Crew posters"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.6 8.2h6.8M4 21c.6-4 3.8-6 8-6s7.400 2 8 6"/></svg></button>
+  <button id="bTags" class="round" aria-label="Name tags" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L4 11z"/><circle cx="8" cy="8.500" r="1.300"/></svg></button>
+  <button id="bLight" class="round" aria-label="Lighting: moving with the orbit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/></svg></button>
+  <button id="bField" class="round" aria-label="Compare with a football field" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8.500v7M22 8.500v7M2 12h20M7 9.800v4.400M12 8.500v7M17 9.800v4.400"/></svg></button>
+</nav>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;padding:46px 14px calc(env(safe-area-inset-bottom) + 12px);display:grid;gap:10px;background:linear-gradient(transparent,rgba(3,4,6,.72) 46%);pointer-events:none;transition:opacity .3s,transform .3s}
+#dock>*{pointer-events:auto;width:100%;max-width:760px;margin-inline:auto}
+#slide{display:flex;align-items:center;gap:12px}
+#slide label{flex:1;display:grid;gap:2px}
+#sText{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:600;text-shadow:0 1px 8px #000}
+#sText span:last-child{opacity:.85;font-weight:500;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hi) var(--p,0%),rgba(255,255,255,.34) var(--p,0%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hi) var(--p,0%),rgba(255,255,255,.34) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--paper);border:0;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--paper);border:0}
+#play{flex:none;background:var(--hi);border-color:var(--hi)}
+#play svg{fill:currentColor;stroke:none}
+#modes{display:grid;grid-template-columns:repeat(4,1fr);background:var(--veil);border:1px solid var(--line);border-radius:10px;padding:3px}
+#modes button{min-height:44px;border-radius:7px;font-weight:650;font-size:16px}
+#modes [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#eras{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+#eras::-webkit-scrollbar{display:none}
+#eras button{flex:1 0 auto;min-height:46px;padding:4px 11px;text-align:left;border-top:3px solid rgba(255,255,255,.3);scroll-snap-align:center;text-shadow:0 1px 8px #000}
+#eras button b{display:block;font:750 23px/1 var(--cond)}
+#eras button span{font-size:14px;line-height:1.1;display:block;opacity:.85}
+#eras [aria-pressed=true]{border-top-color:var(--hi)}
+@media (min-width:900px){#dock{padding-inline:28px}#top{padding-inline:28px}#side{right:28px}#dock>*{max-width:900px}}
+.bare #top>#title,.bare #side,.bare #dock,.bare #tags,.bare #hint{opacity:0;pointer-events:none;visibility:hidden}
+.bare #hide{opacity:.55}
+.in #eras,.in #bField{display:none}
+.in #top{padding-bottom:50px;background:linear-gradient(rgba(3,4,6,.72),transparent)}
+</style>
+<footer id="dock">
+  <div id="slide">
+    <button id="play" class="round" aria-label="Play the build from the start"><svg viewBox="0 0 24 24"><path id="playI" d="M8 5l12 7-12 7z"/></svg></button>
+    <label><span id="sText"><span id="sA"></span><span id="sB"></span></span><input id="range" type="range" min="0" max="1" step="1" value="0" aria-label="Timeline"></label>
+  </div>
+  <div id="modes" role="group" aria-label="View">
+    <button data-m="out" aria-pressed="true">Outside</button><button data-m="xray" aria-pressed="false">X-ray</button><button data-m="cut" aria-pressed="false">Cutaway</button><button data-m="in" aria-pressed="false">Inside</button>
+  </div>
+  <div id="eras" role="group" aria-label="Stations"></div>
+</footer>
+
+<style>
+#hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:6px;padding:10px 14px;font-weight:600;max-width:min(330px,calc(100vw - 150px));text-align:center;pointer-events:none;transition:opacity .5s}
+#info{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);color:var(--ink);border-radius:12px;padding:16px 18px 18px;max-width:430px;max-height:62vh;overflow:auto;box-shadow:0 14px 50px rgba(0,0,0,.55);border-top:6px solid var(--hi);animation:up .28s ease-out;-webkit-user-select:text;user-select:text}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+#info h2{margin:0;padding-right:44px;font:800 36px/.95 var(--cond)}
+#info .ru{margin:4px 0 0;font-size:17px}#info .ru b{font-weight:700}
+#info p{margin:10px 0 12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}dt{color:#5b5850}dd{margin:0;font-weight:650}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.400;stroke-linecap:round}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:7px;font-weight:700;background:var(--ink);color:var(--paper)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.hi{background:var(--hi);color:#16171a}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+@media (min-width:760px){#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
+</style>
+<div id="hint" role="status"></div>
+<section id="info" hidden aria-live="polite"></section>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(4,5,8,.7);display:grid;align-items:end;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.sheet>div{position:relative;background:var(--paper);color:var(--ink);border-radius:16px 16px 0 0;padding:20px 0 calc(env(safe-area-inset-bottom) + 20px);max-height:92vh;overflow:auto;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+.sheet>div:focus{outline:none}
+.sheet h2{margin:0 20px;padding-right:44px;font:800 clamp(38px,8vw,56px)/.92 var(--cond)}
+.sheet .lead{margin:8px 20px 0;max-width:62ch;font-size:18px}
+.sheet .note{margin:12px 20px 0;max-width:62ch}
+.stats{margin:18px 20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px 18px}
+.stats div{border-top:3px solid var(--ink);padding-top:6px}.stats b{display:block;font:800 30px/1 var(--cond)}.stats span{font-size:15px;color:#55524a}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 6px;scrollbar-width:thin}
+.card{flex:0 0 min(300px,82vw);scroll-snap-align:center;background:#fff;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{display:block;width:100%;aspect-ratio:3/3.7}
+.card div{padding:14px 16px 16px}.card h3{margin:0;font:800 30px/.95 var(--cond)}.card h3+span{font-size:15px;color:#a83a10;font-weight:700}
+.card p{margin:8px 0 0;font-size:16px;line-height:1.42}.card p+p{padding-left:12px;border-left:4px solid var(--hi)}
+.nav{display:flex;gap:8px;margin:10px 20px 0}
+.cred{margin:18px 20px 0;font-size:14px;color:#55524a;max-width:70ch}
+@media (min-width:900px){.sheet{align-items:center;justify-items:center}.sheet>div{border-radius:16px;width:min(1040px,94vw)}}
+#boot{position:fixed;inset:0;background:#07080b;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;transition:opacity .7s;z-index:9}
+#boot b{font:800 clamp(64px,17vw,132px)/.8 var(--cond)}
+#boot p{margin:0;font-size:18px}
+#bar{width:min(300px,70vw);height:4px;background:rgba(255,255,255,.2)}#bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .25s}
+</style>
+<div id="crew" class="sheet" role="dialog" aria-modal="true" aria-label="Crew posters" hidden></div>
+<div id="about" class="sheet" role="dialog" aria-modal="true" aria-label="About this station" hidden></div>
+<div id="boot"><b>Low Orbit</b><p id="bootT">Loading the 3D engine…</p><div id="bar"><i></i></div></div>
+<script>addEventListener('error',e=>{if(e.target.dataset&&e.target.dataset.cfBeacon)return;const t=document.getElementById('bootT');if(t&&document.getElementById('boot').style.opacity!=='0')t.textContent='This page could not start here. It needs WebGL and a recent browser. ('+(e.message||'a file did not load')+')'},true)</script>
+<script type="module" src="js/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
+</body>
+</html>
