@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <button id="hide" class="round" aria-label="Hide everything but the view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
 </header>
 <nav id="side" aria-label="View options">
+  <button id="bParts" class="round" aria-label="List of parts and rooms" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button>
   <button id="bCrew" class="round" aria-label="Crew posters"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.6 8.2h6.8M4 21c.6-4 3.8-6 8-6s7.400 2 8 6"/></svg></button>
   <button id="bTags" class="round" aria-label="Name tags" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h8l10 10-7 7L4 11z"/><circle cx="8" cy="8.500" r="1.300"/></svg></button>
   <button id="bLight" class="round" aria-label="Lighting: moving with the orbit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300L19 19M19 5l-1.700 1.700M6.700 17.300L5 19"/></svg></button>
@@ -102,13 +103,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 #eras button b{display:block;font:750 23px/1 var(--cond)}
 #eras button span{font-size:14px;line-height:1.1;display:block;opacity:.85}
 #eras [aria-pressed=true]{border-top-color:var(--hi)}
-@media (min-width:900px){#dock{padding-inline:28px}#top{padding-inline:28px}#side{right:28px}#dock>*{max-width:900px}}
+#dock #whole{position:absolute;left:14px;top:-6px;width:auto;margin:0;min-height:44px;padding:0 16px;border-radius:22px;background:var(--paper);color:var(--ink);font-weight:700}
+@media (min-width:900px){#dock #whole{left:max(28px,calc(50% - 450px))}#dock{padding-inline:28px}#top{padding-inline:28px}#side{right:28px}#dock>*{max-width:900px}}
 .bare #top>#title,.bare #side,.bare #dock,.bare #tags,.bare #hint{opacity:0;pointer-events:none;visibility:hidden}
 .bare #hide{opacity:.55}
 .in #eras,.in #bField{display:none}
 .in #top{padding-bottom:50px;background:linear-gradient(rgba(3,4,6,.72),transparent)}
 </style>
 <footer id="dock">
+  <button id="whole" hidden>Whole station</button>
   <div id="slide">
     <button id="play" class="round" aria-label="Play the build from the start"><svg viewBox="0 0 24 24"><path id="playI" d="M8 5l12 7-12 7z"/></svg></button>
     <label><span id="sText"><span id="sA"></span><span id="sB"></span></span><input id="range" type="range" min="0" max="1" step="1" value="0" aria-label="Timeline"></label>
@@ -134,6 +137,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.hi{background:var(--hi);color:#16171a}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 @media (min-width:760px){#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
+/* A phone held sideways */
+@media (max-height:520px){#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
 </style>
 <div id="hint" role="status"></div>
 <section id="info" hidden aria-live="polite"></section>
@@ -143,7 +148,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @keyframes fadein{from{opacity:0}}
 .sheet>div{position:relative;background:var(--paper);color:var(--ink);border-radius:16px 16px 0 0;padding:20px 0 calc(env(safe-area-inset-bottom) + 20px);max-height:92vh;overflow:auto;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
 .sheet>div:focus{outline:none}
-.sheet h2{margin:0 20px;padding-right:44px;font:800 clamp(38px,8vw,56px)/.92 var(--cond)}
+.sheet .x{position:sticky;float:right;top:-10px;margin:-8px 10px 0 0;background:var(--paper);z-index:1}
+.sheet h2{margin:0 20px;font:800 clamp(38px,8vw,56px)/.92 var(--cond)}
 .sheet .lead{margin:8px 20px 0;max-width:62ch;font-size:18px}
 .sheet .note{margin:12px 20px 0;max-width:62ch}
 .stats{margin:18px 20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px 18px}
@@ -154,6 +160,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card div{padding:14px 16px 16px}.card h3{margin:0;font:800 30px/.95 var(--cond)}.card h3+span{font-size:15px;color:#a83a10;font-weight:700}
 .card p{margin:8px 0 0;font-size:16px;line-height:1.42}.card p+p{padding-left:12px;border-left:4px solid var(--hi)}
 .nav{display:flex;gap:8px;margin:10px 20px 0}
+#parts h3{margin:22px 20px 4px;font:800 26px/1 var(--cond)}
+.list{list-style:none;margin:0 20px;padding:0}.list li{display:flex;align-items:center;gap:10px;border-top:1px solid #d5d0c3}
+.pick{flex:1;min-height:56px;padding:8px 0;text-align:left}.pick b{display:block;font-size:18px;line-height:1.2}.pick span{font-size:15px;color:#55524a}.pick[aria-current] b{text-decoration:underline;text-decoration-color:var(--hi);text-decoration-thickness:3px;text-underline-offset:4px}
+.cred a{color:#a83a10}
 .cred{margin:18px 20px 0;font-size:14px;color:#55524a;max-width:70ch}
 @media (min-width:900px){.sheet{align-items:center;justify-items:center}.sheet>div{border-radius:16px;width:min(1040px,94vw)}}
 #boot{position:fixed;inset:0;background:#07080b;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;transition:opacity .7s;z-index:9}
@@ -162,10 +172,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 #bar{width:min(300px,70vw);height:4px;background:rgba(255,255,255,.2)}#bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .25s}
 </style>
 <div id="crew" class="sheet" role="dialog" aria-modal="true" aria-label="Crew posters" hidden></div>
+<div id="parts" class="sheet" role="dialog" aria-modal="true" aria-label="Parts and rooms" hidden></div>
 <div id="about" class="sheet" role="dialog" aria-modal="true" aria-label="About this station" hidden></div>
 <div id="boot"><b>Low Orbit</b><p id="bootT">Loading the 3D engine…</p><div id="bar"><i></i></div></div>
 <script>addEventListener('error',e=>{if(e.target.dataset&&e.target.dataset.cfBeacon)return;const t=document.getElementById('bootT');if(t&&document.getElementById('boot').style.opacity!=='0')t.textContent='This page could not start here. It needs WebGL and a recent browser. ('+(e.message||'a file did not load')+')'},true)</script>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
 </body>
 </html>
