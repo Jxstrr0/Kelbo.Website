@@ -36,6 +36,31 @@ const noise = `uniform highp sampler3D grain;
 vec4 n4(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return texture(grain,(i+f+.5)/32.); }
 vec4 fbm4(vec3 p){ return n4(p)*.55+n4(p*2.03+7.1)*.3+n4(p*4.17+3.7)*.15; }`;
 
+// Eight bytes a star: where it is, how bright (magnitude) and what colour (B-V)
+function catalogue(v) {
+  const out = []; for (let i = 0; i < v.byteLength; i += 8) {
+    const mag = v.getUint8(i + 6) / 255 * 8 - 1.5, bv = v.getUint8(i + 7) / 255 * 2.4 - .4, k = Math.min(1.3, .3 + 1.1 * 10 ** (-.17 * mag)), warm = Math.min(1, Math.max(0, (bv - .4) / 1.3)), cool = Math.min(1, Math.max(0, (.4 - bv) / .6));
+    out.push([v.getInt16(i, true) / 32767, v.getInt16(i + 2, true) / 32767, v.getInt16(i + 4, true) / 32767, 1.5 + 4 * 10 ** (-.17 * (mag + 1.5)), k * (1 - cool * .28), k * (1 - warm * .26 - cool * .1), k * (1 - warm * .6)]);
+  } return out;
+}
+// The Milky Way along its real plane: a soft glow, wider and warmer towards the centre in Sagittarius, with the dark rift down the
+// middle there. The cloudy shapes in it are made up. One small picture, worked out once, on a strip of the sky
+function milkyWay(k) {
+  let n = 9; const W = 1024, H = 96, HIGH = .62, r = () => (n = (n * 16807) % 0x7fffffff) / 0x7fffffff, spots = Float32Array.from({ length: 65536 }, r), at = (x, y) => spots[(x & 255) + (y & 255) * 256], ease = t => t * t * (3 - 2 * t);
+  const cloud = (x, y, wrap) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j), a = i % wrap, b = (i + 1) % wrap; return (at(a, j) * (1 - u) + at(b, j) * u) * (1 - v) + (at(a, j + 1) * (1 - u) + at(b, j + 1) * u) * v; };
+  const px = new Uint8Array(W * H * 4); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const l = (i / W - .5) * 2 * Math.PI, b = (j / (H - 1) - .5) * 2 * HIGH, near = Math.exp(-l * l / .9), X = i / W, Y = b * 2.5, c = cloud(X * 16, Y * 2 + 9, 16) * .45 + cloud(X * 48, Y * 7 + 40, 48) * .32 + cloud(X * 128, Y * 18 + 80, 128) * .23;
+    const wide = .1 + .13 * near, glow = Math.exp(-b * b / wide / wide / 1.4) * (.3 + .7 * near) * (.35 + 1.1 * c), rift = Math.exp(-(((b - .02 - (c - .5) * .22) / (.03 + .035 * near)) ** 2)) * (.25 + .6 * near), edge = 1 - (Math.abs(b) / HIGH) ** 4;
+    px[(i + j * W) * 4] = 255 * Math.min(1, glow * (1 - rift) * edge); px[(i + j * W) * 4 + 1] = 255 * near;
+  }
+  const map = new THREE.DataTexture(px, W, H); map.magFilter = map.minFilter = THREE.LinearFilter; map.wrapS = THREE.RepeatWrapping; map.needsUpdate = true;
+  const dir = (ra, dec) => { const a = ra * Math.PI / 180, d = dec * Math.PI / 180; return V(Math.cos(d) * Math.cos(a), Math.sin(d), -Math.cos(d) * Math.sin(a)); }, up = dir(192.86, 27.13), mid = dir(266.4, -28.94);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(21, 64, 12, 0, Math.PI * 2, Math.PI / 2 - HIGH, HIGH * 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { map: { value: map }, k },
+    vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D map; uniform float k; varying vec2 u; void main(){ vec2 t=texture2D(map,u).rg; float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5; gl_FragColor=vec4(max(vec3(0.),mix(vec3(.62,.72,1.),vec3(1.,.9,.8),t.g)*t.r*max(0.,k-.55)*.24+d/160.*step(.004,t.r)),1.); }` }));
+  // the strip's own axes: SphereGeometry puts u = .5 on +x, and u grows towards -z
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(mid, up, mid.clone().cross(up))); return m;
+}
 export class Sky {
   constructor(tex, maxAniso, R) {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .01, 50); this.sun = V(0, 1, 0); this.u = 1.92; this.lon = -1.62; this.on = 1;
@@ -81,22 +106,25 @@ void main(){
  float a=exp(-max(h,0.)*150.), b=exp(-abs(h-.016)*420.)*.16; float s=smoothstep(-.3,.25,nl); vec3 c=mix(vec3(1.,.38,.12),vec3(.3,.6,1.),smoothstep(-.14,.2,nl)); vec3 o=c*a*s*1.15+vec3(.25,.9,.45)*b*(1.-s)*.8+vec3(.03,.06,.12)*a*(1.-s); gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }` })); this.air.position.copy(C); this.scene.add(this.air);
-    // stars
-    const p = [], c = [], s = []; let sd = 9; const r = () => (sd = (sd * 16807) % 0x7fffffff) / 0x7fffffff; const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(.9, .3, .4));
-    for (let i = 0; i < 5200; i++) { const band = i > 2600; let y = band ? (r() + r() + r() - 1.5) * .3 : r() * 2 - 1; const a = r() * 6.283, q = Math.sqrt(1 - y * y), d = V(Math.cos(a) * q, y, Math.sin(a) * q).applyQuaternion(tilt).multiplyScalar(20); p.push(d.x, d.y, d.z); const b = band ? .12 + r() * .25 : .25 + Math.pow(r(), 7) * 1.1, k = r(); c.push(b * (k < .2 ? 1 : .86), b * .92, b * (k > .75 ? .72 : 1)); s.push(band ? 1.1 : 1.2 + Math.pow(r(), 9) * 2.6); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 1));
+    // stars: the real ones (tex/stars.bin, made by .github/low-orbit/stars.py), and the Milky Way
     this.starMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 }, r: { value: 2 } }, vertexShader: `attribute float s; attribute vec3 color; varying vec3 c; uniform float r; void main(){ c=color; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=s*r; }`, fragmentShader: `varying vec3 c; uniform float k; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(c*k*smoothstep(.5,.12,d),1.); }` });
-    this.stars = new THREE.Points(g, this.starMat); this.scene.add(this.stars);
+    this.stars = new THREE.Group(); this.scene.add(this.stars); this.stars.add(milkyWay(this.starMat.uniforms.k));
+    fetch('tex/stars.bin').then(r => { if (!r.ok) throw new Error('no stars'); return r.arrayBuffer(); }).then(b => this.stars.add(this.dots(catalogue(new DataView(b))))).catch(e => console.warn(e));
     // sun
     const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.09, 'rgba(255,252,240,1)'); gr.addColorStop(.16, 'rgba(255,235,200,.38)'); gr.addColorStop(.45, 'rgba(255,200,140,.08)'); gr.addColorStop(1, 'rgba(255,180,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { x.save(); x.translate(128, 128); x.rotate(i * Math.PI / 6 + .2); const l = x.createLinearGradient(-128, 0, 128, 0); l.addColorStop(0, 'rgba(255,230,190,0)'); l.addColorStop(.5, 'rgba(255,240,215,.5)'); l.addColorStop(1, 'rgba(255,230,190,0)'); x.fillStyle = l; x.fillRect(-128, -.8, 256, 1.6); x.restore(); }
     this.sunS = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); this.sunS.scale.setScalar(5); this.scene.add(this.sunS);
   }
+  dots(list) { // [x, y, z, size, red, green, blue], x to the March equinox and z to the north pole
+    const g = new THREE.BufferGeometry(), put = (name, n, f) => g.setAttribute(name, new THREE.Float32BufferAttribute(list.flatMap(f), n)); put('position', 3, d => [d[0] * 20, d[2] * 20, -d[1] * 20]); put('s', 1, d => d[3]); put('color', 3, d => d.slice(4)); return new THREE.Points(g, this.starMat);
+  }
   update(dt, speed = 1) { // move along the 51.6 degree orbit; one lap takes about 5 minutes here instead of 93
     this.u += dt * speed * Math.PI * 2 / 300; this.lon -= dt * speed * Math.PI * 2 / 300 / 15.5;
-    const cu = Math.cos(this.u), su = Math.sin(this.u), ci = Math.cos(INC), si = Math.sin(INC), cl = Math.cos(this.lon), sl = Math.sin(this.lon);
-    const eci = (x, y, z) => { const X = x * cl - y * sl, Y = x * sl + y * cl; return V(X, z, -Y); }; // to mesh axes
-    const r = eci(cu, su * ci, su * si), f = eci(-su, cu * ci, cu * si), z = f.clone().cross(r);
-    this.earth.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(f.x, f.y, f.z, 0, r.x, r.y, r.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1));
+    const cu = Math.cos(this.u), su = Math.sin(this.u), ci = Math.cos(INC), si = Math.sin(INC);
+    const turn = (o, lon) => { // Earth spins under the orbit; the stars don't
+      const cl = Math.cos(lon), sl = Math.sin(lon), eci = (x, y, z) => V(x * cl - y * sl, z, -x * sl - y * cl), r = eci(cu, su * ci, su * si), f = eci(-su, cu * ci, cu * si), z = f.clone().cross(r); // to mesh axes
+      o.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(f.x, f.y, f.z, 0, r.x, r.y, r.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1)); return r;
+    };
+    turn(this.stars, 0); const r = turn(this.earth, this.lon);
     this.mat.uniforms.sunO.value.copy(this.sun).applyQuaternion(this.earth.quaternion.clone().invert()); this.tiles.update(Math.asin(r.y) * 57.29578, Math.atan2(-r.z, r.x) * 57.29578, dt);
     this.sunS.position.copy(this.sun).multiplyScalar(18);
   }
