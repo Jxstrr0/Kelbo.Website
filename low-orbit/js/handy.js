@@ -74,8 +74,8 @@ export function handy(lo) {
      While a panel, a card or a room is open there is one extra entry in the browser's history (lo: 1). Back uses it up, which closes
      the top one instead of leaving the page. Closing it by hand takes the entry away again. */
   let extra = history.state?.lo === 1, undoing = false, timer;
-  const anyOpen = () => !!(lo.openSheet() || st.sel || st.sizes || st.mode === 'in');
-  function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (st.sel) lo.select(null); else if (st.sizes) lo.row.toggle(); else if (st.mode === 'in') lo.setMode('out'); }
+  const anyOpen = () => !!(lo.openSheet() || st.sel || st.sizes || st.mode === 'in' || lo.tour.on);
+  function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (lo.tour.on) lo.tour.end(); else if (st.sel) lo.select(null); else if (st.sizes) lo.row.toggle(); else if (st.mode === 'in') lo.setMode('out'); }
   function settle() {
     if (undoing) return; const open = anyOpen(), url = location.pathname + location.search + address();
     if (!open && extra) { undoing = true; extra = false; history.back(); return; }

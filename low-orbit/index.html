@@ -144,12 +144,20 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 .btn{min-height:44px;padding:0 16px;border-radius:7px;font-weight:700;background:var(--ink);color:var(--paper)}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.hi{background:var(--hi);color:#16171a}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-@media (min-width:760px){#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
+@media (min-width:760px){#tour,#ask{left:28px}#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
 .docking #side,.docking #dock,.docking #tags{opacity:0;pointer-events:none;visibility:hidden}
+.touring #top,.touring #side,.touring #dock,.touring #tags,.touring #hint{opacity:0;pointer-events:none;visibility:hidden}
+#tour{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 18px 16px;max-width:430px;box-shadow:0 14px 50px rgba(0,0,0,.55);animation:up .28s ease-out}
+#tour h2{margin:12px 0 0;font:800 34px/.95 var(--cond)}#tour p{margin:8px 0 0;min-height:4.4em}
+.way{display:flex;gap:4px}.way i{flex:1;height:4px;border-radius:2px;background:rgba(22,23,26,.18);overflow:hidden}.way b{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+#ask{position:fixed;left:14px;top:calc(env(safe-area-inset-top) + 84px);display:flex;background:var(--paper);color:var(--ink);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.45);white-space:nowrap}#ask .btn{background:none;color:var(--ink);padding-right:4px}
+#ask .no{width:44px;height:44px;display:grid;place-items:center}#ask svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.bare #ask,.in #ask,.sizes #ask,.docking #ask{display:none}
+#hint:empty{opacity:0}
 .docking #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 28px);max-width:min(420px,calc(100vw - 40px))}
 .sizes #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
 /* A phone held sideways */
-@media (max-height:520px){#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}.docking #hint{top:auto}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
+@media (max-height:520px){#tour{right:auto;width:min(360px,46vw)}#ask{left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 74px)}#title b{font-size:34px}#hint{top:calc(env(safe-area-inset-top) + 64px)}.docking #hint{top:auto}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(360px,46vw);max-height:calc(100vh - 24px)}}
 </style>
 <div id="hint" role="status"></div>
 <section id="info" hidden aria-live="polite"></section>
