@@ -36,19 +36,21 @@
     "link": "low-orbit/",
     "linkLabel": "Open Low Orbit",
     "summary": "Explore six space stations in 3D. Turn the International Space Station over a moving Earth, peel back its hull, slice it open or float inside from room to room. A timeline puts it together piece by piece from 1998 to today, and tapping any part tells you what it does. Then go back to the stations before it, from Salyut 1 in 1971 to Mir, or across to Tiangong.",
-    "facts": "6 stations, 1971 to today · Sizes follow published dimensions, simplified by hand",
+    "facts": "6 stations, 1971 to today · The ISS uses NASA's own 3D model, the others follow published dimensions",
     "inside": [
       "Four ways to look: outside, X-ray, cutaway and inside.",
       "A timeline that builds each station piece by piece.",
       "Salyut 1, Skylab, Salyut 7, Mir, the International Space Station and Tiangong.",
       "Tap a part to read what it does, or turn on the name tags.",
       "Illustrated crew posters about life on board.",
+      "Sound, if you turn it on: each room has its own hum, and ships bump as they dock.",
+      "The outside of the station: NASA's 3D model, reworked in Blender. NASA doesn't endorse this page.",
       "Earth pictures: NASA Blue Marble, with clouds and city lights from Solar System Scope (CC BY 4.0)."
     ],
     "shots": [
       {
         "src": "assets/shots/low-orbit-1.jpg",
-        "alt": "X-ray view: half of the International Space Station's hull is see-through blue, showing the lit rooms inside"
+        "alt": "X-ray view: most of the International Space Station's hull is see-through blue, showing the lit rooms inside"
       },
       {
         "src": "assets/shots/low-orbit-2.jpg",

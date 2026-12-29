@@ -2441,6 +2441,21 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Site check names in its tag. `tiles/` (19 MB) is fetched a few pictures at
   a time as you zoom in, and `sw.js` never saves it. A Lab `link` may be a
   folder like this one.
+  - *NASA's station* (29 Dec 2026): the ISS's outside is NASA's own 3D
+    model (public, credited in About; no endorsement implied), cut into
+    our parts by `.github/low-orbit/station.py` (Blender's `bpy`) into
+    `models/station.bin.gz` (2.4 MB) and `tex/station.jpg`. It loads after
+    the page is up; `js/station.js` fits it over the hand-built shapes,
+    which stay for taps, X-ray and the cutaway, and are all you see if it
+    never arrives. A module moved in `iss.js` takes its NASA shape along.
+    Indoors, anything of NASA's that pokes into a room is left out
+    (`clearRooms`). The other stations are still made by hand.
+  - *Blankets*: `tex/blanket.jpg`, creases from ambientCG's Foil001 (CC0),
+    made by `.github/low-orbit/blanket.py`.
+  - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
+    until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
+    yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and
+    looped by `.github/low-orbit/sound.py`.
 - Lineup: Pocket Python (Kelbo's public claude.ai artifact, free, Needs
   Claude), Low Orbit (29 Dec 2026: six space
   stations in 3D, free, no Claude needed; its cover and screenshots are
