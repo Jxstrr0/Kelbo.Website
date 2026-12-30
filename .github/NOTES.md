@@ -2495,6 +2495,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     are all you see if a file never comes. No photos are used as textures,
     and no AI pictures. A room lists its windows in `panes` (`ancestors.js`),
     where the baked hole ends; the hull outside has to be open there too.
+  - *The ISS's own rooms* (30 Dec 2026, the same ask): `js/modules.js`. Each
+    module's walls, racks and floors are listed in `LOOK`, after NASA's
+    photos, and picked from two sheets of cells, `tex/rooms-us.webp` and
+    `rooms-ru.webp`, each cell 1 m by 2 m. `.github/low-orbit/rooms.py`
+    models and lights the cells in Blender (`us:express` renders just that
+    one, a minute or two; the scans are ambientCG's, CC0). The sheets are
+    fetched on the first look indoors and freed when you leave for another
+    station; Saver gets the `-half` ones. Laptops and bags go through
+    `whole()`, which moves them clear of a round hull without bending them.
   - *Rooms inside hulls* (29 Dec 2026, after Kelbo saw clipping in Cutaway):
     rooms are square and hulls are round, so `js/fit.js` says how far each
     room's corners tuck in along its length. It is measured from the models:
