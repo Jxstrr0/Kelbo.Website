@@ -89,7 +89,7 @@ export const MIR = {
 const lab = (b, seed) => { stepped(b, [[0, .8], [.4, 1.35], [3.2, 1.35], [4, 2.1], [12, 2.1], [12.6, 1.5], [15.4, 1.5], [15.8, 1.3], [17.9, .7]], 'white', { bands: true }); wings(b, 16.4, 55, 3.6, { root: 2.2, segs: 9, mats: ['ro', 'roB'] }); b.rails(4.2, 11.8, 2.1, 7).bits(1, 15, 2, 26); b.cyl('gold', 12.7, 13.6, 1.54); };
 export const TIANGONG = {
   id: 'tiangong', rooms: true, hull: true, name: 'Tiangong', ru: '天宫', mean: 'heavenly palace', short: 'Tiangong', years: '2021 to today', from: 2021, now: 2026.99, size: 56, home: [-3, 0, 0], view: [1, .5, .8], aboard: '3 aboard',
-  line: 'China’s station, flying right now beside the ISS. Newer, tidier, and about a quarter of the mass.',
+  line: 'China’s station, up there right now like the ISS. It has about a quarter of the mass.',
   note: 'The current Shenzhou-24 crew arrived in November 2026. China plans to grow it from three modules to six.',
   stats: [['First piece', '29 Apr 2021'], ['Mass', 'About 100 tonnes'], ['Room inside', '340 m³'], ['Altitude', 'About 390 km'], ['Modules', '3'], ['Crew', '3']],
   elements: [

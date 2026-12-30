@@ -7,7 +7,7 @@
 // need written permission, and the page must never look as if an agency is behind it. Flags and plain names say the rest.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const here = __dirname, site = path.join(here, '../..'), out = path.join(site, 'low-orbit/models/crew/marks.webp');
-const font = (f, n, r) => `@font-face{font-family:${n};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(site, 'low-orbit/fonts', f)).toString('base64')});font-weight:100 900;unicode-range:${r}}`;
+const font = (f, n, r) => `@font-face{font-family:${n};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(here, 'fonts', f)).toString('base64')});font-weight:100 900;unicode-range:${r}}`;
 const fonts = font('sofia-sans-extra-condensed-latin-wght-normal.woff2', 'Tall', 'U+0-2FF') + font('sofia-sans-extra-condensed-cyrillic-wght-normal.woff2', 'Tall', 'U+400-4FF') + font('sofia-sans-latin-wght-normal.woff2', 'Sofia', 'U+0-2FF') + font('sofia-sans-cyrillic-wght-normal.woff2', 'Sofia', 'U+400-4FF');
 const leaf = fs.readFileSync(path.join(site, 'main.js'), 'utf8').match(/LEAF_PATH\s*=\s*["'`]([^"'`]+)/)[1];
 const star = (x, y, r, c, turn = 0) => `<path fill="${c}" d="M${[...Array(10)].map((_, i) => { const a = (i * 36 - 90 + turn) * Math.PI / 180, q = i % 2 ? r * .382 : r; return `${(x + Math.cos(a) * q).toFixed(2)} ${(y + Math.sin(a) * q).toFixed(2)}`; }).join('L')}Z"/>`;

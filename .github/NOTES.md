@@ -2450,6 +2450,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     never arrives. A module moved in `iss.js` takes its NASA shape along.
     Indoors, anything of NASA's that pokes into a room is left out
     (`clearRooms`).
+  - *The cards are postage stamps* (30 Dec 2026, Kelbo: "less AI generic";
+    picked from three). A part's card is a stamp from its station: a colour
+    per station (`[data-s=...]{--sta}` at the top of `index.html`, each 4.5:1
+    or better with white), the part as an engraving, its name in its own
+    script and the year. `js/stamp.js` draws the engraving on the phone from
+    the 3D model, so a new part gets one by itself; nothing is downloaded.
+    `.perf` cuts the toothed edge (`.perf.small` for photos). Sheets have the
+    station's colour across the top; the crew pages are an album (`--album`).
+    Prosto One for names, headings and years, Alegreya Sans for everything
+    read, both with Cyrillic, in `low-orbit/fonts/`; Chinese and Japanese use
+    the phone's own. Keep off it: rounded boxes, pills, middle dots, capitals
+    for labels, big-number tiles. `units()` keeps a number and its unit on
+    one line. The suits' patches still use Sofia Sans, kept in
+    `.github/low-orbit/fonts/`.
   - *The crews* (29 Dec 2026, Kelbo: a major pass on the astronauts, more
     real people, bios by country, a record book). The figures are MakeHuman
     people (CC0) and our own suits, built by `.github/low-orbit/crew.py` and
