@@ -6,9 +6,9 @@ import { isDrawn } from './station.js';
 const PITCH = 5; // device pixels from line to line
 const facing = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); let last = []; // the materials of the last picture, kept until the next one so its shaders aren't built again
 
-// el: a part, or { parts, whole: true } for a station. top, foot, pad: room to leave, in the canvas's own pixels.
+// el: a part, or { parts, whole: true } for a station. top, left, right, foot, pad: room to leave, in the canvas's own pixels.
 // Bend the lines a little over the shape, as an engraver would, and give each its width from the light on it
-export function engrave(R, el, W, H, { top = 0, foot = 0, pad = 20, from = [-.62, .5, 1] } = {}) {
+export function engrave(R, el, W, H, { top = 0, left = 0, right = 0, foot = 0, pad = 20, from = [-.62, .5, 1] } = {}) {
   const s = new THREE.Scene(), box = new THREE.Box3(), mats = new Map(), cut = el.box && !el.whole ? [0, 1, 2].flatMap(i => [1, -1].map(g => new THREE.Plane(new THREE.Vector3().setComponent(i, -g), g > 0 ? el.box.max.getComponent(i) + .3 : .3 - el.box.min.getComponent(i)))) : [];
   for (const p of el.parts) p.traverseVisible(o => {
     if (!o.isMesh || !isDrawn(o)) return; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (m.transparent && m.opacity < .5) return;
@@ -22,8 +22,8 @@ export function engrave(R, el, W, H, { top = 0, foot = 0, pad = 20, from = [-.62
   // Fit the points themselves, not the box round them: a round hull leaves a box's corners empty
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new THREE.Vector3(), roomy = box.clone().expandByScalar(.3);
   for (const m of s.children) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += p.count > 6000 ? 5 : 1) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); if (!roomy.containsPoint(v)) continue; v.applyMatrix4(cam.matrixWorldInverse); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); } }
-  const k = Math.max((x1 - x0) / (W - pad * 2), (y1 - y0) / (H - top - foot)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + (top - foot) / 2 * k;
-  Object.assign(cam, { left: cx - k * W / 2, right: cx + k * W / 2, top: cy + k * H / 2, bottom: cy - k * H / 2, near: .1, far: far * 2 }); cam.updateProjectionMatrix();
+  const k = Math.max((x1 - x0) / (W - left - right - pad * 2), (y1 - y0) / (H - top - foot)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + (top - foot) / 2 * k;
+  Object.assign(cam, { left: cx - k * (W + left - right) / 2, right: cx + k * (W - left + right) / 2, top: cy + k * H / 2, bottom: cy - k * H / 2, near: .1, far: far * 2 }); cam.updateProjectionMatrix();
   const key = new THREE.DirectionalLight('#fff', 2.6), fill = new THREE.HemisphereLight('#fff', '#222', .55); key.position.copy(d).add(new THREE.Vector3(-.5, 1.3, .1)); s.add(key, fill);
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 }), was = R.getRenderTarget(), col = R.getClearColor(new THREE.Color()), al = R.getClearAlpha(), px = new Uint8Array(W * H * 4);
   R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(s, cam); R.readRenderTargetPixels(rt, 0, 0, W, H, px);

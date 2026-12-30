@@ -36,7 +36,7 @@ export function tour(lo) {
     look(s.id, s.dir, s.near);
   }
   function look(id, side, near = 1, time = 2.6) {
-    const el = id && lo.cur.els.get(id), dir = new V(...side).normalize(), a = el ? lo.shot(el, dir, true) : lo.fit(lo.cur.def, dir);
+    const el = id && lo.cur.els.get(id), dir = new V(...side).normalize(), a = el ? lo.shot(el, dir) : lo.fit(lo.cur.def, dir);
     lo.flyTo(a.t.clone().addScaledVector(dir, a.p.distanceTo(a.t) / near), a.t, time);
   }
   function end(done) {
@@ -54,5 +54,5 @@ export function tour(lo) {
     const [yes, no] = asked.querySelectorAll('button'); yes.onclick = start; no.onclick = () => hush(true); setTimeout(hush, 20000); return true;
   }
   function hush(answered) { if (answered === true) lo.keep('tour', true); asked?.remove(); asked = null; }
-  return { start, end, tick, look, invite, get on() { return i >= 0; }, get wide() { return i >= 0 && !STOPS[i].id; }, hold() { if (i < 0) return hush(); held = true; } }; // hold: a drag. Before the tour, touching the station puts the invitation away for this visit
+  return { start, end, tick, look, invite, get on() { return i >= 0; }, hold() { if (i < 0) return hush(); held = true; } }; // hold: a drag. Before the tour, touching the station puts the invitation away for this visit
 }
