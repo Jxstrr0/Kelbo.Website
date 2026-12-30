@@ -1,4 +1,73 @@
 {
+  "2026-12-30": {
+    "date": "2026-12-30",
+    "time": "2026-12-30T22:46:44.996Z",
+    "summary": "The gap call was right, with MU opening 0.55% higher at 716.28 inside the band, but first support at 705.00 broke as MU closed at 698.22, down 1.98%.",
+    "gap": {
+      "call": "Flat to modestly higher, open about $709–$733",
+      "result": "MU opened at 716.28, up 0.55% from the 712.35 previous close.",
+      "grade": "hit"
+    },
+    "mu": {
+      "prev_close": 712.35,
+      "open": 716.28,
+      "high": 720.25,
+      "low": 694.16,
+      "close": 698.22,
+      "open_pct": 0.55,
+      "close_pct": -1.98
+    },
+    "levels": [
+      {
+        "level": "First support $705.00–$709.77 (Dec. 10 low and close, Tuesday's low)",
+        "result": "MU fell through the zone to 694.16 and closed at 698.22, below its 705.00 floor.",
+        "grade": "broke"
+      },
+      {
+        "level": "Next support $682.13–$688.56 (Dec. 1 low, Dec. 7 and Dec. 8 highs)",
+        "result": "The 694.16 low stopped 0.81% above the top of the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Far support $653.88–$665.15 (Dec. 7 low, Dec. 8 low and close)",
+        "result": "The day's low of 694.16 stayed more than 4% above the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "First resistance $719.56–$727.78 (Dec. 11 low and open, Monday's low and open)",
+        "result": "The 720.25 high poked into the bottom of the zone before MU closed well below it at 698.22.",
+        "grade": "held"
+      },
+      {
+        "level": "Next resistance $734.70–$739.65 (Monday's pre-market print, Tuesday's open, Dec. 14 close)",
+        "result": "The 720.25 high fell about 2% short of the zone.",
+        "grade": "untested"
+      },
+      {
+        "level": "Gap-fill resistance $746.26–$747.85 (Monday's close, Tuesday's high, Dec. 22 low)",
+        "result": "The 720.25 high fell about 3.5% short of the zone.",
+        "grade": "untested"
+      }
+    ],
+    "sources": [
+      {
+        "title": "MU: Micron Technology, Inc - Stock Price, Quote and News - CNBC",
+        "url": "https://cnbc.com/quotes/MU?qfsearchterm="
+      },
+      {
+        "title": "Micron Technology, Inc. (MU) Stock Historical Prices & Data - Yahoo Finance",
+        "url": "https://finance.yahoo.com/quote/MU/history/"
+      },
+      {
+        "title": "MU Technical Analysis, RSI and Moving Averages - Investing.com",
+        "url": "https://www.investing.com/equities/micron-tech-technical"
+      },
+      {
+        "title": "Micron Technology (MU) Stock Price, Chart & News",
+        "url": "https://stockanalysis.com/stocks/mu/"
+      }
+    ]
+  },
   "2026-12-29": {
     "date": "2026-12-29",
     "time": "2026-12-29T22:46:41.108Z",
