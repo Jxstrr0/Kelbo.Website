@@ -4,13 +4,13 @@ import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from '.
 import { FIT } from './fit.js';
 import { nose } from './windows.js';
 import { Room, roomSharpness } from './rooms.js?v=2';
-import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js';
-import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
+import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js?v=2';
+import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=4';
 import { Sky, LIMB } from './earth.js';
-import { ISS } from './iss.js';
+import { ISS } from './iss.js?v=2';
 import { sound } from './sound.js';
 import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
-import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js';
+import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=2';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
@@ -373,13 +373,15 @@ function frame(t) {
   if (peelTo !== null && st.mode === 'xray') { st.peel = Math.min(peelTo, st.peel + dt * .62); clips(); $('range').value = st.peel; bar(); if (st.peel >= peelTo) peelTo = null; }
   dock.tick(dt); tour.tick(dt); const moved = pose(dt); if (!calm) for (const f of cur.anims) f(st.t); else if (n === 1) for (const f of cur.anims) f(0);
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
-  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
+  for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm && u.p.pose !== 'sleep') { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
   if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; cam.position.lerpVectors(tween.p0, tween.p, k); orbit.target.lerpVectors(tween.t0, tween.t, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
   sky.update(dt); lightTick(dt); if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty--; }
   R.clear(); sky.render(R, cam); R.clearDepth(); R.render(scene, cam); if (tagEls.length) tagTick();
 }
-function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
+function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = Math.max(...G.map(plant, u.p.run)); }
+// how high a runner stands so the lower foot meets the floor: from the hip and knee angles to the heel and toe. run is [floor height, how fast it rises to either side (Skylab's ring curves up)]
+function plant([hip, knee]) { const a = hip.rotation.x, b = a + knee.rotation.x; return Math.max(...[[-.56, -.08], [-.55, .19]].map(([y, z]) => { const h = -.03 - .418 * Math.cos(a) + y * Math.cos(b) - z * Math.sin(b), f = -.418 * Math.sin(a) + y * Math.sin(b) + z * Math.cos(b); return this[0] + Math.abs(f) * this[1] - h; })); }
 
 await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; reskin(S); };

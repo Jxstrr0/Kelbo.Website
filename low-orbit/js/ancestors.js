@@ -1,7 +1,7 @@
 // The stations that came before the ISS, and the one flying beside it. Same units and axes as iss.js.
 import * as THREE from 'three';
 import { V, B, stepped, wings, soyuz, apollo, tks, shuttle, arm } from './parts.js';
-import { suit, bake } from './crew.js?v=3';
+import { suit, bake } from './crew.js?v=4';
 
 const SU = 'Soviet Union', RU = 'Russia', US = 'NASA, United States', CN = 'China';
 const who = (id, x, pose, look, yaw, crew, y = 0, z = 0, extra = {}) => ({ id, x, pose, look, yaw, crew, y, z, ...extra });
@@ -37,7 +37,7 @@ export const SKYLAB = {
     { id: 'atm', name: 'Solar telescopes', t: 1973.36, when: '14 May 1973', ride: 'The last Saturn V', size: '4.5 m tall, four-armed windmill', by: US, at: [4.2, 3.4, 0], dir: 'zen', text: 'A sun observatory on a hinge, with its own windmill of solar panels. Crews spacewalked up here to change the film.', build(b) { b.cyl('white', 0, 4.4, 1.7, 1.7, { seg: 8 }).ring('white', 4.4, 0, 1.7, 1, { seg: 8 }).ring('grey', 0, 0, 1.7, -1, { seg: 8 }); for (let i = 0; i < 5; i++) b.cyl('pane', 4.41, 4.45, .28, .28, { y: Math.cos(i * 1.257) * 1, z: Math.sin(i * 1.257) * 1, cap: 1, seg: 18 }); for (let i = 0; i < 4; i++) { const c = new B(3); c.panel('ruS', 'ruSB', 8.4, 0, 0, 12.6, 2.6).box('white', 8.4, -.08, 0, 12.6, .1, .2); const m = new THREE.Matrix4().makeRotationZ(-Math.PI / 2).premultiply(new THREE.Matrix4().makeRotationX(i * Math.PI / 2 + Math.PI / 4)).setPosition(3.1, 0, 0); for (const [k, l] of Object.entries(c.g)) for (const g of l) b.add(k, g, m); } for (let i = 0; i < 4; i++) { const t = i * 1.571 + .4; b.rod('truss', V(-2.4, Math.cos(t) * 1.6, Math.sin(t) * 1.6), V(.4, Math.cos(t) * 1.7, Math.sin(t) * 1.7), .07); } } },
     { id: 'csm', name: 'Apollo ferry', cat: 'ship', t: 1973.4, when: 'First docked 25 May 1973', ride: 'Saturn IB rocket', size: '11 m long, 3.9 m wide', by: US, at: [8.7, 0, 0], dir: 'fwd', text: 'The same ship that went to the Moon, used here as a taxi. Three crews came and went in three of them.', build: apollo },
   ],
-  people: [who('ows', 2.42, 'run', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#dcae8c', hair: '#4a2f1b' }, 0, 'jogger', -1.55, 0, { run: 1 }), who('ows', 6.4, 'float', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#e2b896', hair: '#7a5530' }, 2.4, 'jogger', .9, 1.1, { drift: 1, front: 1 })],
+  people: [who('ows', 2.42, 'run', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#dcae8c', hair: '#4a2f1b' }, 0, 'jogger', -1.55, 0, { run: [-2.68, .13] }), who('ows', 6.4, 'float', { top: '#b5792f', leg: '#b5792f', long: true, skin: '#e2b896', hair: '#7a5530' }, 2.4, 'jogger', .9, 1.1, { drift: 1, front: 1 })],
   outside: [{ t: 1973.5, at: [2.4, 4.4, 1.4], rot: [0, .6, 0], pose: 'reach', kind: 'a7lb', stripe: '#dcdad4', crew: 'jogger', tether: [2, 1.6, .6] }],
   steps: [[1973.37, 'Launched damaged'], [1973.99, 'Repaired and lived in']],
 };
@@ -82,7 +82,7 @@ export const MIR = {
     { id: 'atlantis', name: 'Space Shuttle', cat: 'ship', t: 1996.9, t1: 1998.5, when: 'Nine dockings, 1995 to 1998', ride: 'It was the ride', size: '37 m long, 24 m wingspan', by: US, at: [0, 0, -18.1], dir: 'port', text: 'Old rivals, docked together. Seven Americans lived aboard Mir in turn, and what both sides learned made the ISS possible.', build: shuttle },
   ],
   outside: [{ t: 1990.1, at: [2.9, 9.4, 1.1], rot: [0, -1.4, .1], pose: 'reach', kind: 'orlan', wear: 'orlan-mir', stripe: '#1f4f9c', crew: 'longhauler', tether: [1.6, 11.8, .7] }],
-  people: [who('core', 9, 'sip', { top: '#2d5f8c', leg: '#2d5f8c', long: true, skin: '#e2b896', hair: '#5a3a20', prop: 'pouch' }, Math.PI, 'longhauler', .1, .45), who('core', 5, 'float', { top: '#7a2f2a', leg: '#3a4150', skin: '#dcae8c', hair: '#2a1a12', prop: 'guitar' }, .5, 'longhauler', 0, 0), who('kvant2', 6, 'reach', { top: '#c9c4ae', leg: '#4b5560', skin: '#e0b08a', hair: '#8a6236', pony: 1 }, 1.4, 'longhauler', 0, .1)],
+  people: [who('core', 9.75, 'sip', { top: '#2d5f8c', leg: '#2d5f8c', long: true, skin: '#e2b896', hair: '#5a3a20', prop: 'pouch' }, -Math.PI / 2, 'longhauler', .1, .1), who('core', 5, 'float', { top: '#7a2f2a', leg: '#3a4150', skin: '#dcae8c', hair: '#2a1a12', prop: 'guitar' }, .5, 'longhauler', 0, 0), who('kvant2', 6, 'reach', { top: '#c9c4ae', leg: '#4b5560', skin: '#e0b08a', hair: '#8a6236', pony: 1 }, 1.4, 'longhauler', 0, .1)],
   steps: [[1986.14, 'Core module'], [1987.28, 'Kvant-1'], [1989.96, 'Kvant-2'], [1990.45, 'Kristall'], [1995.42, 'Spektr'], [1995.88, 'Docking module'], [1996.33, 'Priroda: complete'], [1997.1, 'A Shuttle comes to visit'], [1999.5, 'Its last full year']],
 };
 

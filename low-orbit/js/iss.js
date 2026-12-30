@@ -2,7 +2,7 @@
 // x = direction of flight, y = away from Earth, z = right-hand side (starboard).
 import * as THREE from 'three';
 import { V, B, M, twins, usModule, stepped, wings, trussSeg, sawWing, rosa, pma, ida, soyuz, dragon, cygnus, shuttle, arm } from './parts.js';
-import { person, suit, bake, live } from './crew.js?v=3';
+import { person, suit, bake, live } from './crew.js?v=4';
 import { rnd } from './textures.js';
 
 const T = [4.87, 5]; // the truss axis (x, y)
@@ -52,7 +52,7 @@ const E = [
   { id: 'harmony', name: 'Harmony', sub: 'Node 2', t: 2007.86, when: '23 October 2007', ride: 'Space Shuttle Discovery, STS-120', size: '7.2 m long, 4.4 m wide', by: US, at: [11.3, 0, 0], dir: 'fwd',
     text: 'The second junction, and a bedroom wing. Four phone-booth-sized sleep stations are built into its walls, one of them on the ceiling.',
     build(b) { usModule(b, 7.2, 2.2, { holes: [{ x: 4.9, f: 'r' }, { x: 4.9, f: 'l' }, { x: 4.9, f: 'u' }, { x: 4.9, f: 'd' }], bits: 18 }); },
-    room: { L: 7.2, a: .5, b: 6.7, w: 1.07, style: 'node', ends: [.64, 0], ports: [{ x: 4.9, f: 'r', d: 2.25, to: 'columbus' }, { x: 4.9, f: 'l', d: 2.25, to: 'kibo' }, { x: 4.9, f: 'u', d: 2.2, shut: 1 }, { x: 4.9, f: 'd', d: 2.2, shut: 1 }], to: ['destiny', null] } },
+    room: { L: 7.2, a: .5, b: 6.7, w: 1.07, style: 'node', hold: [{ x: 2.8, f: 'l', h: .35 }], ends: [.64, 0], ports: [{ x: 4.9, f: 'r', d: 2.25, to: 'columbus' }, { x: 4.9, f: 'l', d: 2.25, to: 'kibo' }, { x: 4.9, f: 'u', d: 2.2, shut: 1 }, { x: 4.9, f: 'd', d: 2.2, shut: 1 }], to: ['destiny', null] } },
   { id: 'p6', name: 'P6 solar wings', t: 2007.83, when: '30 November 2000', ride: 'Space Shuttle Endeavour, STS-97', size: '73 m tip to tip', by: US, truss: 1, high: 1, at: [T[0], T[1], 0], spin: 'P', text: 'Moved out to the far left end in 2007. One wing ripped as it unfolded again, and Scott Parazynski rode a boom out to stitch it with homemade “cufflinks” made of wire and scrap.', buildSpin(b) { trussSeg(b, -51.3, -37.5, { front: false, gear: 12 }); sawWing(b, 1, -48.4); sawWing(b, -1, -48.4); pvr(b, -44.5); } },
   { id: 'columbus', name: 'Columbus', t: 2008.1, when: '7 February 2008', ride: 'Space Shuttle Atlantis, STS-122', size: '7 m long, 4.5 m wide', by: EU, at: [16.2, 0, 2.25], dir: 'stbd', text: 'Europe’s laboratory. It handles fluid physics, biology and human research, with a porch on the outside for experiments that need raw space.',
     build(b) { usModule(b, 6.9, 2.24, { mat: 'jem', bits: 12, open: [.92, 0] }); b.box('white', 7.2, 1, 0, 1, 1, 1.6).box('gold', 7.2, -.8, .6, .8, .8, .8).box('white', 5.8, -2.5, 0, 1.6, .6, 2.4); },
@@ -107,9 +107,9 @@ export const ISS = {
   spinAxis: T,
   people: [
     inside('kibo', 5, 'type', { top: '#2f5f9e', leg: '#7b6f58', skin: '#e0b08a', hair: '#1b1512', prop: 'laptop' }, 1.2, 'scientist', .05, .1),
-    inside('node3', 2.35, 'run', { top: '#d9d9d4', leg: '#23262b', skin: '#8a5a3c', hair: '#15100d', sock: '#f0522a' }, Math.PI / 2, 'runner', -.02, 0, { run: 1 }),
+    inside('node3', 2.35, 'run', { top: '#d9d9d4', leg: '#23262b', skin: '#8a5a3c', hair: '#15100d', sock: '#f0522a' }, Math.PI / 2, 'runner', -.02, 0, { run: [-.9, 0] }),
     inside('cupola', -.35, 'gaze', { top: '#1f7a70', leg: '#5d5647', skin: '#d9a27c', hair: '#5a3318', pony: 1 }, 0, 'gazer', 0, 0, { tilt: 1 }),
-    inside('harmony', 2.2, 'sleep', { top: '#8a94a3', leg: '#8a94a3', skin: '#c08a62', hair: '#2a1a12', bag: '#3f7d58' }, 0, 'sleeper', .15, -.72),
+    inside('harmony', 2.8, 'sleep', { top: '#8a94a3', leg: '#8a94a3', skin: '#c08a62', hair: '#2a1a12', bag: '#3f7d58' }, 0, 'sleeper', .13, -.955),
     inside('zvezda', 7.25, 'sip', { top: '#b8392b', leg: '#4b5560', skin: '#e3b796', hair: '#6d4b2c', prop: 'pouch' }, 1.75, 'tea', .15, .2),
   ],
   outside: [{ t: 2006.7, at: [T[0] + 2.75, T[1] + 1.5, 12.6], rot: [-.35, 1.9, .15], pose: 'reach', crew: 'spacewalker', tether: [T[0] + 2.3, T[1] + .7, 10.4] },

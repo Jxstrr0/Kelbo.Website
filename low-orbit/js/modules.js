@@ -86,7 +86,7 @@ class Module extends Room {
   }
   // the lining of a doorway: the same cloth or panels as the walls
   way(f4, d0, d1, h, cell) { for (const [P, inn] of f4) { this.span = [.02, .02 + Math.min(.46, h)]; this.quad(P(-h, d0), P(-h, d1), P(h, d1), P(h, d0), inn, '#d3d5d3', cell); } this.span = null; }
-  free(f, x, r) { const o = this.o; return x - r > o.a + .05 && x + r < o.b - .05 && ![...o.ports, ...(o.windows || [])].some(p => p.f === f && Math.abs(p.x - x) < r + (p.h || (p.r ? p.r + .14 : o.h)) + .12); }
+  free(f, x, r) { const o = this.o; return x - r > o.a + .05 && x + r < o.b - .05 && ![...o.ports, ...(o.windows || []), ...(o.hold || [])].some(p => p.f === f && Math.abs(p.x - x) < r + (p.h || (p.r ? p.r + .14 : o.h)) + .12); }
   build() {
     const { a, b, w, L, h, ends, ports, windows = [], look } = this.o, S = this.S = { frame: look.wall }, B = BEAM * Math.min(1, w), across = w - B + .04, holes = windows.filter(q => q.f && !q.at).map(q => ({ ...q, e: q.pit ? q.pit + .06 : q.r + .1 })), far = windows.filter(q => q.end), Y = [-1, -.72, -.32, .32, .72, 1].map(q => q * w);
     for (const f of 'udlr') {
