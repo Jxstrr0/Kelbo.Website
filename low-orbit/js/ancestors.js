@@ -8,17 +8,17 @@ const who = (id, x, pose, look, yaw, crew, y = 0, z = 0, extra = {}) => ({ id, x
 const topWing = (b, x, L, w, root = 2) => { const c = new B(4); wings(c, 0, L * 2, w, { root, sides: [1], segs: 3 }); const m = new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(x, 0, 0); for (const [k, l] of Object.entries(c.g)) for (const g of l) b.add(k, g, m); };
 
 export const SALYUT1 = {
-  id: 'salyut1', name: 'Salyut 1', ru: 'Салют', mean: 'salute, or fireworks', short: 'Salyut 1', years: '1971', from: 1971, now: 1971.6, size: 26, home: [2.5, 0, 0], view: [.9, .4, 1], aboard: '3 aboard',
+  id: 'salyut1', rooms: true, hull: true, name: 'Salyut 1', ru: 'Салют', mean: 'salute, or fireworks', short: 'Salyut 1', years: '1971', from: 1971, now: 1971.6, size: 26, home: [2.5, 0, 0], view: [.9, .4, 1], aboard: '3 aboard',
   line: 'The first space station. It flew for 175 days and was home to one crew for 23 of them.',
   note: 'The Soyuz 11 crew, Georgy Dobrovolsky, Vladislav Volkov and Viktor Patsayev, died on the way home when a valve opened and their cabin lost its air. They had no pressure suits. Soviet crews wore them for launch and landing from then on.',
   stats: [['Launched', '19 Apr 1971'], ['Length', 'About 16 m'], ['Mass', '18.4 tonnes'], ['Room inside', 'About 99 m³'], ['Crews aboard', '1'], ['Came down', '11 Oct 1971']],
   elements: [
     { id: 'core', name: 'Salyut 1', ru: 'Салют', mean: 'salute', t: 1971.3, when: '19 April 1971', ride: 'Proton rocket', size: 'About 16 m long, 4.2 m wide', by: SU, at: [7.9, 0, 0], dir: 'aft', text: 'One stepped tube with a single docking port. Its small wings were borrowed from the Soyuz. Almost every Soviet and Russian station since has grown out of this shape, including the Zvezda module on the ISS.',
       build(b) { stepped(b, [[0, .7], [.3, 1], [2.9, 1], [3.4, 1.45], [7, 1.45], [8.2, 2.07], [12.2, 2.07], [12.5, 1.12], [15.8, 1.12]], 'grn'); for (const x of [1.7, 14]) wings(b, x, 10, 1.9, { root: 1.5, segs: 3 }); b.rails(3.6, 6.9, 1.45, 5).rails(8.3, 12, 2.07, 6).bits(3.6, 12, 1.9, 16); b.cyl('white', 5.4, 7, .45, .45, { y: 1.75, seg: 18, cap: 1 }).cyl('pane', 5.35, 5.4, .36, .36, { y: 1.75, cap: 1, seg: 18 }).bell(15.8, 16.3, .3, .5); b.rod('grey', V(8.4, 2, 0), V(7.6, 3.2, .6), .03); },
-      room: { L: 12.4, a: 3.2, b: 12, w: 1, style: 'sal', ends: [.42, 0], to: [null, null] } },
+      room: { panes: [{ at: [0.95, 0.05, -0.8], dir: [0, 0, -1], r: 0.12 }, { at: [0.95, 0.05, 0.8], dir: [0, 0, 1], r: 0.12 }, { at: [4.6, 0.24, -1.3], dir: [0, 0, -1], r: 0.13 }, { at: [4.6, 0.24, 1.3], dir: [0, 0, 1], r: 0.13 }, { at: [5.8, -1.3, 0], dir: [0, -1, 0], r: 0.13 }, { at: [9, -1.69, 0], dir: [0, -1, 0], r: 0.18 }, { at: [11.1, 0.3, -1.87], dir: [0, 0, -1], r: 0.13 }, { at: [11.1, 0.3, 1.87], dir: [0, 0, 1], r: 0.13 }, { at: [6.5, 0.24, -1.3], dir: [0, 0, -1], r: 0.13 }, { at: [6.5, 0.24, 1.3], dir: [0, 0, 1], r: 0.13 }], L: 12.4, a: 3.2, b: 12, w: 1, style: 'sal', ends: [.42, 0], to: [null, null] } },
     { id: 'soyuz11', name: 'Soyuz 11', ru: 'Союз', mean: 'union', cat: 'ship', t: 1971.43, when: 'Docked 7 June 1971', ride: 'Soyuz rocket', size: 'About 7 m long', by: SU, at: [7.9, 0, 0], dir: 'fwd', text: 'It carried the first people ever to board a space station.', build: b => soyuz(b, false, 'grn') },
   ],
-  people: [who('core', 6, 'reach', { top: '#5f7352', leg: '#5f7352', long: true, skin: '#e2b896', hair: '#3a261a' }, 1.2, 'pioneer', 0, .1), who('core', 9.2, 'type', { top: '#7d6a4a', leg: '#7d6a4a', long: true, skin: '#dcae8c', hair: '#20150f' }, -1.4, 'pioneer', .1, -.15), who('core', 11, 'float', { top: '#5f7352', leg: '#5f7352', long: true, skin: '#e2b896', hair: '#6b4a2c' }, 2.4, 'pioneer', -.1, .2)],
+  people: [who('core', 6, 'reach', { top: '#5f7352', leg: '#5f7352', long: true, skin: '#e2b896', hair: '#3a261a' }, 1.2, 'pioneer', 0, .1), who('core', 9.2, 'type', { top: '#7d6a4a', leg: '#7d6a4a', long: true, skin: '#dcae8c', hair: '#20150f' }, -1.4, 'pioneer', .1, -.15), who('core', 11.2, 'float', { top: '#5f7352', leg: '#5f7352', long: true, skin: '#e2b896', hair: '#6b4a2c' }, 2.4, 'pioneer', .05, -.45)],
   steps: [[1971.31, 'Launched empty'], [1971.6, 'Soyuz 11 moves in']],
 };
 
@@ -44,20 +44,20 @@ export const SKYLAB = {
 
 const dos7 = [[0, .7], [.3, 1], [2.9, 1], [3.4, 1.45], [7, 1.45], [8.2, 2.07], [13, 2.07], [14.4, 2.07], [16, .9]];
 export const SALYUT7 = {
-  id: 'salyut7', name: 'Salyut 7', ru: 'Салют', mean: 'salute, or fireworks', short: 'Salyut 7', years: '1982 to 1991', from: 1982, now: 1986.2, size: 32, home: [0, .5, 0], view: [.8, .4, 1], aboard: '2 aboard', start: 1,
+  id: 'salyut7', rooms: true, hull: true, name: 'Salyut 7', ru: 'Салют', mean: 'salute, or fireworks', short: 'Salyut 7', years: '1982 to 1991', from: 1982, now: 1986.2, size: 32, home: [0, .5, 0], view: [.8, .4, 1], aboard: '2 aboard', start: 1,
   line: 'The station that froze solid, and the two men who flew up to bring it back.',
   note: 'In February 1985 the empty station lost power and went silent. That June, Vladimir Dzhanibekov and Viktor Savinykh docked by hand with a dead, drifting target, then worked in winter coats and hats until the lights came back on. In 1984 Svetlana Savitskaya made the first spacewalk by a woman here, and spent it welding.',
   stats: [['Launched', '19 Apr 1982'], ['Length', 'About 16 m'], ['Mass', '19.8 tonnes'], ['Power', 'Three solar wings'], ['Longest stay', 'About 237 days'], ['Came down', '7 Feb 1991']],
   elements: [
     { id: 'core', name: 'Salyut 7', ru: 'Салют', mean: 'salute', t: 1982.3, when: '19 April 1982', ride: 'Proton rocket', size: 'About 16 m long, 4.2 m wide', by: SU, at: [8, 0, 0], dir: 'aft', text: 'The same basic tube as Salyut 1, with a port at each end so a cargo ship could dock while the crew’s ship stayed put. That one change made long stays possible.',
       build(b) { stepped(b, dos7, 'ru'); wings(b, 5.2, 16.6, 2.5, { root: 2, segs: 3 }); topWing(b, 5.2, 8.3, 2.5, 2); b.rails(3.6, 6.9, 1.45, 5).rails(8.4, 14, 2.07, 6).bits(3.6, 14, 1.95, 24); b.rod('grey', V(14, 2, 0), V(15, 3.2, .5), .03); },
-      room: { L: 16, a: 3.2, b: 14, w: 1, style: 'cold', ends: [.42, 0], to: [null, null] } },
+      room: { panes: [{ at: [1.6, 0.05, -0.8], dir: [0, 0, -1], r: 0.12 }, { at: [1.6, 0.05, 0.8], dir: [0, 0, 1], r: 0.12 }, { at: [4.6, 0.24, -1.3], dir: [0, 0, -1], r: 0.13 }, { at: [4.6, 0.24, 1.3], dir: [0, 0, 1], r: 0.13 }, { at: [5.8, -1.3, 0], dir: [0, -1, 0], r: 0.13 }, { at: [12.2, -1.69, 0], dir: [0, -1, 0], r: 0.18 }, { at: [11.1, 0.3, -1.87], dir: [0, 0, -1], r: 0.13 }, { at: [11.1, 0.3, 1.87], dir: [0, 0, 1], r: 0.13 }, { at: [9.4, 0.24, -1.87], dir: [0, 0, -1], r: 0.13 }, { at: [9.4, 0.24, 1.87], dir: [0, 0, 1], r: 0.13 }], L: 16, a: 3.2, b: 14, w: 1, style: 'cold', ends: [.42, 0], to: [null, null] } },
     { id: 't13', name: 'Soyuz T-13', ru: 'Союз', mean: 'union', cat: 'ship', t: 1985.43, t1: 1985.74, when: 'Docked in June 1985', ride: 'Soyuz rocket', size: 'About 7 m long', by: SU, at: [8, 0, 0], dir: 'fwd', text: 'The rescue ship. With no signals from the dead station, the crew lined up by eye with a handheld rangefinder.', build: b => soyuz(b, false, 'grn') },
     { id: 'k1686', name: 'Kosmos 1686', cat: 'ship', t: 1985.75, when: 'Docked 2 October 1985', ride: 'Proton rocket', size: 'About 13 m long', by: SU, at: [8, 0, 0], dir: 'fwd', text: 'A heavy ferry that nearly doubled the station. Its design went on to become the Mir add-on modules, and later Zarya on the ISS.', build: tks },
     { id: 't14', name: 'Soyuz T-14', ru: 'Союз', mean: 'union', cat: 'ship', t: 1985.75, when: 'September 1985', ride: 'Soyuz rocket', size: 'About 7 m long', by: SU, at: [-8, 0, 0], dir: 'aft', text: 'The crew ferry, parked at the back door.', build: b => soyuz(b, false, 'grn') },
   ],
   outside: [{ t: 1984.56, at: [5.6, 1.9, 1.3], rot: [.2, 2.2, 0], pose: 'reach', kind: 'orlan', wear: 'orlan-salyut7', crew: 'rescuer', tether: [6.6, .9, .6] }],
-  people: [who('core', 6.2, 'reach', { top: '#4e5b46', leg: '#3e463a', long: true, glove: '#4a3524', bulk: 1.16, skin: '#e2b896', hat: '#4a3726', hatTrim: '#7a6046' }, 1.3, 'rescuer', 0, .1), who('core', 10.6, 'type', { top: '#5a4a3a', leg: '#3e3a34', long: true, glove: '#2d2d2d', bulk: 1.16, skin: '#dcae8c', hat: '#6a6f78', hatTrim: '#aeb3ba' }, -1.3, 'rescuer', .05, -.1)],
+  people: [who('core', 6.2, 'reach', { top: '#4e5b46', leg: '#3e463a', long: true, glove: '#4a3524', bulk: 1.16, skin: '#e2b896', hat: '#4a3726', hatTrim: '#7a6046' }, 1.3, 'rescuer', 0, .1), who('core', 11.7, 'type', { top: '#5a4a3a', leg: '#3e3a34', long: true, glove: '#2d2d2d', bulk: 1.16, skin: '#dcae8c', hat: '#6a6f78', hatTrim: '#aeb3ba' }, -1.3, 'rescuer', .05, -.1)],
   steps: [[1982.5, 'Launched'], [1985.45, 'June 1985: the rescue'], [1986.2, 'Fully grown']],
 };
 

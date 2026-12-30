@@ -2,19 +2,7 @@
 Laid out from NASA's photographs of the Shuttle visits (sts074-331-036, sts076-350-028, sts079-357-009, sts081-347-031, sts084-305-016, sts091-362-032, NM21-386-012)."""
 from boxy import *
 
-S = Sheet(2048, zoom=1.2); T = S.tile; tiles(S, ('ПИТ 3', 'БЛОК 4', 'СИСТ. А', 'ВОДА 2', 'ТС-7', 'АВС', 'ГРУЗ 12', 'ЧАЙ'))
-@T('xbrace', .9, .6, 330)
-def _(t):  # an equipment cover with pressed-in braces and corner latches
-    panel(t, '#ecebe3'); [t.wire([(.07, .07, .014), (.83, .53, .014)] if k else [(.07, .53, .014), (.83, .07, .014)], .013, '#dddcd3', 6) for k in (0, 1)]; [t.box(x, y, .07, .045, .012, .03, 'steel', .004, .008) for x in (.02, .81) for y in (.1, .455)]; label(t, .36, .5, .18, '17КС', .0205, edge='#2f4f7c')
-@T('bluegrid', .8, .8, 270)
-def _(t): t.base('#101318'); [t.box(-.1, i * .2 - .018, 1, .036, .02, .05, '#2f4c7a', .006) for i in range(5)]; [t.box(i * .2 - .018, -.1, .036, 1, .02, .046, '#2f4c7a', .006) for i in range(5)]; [t.box(i * .2 + .04, j * .2 + .04, .12, .1, 0, .02, t.r.choice(('#c9cccb', '#8d9396', '#23282d', '#c9cccb')), .004) for i in range(4) for j in range(4)]; [t.disc(i * .2, j * .2, .011, .05, .056, 'steel', .002, 10) for i in range(5) for j in range(5)]
-@T('drum', .8, .8, 330)
-def _(t):  # the round end of a big black instrument
-    t.base('#1b1d20'); t.disc(.4, .4, .39, 0, .03, '#24272b', .01, 48); t.ring(.4, .4, .3, .345, .03, .05, '#31353a', 48); t.disc(.4, .4, .12, .03, .07, '#2b2f34', .015)
-    for i in range(8): a = i * math.pi / 4; t.wire([(.4 + .12 * math.cos(a), .4 + .12 * math.sin(a), .04), (.4 + .37 * math.cos(a), .4 + .37 * math.sin(a), .036)], .014, '#3a3f45', 6); t.disc(.4 + .34 * math.cos(a + .39), .4 + .34 * math.sin(a + .39), .02, .05, .06, 'steel', .003, 12)
-    t.box(.3, .6, .1, .05, .05, .052, '#e8d25a', .0005); t.box(.52, .2, .12, .06, .05, .052, '#f1f0ea', .0005)
-@T('redband', .8, .3, 270)
-def _(t): panel(t, '#ebeae4'); [t.poly([(x, .05), (x + .06, .05), (x + .14, .25), (x + .08, .25)], .012, .0128, '#b3332b', .0002) for x in (i * .13 - .02 for i in range(6))]
+S = Sheet(2048, zoom=1.2); T = S.tile; tiles(S, ('ПИТ 3', 'БЛОК 4', 'СИСТ. А', 'ВОДА 2', 'ТС-7', 'АВС', 'ГРУЗ 12', 'ЧАЙ')); soviet(S, '17КС')
 @T('plants', .7, .5, 380)
 def _(t):  # the greenhouse: wheat in trays under bright lamps
     t.base('#3a3128'); r = t.r; t.box(-.1, -.1, .9, .17, 0, .06, '#dfe1de', .005)
@@ -29,30 +17,6 @@ def flagca(t): t.base('#d0302b|cloth'); t.box(.125, -.1, .25, .5, 0, .001, '#f4f
 @flag
 def flagus(t):
     t.base('#c1343a|cloth'); [t.box(-.1, i * .3 / 13, .7, .3 / 13, 0, .0008, '#f3f3f0|cloth', .0001) for i in range(1, 13, 2)]; t.box(-.1, .3 * 6 / 13, .3, .3, .0008, .0014, '#2d3f73|cloth', .0001); [t.disc(.018 + i * .033 + (j % 2) * .0165, .155 + j * .018, .005, .0014, .0018, '#ffffff', .0001, 6) for i in range(6 - 0) for j in range(8) if .018 + i * .033 + (j % 2) * .0165 < .19]
-GREEN, CREAM, BLUE, ORANGE, SAND, WHITE, DGREEN, BROWN, YEL, RED = map(X, ('#cfe0c4', '#f3f0e7', '#5f86b8', '#e08a3a', '#d9c9a4', '#f4f4ee', '#4d6a48', '#a98a68', '#e2c24a', '#b9443a'))
-WIRES = [X(c) for c in ('#f2f1ea', '#e8e6da', '#30343a', '#f2f1ea', '#c9b98b', '#4f78ac', '#d2783a')]
-
-def dress(r, x0, x1, walls, seed=0):
-    """Panels on the four walls. walls: for each wall its tiles, tint, panel width and number of rows"""
-    for w, (kinds, tint, cell, n) in walls.items():
-        hw, hh, ch = [min(a, b) for a, b in zip(r.at(x0), r.at(x1))]; e = (hw if w in 'fc' else hh) - ch; r.panels(w, x0, x1, np.linspace(-e, e, n + 1), cell, lambda i, j, k=kinds, t=tint: None if (f := r.rnd.choice(k)) is None else (f, (1, 1, 1) if f in ('net', 'books', 'photo', 'plugs', 'black', 'bluegrid') else t))
-def corners(back='frame', c='strapped', low='wallB'): return lambda k: back if k % 2 == 0 else (c if k in (3, 5) else low)
-def litter(r, x0, x1, bags, wires=3, hose=True, seed=0):
-    """What gathers over the years: bundles of cable down each side, a white air hose along the ceiling, bags tied to the walls"""
-    q = r.rnd; e = lambda w, x: (r.at(x)[0] if w in 'fc' else r.at(x)[1]) - r.at(x)[2]
-    for w, v in (('l', .75), ('r', .7), ('l', -.55), ('r', -.8), ('c', .5))[:wires]: r.mess(w, x0, x1, e(w, x0) * v, 6, WIRES, .16, lift=.1)
-    if hose: n = max(3, round((x1 - x0) / .8)); r.hose([r.pt('c', x0 + (x1 - x0) * i / n, -e('c', x0) * .62 + .07 * math.sin(i * 2.1 + seed), .17 + .05 * (i % 2)) for i in range(n + 1)], .085)
-    for k in range(bags):
-        while True:
-            w = q.choice('llrrc'); x = q.uniform(x0 + .3, x1 - .3); v = q.uniform(-.8, .8) * e(w, x)
-            if not r.near(w, x, v, .12): break
-        f, t = q.choice((('cloth', WHITE), ('cloth', WHITE), ('cloth', BLUE), ('strapped', WHITE), ('cloth', SAND), ('cloth', ORANGE), ('net', (1, 1, 1))))
-        r.bag(w, x, v, (q.uniform(.28, .55), q.uniform(.22, .42), q.uniform(.14, .26)), f, t, seed=k, turn=q.uniform(-.3, .3))
-def loops(r, n, x0, x1, walls='lr'):
-    """Loose loops of cable, plugged in at both ends"""
-    q = r.rnd
-    for k in range(n): w = q.choice(walls); x = q.uniform(x0, x1); v = q.uniform(-.5, .6); d = q.uniform(.12, .5) * (1 if x < (x0 + x1) / 2 else -1); any(r.near(w, x + d * i / 4, v - .15, .18) for i in range(5)) or r.cable([r.pt(w, x, v, .06), r.pt(w, x, v - .03, .16), r.pt(w, x + d * .5, v - q.uniform(.1, .35), .2), r.pt(w, x + d, v + q.uniform(-.1, .1), .15), r.pt(w, x + d, v + .02, .06)], q.uniform(.007, .014), q.choice(WIRES))
-
 def core():
     r = Boxy('core', S, lambda x: 1.36 if x < 2.6 else np.interp(x, (2.6, 2.9, 6.3, 7.4, 12.4, 12.6, 13.1), (1.2, 1.46, 1.46, 2.07, 2.07, 2, .95)) - .03, 3); q = r.rnd
     # the ball where the modules meet: pale green, hoses through every hatch
@@ -69,9 +33,7 @@ def core():
     r.window('l', 4.75, .22, .13, (.66, .5), .28); r.window('r', 4.75, .22, .13, (.66, .5), .28); r.window('f', 5.75, .0, .14, (.68, .52), .3, tint=X('#9fb096'))
     r.skin(2.9, 6.3, corners(), lambda k: WHITE if k in (3, 4, 5) else GREEN); r.skin(6.3, 7.4, corners('wall', 'wall'), CREAM)
     dress(r, 2.95, 6.3, {'f': (('carpet', 'carpet', 'wallC'), DGREEN, .68, 3), 'c': (('ceil', 'ceil', 'wallB'), WHITE, .67, 3), 'l': (('wall', 'wallB', 'unit', 'plugs', 'wallC', 'black'), GREEN, .67, 3), 'r': (('wall', 'wallB', 'unit', 'books', 'wallC', 'plugs'), GREEN, .67, 3)})
-    r.box((3.42, -.62, 0), (1.5, .72, .3), 'deskA', 'metal', n=unit((.55, .8, 0)), up=(-.8, .55, 0), lm=26)
-    for z in (-.36, .36): r.box((3.1, -.02 + (z > 0) * .0, z * 2.05), (.5, .55, .22), ('deskC', 'deskB')[z > 0], 'metal', n=unit((1, 0, -z * 1.4)), lm=26); r.box((3.1, .62, z * 1.3), (.62, .42, .24), ('laptop', 'deskC')[z > 0], 'black', n=unit((1, -.35, -z * .6)), lm=26)
-    for z in (-.34, .34): r.box((4.35, -.72, z), (.36, .1, .4), 'cloth', 'cloth', X('#6b7f94'), back=True, n=(1, 0, 0)); r.box((4.6, -.48, z), (.36, .5, .08), 'cloth', 'cloth', X('#6b7f94'), back=True, n=(-1, .2, 0)); r.tube([(4.4, -.76, z), (4.4, -1.02, z)], .03, 'metal', seg=8)
+    helm(r, 0)
     r.laptop((3.95, -.12, -.45), (.7, .5, .3), (-.5, .8, 0)); r.on('l', 3.75, .3, (.6, .5, .2), 'deskA', 'black'); r.on('l', 5.65, .3, (.7, .42, .22), 'deskB', 'metal'); r.on('r', 3.75, .3, (.6, .5, .2), 'unit', 'black'); r.on('r', 5.6, .34, (.6, .5, .24), 'black', 'black')
     litter(r, 3.2, 6.2, 9, 5, seed=1); loops(r, 12, 3.3, 5.9)
     for x in (3.5, 4.7, 5.9): r.tube_lamp('c', x, .2, .6, across=True)
@@ -83,10 +45,9 @@ def core():
         r.niche(w, C0, C1, -.85, .85, .36, 'cloth', col, faces='flr'); r.window(w, 11.62, .28, .12, (.86, 1.14), .1, tile='rim', lift=-.355, tint=X('#e8e6da')); r.on(w, 11.62, -.57, (.86, .57, .012), 'cloth', tint=col, lift=-.36); r.on(w, 11.07, 0, (.24, 1.7, .012), 'cloth', tint=col, lift=-.36)
         r.bag(w, 11.12, -.02, (.42, 1.5, .24), 'strapped', X('#7f93ad') if s < 0 else X('#8d9b7c'), lift=-.32, seed=s + 3); r.bag(w, 11.12, .56, (.34, .28, .14), 'cloth', WHITE, lift=-.08, seed=9); r.on(w, 11.72, -.4, (.5, .26, .03), 'wood', lift=-.12); r.on(w, 11.72, .7, (.4, .22, .02), 'photo', lift=-.34); r.laptop(r.pt(w, 11.72, -.18, -.16), -WALL[w][0] + W3((-.4, .3, 0)), (0, 1, 0), .26); r.tube_lamp(w, 11.35, .78, .4, lift=-.33)
         r.soft(r.pt(w, C1 + .02, 0, .1), (.22, 1.6, .13), 'cloth', col, n=-WALL[w][0], up=(0, 1, 0), seed=5, seg=10); [r.on(w, x, 0, (.05, 1.8, .06), 'plain', tint=SAND) for x in (C0 - .02, C1 + .02)]
-    r.box((8.75, -.5, 0), (.95, .72, .07), 'table', 'wood', n=(0, 1, 0), up=(1, 0, 0), back=True, lm=30); [r.tube([(8.75 + a, -.53, b), (8.75 + a * .8, -1.22, b * .8)], .022, 'metal', seg=8) for a in (-.32, .32) for b in (-.25, .25)]
+    dinner(r, 8.75)
     [r.tube([(8.75 + a * .36, -.95, z) for a in (-1, 1)], .03, 'plain', BLUE, seg=8) for z in (-.62, .62)]; r.on('r', 8.75, .1, (.62, .5, .24), 'unit', 'metal'); r.on('l', 8.2, .2, (.62, .55, .26), 'deskC', 'metal')
-    r.on('f', 7.72, .0, (.85, .46, .06), 'tread', 'metal', lift=.03); [r.tube([(7.4, -1.14, z), (7.32, -.4, z), (7.45, -.3, z * .6), (7.45, -.3, 0)], .02, 'metal', seg=8, smooth=3) for z in (-.28, .28)]  # treadmill
-    b = W3((9.75, -.75, .92)); r.box(b, (.36, .4, .26), 'unit', 'black', n=(0, 0, -1), back=True); r.soft(b + (0, .42, 0), (.26, .1, .22), 'rubber', wob=0); r.tube([b, b + (0, .4, 0)], .03, 'metal', seg=8); r.tube([b + (-.2, 0, 0), b + (-.42, .55, 0), b + (-.36, .62, 0)], .022, 'metal', seg=8); r.tube([b + (-.36, .62, -.2), b + (-.36, .62, .2)], .018, 'rubber', seg=6); [r.box(b + (.1 * z, -.08 * z, .19 * z), (.12, .04, .1), 'rubber', back=True) for z in (-1, 1)]
+    run_and_ride(r, 7.72, 9.75)
     r.on('c', 10.2, .55, (.9, .5, .02), 'photo'); r.on('l', 9.9, .3, (.75, .5, .05), 'books', 'wood', lift=.08); r.on('r', 7.75, .35, (.52, .32, .012), 'flagru', lift=.12); r.on('l', 7.75, .36, (.52, .32, .012), 'flagca', lift=.12, turn=.05); r.on('r', 10.35, .5, (.5, .3, .012), 'flagus', lift=.1, turn=-.06)
     for z in (-.95, .95): r.on('c', 12.05, z * .4, (.4, .4, .2), 'fan', 'metal')
     litter(r, 7.6, 10.7, 13, 3, seed=5); litter(r, 10.8, 12.3, 0, 0, seed=5); loops(r, 12, 7.8, 10.6); r.hose([(6.2, .82, .4), (6.8, .9, .5), (7.5, 1.05, .62), (8.6, 1.02, .75), (9.8, 1.05, .7), (11.2, 1.0, .6), (12.2, .5, .32), (12.7, .3, .2), (13.1, .3, .16)], .095)
