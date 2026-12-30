@@ -1,16 +1,8 @@
 """Mir from outside, about 1996 to 1999: sewn white blankets gone cream in the sun, tired solar wings, masts and boxes everywhere. Laid out from NASA's photographs from the Shuttle. See kit.py for how to run it."""
 from russian import *
-import re, json
 S = Sheet(2048); tiles(S); ORG = X('#ef8a2e')
-SITE_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../low-orbit/js/ancestors.js')
-def panes(station, id):
-    """The windows of a room, as the page lists them, so the rims outside sit right over them"""
-    t = open(SITE_JS).read(); t = t[t.index(f"id: '{station}', "):]; t = t[t.index(f"{{ id: '{id}',"):]; t = t[:t.index('] },')] if '] },' in t else t; m = re.search(r'panes: \[(.*?\})\]', t); return [json.loads(re.sub(r'(\w+):', r'"\1":', q)) for q in re.findall(r'\{[^}]*\}', m[1])]
-def windows(r, R, station='mir'):
-    P = panes(station, r.id); [porthole(r, R, p['at'], p['dir'], p['r']) for p in P]; return [(p['at'][0], math.degrees(math.atan2(p['at'][2], p['at'][1]))) for p in P]
-
 def core():
-    r = Room('core', S); prof = [(2.3, 1.05), (2.9, 1.46), (6.3, 1.46), (7.4, 2.07), (12.4, 2.07), (12.6, 2), (13.1, .95)]; R = across(prof); w = windows(r, R)
+    r = Room('core', S); prof = [(2.3, 1.05), (2.9, 1.46), (6.3, 1.46), (7.4, 2.07), (12.4, 2.07), (12.6, 2), (13.1, .95)]; R = across(prof); w = windows(r, R, 'mir')
     hull(r, [(1.3 + 1.3 * math.cos(t), 1.3 * math.sin(t)) for t in np.linspace(math.pi - .6, .55, 9)], CREAM, step=1.1, seams=False, seed=2); r.cyl((0, 0, 0), (.32, 0, 0), .72, 'ringbolts', 'dock', seg=24, r1=.8)
     for d in ((0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)): c = W3((1.3, 0, 0)); d = W3(d); r.cyl(c + d * 1.1, c + d * 1.3, .82, 'ringbolts', seg=24, caps=False)
     hull(r, prof[:3], CREAM, seed=3); hull(r, prof[2:4], X('#e9e2cc'), seed=4); hull(r, prof[3:], CREAM, seed=5); [band(r, x, 1.46, SILV) for x in (4.1, 5.3)]; [band(r, x, 2.07, SILV) for x in (9.0, 10.7)]
@@ -23,14 +15,14 @@ def core():
     for a in (90, 270): r.tube([pol(12.0, a, 2.1), pol(12.8, a, 2.9)], .025, 'plain', SILV, seg=4); r.box(pol(12.85, a, 2.95), (.36, .36, .08), 'box', 'plain', n=unit(AX + rad(a) * .3), up=tan(a))
     return r
 def kvant1():
-    r = Room('kvant1', S); prof = [(0, .8), (.4, 1.4), (.9, 2.07), (4.6, 2.07), (5, 1.4), (5.8, .85)]; R = across(prof); w = windows(r, R); hull(r, prof, CREAM, seed=11); band(r, 2.7, 2.07, SILV); r.cyl((5.78, 0, 0), (5.86, 0, 0), .7, 'ringbolts', 'dock', seg=24)
+    r = Room('kvant1', S); prof = [(0, .8), (.4, 1.4), (.9, 2.07), (4.6, 2.07), (5, 1.4), (5.8, .85)]; R = across(prof); w = windows(r, R, 'mir'); hull(r, prof, CREAM, seed=11); band(r, 2.7, 2.07, SILV); r.cyl((5.78, 0, 0), (5.86, 0, 0), .7, 'ringbolts', 'dock', seg=24)
     for k in range(5): a = 40 + k * 62; c = pol(4.75, a, 1.45); r.cyl(c, c + AX * .62, .3, 'foil', seg=18, caps=False, tint=X('#e9e0c0')); r.disc(c + AX * .6, AX, .29, 'port', seg=18); r.tube([c + AX * .62 + rad(a) * .3, c + AX * .9 + rad(a) * .5], .02, 'plain', SILV, seg=4)  # X-ray telescopes looking past the end
     lattice(r, (3, 2, 0), (3, 7.5, 0), .5, 11); r.box((3, 7.8, 0), (.9, .6, .8), 'box', 'plate', X('#e3dcc4'), back=True); [r.cyl(W3((3, 7.8, 0)) + d * .42, W3((3, 7.8, 0)) + d * .7, .05, 'bell', seg=8, r1=.12) for d in (W3((0, 0, 1)), W3((0, 0, -1)), W3((1, 0, 0)))]; r.box((3, 2.1, 0), (.8, .8, .3), 'plate', 'plain', n=(0, 1, 0), up=AX)  # the girder with a thruster at its tip
     wing(r, (1.6, 0, 0), (0, 1, 0), 2.6, 6.4, 2, face=(-1, 0, 0), n=6); wing(r, (1.6, 0, 0), (0, -1, 0), 2.6, 6.4, 2, face=(-1, 0, 0), n=6)
     bits(r, 1, 4.5, R, 90, 12, w + [(3, 0), (1.6, 0), (1.6, 180)]); rails(r, 1.0, 4.5, 2.07, (30, 70, 110, 150, 210, 250, 290, 330)); return r
 def lab(id, L, seed, tint=CREAM, n=60, end=True):
     """The long pointed modules: Kvant-2, Kristall, Spektr and Priroda"""
-    r = Room(id, S); prof = [(0, .75), (.4, 1.2), (1.6, 1.45), (L * .46, 1.45), (L * .54, 2.1), (L * .84, 2.1), (L * .92, 1.5), (L, .9)]; R = across(prof); w = windows(r, R) if id != 'spektr' else []; hull(r, prof, tint, seed=seed); band(r, L * .3, 1.45, SILV); band(r, L * .69, 2.1, SILV); w += [(L * .62, 90), (L * .62, 270)]
+    r = Room(id, S); prof = [(0, .75), (.4, 1.2), (1.6, 1.45), (L * .46, 1.45), (L * .54, 2.1), (L * .84, 2.1), (L * .92, 1.5), (L, .9)]; R = across(prof); w = windows(r, R, 'mir') if id != 'spektr' else []; hull(r, prof, tint, seed=seed); band(r, L * .3, 1.45, SILV); band(r, L * .69, 2.1, SILV); w += [(L * .62, 90), (L * .62, 270)]
     bits(r, 1.8, L * .44, R, n // 2, seed + 1, w); bits(r, L * .56, L * .83, R, n, seed + 2, w); rails(r, L * .56, L * .83, 2.1, (20, 60, 120, 160, 200, 240, 300, 340)); rails(r, 1.8, L * .43, 1.45, (45, 135, 225, 315))
     for a in (30, 150, 210, 330): r.cyl(pol(L * .3 - .9, a, 1.62), pol(L * .3 + .9, a, 1.62), .2, 'metal', 'metal', seg=12, tint=X('#d9d4c0'))  # fuel tanks from its days as a tug
     if end: r.cyl((L, 0, 0), (L + .08, 0, 0), .75, 'ringbolts', 'dock', seg=24)
