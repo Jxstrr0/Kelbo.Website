@@ -11,6 +11,7 @@ const site = join(dirname(fileURLToPath(import.meta.url)), '../..'), out = proce
 if (!out) throw new Error('Say which folder to write to');
 rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'vendor'), { recursive: true });
 cpSync(join(site, 'low-orbit'), out, { recursive: true });
+cpSync(join(site, '.github/low-orbit/thumb.jpg'), join(out, 'thumb.jpg')); // its picture in the list of artifacts
 
 const files = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? files(join(d, f.name)) : join(d, f.name));
 for (const f of files(out)) if (f.endsWith('.gz')) { writeFileSync(f.slice(0, -3), gunzipSync(readFileSync(f))); unlinkSync(f); }
@@ -21,6 +22,7 @@ const swap = (what, by) => { if (!html.match(what)) throw new Error('Not in the 
 swap(/<!--[^]*?-->\s*(?=<meta http-equiv="Content-Security-Policy")/, '');
 swap(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '');
 swap(/<title>.*?<\/title>/, `<title>Low Orbit</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Explore six space stations in 3D: the ISS, Mir, Skylab, two Salyuts and Tiangong, each over a moving Earth. Turn them, slice them open, float inside from room to room, watch them being built, and read about the real crews. Dark, realistic space scenes with cards like postage stamps. A 3D model viewer, space museum and astronaut encyclopedia.">`);
 swap(/<link rel="canonical"[^>]*>\n/, ''); html = html.replace(/<meta (property="og|name="twitter)[^>]*>\n/g, '').replace(/<link rel="(icon|apple-touch-icon)"[^>]*>\n/g, '');
 swap(/<script defer src="https:\/\/static\.cloudflareinsights\.com[^]*?<\/script>\n?/, '');

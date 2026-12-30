@@ -2694,6 +2694,8 @@ unzipped (an artifact can't hold zipped ones, so `js/unzip.js` takes both) and `
 links to the live page, and addresses use hyphens (`#iss-cupola-inside`), the only kind Claude passes on. The page here is the main one;
 after a change, run the script again and publish the changed files over the artifact. On a public link Claude doesn't hand out the `.bin`
 files, so strangers there get the simple hand-built stations.
+Its picture in the list of artifacts is `.github/low-orbit/thumb.jpg` (30 Dec 2026, Kelbo asked for it), rendered in Blender from the
+page's own six stations, Earth maps and star list. Claude takes 2048 pixels a side and 1 MB at most, so it's cut down from a 4K one Kelbo has.
 
 ## Sky feed (the sky Worker)
 
