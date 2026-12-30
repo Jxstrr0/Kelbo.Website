@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { matcap } from './textures.js';
 import { V, M, cut } from './parts.js';
+import { unzip } from './unzip.js';
 
 let inMat; const mat = () => inMat ||= new THREE.MeshMatcapMaterial({ matcap: matcap(), vertexColors: true });
 const col = (g, c) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
@@ -15,8 +16,7 @@ const box = (a, b, d, c, x = 0, y = 0, z = 0) => col(new THREE.BoxGeometry(a, b,
 let art; const files = new Map();
 const skin = load => art ||= load('models/crew/people.webp?v=3').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide }); });
 async function unpack(id) {
-  const res = await fetch(`models/crew/${id}.bin.gz?v=3`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
-  const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size))), out = {};
+  const raw = await unzip(`models/crew/${id}.bin.gz?v=3`), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size))), out = {};
   let at = 4 + size; // saved as steps from the point before, low bytes first, like the station
   const read = (n, cols, bytes, put) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { v = v + a[k] + (bytes > 1 ? a[k + n * cols] << 8 : 0) & max; put(i, c, v); } at += a.length; };
   const lin = Uint16Array.from({ length: 256 }, (_, i) => { const x = i / 255; return 65535 * (x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); });

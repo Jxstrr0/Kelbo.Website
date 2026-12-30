@@ -2688,6 +2688,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   says its other two codes are in volume 2. Covers
   `lab-constant-weight-credited` and `-uncredited`, drawn in code.
 
+*The copy inside Claude* (30 Dec 2026, Kelbo asked for it as an artifact). `node .github/low-orbit/pack.mjs <folder>` makes it from
+`low-orbit/`: same files, with the visit counter, this site's security policy, link previews and `?v=` numbers taken out, the 3D files
+unzipped (an artifact can't hold zipped ones, so `js/unzip.js` takes both) and `self.LIVE` set. `js/handy.js` reads `LIVE`: Share gives
+links to the live page, and addresses use hyphens (`#iss-cupola-inside`), the only kind Claude passes on. The page here is the main one;
+after a change, run the script again and publish the changed files over the artifact. On a public link Claude doesn't hand out the `.bin`
+files, so strangers there get the simple hand-built stations.
+
 ## Sky feed (the sky Worker)
 
 - Kelbo's pick from the speed audit (8 Dec 2026). `.github/worker/sky.js`,
