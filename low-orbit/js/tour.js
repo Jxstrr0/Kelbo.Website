@@ -17,7 +17,7 @@ const time = s => 3.2 + s.text.split(' ').length * .27; // seconds a stop stays 
 
 export function tour(lo) {
   const { st } = lo; let i = -1, t = 0, held = false, light = 0, from = null, asked = null, turn = 0;
-  const box = document.createElement('section'); box.id = 'tour'; box.hidden = true; box.setAttribute('aria-label', 'Guided tour'); document.body.append(box);
+  const box = document.createElement('section'); box.id = 'tour'; box.className = 'perf'; box.hidden = true; box.setAttribute('aria-label', 'Guided tour'); document.body.append(box);
   box.innerHTML = `<div class="way" aria-hidden="true">${STOPS.map(() => '<i><b></b></i>').join('')}</div><div aria-live="polite"><h2></h2><p></p></div><div class="acts"><button class="btn hi"></button><button class="btn ln">End tour</button></div>`;
   const [next, quit] = box.querySelectorAll('button'), bars = [...box.querySelectorAll('.way b')], wait = ms => new Promise(r => setTimeout(r, ms));
   next.onclick = () => go(i + 1); quit.onclick = () => end();

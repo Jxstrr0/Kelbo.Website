@@ -63,7 +63,7 @@ void main(){
   });
   glass = fres('#7fc4ff', .035, .62, THREE.FrontSide);
   glass.faint = fres('#7fc4ff', .03, .16, THREE.FrontSide);
-  picked = new THREE.MeshBasicMaterial({ color: '#ff5a1f', transparent: true, opacity: .34, depthWrite: false, clippingPlanes: [cut], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  picked = new THREE.MeshBasicMaterial({ color: '#ffd84a', transparent: true, opacity: .26, depthWrite: false, clippingPlanes: [cut], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   liner = new THREE.MeshBasicMaterial({ color: '#8f9499', side: THREE.BackSide, clippingPlanes: [scan, cut] });
   M.liner = liner;
   return M;

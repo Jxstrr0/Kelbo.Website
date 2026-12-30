@@ -42,7 +42,7 @@ export function handy(lo) {
   const GROUPS = [['Rooms', d => d.room], ['Ships', d => d.cat === 'ship'], ['Arms and robots', d => d.cat === 'arm'], ['Backbone and solar wings', d => d.truss], ['Everything else', () => true]];
   function openParts() {
     st.playing = 0; const left = [...lo.cur.els.values()].map(e => e.d).filter(d => !d.same && stepWith(d) >= 0), here = st.mode === 'in' ? st.room?.d.id : st.sel?.d.id;
-    const row = d => `<li><button class="pick" data-go="${d.id}"${d.id === here ? ' aria-current="true"' : ''}><b>${esc(d.name)}</b><span>${esc([d.sub || (d.mean && `“${d.mean}”`), d.when].filter(Boolean).join(' · '))}</span></button>${d.room ? `<button class="btn" data-in="${d.id}" aria-label="Go inside ${esc(d.name)}">Go inside</button>` : ''}</li>`;
+    const row = d => `<li><button class="pick" data-go="${d.id}"${d.id === here ? ' aria-current="true"' : ''}><b>${esc(d.name)}</b><span>${esc([d.sub || (d.mean && `“${d.mean}”`), d.when].filter(Boolean).join(', '))}</span></button>${d.room ? `<button class="btn" data-in="${d.id}" aria-label="Go inside ${esc(d.name)}">Go inside</button>` : ''}</li>`;
     const html = GROUPS.map(([name, is]) => { const mine = left.filter(is); for (const d of mine) left.splice(left.indexOf(d), 1); return mine.length ? `<h3>${name}</h3><ul class="list">${mine.map(row).join('')}</ul>` : ''; }).join('');
     const e = lo.sheet('parts', `<h2>Parts</h2><p class="lead">Tap one to fly to it.</p>${html}`);
     e.querySelectorAll('[data-go],[data-in]').forEach(b => b.onclick = () => { lo.close('parts'); goTo(b.dataset.go || b.dataset.in, !!b.dataset.in); });

@@ -10,8 +10,9 @@ export function keep(k, v) { kept[k] = v; try { localStorage.setItem(KEY, JSON.s
 const TO = { m: [3.28084, 'ft'], cm: [.393701, 'in'], km: [.621371, 'miles'], 'km/h': [.621371, 'mph'], kg: [2.20462, 'lb'], tonnes: [2204.62, 'lb'], 'm³': [35.3147, 'cu ft'] };
 const SAID = /(\d[\d,.]*(?:\s*×\s*\d[\d,.]*)*)\s(km\/h|km|kg|cm|m³|m|tonnes)(?![\p{L}\p{N}²³/])/gu;
 function round(x, from) { const some = from < 1000 && from >= 100 && from % 10 === 0 ? 2 : 3, r = x < 10 ? Math.round(x * 10) / 10 : x < 100 ? Math.round(x) : +x.toPrecision(some); return r.toLocaleString('en-CA'); }
-export const units = text => kept.units === 'metric' ? text : String(text).replace(SAID, (all, n, u) => n.replace(/\d[\d,]*(?:\.\d+)?/g, q => { const v = +q.replace(/,/g, ''); return round(v * TO[u][0], v); }) + ' ' + TO[u][1]);
-export function reword(box) { if (kept.units === 'metric') return; const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = units(w.currentNode.data); if (t !== w.currentNode.data) w.currentNode.data = t; } }
+export const units = text => kept.units === 'metric' ? String(text).replace(SAID, '$1\u00a0$2') : // a number and its unit stay on one line
+  String(text).replace(SAID, (all, n, u) => n.replace(/\d[\d,]*(?:\.\d+)?/g, q => { const v = +q.replace(/,/g, ''); return round(v * TO[u][0], v); }) + '\u00a0' + TO[u][1]);
+export function reword(box) { const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = units(w.currentNode.data); if (t !== w.currentNode.data) w.currentNode.data = t; } }
 
 /* ---------- the sheet ---------- */
 const PICKS = [
