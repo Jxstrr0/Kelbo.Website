@@ -2478,6 +2478,17 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
+    *Clothes and places* (30 Dec 2026, Kelbo: "let's clean these up").
+    `crew.py` fits every garment to the body before it's packed: skin under
+    cloth is dropped, cloth is let out where a limb pokes through, and long
+    sleeved tops get knitted cuffs, a waistband and a collar (`ribbed`,
+    `rim`) over the scans' torn edges. The sleeping bag is modelled there
+    too: a hood, a zip, arm holes and straps to the wall. Hair edges are
+    smoothed by `alphaToCoverage` in `crew.js`. Someone against a wall needs
+    a `hold` on their room (`{ x, f, h }`, `iss.js`), which keeps laptops,
+    bags and rails off that stretch. A runner's `run: [floor, rise]` is the
+    height their lower foot lands on (`plant`, `main.js`). After changing a
+    room or a figure, look at everyone in it close up, Inside and Cutaway.
   - **Windows are real holes** (Kelbo, 29 Dec 2026). A room lists them in
     `windows` (`iss.js`): `{ x, f, s, r }` in a wall, `{ end: 1, y, z, r }` in
     the far wall, or `{ at, dir, r }` for a room that makes its own hole.

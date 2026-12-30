@@ -234,7 +234,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div id="about" class="sheet" role="dialog" aria-modal="true" aria-label="About this station" hidden></div>
 <div id="boot"><b>Low Orbit</b><p id="bootT">Loading the 3D engine…</p><div id="bar"><i></i></div></div>
 <script>addEventListener('error',e=>{if(e.target.dataset&&e.target.dataset.cfBeacon)return;const b=document.getElementById('boot'),t=document.getElementById('bootT');if(!t||b.style.opacity==='0'||b.dataset.off)return;b.dataset.off=1;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')&&HTMLScriptElement.supports('importmap')}catch(x){}t.textContent=ok?'Something didn\u2019t load. Check your connection, then try again.':'This browser can\u2019t show the 3D here. A newer browser should, or this one with 3D graphics (WebGL) turned on.';const g=document.createElement('button');g.className='btn hi';g.textContent='Try again';g.onclick=()=>location.reload();b.append(g);if(e.message&&!/object Event/.test(e.message))console.warn(e.message)},true)</script>
-<script type="module" src="js/main.js?v=12"></script>
+<script type="module" src="js/main.js?v=13"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
 </body>
 </html>

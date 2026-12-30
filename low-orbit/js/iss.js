@@ -2,7 +2,7 @@
 // x = direction of flight, y = away from Earth, z = right-hand side (starboard).
 import * as THREE from 'three';
 import { V, B, M, twins, usModule, stepped, wings, trussSeg, sawWing, rosa, pma, ida, soyuz, dragon, cygnus, shuttle, arm } from './parts.js';
-import { person, suit, bake, live } from './crew.js?v=3';
+import { person, suit, bake, live } from './crew.js?v=4';
 import { rnd } from './textures.js';
 
 const T = [4.87, 5]; // the truss axis (x, y)
@@ -52,7 +52,7 @@ const E = [
   { id: 'harmony', name: 'Harmony', sub: 'Node 2', t: 2007.86, when: '23 October 2007', ride: 'Space Shuttle Discovery, STS-120', size: '7.2 m long, 4.4 m wide', by: US, at: [11.3, 0, 0], dir: 'fwd',
     text: 'The second junction, and a bedroom wing. Four phone-booth-sized sleep stations are built into its walls, one of them on the ceiling.',
     build(b) { usModule(b, 7.2, 2.2, { holes: [{ x: 4.9, f: 'r' }, { x: 4.9, f: 'l' }, { x: 4.9, f: 'u' }, { x: 4.9, f: 'd' }], bits: 18 }); },
-    room: { L: 7.2, start: 2.4, a: .5, b: 6.7, w: 1.07, style: 'node', ends: [.64, 0], ports: [{ x: 4.9, f: 'r', d: 2.25, to: 'columbus' }, { x: 4.9, f: 'l', d: 2.25, to: 'kibo' }, { x: 4.9, f: 'u', d: 2.2, shut: 1 }, { x: 4.9, f: 'd', d: 2.2, shut: 1 }], to: ['destiny', null] } },
+    room: { L: 7.2, start: .95, a: .5, b: 6.7, w: 1.07, style: 'node', hold: [{ x: 3.68, f: 'l', h: .35 }], ends: [.64, 0], ports: [{ x: 4.9, f: 'r', d: 2.25, to: 'columbus' }, { x: 4.9, f: 'l', d: 2.25, to: 'kibo' }, { x: 4.9, f: 'u', d: 2.2, shut: 1 }, { x: 4.9, f: 'd', d: 2.2, shut: 1 }], to: ['destiny', null] } },
   { id: 'p6', name: 'P6 solar wings', t: 2007.83, when: '30 November 2000', ride: 'Space Shuttle Endeavour, STS-97', size: '73 m tip to tip', by: US, truss: 1, high: 1, at: [T[0], T[1], 0], spin: 'P', text: 'Moved out to the far left end in 2007. One wing ripped as it unfolded again, and Scott Parazynski rode a boom out to stitch it with homemade “cufflinks” made of wire and scrap.', buildSpin(b) { trussSeg(b, -51.3, -37.5, { front: false, gear: 12 }); sawWing(b, 1, -48.4); sawWing(b, -1, -48.4); pvr(b, -44.5); } },
   { id: 'columbus', name: 'Columbus', t: 2008.1, when: '7 February 2008', ride: 'Space Shuttle Atlantis, STS-122', size: '7 m long, 4.5 m wide', by: EU, at: [16.2, 0, 2.25], dir: 'stbd', text: 'Europe’s laboratory. It handles fluid physics, biology and human research, with a porch on the outside for experiments that need raw space.',
     build(b) { usModule(b, 6.9, 2.24, { mat: 'jem', bits: 12, open: [.92, 0] }); b.box('white', 7.2, 1, 0, 1, 1, 1.6).box('gold', 7.2, -.8, .6, .8, .8, .8).box('white', 5.8, -2.5, 0, 1.6, .6, 2.4); },
@@ -69,7 +69,7 @@ const E = [
   { id: 'elc', name: 'Spare parts racks', high: 1, t: 2009.88, when: '16 November 2009', ride: 'Space Shuttle Atlantis, STS-129', by: US, minor: 1, at: [T[0], T[1], 0], text: 'Open shelves of large spares, such as pumps, gyroscopes and tanks, brought up while the Shuttle could still carry them.', build(b) { for (const [z, y] of [[18.6, 2.6], [18.6, -2.8], [-15.2, -2.8], [-12, 2.6]]) { b.box('white', 0, y, z, 3.6, .25, 4.2); for (const q of [-1, 1]) for (const e of [-1, 1]) b.rod('truss', V(q, Math.sign(y) * 1.55, z + e), V(q * 1.3, y, z + e * 1.6), .09); for (let i = 0; i < 6; i++) b.box(['white', 'gold', 'us', 'white'][i % 4], rnd(-1.2, 1.2), y + Math.sign(y) * .6, z + rnd(-1.5, 1.5), rnd(.7, 1.3), .9, rnd(.7, 1.3)); } } },
   { id: 'node3', name: 'Tranquility', sub: 'Node 3', t: 2010.1, when: '8 February 2010', ride: 'Space Shuttle Endeavour, STS-130', size: '6.7 m long, 4.5 m wide', by: US, at: [.6, 0, -2.3], dir: 'port', text: 'The utility room and gym: treadmill, toilet, oxygen generator, and the system that turns sweat and urine back into drinking water.',
     build(b) { usModule(b, 6.7, 2.24, { holes: [{ x: 5, f: 'd' }, { x: 5, f: 'r' }, { x: 5, f: 'l' }], bits: 14, open: [.92, 0] }); },
-    room: { L: 6.7, a: .5, b: 6.2, w: 1.07, style: 'node', seed: 8, start: .95, ends: [.64, 0], ports: [{ x: 5, f: 'd', d: 2.2, h: .6, to: 'cupola' }, { x: 5, f: 'r', d: 2.2, to: 'leonardo' }, { x: 5, f: 'l', d: 2.2, to: 'beam' }], to: ['unity', null], extra(r) { r.bx(2.3, -.98, 0, 1.5, .1, .75, '#2d3034'); r.bx(2.3, -.92, 0, 1.3, .03, .5, '#54595e'); r.bx(3.02, -.35, .3, .05, 1.2, .05, '#c9cdd0'); r.bx(3.02, -.35, -.3, .05, 1.2, .05, '#c9cdd0'); r.bx(3.02, .25, 0, .08, .24, .62, '#24272b'); r.bx(2.97, .25, 0, .02, .18, .5, '#4aa3df', true); } } },
+    room: { L: 6.7, a: .5, b: 6.2, w: 1.07, style: 'node', seed: 8, start: .95, ends: [.64, 0], ports: [{ x: 5, f: 'd', d: 2.2, h: .6, to: 'cupola' }, { x: 5, f: 'r', d: 2.2, to: 'leonardo' }, { x: 5, f: 'l', d: 2.2, to: 'beam' }], to: ['unity', null], extra(r) { r.bx(2.95, -.98, 0, 1.5, .1, .75, '#2d3034'); r.bx(2.95, -.92, 0, 1.3, .03, .5, '#54595e'); r.bx(3.67, -.35, .3, .05, 1.2, .05, '#c9cdd0'); r.bx(3.67, -.35, -.3, .05, 1.2, .05, '#c9cdd0'); r.bx(3.67, .25, 0, .08, .24, .62, '#24272b'); r.bx(3.62, .25, 0, .02, .18, .5, '#4aa3df', true); } } },
   { id: 'cupola', name: 'Cupola', t: 2010.1, when: '8 February 2010', ride: 'With Tranquility', size: '3 m wide, 1.5 m tall', by: 'Built in Italy for ESA and NASA', at: [.6, -2.2, -7.3], dir: 'nad', text: 'Seven windows looking straight down at Earth. The round one in the middle is 80 cm across. It is the arm operator’s cockpit, and everyone’s favourite place to be.',
     build(b) { b.cyl('white', 0, .42, 1.02, 1.48).cyl('white', .02, .45, 1.48, 1.48); const P = (i, r, x) => V(x, r * Math.cos(i * 1.0472 + .5236), r * Math.sin(i * 1.0472 + .5236)); for (let i = 0; i < 6; i++) { b.rod('white', P(i, 1.4, .42), P(i, .68, 1.3), .055, 6).rod('white', P(i, 1.4, .42), P(i + 1, 1.4, .42), .06, 6).rod('white', P(i, .68, 1.3), P(i + 1, .68, 1.3), .06, 6); const a = i * 1.0472 + 1.0472, g = new THREE.BoxGeometry(1.0, .05, 1.0); g.translate(.5, 0, 0).rotateZ(2.05).translate(.42, 1.46, 0); b.add('white', g, new THREE.Matrix4().makeRotationX(a)); } b.cyl('white', 1.28, 1.36, .5, .46).ring('white', 1.33, .44, .66, 1, { seg: 24 }); const s = new THREE.CylinderGeometry(.48, .48, .05, 28); s.rotateZ(-Math.PI / 2 + 1.7).translate(1.75, -1, .1); b.add('white', s); },
     room: { L: 1.5, cupola: 1, to: ['node3', null], at: [.18, 0, 0] } },
@@ -107,9 +107,9 @@ export const ISS = {
   spinAxis: T,
   people: [
     inside('kibo', 5, 'type', { top: '#2f5f9e', leg: '#7b6f58', skin: '#e0b08a', hair: '#1b1512', prop: 'laptop' }, 1.2, 'scientist', .05, .1),
-    inside('node3', 2.35, 'run', { top: '#d9d9d4', leg: '#23262b', skin: '#8a5a3c', hair: '#15100d', sock: '#f0522a' }, Math.PI / 2, 'runner', -.02, 0, { run: 1 }),
+    inside('node3', 3, 'run', { top: '#d9d9d4', leg: '#23262b', skin: '#8a5a3c', hair: '#15100d', sock: '#f0522a' }, Math.PI / 2, 'runner', -.02, 0, { run: [-.9, 0] }),
     inside('cupola', -.35, 'gaze', { top: '#1f7a70', leg: '#5d5647', skin: '#d9a27c', hair: '#5a3318', pony: 1 }, 0, 'gazer', 0, 0, { tilt: 1 }),
-    inside('harmony', 2.2, 'sleep', { top: '#8a94a3', leg: '#8a94a3', skin: '#c08a62', hair: '#2a1a12', bag: '#3f7d58' }, 0, 'sleeper', .15, -.72),
+    inside('harmony', 3.68, 'sleep', { top: '#8a94a3', leg: '#8a94a3', skin: '#c08a62', hair: '#2a1a12', bag: '#3f7d58' }, 0, 'sleeper', .13, -.955),
     inside('zvezda', 7.25, 'sip', { top: '#b8392b', leg: '#4b5560', skin: '#e3b796', hair: '#6d4b2c', prop: 'pouch' }, 1.75, 'tea', .15, .2),
   ],
   outside: [{ t: 2006.7, at: [T[0] + 2.75, T[1] + 1.5, 12.6], rot: [-.35, 1.9, .15], pose: 'reach', crew: 'spacewalker', tether: [T[0] + 2.3, T[1] + .7, 10.4] },

@@ -13,9 +13,9 @@ const box = (a, b, d, c, x = 0, y = 0, z = 0) => col(new THREE.BoxGeometry(a, b,
 
 /* ---------- the good figures ---------- */
 let art; const files = new Map();
-const skin = load => art ||= load('models/crew/people.webp?v=2').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, side: THREE.DoubleSide }); });
+const skin = load => art ||= load('models/crew/people.webp?v=3').then(map => { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true; return new THREE.MeshMatcapMaterial({ matcap: matcap(), map, vertexColors: true, alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide }); });
 async function unpack(id) {
-  const res = await fetch(`models/crew/${id}.bin.gz?v=2`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
+  const res = await fetch(`models/crew/${id}.bin.gz?v=3`); if (!res.ok || !self.DecompressionStream) throw new Error('no crew model');
   const raw = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size))), out = {};
   let at = 4 + size; // saved as steps from the point before, low bytes first, like the station
   const read = (n, cols, bytes, put) => { const a = new Uint8Array(raw, at, n * cols * bytes), max = 2 ** (bytes * 8) - 1; for (let c = 0; c < cols; c++) for (let i = 0, v = 0, k = c * n; i < n; i++, k++) { v = v + a[k] + (bytes > 1 ? a[k + n * cols] << 8 : 0) & max; put(i, c, v); } at += a.length; };

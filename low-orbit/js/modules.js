@@ -20,7 +20,7 @@ const LOOK = {
   pma1: { ...US, wall: '#c9ccce', l: [NETS], r: [SOFT], u: [FABRIC], d: [NETS] },
   destiny: { ...US, end: '#a8c2ea', l: [EXPRESS, AVIONICS, SCIENCE, WORK, EXPRESS, FREEZER, AVIONICS, EXPRESS], r: [WORK, EXPRESS, FREEZER, SCIENCE, AVIONICS, EXPRESS, WORK, NETS], u: [CEILING, AVIONICS, CEILING, CEILING, SOFT, CEILING, CEILING, FABRIC], d: [FLOOR, FLOOR, EXPRESS, FLOOR, AVIONICS, FLOOR, FLOOR], laptops: .4 },
   quest: { ...US, l: [NETS, FABRIC, SOFT], r: [AVIONICS, NETS, FABRIC], u: [CEILING, NETS, CEILING], d: [FLOOR, SOFT, FLOOR], bags: .5 },
-  harmony: { ...US, wall: '#fffaf0', l: [FABRIC, SLEEP, FABRIC, SOFT, WORK, FABRIC], r: [WORK, SLEEP, FABRIC, SOFT, FABRIC, AVIONICS], u: [CEILING, SLEEP, CEILING, CEILING], d: [FLOOR, SLEEP, FLOOR, FLOOR] },
+  harmony: { ...US, wall: '#fffaf0', l: [FABRIC, SLEEP, SOFT, FABRIC, WORK, FABRIC], r: [WORK, SLEEP, FABRIC, SOFT, FABRIC, AVIONICS], u: [CEILING, SLEEP, CEILING, CEILING], d: [FLOOR, SLEEP, FLOOR, FLOOR] },
   columbus: { ...US, l: [SCIENCE, EXPRESS, AVIONICS, SOFT, EXPRESS, FABRIC], r: [EXPRESS, WORK, SCIENCE, FABRIC, AVIONICS, NETS], u: [CEILING, SOFT, CEILING, CEILING, SOFT, CEILING], d: [FLOOR, SOFT, FLOOR, FLOOR], laptops: .4 },
   jlp: { ...US, wall: '#f8fbff', l: [SOFT, NETS, SOFT], r: [NETS, SOFT, JEM], u: [CEILING, SOFT, CEILING], d: [SOFT, NETS, SOFT], bags: .6, laptops: 0 },
   kibo: { ...US, wall: '#fbfdff', way: JEM, l: [JEM, EXPRESS, JEM, FREEZER, JEM, WORK, JEM, AVIONICS, JEM], r: [JEM, JEM, SCIENCE, JEM, EXPRESS, JEM, JEM, WORK, JEM], u: [CEILING, JEM, CEILING, SOFT], d: [JEM, FLOOR, JEM, FLOOR], laptops: .28, bags: .15 },
@@ -92,7 +92,7 @@ class Module extends Room {
   }
   // the lining of a doorway: the same cloth or panels as the walls
   way(f4, d0, d1, h, cell) { for (const [P, inn] of f4) { this.span = [.02, .02 + Math.min(.46, h)]; this.quad(P(-h, d0), P(-h, d1), P(h, d1), P(h, d0), inn, '#d3d5d3', cell); } this.span = null; }
-  free(f, x, r) { const o = this.o; return x - r > o.a + .05 && x + r < o.b - .05 && ![...o.ports, ...(o.windows || [])].some(p => p.f === f && Math.abs(p.x - x) < r + (p.h || (p.r ? p.r + .14 : o.h)) + .12); }
+  free(f, x, r) { const o = this.o; return x - r > o.a + .05 && x + r < o.b - .05 && ![...o.ports, ...(o.windows || []), ...(o.hold || [])].some(p => p.f === f && Math.abs(p.x - x) < r + (p.h || (p.r ? p.r + .14 : o.h)) + .12); }
   build() {
     const { a, b, w, L, h, ends, ports, windows = [], look, x0 = 0 } = this.o, S = this.S = { frame: look.wall }, B = BEAM * Math.min(1, w), across = w - B + .04, holes = windows.filter(q => q.f && !q.at).map(q => ({ ...q, e: q.pit ? q.pit + .06 : q.r + .1 })), far = windows.filter(q => q.end), Y = [-1, -.72, -.32, .32, .72, 1].map(q => q * w);
     for (const f of 'udlr') {
