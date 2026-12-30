@@ -3,8 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
 import { FIT } from './fit.js';
 import { nose } from './windows.js';
-import { Room, roomSharpness } from './rooms.js?v=2';
-import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js';
+import { Room, roomSharpness } from './rooms.js?v=3';
+import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js?v=2';
 import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
@@ -125,11 +125,11 @@ function setMode(m) {
 let peelTo = null;
 // The real Russian half sits 73 cm higher than the American half, and PMA-1 leans to meet it. Indoors the floors stay level
 function lift(on) {
-  for (const el of cur.els.values()) { const r = el.d.room; if (r?.lean) el.rm.rotation.z = on ? Math.atan2(r.lean, r.L) : 0; if (!r?.lift) continue; const y = on ? r.lift : 0; el.rm.position.y = y; reachOut(el.rm, r, y); el.g.traverse(o => { if (o.userData.twin) o.position.y = r.lift; }); for (const p of cur.people) if (p.userData.el === el) { p.userData.lift = y; p.position.y = p.userData.y0 + y; } }
+  for (const el of cur.els.values()) { const r = el.d.room; if (cur.def === ISS && el.rm) el.room.open(el.rm.geometry.attributes.position, !on); if (r?.lean) el.rm.rotation.z = on ? Math.atan2(r.lean, r.L) : 0; if (!r?.lift) continue; const y = on ? r.lift : 0; el.rm.position.y = y; reachOut(el.rm, r, y); el.g.traverse(o => { if (o.userData.twin) o.position.y = r.lift; }); for (const p of cur.people) if (p.userData.el === el) { p.userData.lift = y; p.position.y = p.userData.y0 + y; } }
 }
 // the short ways up and down keep their far ends where the neighbours are
 function reachOut(rm, r, y) {
-  const P = rm.geometry.attributes.position; rm.userData.tips ||= Array.from({ length: P.count }, (_, i) => i).filter(i => r.ports.some(p => Math.abs(P.getY(i) - (p.f === 'u' ? p.d : -p.d)) < .01 && Math.abs(P.getX(i) - p.x) < p.h + .02 && Math.abs(P.getZ(i)) < p.h + .02)).map(i => [i, P.getY(i)]);
+  const P = rm.geometry.attributes.position; rm.userData.tips ||= Array.from({ length: P.count }, (_, i) => i).filter(i => r.ports.some(p => Math.abs(P.getY(i) - (p.f === 'u' ? p.d : -p.d)) < .04 && Math.abs(P.getX(i) - p.x) < p.h + .06 && Math.abs(P.getZ(i)) < p.h + .06)).map(i => [i, P.getY(i)]);
   for (const [i, y0] of rm.userData.tips) P.setY(i, y0 - y); P.needsUpdate = true;
 }
 // The pictures for the ISS rooms are big, so they come when you first look indoors and go when you leave for another station

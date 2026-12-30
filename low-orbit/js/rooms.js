@@ -96,7 +96,15 @@ export class Room {
   // Rooms are square and hulls are round: ease every corner in under the skin. Open ports lead out to a neighbour, so those are left alone
   squeeze(P) {
     const { fit, w, node } = this.o, p = V(); if (!fit) return; const ports = [...this.o.ports, ...(node ? 'udlr' : '').split('').map(f => ({ f, x: node, h: .42 }))]; const out = { u: q => [q.y, q.z], d: q => [-q.y, q.z], r: q => [q.z, q.y], l: q => [-q.z, q.y] };
-    for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i); if (ports.some(q => { const [up, side] = out[q.f](p), h = (q.h || this.o.h) + .02; return !q.shut && up > w + .05 && Math.abs(p.x - q.x) < h && Math.abs(side) < h; })) continue; tuck(fit, p); P.setXYZ(i, p.x, p.y, p.z); }
+    // That's for the views from outside. Indoors the rooms are square, so the doorways match their neighbours' and no wall comes in past where you can float
+    const at = [], open = [], tight = [], moved = new Map(); let k = this.p.length / 3; for (const g of this.geos) { const n = g.attributes.position.count; if (g.userData.by) for (let i = 0; i < n; i++) moved.set(k + i, g.userData.by); k += n; }
+    for (let i = 0; i < P.count; i++) {
+      p.fromBufferAttribute(P, i); const { x, y, z } = p, by = moved.get(i); if (ports.some(q => { const [up, side] = out[q.f](p), h = (q.h || this.o.h) + .06; return !q.shut && up > w + .05 && Math.abs(x - q.x) < h && Math.abs(side) < h; })) continue;
+      tuck(fit, p); P.setXYZ(i, x, p.y, p.z); if (by || p.y !== y || p.z !== z) { at.push(i); tight.push(x, p.y, p.z); open.push(x - (by?.x || 0), y - (by?.y || 0), z - (by?.z || 0)); }
+    }
+    this.shapes = { at: Uint32Array.from(at), open: Float32Array.from(open), tight: Float32Array.from(tight) };
   }
+  // Square for a look around inside, or eased in under the hull
+  open(P, on) { const s = this.shapes; if (s) for (let i = 0, a = on ? s.open : s.tight; i < s.at.length; i++) P.setXYZ(s.at[i], a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); P.needsUpdate = true; }
   raw() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); return [g, ...this.geos]; }
 }
