@@ -11,7 +11,7 @@ const PANES = { // station: module: [metres along it, which sides, half-width]. 
   mir: { spektr: [[3.5, 'FA', .13]], soyuztm: soyuz, atlantis: [] },
   salyut1: { soyuz11: soyuz },
   salyut7: { t13: soyuz, t14: soyuz },
-  tiangong: { core: [[5, 'DPS', .13], [7.4, 'D', .13], [11.2, 'PSD', .14], [13.4, 'PS', .13]], wentian: [[6, 'FA', .13], [9.5, 'FD', .14]], mengtian: [[6.5, 'FD', .13], [2.2, 'D', .12]], sz24: soyuz },
+  tiangong: { sz24: soyuz.map(([x, w, r]) => [x * 1.22, w, r * 1.22]) },
 };
 const glow = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { k: { value: 0 }, px: { value: .001 } },
