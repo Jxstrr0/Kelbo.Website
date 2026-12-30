@@ -1,6 +1,7 @@
 // The conveniences around the 3D: the Whole station button, the parts list, links to a place, and the Back button.
 // main.js runs the scene and hands over what this file needs to steer it (`lo`).
 import { Raycaster, Vector3 } from 'three';
+import { CUT_AWAY } from './parts.js';
 const $ = id => document.getElementById(id);
 const VIEW = { xray: 'xray', cutaway: 'cut', inside: 'in' }; // the words a link uses for the views
 
@@ -11,7 +12,7 @@ export function handy(lo) {
   // The step to be at to see a part: this one if it's there, otherwise the last one it was
   function stepWith(d) { if (lo.present(d, st.step)) return st.step; for (let i = lo.cur.def.steps.length - 1; i >= 0; i--) if (lo.present(d, i)) return i; return -1; }
   // A side the part can be seen from: the one you're on if nothing is in the way, otherwise the clearest of ten
-  const SIDES = [[.6, .5, .8], [-.6, .5, .8], [.6, .5, -.8], [-.6, .5, -.8], [.5, -.7, .7], [-.5, -.7, .7], [.5, -.7, -.7], [-.5, -.7, -.7], [0, -1, .25], [0, 1, .25]].map(v => new Vector3(...v).normalize()), ray = new Raycaster(); ray.layers.enable(1); // layer 1: the plain shapes behind NASA's model
+  const SIDES = [[.6, .5, .8], [-.6, .5, .8], [.6, .5, -.8], [-.6, .5, -.8], [.5, -.7, .7], [-.5, -.7, .7], [.5, -.7, -.7], [-.5, -.7, -.7], [0, -1, .25], [0, 1, .25]].map(v => new Vector3(...v).normalize()), ray = new Raycaster(); ray.layers.enable(1); ray.layers.enable(CUT_AWAY); // layer 1: the plain shapes behind NASA's model
   function clearSide(el) {
     const now = lo.side(), c = el.box.getCenter(new Vector3()), z = el.box.getSize(new Vector3()), all = lo.solids(); let best = now, most = -1;
     const spots = [[0, 0, 0], [.25, 0, 0], [-.25, 0, 0], [0, 0, .25], [0, 0, -.25]].map(k => new Vector3(...k).multiply(z).add(c));
@@ -31,18 +32,18 @@ export function handy(lo) {
 
   /* ---------- the whole station again ---------- */
   function away() {
-    if (st.mode === 'in' || st.playing || st.sizes || !lo.cur) return false; const f = lo.fit(lo.cur.def), far = lo.cam.position.distanceTo(lo.orbit.target) / f.p.distanceTo(f.t);
+    if (st.mode === 'in' || st.playing || st.sizes || !lo.cur) return false; const f = lo.fit(lo.cur.def, lo.side()), far = lo.cam.position.distanceTo(lo.orbit.target) / f.p.distanceTo(f.t);
     return lo.orbit.target.distanceTo(f.t) > lo.cur.def.size * .1 || far < .6 || far > 1.7;
   }
-  function whole() { if (st.sizes) { const v = lo.row.view(); return lo.flyTo(v.p, v.t); } const f = lo.fit(lo.cur.def), d = lo.side(); lo.select(null); lo.flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t)), f.t); }
-  $('whole').onclick = whole; setInterval(() => { $('whole').hidden = !away(); }, 300);
+  function whole() { if (st.sizes) { const v = lo.row.view(); return lo.flyTo(v.p, v.t); } lo.select(null); const f = lo.fit(lo.cur.def, lo.side()); lo.flyTo(f.p, f.t); }
+  $('whole').onclick = whole; setInterval(() => { const was = $('whole').hidden; if ((($('whole').hidden = !away())) !== was) lo.unblock(); }, 300);
   addEventListener('keydown', e => { if (e.key === 'c' && !e.ctrlKey && !e.metaKey && st.mode !== 'in' && !lo.openSheet()) whole(); });
 
   /* ---------- the parts list ---------- */
   const GROUPS = [['Rooms', d => d.room], ['Ships', d => d.cat === 'ship'], ['Arms and robots', d => d.cat === 'arm'], ['Backbone and solar wings', d => d.truss], ['Everything else', () => true]];
   function openParts() {
     st.playing = 0; const left = [...lo.cur.els.values()].map(e => e.d).filter(d => !d.same && stepWith(d) >= 0), here = st.mode === 'in' ? st.room?.d.id : st.sel?.d.id;
-    const row = d => `<li><button class="pick" data-go="${d.id}"${d.id === here ? ' aria-current="true"' : ''}><b>${esc(d.name)}</b><span>${esc([d.sub || (d.mean && `“${d.mean}”`), d.when].filter(Boolean).join(', '))}</span></button>${d.room ? `<button class="btn" data-in="${d.id}" aria-label="Go inside ${esc(d.name)}">Go inside</button>` : ''}</li>`;
+    const row = d => `<li><button class="pick" data-go="${d.id}"${d.id === here ? ' aria-current="true"' : ''}><b>${esc(d.name)}</b><span>${esc([d.sub || (d.mean && `“${d.mean}”`), d.when].filter(Boolean).join(', ').replace(', From', ', from'))}</span></button>${d.room ? `<button class="btn" data-in="${d.id}" aria-label="Go inside ${esc(d.name)}">Go inside</button>` : ''}</li>`;
     const html = GROUPS.map(([name, is]) => { const mine = left.filter(is); for (const d of mine) left.splice(left.indexOf(d), 1); return mine.length ? `<h3>${name}</h3><ul class="list">${mine.map(row).join('')}</ul>` : ''; }).join('');
     const e = lo.sheet('parts', `<h2>Parts</h2><p class="lead">Tap one to fly to it.</p>${html}`);
     e.querySelectorAll('[data-go],[data-in]').forEach(b => b.onclick = () => { lo.close('parts'); goTo(b.dataset.go || b.dataset.in, !!b.dataset.in); });

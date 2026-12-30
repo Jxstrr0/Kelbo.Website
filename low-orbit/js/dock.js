@@ -36,5 +36,5 @@ export function docking(lo) {
     if (!lo.calm() && !run.free) { const a = aim(run, run.el.away), k = 1 - Math.exp(-dt * 2.5); cam.position.lerp(a.p, k); orbit.target.lerp(a.t, k); }
     if (run.t === 1 || run.el.away < .004) { const { el } = run; stop(); lo.sound('dock'); lo.say(HELD[el.d.id] || HELD[RING.has(el.d.id) ? 'ring' : 'probe'], 6500); }
   }
-  return { start, tick, free };
+  return { start, tick, free, get on() { return !!run; } };
 }
