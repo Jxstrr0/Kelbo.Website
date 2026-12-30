@@ -3,6 +3,7 @@
 import { Color, DoubleSide, InstancedMesh, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderTarget } from 'three';
 import { isDrawn } from './station.js';
 const $ = id => document.getElementById(id);
+const LIVE = self.LIVE; // set only in the copy inside Claude: this page's own address. That copy sits in a frame, so it shares links to the real page, writes its own as #iss-cupola-inside, and leaves the Back button alone
 const VIEW = { xray: 'xray', cutaway: 'cut', inside: 'in' }; // the words a link uses for the views
 
 export function handy(lo) {
@@ -63,25 +64,27 @@ export function handy(lo) {
   }
   function follow(hash) {
     if (hash === '#sizes') { if (!st.sizes) lo.row.toggle(); return; }
-    const [id, ...rest] = hash.replace(/^#/, '').toLowerCase().split('/'), D = lo.STATIONS.find(s => s.id === id); if (!D) return;
+    const [id, ...rest] = hash.replace(/^#/, '').toLowerCase().split(/[/-]/), D = lo.STATIONS.find(s => s.id === id); if (!D) return;
     lo.show(D); const n = +rest.find(w => /^step\d+$/.test(w))?.slice(4); if (n) { lo.setStep(n - 1, true); lo.measure(); }
     const view = VIEW[rest.find(w => Object.hasOwn(VIEW, w))], part = rest.find(w => lo.cur.els.has(w));
     if (view === 'xray' || view === 'cut') lo.setMode(view); if (part) goTo(part, view === 'in'); else if (view === 'in') lo.setMode('in');
   }
   async function share(b) {
     const say = text => { const was = b.textContent; b.textContent = text; setTimeout(() => { b.textContent = was; }, 2600); };
-    const url = location.origin + location.pathname + address(), title = `${st.sel?.d.name || st.room?.d.name || lo.cur.def.name} | Low Orbit`;
-    if (lo.touch && navigator.share) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(url); say('Link copied'); } catch { say('Copy it from the address bar'); }
+    const url = (LIVE || location.origin + location.pathname) + address(), title = `${st.sel?.d.name || st.room?.d.name || lo.cur.def.name} | Low Orbit`;
+    if (lo.touch && navigator.share && !LIVE) { try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); say('Link copied'); } catch { say(LIVE ? 'Couldn’t copy it here' : 'Copy it from the address bar'); }
   }
 
   /* ---------- the Back button ----------
      While a panel, a card or a room is open there is one extra entry in the browser's history (lo: 1). Back uses it up, which closes
      the top one instead of leaving the page. Closing it by hand takes the entry away again. */
-  let extra = history.state?.lo === 1, undoing = false, timer;
+  const plain = () => address().replaceAll('/', '-');
+  let extra = !LIVE && history.state?.lo === 1, undoing = false, timer;
   const anyOpen = () => !!(lo.openSheet() || st.sel || st.sizes || st.mode === 'in' || lo.tour.on);
   function closeTop() { const s = lo.openSheet(); if (s) lo.close(s.id); else if (lo.tour.on) lo.tour.end(); else if (st.sel) lo.unpick(); else if (st.sizes) lo.row.toggle(); else if (st.mode === 'in') lo.setMode('out'); }
   function settle() {
+    if (LIVE) { if (location.hash !== plain()) location.replace(plain() || '#'); return; }
     if (undoing) return; const open = anyOpen(), url = location.pathname + location.search + address();
     if (!open && extra) { undoing = true; extra = false; history.back(); return; }
     if (open && !extra) { extra = true; history.pushState({ lo: 1 }, '', url); } else if (location.hash !== address() || !history.state) history.replaceState({ lo: +extra }, '', url);
@@ -91,8 +94,8 @@ export function handy(lo) {
     if (!e.state) return; // a new link was typed: hashchange has it
     extra = e.state.lo === 1; if (undoing) undoing = false; else if (!extra) closeTop(); moved();
   });
-  addEventListener('hashchange', () => { if (history.state) return; const s = lo.openSheet(); if (s) lo.close(s.id); extra = false; follow(location.hash); moved(); });
-  function start() { const h = location.hash; history.replaceState({ lo: +extra }, ''); if (h) follow(h); moved(); }
+  addEventListener('hashchange', () => { if (LIVE ? location.hash === plain() : history.state) return; const s = lo.openSheet(); if (s) lo.close(s.id); extra = false; follow(location.hash); moved(); });
+  function start() { const h = location.hash; if (!LIVE) history.replaceState({ lo: +extra }, ''); if (h) follow(h); moved(); }
 
   return { moved, start, share, goTo, look: el => { lo.select(el); lo.glance(el); } };
 }
