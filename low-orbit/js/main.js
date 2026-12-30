@@ -354,7 +354,7 @@ function openCrew(id, page = id ? 'life' : crewPage) {
   const turn = async page => {
     crewPage = page; api.top(); e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
     box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
-    try { const book = await import('./crewbook.js?v=3'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
+    try { const book = await import('./crewbook.js?v=4'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
   };
   e.querySelectorAll('[data-page]').forEach(b => b.onclick = () => turn(b.dataset.page)); return turn(page);
 }

@@ -2478,6 +2478,9 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     record again. Photos are 480x600 crops in `people/`, loaded only when
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
+    A new photo needs a caption that names them and a licence that allows
+    it (30 Dec 2026: six from mos.ru, which is CC BY 4.0 throughout, the Anno
+    museum, the European Parliament and Public.Resource.Org). 14 have none.
     *Clothes and places* (30 Dec 2026, Kelbo: "let's clean these up").
     `crew.py` fits every garment to the body before it's packed: skin under
     cloth is dropped, cloth is let out where a limb pokes through, and long
