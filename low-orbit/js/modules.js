@@ -1,7 +1,7 @@
 // The rooms of the ISS, each laid out like the real one. The racks, walls, floors and lights are two sheets of pictures modelled and lit
 // in Blender (.github/low-orbit/rooms.py); the things that stick out into the room are built here, with a tile from the same sheet.
 import * as THREE from 'three';
-import { Room, lerp } from './rooms.js?v=2';
+import { Room, lerp } from './rooms.js?v=3';
 import { rnd } from './textures.js';
 import { V, cut } from './parts.js';
 import { STEP, tuck } from './fit.js';
@@ -20,7 +20,7 @@ const LOOK = {
   pma1: { ...US, wall: '#c9ccce', l: [NETS], r: [SOFT], u: [FABRIC], d: [NETS] },
   destiny: { ...US, end: '#a8c2ea', l: [EXPRESS, AVIONICS, SCIENCE, WORK, EXPRESS, FREEZER, AVIONICS, EXPRESS], r: [WORK, EXPRESS, FREEZER, SCIENCE, AVIONICS, EXPRESS, WORK, NETS], u: [CEILING, AVIONICS, CEILING, CEILING, SOFT, CEILING, CEILING, FABRIC], d: [FLOOR, FLOOR, EXPRESS, FLOOR, AVIONICS, FLOOR, FLOOR], laptops: .4 },
   quest: { ...US, l: [NETS, FABRIC, SOFT], r: [AVIONICS, NETS, FABRIC], u: [CEILING, NETS, CEILING], d: [FLOOR, SOFT, FLOOR], bags: .5 },
-  harmony: { ...US, wall: '#fffaf0', l: [FABRIC, SLEEP, FABRIC, SOFT, WORK, FABRIC], r: [WORK, SLEEP, FABRIC, SOFT, FABRIC, AVIONICS], u: [CEILING, SLEEP, CEILING, CEILING], d: [FLOOR, SLEEP, FLOOR, FLOOR] },
+  harmony: { ...US, wall: '#fffaf0', l: [FABRIC, SLEEP, SOFT, FABRIC, WORK, FABRIC], r: [WORK, SLEEP, FABRIC, SOFT, FABRIC, AVIONICS], u: [CEILING, SLEEP, CEILING, CEILING], d: [FLOOR, SLEEP, FLOOR, FLOOR] },
   columbus: { ...US, l: [SCIENCE, EXPRESS, AVIONICS, SOFT, EXPRESS, FABRIC], r: [EXPRESS, WORK, SCIENCE, FABRIC, AVIONICS, NETS], u: [CEILING, SOFT, CEILING, CEILING, SOFT, CEILING], d: [FLOOR, SOFT, FLOOR, FLOOR], laptops: .4 },
   jlp: { ...US, wall: '#f8fbff', l: [SOFT, NETS, SOFT], r: [NETS, SOFT, JEM], u: [CEILING, SOFT, CEILING], d: [SOFT, NETS, SOFT], bags: .6, laptops: 0 },
   kibo: { ...US, wall: '#fbfdff', way: JEM, l: [JEM, EXPRESS, JEM, FREEZER, JEM, WORK, JEM, AVIONICS, JEM], r: [JEM, JEM, SCIENCE, JEM, EXPRESS, JEM, JEM, WORK, JEM], u: [CEILING, JEM, CEILING, SOFT], d: [JEM, FLOOR, JEM, FLOOR], laptops: .28, bags: .15 },
@@ -69,10 +69,10 @@ class Module extends Room {
     for (let i = 1; i < A.length; i++) for (let j = 1; j < B.length; j++) { const [a0, a1, b0, b1] = [A[i - 1], A[i], B[j - 1], B[j]]; if (a1 - a0 < 1e-4 || b1 - b0 < 1e-4 || open((a0 + a1) / 2, (b0 + b1) / 2)) continue; const c = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]; this.ao = c.map(q => dark(...q)); this.quad(...c.map(q => P(...q)), n, tint); this.u.splice(-8, 8, ...c.flatMap(q => uv(...q))); }
     this.ao = null;
   }
-  // The flange round a doorway: a square with round corners, or a circle on the Russian side. inn points into the room, up along the wall
+  // The flange round a doorway: a square with round corners, or round on the Russian side. inn points into the room, up along the wall
   ring(at, inn, up, h, tint) {
     const box = (p, q, r) => { p.moveTo(-q + r, -q); p.lineTo(q - r, -q); p.quadraticCurveTo(q, -q, q, -q + r); p.lineTo(q, q - r); p.quadraticCurveTo(q, q, q - r, q); p.lineTo(-q + r, q); p.quadraticCurveTo(-q, q, -q, q - r); p.lineTo(-q, -q + r); p.quadraticCurveTo(-q, -q, -q + r, -q); return p; }, round = this.o.look.kit === 'ru', s = new THREE.Shape(), hole = new THREE.Path();
-    if (round) { s.absarc(0, 0, h * 1.5, 0, 6.2832); hole.absarc(0, 0, h - .005, 0, 6.2832, true); } else { box(s, h + .1, .3); box(hole, h - .01, .26); } s.holes.push(hole);
+    if (round) { s.absarc(0, 0, h * 1.5, 0, Math.PI * 2); box(hole, h - .005, .04); } else { box(s, h + .1, .3); box(hole, h - .01, .26); } s.holes.push(hole);
     const m = new THREE.Matrix4().makeBasis(up.clone().cross(inn), up, inn).setPosition(at), put = (g, t, k) => this.prop(g.applyMatrix4(m), t, false, k);
     put(new THREE.ExtrudeGeometry(s, { depth: .022, bevelThickness: .008, bevelSize: .008, bevelSegments: 1, curveSegments: round ? 22 : 7 }), tint);
     const n = round ? 16 : 20; for (let i = 0; i < n; i++) { const t = (i + .5) / n * 6.2832, c = Math.cos(t), q = Math.sin(t), k = round ? h * 1.3 : (h + .055) / Math.max(Math.abs(c), Math.abs(q)) * (Math.abs(Math.abs(c) - Math.abs(q)) < .3 ? .9 : 1); put(new THREE.CylinderGeometry(.014, .014, .014, 7).rotateX(Math.PI / 2).translate(c * k, q * k, .036), '#6d7479'); }
@@ -84,11 +84,17 @@ class Module extends Room {
     disc(h * .82, h * .76, .03, .045, ru ? '#d6d8c0' : '#dadedf'); for (let i = 0; i < 8; i++) bar(h * .5, .035, .035, h * .5, 0, .065, rib, i * Math.PI / 4); disc(h * .27, h * .24, .05, .075, rib); disc(.05, .04, .12, .12, '#666d72'); bar(.34, .035, .03, .1, 0, .18, ru ? '#d2a736' : '#2f6fc0', .5); disc(.022, .022, .07, .2, '#24282c', .2, .11);
     disc(.085, .085, .03, .06, '#8b9298', -h * .42, h * .42); disc(.06, .06, .034, .064, '#15202a', -h * .42, h * .42); for (let i = 0; i < 12; i++) { const t = (i + .5) / 12 * 6.2832; bar(.07, .045, .03, Math.cos(t) * h * .9, Math.sin(t) * h * .9, .05, '#828a8f'); }
   }
+  // The rubber seal where two modules meet: a square frame round the mouth, a little into the doorway and a little past it, so no join shows
+  // the outside. A side port's is a hair bigger than an end's, or the two would flicker where they overlap
+  seal(at, out, up, h, k = .016) {
+    const q = h - k, z = .03 + k / 8, s = new THREE.Shape(), hole = new THREE.Path(), sq = (p, e) => p.moveTo(-e, -e).lineTo(e, -e).lineTo(e, e).lineTo(-e, e).closePath(); sq(s, h + (this.o.lip || .05)); sq(hole, q); s.holes.push(hole);
+    this.prop(new THREE.ExtrudeGeometry(s, { depth: z * 2, bevelEnabled: false }).translate(0, 0, -z).applyMatrix4(new THREE.Matrix4().makeBasis(up.clone().cross(out), up, out).setPosition(at)), '#6b7278');
+  }
   // the lining of a doorway: the same cloth or panels as the walls
   way(f4, d0, d1, h, cell) { for (const [P, inn] of f4) { this.span = [.02, .02 + Math.min(.46, h)]; this.quad(P(-h, d0), P(-h, d1), P(h, d1), P(h, d0), inn, '#d3d5d3', cell); } this.span = null; }
   free(f, x, r) { const o = this.o; return x - r > o.a + .05 && x + r < o.b - .05 && ![...o.ports, ...(o.windows || []), ...(o.hold || [])].some(p => p.f === f && Math.abs(p.x - x) < r + (p.h || (p.r ? p.r + .14 : o.h)) + .12); }
   build() {
-    const { a, b, w, L, h, ends, ports, windows = [], look } = this.o, S = this.S = { frame: look.wall }, B = BEAM * Math.min(1, w), across = w - B + .04, holes = windows.filter(q => q.f && !q.at).map(q => ({ ...q, e: q.pit ? q.pit + .06 : q.r + .1 })), far = windows.filter(q => q.end), Y = [-1, -.72, -.32, .32, .72, 1].map(q => q * w);
+    const { a, b, w, L, h, ends, ports, windows = [], look, x0 = 0 } = this.o, S = this.S = { frame: look.wall }, B = BEAM * Math.min(1, w), across = w - B + .04, holes = windows.filter(q => q.f && !q.at).map(q => ({ ...q, e: q.pit ? q.pit + .06 : q.r + .1 })), far = windows.filter(q => q.end), Y = [-1, -.72, -.32, .32, .72, 1].map(q => q * w);
     for (const f of 'udlr') {
       const list = look[f]; let k = 0, x = a;
       const run = (x0, x1) => { if (x1 - x0 < .04) return; const n = Math.max(1, Math.round((x1 - x0) / .96)), s = (x1 - x0) / n; for (let i = 0; i < n; i++) { const c = list[k++ % list.length], q = Math.min(1, s / .8); if (q < 1) this.crop = q; this.face(f, x0 + s * i, x0 + s * (i + 1), -across, across, w, look.wall, c); this.crop = 0; } };
@@ -98,13 +104,13 @@ class Module extends Room {
     for (const up of [1, -1]) for (const s of [-1, 1]) { const n = Math.max(1, Math.round((b - a) / .8)), l = (b - a) / n, inn = V(0, -up, -s).normalize(); for (let i = 0; i < n; i++) { const q = up > 0 ? (look.dim && i % 2 ? 3 : 0) : [1, 2, 1, 3][(i + (s > 0 ? 2 : 0)) % 4], lo = up > 0 ? [w - B, w] : [w, w - B], hi = up > 0 ? [w, w - B] : [w - B, w], m = this.steps(a + l * i, a + l * (i + 1)); this.span = [1 - (q + 1) / 4 + .012, 1 - q / 4 - .012];
       for (let j = 0; j < m; j++) { this.along = [j / m, (j + 1) / m]; const x0 = a + l * (i + j / m), x1 = a + l * (i + (j + 1) / m); this.ao = up > 0 ? [1.08, 1.08, 1.08, 1.08] : [.95, .95, 1, 1]; this.quad(V(x0, up * lo[0], s * lo[1]), V(x1, up * lo[0], s * lo[1]), V(x1, up * hi[0], s * hi[1]), V(x0, up * hi[0], s * hi[1]), inn, look.wall, this.kit.beams); } } }
     this.span = this.along = this.ao = null;
-    [[a, 0, ends[0], 1], [b, L, ends[1], -1]].forEach(([x, xo, he, s]) => {
+    [[a, x0, ends[0], 1], [b, L, ends[1], -1]].forEach(([x, xo, he, s]) => {
       const cut2 = far.length && s < 0 ? c => far.flatMap(q => [q[c] - q.r - .06, q[c] + q.r + .06]) : () => [], hatch = he ? [-he, he] : [], glazed = (z, y) => s < 0 && far.some(q => Math.max(Math.abs(y - q.y), Math.abs(z - q.z)) < q.r + .06);
       this.bulk((z, y) => V(x, y, z), V(s), [0, ...Y, ...hatch, ...cut2('z')], [...Y, ...hatch, ...cut2('y')], (z, y) => glazed(z, y) || he && Math.max(Math.abs(y), Math.abs(z)) < he, look.end || look.wall);
       if (s < 0) for (const q of far) this.round(q);
       if (!he && this.o.lock) return this.airlock(x, s); const inn = V(s);
       if (!he) { this.ring(V(x, 0, 0), inn, V(0, 1), .56, look.door); this.hatch(V(x, 0, 0), inn, V(0, 1), .55); return; }
-      this.ring(V(x, 0, 0), inn, V(0, 1), he, look.door); const lo = Math.min(x, xo), hi = Math.max(x, xo); if (hi - lo > .02) this.way([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([p, q]) => [(c, d) => V(d, p * he + (q ? c : 0), q * he + (p ? c : 0)), V(0, -p, -q)]), lo, hi, he, look.way);
+      this.ring(V(x, 0, 0), inn, V(0, 1), he, look.door); const lo = Math.min(x, xo), hi = Math.max(x, xo); if (hi - lo > .02) this.way([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([p, q]) => [(c, d) => V(d, p * he + (q ? c : 0), q * he + (p ? c : 0)), V(0, -p, -q)]), lo, hi, he, look.way); this.seal(V(xo, 0, 0), V(-s), V(0, 1), he);
     });
     this.life(); this.o.extra?.(this);
   }
@@ -122,7 +128,7 @@ class Module extends Room {
     const { w, look } = this.o, h = p.h || this.o.h, [n, t] = WALL[f], P = (a, b) => V(p.x + a).addScaledVector(n, w).addScaledVector(t, b), m = this.steps(p.x - e, p.x + e), A = [-e, -h, 0, h, e]; if (m > 1) for (let i = 1; i < m; i++) A.push(-e + 2 * e * i / m);
     this.bulk(P, n.clone().negate(), A, [-1, -.72, -.32, .32, .72, 1].map(q => q * w).concat(-h, h), (a, b) => Math.max(Math.abs(a), Math.abs(b)) < h, look.wall); this.ring(P(0, 0), n.clone().negate(), t, h, look.door);
     if (p.shut) { this.face(f, p.x - h, p.x + h, -h, h, w + .12, '#d6dadb'); this.tunnel(f, p.x, h, w, w + .13, '#cfd3d3'); this.hatch(P(0, 0).addScaledVector(n, .1), n.clone().negate(), t, h - .06); return; }
-    this.way([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => [(c, d) => V(p.x + i * h + (j ? c : 0)).addScaledVector(n, d).addScaledVector(t, j * h + (i ? c : 0)), V(-i).addScaledVector(t, -j)]), w, p.d, h, look.way);
+    this.way([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([i, j]) => [(c, d) => V(p.x + i * h + (j ? c : 0)).addScaledVector(n, d).addScaledVector(t, j * h + (i ? c : 0)), V(-i).addScaledVector(t, -j)]), w, p.d, h, look.way); this.seal(P(0, 0).addScaledVector(n, p.d - w), n, t, h, .012);
   }
   airlock(x, s) { const c = (r, d, q, t, y = 0, z = 0, r2 = r) => this.prop(new THREE.CylinderGeometry(s > 0 ? r2 : r, s > 0 ? r : r2, d, 40).rotateZ(Math.PI / 2).translate(x + s * q, y - .32, z), t); c(.64, .08, .04, '#b9bfc3'); c(.56, .1, .1, '#e9ebeb', 0, 0, .52); c(.4, .02, .155, '#d2d7d9'); c(.13, .05, .17, '#8f969b', .26); c(.1, .02, .2, '#1b2a36', .26); c(.06, .14, .22, '#767e84'); for (let i = 0; i < 12; i++) c(.02, .05, .14, '#737b81', Math.cos(i * .5236) * .59, Math.sin(i * .5236) * .59); this.bx(x + s * .28, -.32, 0, .03, .04, .54, '#2f6fc0'); this.bx(x + s * .06, -.32, .84, .1, .34, .2, '#dfe3e4', false, METAL); this.bx(x + s * .13, -.27, .84, .02, .16, .15, '#ffffff', true, SCREEN); }
 
@@ -139,7 +145,7 @@ class Module extends Room {
   // Loose things keep their shape: where a round hull is close they move in whole, rather than bend as the walls do
   whole(make) {
     const k = this.geos.length; make(); if (!this.o.fit) return; const p = V(), q = V();
-    for (let t = 0; t < 4; t++) { const by = V(); for (const g of this.geos.slice(k)) for (let i = 0, P = g.attributes.position; i < P.count; i++) { q.copy(p.fromBufferAttribute(P, i)); tuck(this.o.fit, q); q.sub(p); if (q.lengthSq() > by.lengthSq()) by.copy(q); } if (by.lengthSq() < 1e-6) return; for (const g of this.geos.slice(k)) g.translate(by.x, by.y, by.z); }
+    for (let t = 0; t < 4; t++) { const by = V(); for (const g of this.geos.slice(k)) for (let i = 0, P = g.attributes.position; i < P.count; i++) { q.copy(p.fromBufferAttribute(P, i)); tuck(this.o.fit, q); q.sub(p); if (q.lengthSq() > by.lengthSq()) by.copy(q); } if (by.lengthSq() < 1e-6) return; for (const g of this.geos.slice(k)) { g.translate(by.x, by.y, by.z); (g.userData.by ||= V()).add(by); } }
   }
   cable(p, tint, r = .009) { this.prop(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), p.length * 5, r, 5), tint); }
   life() {
@@ -155,12 +161,12 @@ class Module extends Room {
     }
     // cables that run the length of the room, and out through the doors as they do on the real station
     for (const [s, up] of [[-1, 1], [1, -1]]) { const p = []; for (let x = a + .1; x < b; x += .45) p.push(V(x, up * (w - .1) + rnd(-.02, .02), s * (w - .15) + rnd(-.02, .02))); if (p.length > 2) for (let j = 0; j < (ru ? 3 : 2); j++) this.cable(p.map(q => q.clone().add(V(0, up * -.022 * j, s * .022 * j))), wire[(j + (up > 0 ? 0 : 2)) % wire.length], .011); }
-    ends.forEach((he, i) => { if (!he) return; const x = i ? b : a, xo = i ? L : 0, k = i ? -1 : 1; for (let j = 0; j < 3; j++) { const q = he * .78 + j * .03; this.cable([V(x + k * .3, -w + .16, q + .16), V(x + k * .13, -he - .1, q + .05), V(x + k * .06, -he + .03, q), V((x + xo) / 2, -he + .025, q), V(xo, -he + .025, q)], wire[j], .012); } });
+    ends.forEach((he, i) => { if (!he) return; const x = i ? b : a, xo = i ? L : this.o.x0 || 0, k = i ? -1 : 1; for (let j = 0; j < 3; j++) { const q = he * .78 + j * .03; this.cable([V(x + k * .3, -w + .16, q + .16), V(x + k * .13, -he - .1, q + .05), V(x + k * .06, -he + .03, q), V((x + xo) / 2, -he + .025, q), V(xo, -he + .025, q)], wire[j], .012); this.prop(new THREE.CircleGeometry(.012, 5).rotateY(-k * Math.PI / 2).translate(xo, -he + .025, q), wire[j]); } });
   }
 }
 
 // The ways between modules (PMA-1): narrow and packed
-class Tunnel extends Module { constructor(L, h = .36) { super('pma1', { L, w: h, a: 0, b: L, h, ends: [h, h] }); } life() { for (const s of [-1, 1]) this.rail(.3, this.o.L - .3, .12, s, '#2f6fc0'); } }
+class Tunnel extends Module { constructor(L, h = .36) { super('pma1', { L, w: h, a: 0, b: L, h, lip: .09, ends: [h, h] }); } life() { for (const s of [-1, 1]) this.rail(.3, this.o.L - .3, .12, s, '#2f6fc0'); } }
 
 // Seven windows facing Earth. Local +x points down at the planet
 class Cupola extends Module {
@@ -168,6 +174,9 @@ class Cupola extends Module {
   shade(p) { return 1.05 - p.x * .22; }
   build() {
     const R = 1.32, R2 = .62, n = 6, P = (i, r, x) => V(x, r * Math.cos(i / n * 6.283 + .5236), r * Math.sin(i / n * 6.283 + .5236)), inn = (a, b, c) => a.clone().add(b).add(c).multiplyScalar(-1).setX(0).normalize(), mix = (p, q, t) => p.clone().lerp(q, t), bolt = (p, N) => this.prop(new THREE.CylinderGeometry(.011, .011, .014, 7).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1), N)).translate(p.x, p.y, p.z), '#aab0b4');
+    // the way up into Tranquility, and the wall around it
+    const door = .6, top = new THREE.Shape(), gap = new THREE.Path(); for (let i = 0; i < n; i++) { const p = P(i, R + .01, 0); top[i ? 'lineTo' : 'moveTo'](p.z, p.y); } top.closePath(); gap.moveTo(-door, -door).lineTo(door, -door).lineTo(door, door).lineTo(-door, door).closePath(); top.holes.push(gap);
+    this.prop(new THREE.ShapeGeometry(top).applyMatrix4(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(0, 1), V(1))).translate(-.12, 0, 0), '#d5d7d5'); this.seal(V(-.16, 0, 0), V(-1), V(0, 1), door);
     for (let i = 0; i < n; i++) {
       const a = P(i, R, -.12), b = P(i + 1, R, -.12), c = P(i + 1, R, .4), d = P(i, R, .4), e = P(i, R2, 1.24), f = P(i + 1, R2, 1.24), N = inn(a, b, c); this.span = [.05, .3]; this.quad(a, b, c, d, N, '#e7e4da', i % 3 === 1 ? AVIONICS : FABRIC); this.span = null;
       const m = .1, face = c.clone().sub(d).cross(e.clone().sub(d)).normalize(); if (face.dot(N) < 0) face.negate();

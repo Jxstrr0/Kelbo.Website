@@ -64,7 +64,7 @@ function milkyWay(k) {
 export class Sky {
   constructor(tex, maxAniso, R) {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .01, 50); this.sun = V(0, 1, 0); this.u = 1.92; this.lon = -1.62; this.on = 1;
-    const { day, aux } = tex; for (const t of [day, aux]) { t.anisotropy = maxAniso; t.wrapS = THREE.RepeatWrapping; } day.colorSpace = THREE.SRGBColorSpace;
+    this.sharp = maxAniso; const { day, aux } = this.ready(tex);
     const C = V(0, -DIST, 0); this.tiles = new Tiles(R); this.grain = grain();
     this.mat = new THREE.ShaderMaterial({
       uniforms: { day: { value: day }, aux: { value: aux }, hd: { value: this.tiles.day }, ha: { value: this.tiles.aux }, ok: { value: this.tiles.map }, grain: { value: this.grain }, sun: { value: this.sun }, sunO: { value: V() } },
@@ -117,6 +117,8 @@ void main(){
   dots(list) { // [x, y, z, size, red, green, blue], x to the March equinox and z to the north pole
     const g = new THREE.BufferGeometry(), put = (name, n, f) => g.setAttribute(name, new THREE.Float32BufferAttribute(list.flatMap(f), n)); put('position', 3, d => [d[0] * 20, d[2] * 20, -d[1] * 20]); put('s', 1, d => d[3]); put('color', 3, d => d.slice(4)); return new THREE.Points(g, this.starMat);
   }
+  ready(tex) { for (const t of [tex.day, tex.aux]) { t.anisotropy = this.sharp; t.wrapS = THREE.RepeatWrapping; } tex.day.colorSpace = THREE.SRGBColorSpace; return tex; }
+  swap(tex) { this.ready(tex); for (const k of ['day', 'aux']) { const u = this.mat.uniforms[k]; u.value.dispose(); u.value = tex[k]; } } // the full-size Earth, once it has come down
   update(dt, speed = 1) { // move along the 51.6 degree orbit; one lap takes about 5 minutes here instead of 93
     this.u += dt * speed * Math.PI * 2 / 300; this.lon -= dt * speed * Math.PI * 2 / 300 / 15.5;
     const cu = Math.cos(this.u), su = Math.sin(this.u), ci = Math.cos(INC), si = Math.sin(INC);

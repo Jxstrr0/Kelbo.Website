@@ -25,7 +25,7 @@ export function porthole(room, P, h, r, n, tint) {
     const mid = P(0, 0, 0).sub(P((c0 + c1) / 2, (d0 + d1) / 2, 0)).normalize(); room.quad(P(c0, d0, 0), P(c1, d1, 0), P(c1, d1, deep), P(c0, d0, deep), mid, '#6d7378');
   }
   const m = new THREE.Matrix4().makeBasis(P(1, 0, 0).sub(P(0, 0, 0)), P(0, 1, 0).sub(P(0, 0, 0)), n).setPosition(P(0, 0, 0)), put = (g, c) => { if (m.determinant() < 0) { const a = g.index.array; for (let i = 0; i < a.length; i += 3) [a[i], a[i + 1]] = [a[i + 1], a[i]]; } room.prop(g.applyMatrix4(m), c); };
-  const wide = Math.min(r * .3, .07), L = [[r, 0], [r, -.028], [r + wide * .25, -.036], [r + wide * .85, -.036], [r + wide, -.026], [r + wide, 0]].map(p => new THREE.Vector2(...p)); put(new THREE.LatheGeometry(L.reverse(), RING).rotateX(Math.PI / 2), '#a9afb4');
+  const wide = Math.min(r * .3, .07), L = [[r, 0], [r, -.028], [r + wide * .25, -.036], [r + wide * .85, -.036], [r + wide, -.026], [r + wide, 0]].map(p => new THREE.Vector2(...p)); put(new THREE.LatheGeometry(L, RING).rotateX(Math.PI / 2), '#a9afb4');
   const N = r > .3 ? 20 : 12; for (let i = 0; i < N; i++) { const t = (i + .5) / N * 6.2832, k = r + wide * .56; put(new THREE.CylinderGeometry(wide * .13, wide * .13, .012, 6).rotateX(Math.PI / 2).translate(Math.cos(t) * k, Math.sin(t) * k, -.04), '#5f656a'); }
 }
 let glassMat; function glass() { // almost nothing in the middle, a cool tint and a soft streak of room light near the edge

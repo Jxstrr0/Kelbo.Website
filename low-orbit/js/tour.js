@@ -16,14 +16,14 @@ const STOPS = [
 const time = s => 3.2 + s.text.split(' ').length * .27; // seconds a stop stays up: the flight there, then time to read
 
 export function tour(lo) {
-  const { st } = lo; let i = -1, t = 0, held = false, light = 0, from = null, asked = null, turn = 0;
+  const { st } = lo; let i = -1, t = 0, held = false, light = 0, sunAt = 0, from = null, asked = null, turn = 0;
   const box = document.createElement('section'); box.id = 'tour'; box.className = 'perf'; box.hidden = true; box.setAttribute('aria-label', 'Guided tour'); document.body.append(box);
   box.innerHTML = `<div class="way" aria-hidden="true">${STOPS.map(() => '<i><b></b></i>').join('')}</div><div aria-live="polite"><h2></h2><p></p></div><div class="acts"><button class="btn hi"></button><button class="btn ln">End tour</button></div>`;
   const [next, quit] = box.querySelectorAll('button'), bars = [...box.querySelectorAll('.way b')], wait = ms => new Promise(r => setTimeout(r, ms));
   next.onclick = () => go(i + 1); quit.onclick = () => end();
 
   async function start() {
-    if (i >= 0) return; hush(true); from = document.activeElement; light = st.light; i = 0; st.spin = false; st.playing = 0; document.body.classList.add('touring'); lo.moved();
+    if (i >= 0) return; hush(true); from = document.activeElement; light = st.light; sunAt = lo.sunAt; i = 0; st.spin = false; st.playing = 0; document.body.classList.add('touring'); lo.moved();
     if (st.sizes || lo.cur.def.id !== 'iss') await lo.travel(() => lo.show(lo.ISS), ''); if (i < 0) return;
     lo.select(null); lo.setStep(lo.cur.def.steps.length - 1, true); lo.measure(); box.hidden = false; next.focus({ preventScroll: true }); go(0);
   }
@@ -36,12 +36,12 @@ export function tour(lo) {
     look(s.id, s.dir, s.near);
   }
   function look(id, side, near = 1, time = 2.6) {
-    const el = id && lo.cur.els.get(id), dir = new V(...side).normalize(), f = lo.fit(lo.cur.def), a = el ? lo.shot(el, dir, true) : { p: f.t.clone().addScaledVector(dir, f.p.distanceTo(f.t)), t: f.t };
+    const el = id && lo.cur.els.get(id), dir = new V(...side).normalize(), a = el ? lo.shot(el, dir, true) : lo.fit(lo.cur.def, dir);
     lo.flyTo(a.t.clone().addScaledVector(dir, a.p.distanceTo(a.t) / near), a.t, time);
   }
   function end(done) {
-    if (i < 0) return; i = -1; turn++; st.light = light; box.hidden = true; document.body.classList.remove('touring'); if (st.mode === 'in') lo.setMode('out');
-    if (lo.cur.def.id === 'iss') { const f = lo.fit(lo.cur.def); if (!done) lo.flyTo(f.p, f.t); } lo.ui(); lo.moved(); (from?.isConnected && from !== document.body ? from : lo.canvas).focus?.({ preventScroll: true });
+    if (i < 0) return; i = -1; turn++; st.light = light; if (!light && lo.sunAt > 3.3 && lo.sunAt < 6.1) lo.sunAt = sunAt; box.hidden = true; document.body.classList.remove('touring'); if (st.mode === 'in') lo.setMode('out');
+    if (lo.cur.def.id === 'iss') { const f = lo.fit(lo.cur.def, lo.side()); if (!done) lo.flyTo(f.p, f.t); } lo.ui(); lo.moved(); (from?.isConnected && from !== document.body ? from : lo.canvas).focus?.({ preventScroll: true });
   }
   function tick(dt) {
     if (i < 0 || box.hidden) return; if (lo.cur.def.id !== 'iss') return end(true); if (held || st.busy) return; // a link typed in the address bar can take you elsewhere
@@ -54,5 +54,5 @@ export function tour(lo) {
     const [yes, no] = asked.querySelectorAll('button'); yes.onclick = start; no.onclick = () => hush(true); setTimeout(hush, 20000); return true;
   }
   function hush(answered) { if (answered === true) lo.keep('tour', true); asked?.remove(); asked = null; }
-  return { start, end, tick, look, invite, get on() { return i >= 0; }, hold() { if (i < 0) return hush(); held = true; } }; // hold: a drag. Before the tour, touching the station puts the invitation away for this visit
+  return { start, end, tick, look, invite, get on() { return i >= 0; }, get wide() { return i >= 0 && !STOPS[i].id; }, hold() { if (i < 0) return hush(); held = true; } }; // hold: a drag. Before the tour, touching the station puts the invitation away for this visit
 }

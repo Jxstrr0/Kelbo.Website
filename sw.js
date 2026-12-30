@@ -129,8 +129,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Low Orbit's code is a dozen files that must match each other, so it asks each time if its copy is still the newest
+  const matched = /\/low-orbit\/js\//.test(url.pathname) ? { cache: "no-cache" } : {};
   event.respondWith(
-    fetch(request)
+    fetch(request, matched)
       .then((response) => keep(request, response, event))
       .catch(() =>
         // No signal: the saved copy (ignoring ?at= and ?v= on the end),

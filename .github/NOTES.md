@@ -2444,7 +2444,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   - *NASA's station* (29 Dec 2026): the ISS's outside is NASA's own 3D
     model (public, credited in About; no endorsement implied), cut into
     our parts by `.github/low-orbit/station.py` (Blender's `bpy`) into
-    `models/station.bin.gz` (2.4 MB) and `tex/station.jpg`. It loads after
+    `models/station.bin.gz` (2.4 MB) and `tex/station.webp`. It loads after
     the page is up; `js/station.js` fits it over the hand-built shapes,
     which stay for taps, X-ray and the cutaway, and are all you see if it
     never arrives. A module moved in `iss.js` takes its NASA shape along.
@@ -2540,6 +2540,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (`lift()`, `main.js`). A `joint` is a sleeve that closes the gap between
     two hulls, hidden in Inside. Check a change in Cutaway from below and
     from both sides, not only from above.
+    An ISS room therefore has two shapes (`squeeze` and `open`, `rooms.js`):
+    tucked for the views from outside, and square indoors, so every doorway
+    matches its neighbour's. `lift()` swaps them. A grey rubber `seal`
+    (`modules.js`) closes each join. Walls only show from the front, so a
+    gap in one looks straight out into space: after moving a door or a room,
+    look back and forth through its doorways at phone shape (tall and narrow).
   - *Shadows* are only redrawn when something moves, and then in the same
     frame (`drawnAt` in `lightTick`). A frame late, the long wings shade
     themselves and flash black (Kelbo, 29 Dec 2026).
@@ -2589,6 +2595,20 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     cuts and always waits. Offered on a first visit until answered (`tour` in
     `kelbo.lowOrbit`), and from About and Settings. The buttons step aside
     (`body.touring`), and the light goes back to the visitor's pick after.
+  - *Polish pass* (30 Dec 2026, Kelbo). *Framing:* `free()` in `main.js`
+    is the part of the screen no button covers, and `fit()` stands far enough
+    back for every part's box to land in it. A station's `tall` is the side
+    a phone held upright looks from, `view` every other screen; pick one that
+    leaves Earth in the picture. `block()` keeps name tags off the buttons. A
+    room's `start` is how many metres in you begin, `look` which way you face.
+    *Flying:* `flyTo()` swings round what it looks at and goes wider on a
+    long way round, so it never cuts through the station. *Loading:* the page
+    waits only for `day-first.webp` and `land-clouds-first.jpg` (1024 wide);
+    the full maps (`day.webp`, `land-clouds.jpg`) take their place after
+    (`Sky.swap`). A new Earth picture needs both sizes. *Speed:* in X-ray and
+    Cutaway, `trim()` moves a mesh that is wholly cut away to layer
+    `CUT_AWAY`, which the camera doesn't draw but a tap still finds. `sw.js`
+    checks every file in `js/` is the newest, because they must match.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and

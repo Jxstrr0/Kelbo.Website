@@ -1,6 +1,6 @@
 """Turns NASA's free 3D model of the Space Station into the two files Low Orbit loads:
   low-orbit/models/station.bin.gz   every outside piece, sorted by the piece it belongs to
-  low-orbit/tex/station.jpg         all of its pictures on one sheet
+  low-orbit/tex/station.webp        all of its pictures on one sheet
 
   python station.py <the .glb from NASA> <folder for the two files>      (needs: pip install bpy numpy pillow)
 
@@ -66,7 +66,7 @@ for n in range(1, 5): x, y = (n - 1) % 2 * 1024, (n - 1) // 2 * 1024; SHEET.past
 for n in range(1, 9): x, y = (n - 1) % 4 * 512, 2048 + (n - 1) // 4 * 512; SHEET.paste(picture(f'ISS_AO_0{n}.jpg').resize((512, 512), Image.LANCZOS), (x, y)); CELL[f'ISS_AO_0{n}'] = (x, y, 512, 512)
 SW = dict(olive=(132, 126, 100), foil=(214, 214, 218), white=(232, 232, 228), black=(24, 25, 28), metal=(150, 152, 156), gold=(196, 150, 70), inner=(120, 122, 124))
 for k, (n, c) in enumerate(SW.items()): SHEET.paste(c, (k * 128, 3072, k * 128 + 128, 3200)); CELL[n] = (k * 128 + 48, 3120, 32, 32)
-SHEET.save(os.path.join(OUT, 'station.jpg'), quality=86, optimize=True, progressive=True)
+SHEET.save(os.path.join(OUT, 'station.webp'), quality=84, method=6)
 
 def dress(name):   # NASA's material -> (cell, roughness, metalness)
     n = name.split(' ')[0]
@@ -139,4 +139,4 @@ for k, _, dx, at, dr in P:
     print(k, len(u), len(tri), lo.round(2), hi.round(2))
 h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); raw = len(h).to_bytes(4, 'little') + h + b''.join(blob)
 with open(os.path.join(OUT, 'station.bin.gz'), 'wb') as f: f.write(gzip.compress(raw, 9, mtime=0))
-print('points', sum(x['v'] for x in head), 'triangles', sum(x['t'] for x in head), 'raw', len(raw), 'zipped', os.path.getsize(os.path.join(OUT, 'station.bin.gz')), 'sheet', os.path.getsize(os.path.join(OUT, 'station.jpg')))
+print('points', sum(x['v'] for x in head), 'triangles', sum(x['t'] for x in head), 'raw', len(raw), 'zipped', os.path.getsize(os.path.join(OUT, 'station.bin.gz')), 'sheet', os.path.getsize(os.path.join(OUT, 'station.webp')))
