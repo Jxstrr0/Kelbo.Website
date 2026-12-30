@@ -1,5 +1,6 @@
 """What Mir and the Salyuts share outside: sewn hulls, solar wings, portholes, masts and the Soyuz and Progress ships. See outside.py for the tiles"""
 from outside import *
+import re, json
 CREAM, SOY, BLUE, YEL, SILV, SOOT = X('#f3efe2'), X('#a9ad98'), X('#4b74b8'), X('#d9b64a'), X('#cfd3d6'), X('#2b2d30'); CELL, BACK = X('#d6d2ea'), X('#eee6cc')
 
 def across(prof): xs, rs = zip(*prof); return lambda x: float(np.interp(x, xs, rs))
@@ -15,10 +16,16 @@ def porthole(r, R, at, dir, q):
     c, d = np.array(at, float), np.array(dir, float); t = 0
     while math.hypot(*(c + d * t)[1:]) < R(at[0]) + .03: t += .01
     p = c + d * t; r.cyl(p - d * .3, p, q * 1.7, 'metal', seg=20, caps=False); r.disc(p, d, q * 1.7, 'port', seg=20)
-def wing(r, base, d, root, L, w, face=(0, 1, 0), tint=CELL, back=BACK, n=None, nv=None):
-    """One solar wing standing out along d from base, its cells looking along face, on a drum and a boom"""
+SITE_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../low-orbit/js/ancestors.js')
+def panes(station, id):
+    """The windows of a room, as the page lists them, so the rims outside sit right over them"""
+    t = open(SITE_JS).read(); t = t[t.index(f"id: '{station}', "):]; t = t[t.index(f"{{ id: '{id}',"):]; t = t[:t.index('] },')] if '] },' in t else t; m = re.search(r'panes: \[(.*?\})\]', t); return [json.loads(re.sub(r'(\w+):', r'"\1":', q)) for q in re.findall(r'\{[^}]*\}', m[1])]
+def windows(r, R, station):
+    P = panes(station, r.id); [porthole(r, R, p['at'], p['dir'], p['r']) for p in P]; return [(p['at'][0], math.degrees(math.atan2(p['at'][2], p['at'][1]))) for p in P]
+def wing(r, base, d, root, L, w, face=(0, 1, 0), tint=CELL, back=BACK, n=None, nv=None, skin=0):
+    """One solar wing standing out along d from base, its cells looking along face, on a drum and a boom. skin keeps the drum out of the room inside"""
     base, d, face = np.array(base, float), unit(d), np.array(face, float); face = unit(face - d * face.dot(d)); v = np.cross(face, d); n = n or max(2, round(L / 1.2))
-    sheet(r, base + d * root - v * w / 2, d, v, L, w, n, nv or max(1, round(w / 1.2)), tint=tint, btint=back, gap=.04, edge=X('#c9c4b2')); r.cyl(base + d * (root - .95), base + d * (root - .35), .17, 'metal', 'metal', seg=12); r.tube([base + d * (root - .4), base + d * (root + .05)], .06, 'metal', seg=8)
+    sheet(r, base + d * root - v * w / 2, d, v, L, w, n, nv or max(1, round(w / 1.2)), tint=tint, btint=back, gap=.04, edge=X('#c9c4b2')); r.cyl(base + d * max(root - .95, skin), base + d * (root - .35), .17, 'metal', 'metal', seg=12); r.tube([base + d * (root - .4), base + d * (root + .05)], .06, 'metal', seg=8)
     for s in (-1, 1): r.tube([base + d * (root - .3), base + d * root + v * s * w * .45], .03, 'plain', SILV, seg=5)
     r.tube([base + d * root - face * .05, base + d * (root + L) - face * .05], .045, 'plain', X('#d8d2bd'), seg=5)
 def lattice(r, a, b, w, n, tint=X('#dcdcd8'), q=.022):

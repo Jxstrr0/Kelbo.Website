@@ -743,5 +743,10 @@
     "line": "A small update so the itch.io copy of the game fits again.",
     "title": "v1.17.2.1: 1.17.2.1: the itch.io copy fits again (#221)",
     "at": "2026-12-29T12:57:04.825Z"
+  },
+  "Tired-Metal@v0.21.0.0": {
+    "line": "Eight problems found while playtesting a small airline late in the game are now fixed.",
+    "title": "v0.21.0.0 - Fix eight findings from a playtest of a small late airline (0.21.0.0)",
+    "at": "2026-12-30T00:57:29.587Z"
   }
 }

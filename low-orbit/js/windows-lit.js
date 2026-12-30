@@ -9,9 +9,9 @@ const soyuz = [[1.45, 'UD', .11], [3.7, 'UD', .11]], cabins = [[8.7, 'PS', .12]]
 const PANES = { // station: module: [metres along it, which sides, half-width]. A room that lists its own panes (ancestors.js) isn't here
   iss: { zvezda: [[4.1, 'D', .13], [5, 'D', .13], [5.9, 'D', .13], [8.2, 'D', .21], ...cabins, [1.3, 'PS', .12]], destiny: [[4.7, 'D', .26]], cupola: [], kibo: [], nauka: [[5, 'FA', .12], [8.5, 'FA', .13]], crewdragon: [[2.1, 'FA', .15]], soyuzms: soyuz.map(([x, , r]) => [x, 'FA', r]) },
   mir: { spektr: [[3.5, 'FA', .13]], soyuztm: soyuz, atlantis: [] },
-  salyut1: { core: [[4.4, 'PS', .13], [5.6, 'PSD', .13], [6.6, 'PS', .13], [9.4, 'PSD', .13], [11, 'PS', .13], [1.6, 'PS', .12]], soyuz11: soyuz },
-  salyut7: { core: [[4.4, 'PS', .13], [5.8, 'PSD', .13], [9.4, 'PSD', .13], [11, 'PS', .13], [1.6, 'PS', .12]], t13: soyuz, t14: soyuz },
-  tiangong: { core: [[5, 'DPS', .13], [7.4, 'D', .13], [11.2, 'PSD', .14], [13.4, 'PS', .13]], wentian: [[6, 'FA', .13], [9.5, 'FD', .14]], mengtian: [[6.5, 'FD', .13], [2.2, 'D', .12]], sz24: soyuz },
+  salyut1: { soyuz11: soyuz },
+  salyut7: { t13: soyuz, t14: soyuz },
+  tiangong: { sz24: soyuz.map(([x, w, r]) => [x * 1.22, w, r * 1.22]) },
 };
 const glow = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { k: { value: 0 }, px: { value: .001 } },
