@@ -2529,6 +2529,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     (`lift()`, `main.js`). A `joint` is a sleeve that closes the gap between
     two hulls, hidden in Inside. Check a change in Cutaway from below and
     from both sides, not only from above.
+    An ISS room therefore has two shapes (`squeeze` and `open`, `rooms.js`):
+    tucked for the views from outside, and square indoors, so every doorway
+    matches its neighbour's. `lift()` swaps them. A grey rubber `seal`
+    (`modules.js`) closes each join. Walls only show from the front, so a
+    gap in one looks straight out into space: after moving a door or a room,
+    look back and forth through its doorways at phone shape (tall and narrow).
   - *Shadows* are only redrawn when something moves, and then in the same
     frame (`drawnAt` in `lightTick`). A frame late, the long wings shade
     themselves and flash black (Kelbo, 29 Dec 2026).

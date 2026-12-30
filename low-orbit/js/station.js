@@ -57,16 +57,21 @@ function clearRooms(S, shapes) {
   const rooms = [], home = d => { let p = d.at || [0, 0, 0], q = d.dir; for (const m of d.moves || []) { p = m[1]; q = m[2] || q; } return new THREE.Matrix4().compose(new THREE.Vector3(...p), q ? DIR[q] : new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)); };
   for (const { d } of S.els.values()) if (d.room && !d.room.cupola && !d.t1) rooms.push({ r: d.room, fit: FIT[S.def.id]?.[d.id], inv: home(d).multiply(new THREE.Matrix4().makeTranslation(0, d.room.lift || 0, 0)).invert(), flat: home(d).invert(), far: new THREE.Sphere(new THREE.Vector3(d.room.L / 2, 0, 0), d.room.L / 2 + 2.4).applyMatrix4(home(d)) });
   const p = new THREE.Vector3(), c = [0, 0, 0], inside = ({ r, inv, flat, fit }, indoors) => { // 1 inside, 2 inside but by an end or a port that is shut, where NASA's own cap or hatch may be
-    const { x, y, z } = p.applyMatrix4(indoors ? flat : inv); if (r.tube) return +(x > 0 && x < r.L && Math.hypot(y - (indoors ? 0 : r.lean || 0) * x / r.L, z) < .7); const w = r.w + .06, [e0, e1] = r.ends, skin = fit && !(indoors && r.lift) && Math.hypot(y, z) > reach(fit, x, y, z) + .02; // never cut the hull itself
+    const { x, y, z } = p.applyMatrix4(indoors ? flat : inv); if (r.tube) return +(x > 0 && x < r.L && Math.hypot(y - (indoors ? 0 : r.lean || 0) * x / r.L, z) < .7); const w = r.w + .06, [e0, e1] = r.ends, skin = fit && !indoors && Math.hypot(y, z) > reach(fit, x, y, z) + .02; // never cut the hull itself, except indoors, where the rooms are square (squeeze in rooms.js)
     if (!skin && x > r.a - .06 && x < r.b + .06 && Math.abs(y) < w && Math.abs(z) < w) return !e1 && x > r.b - .5 ? 2 : 1; const e = x < r.a ? e0 : e1; if (!skin && x > -.02 && x < r.L + .02 && Math.hypot(y, z) < e * 1.48) return 1;
     c[1] = y; c[2] = z; const port = (r.ports || []).find(q => { const [k, s] = FACING[q.f], o = c[3 - k], up = c[k] * s; return up > 0 && up < q.d + .02 && (indoors ? Math.hypot(x - q.x, o) / 1.48 : Math.max(Math.abs(x - q.x), Math.abs(o)) - .02) < (q.h || .64); }); return port ? port.shut ? 2 : 1 : 0;
   };
-  for (const { d } of S.els.values()) {
-    const h = shapes.get(d.id); if (!h || d.id === 'cupola') continue; const m = home(d).multiply(new THREE.Matrix4().compose(new THREE.Vector3(...h.lo), new THREE.Quaternion(), new THREE.Vector3().setScalar(h.s)));
-    const pos = h.g.attributes.position, box = new THREE.Box3().setFromBufferAttribute(pos).applyMatrix4(m), near = rooms.filter(r => box.intersectsSphere(r.far)); if (!near.length) continue; let out = new Uint8Array(pos.count);
+  const parts = []; // NASA's shapes, and the parts still built by hand (Nauka's neck stood up through Zvezda's floor)
+  for (const el of S.els.values()) {
+    const d = el.d, h = shapes.get(d.id); if (d.id === 'cupola') continue; if (h) { parts.push([h.g, home(d).multiply(new THREE.Matrix4().compose(new THREE.Vector3(...h.lo), new THREE.Quaternion(), new THREE.Vector3().setScalar(h.s)))]); continue; }
+    if (!d.build || !d.at || d.t1) continue; el.g.updateMatrixWorld(true); const back = el.g.matrixWorld.clone().invert();
+    el.g.traverse(o => { if (o.userData.solid && !o.userData.twin && !el.covers.includes(o)) { o.userData.hand = true; parts.push([o.geometry, home(d).multiply(back.clone().multiply(o.matrixWorld)), true]); } });
+  }
+  for (const [g, m, hand] of parts) {
+    if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); const pos = g.attributes.position, box = new THREE.Box3().setFromBufferAttribute(pos).applyMatrix4(m), near = rooms.filter(r => box.intersectsSphere(r.far)); if (!near.length) continue; let out = new Uint8Array(pos.count);
     const v = new THREE.Vector3(), test = (u, indoors) => { for (const r of near) if (r.far.containsPoint(u)) { p.copy(u); const k = inside(r, indoors); if (k) return k; } return 0; }; for (let i = 0; i < pos.count; i++) out[i] = test(v.fromBufferAttribute(pos, i).applyMatrix4(m));
-    out = trim(h.g, m, out, test); const now = h.g.attributes.position, within = out.map((_, i) => test(v.fromBufferAttribute(now, i).applyMatrix4(m), true)); const a = h.g.index.array, keep = (test, out) => { const b = new a.constructor(a.length); let n = 0; for (let i = 0; i < a.length; i += 3) if (test(out[a[i]], out[a[i + 1]], out[a[i + 2]])) { b[n++] = a[i]; b[n++] = a[i + 1]; b[n++] = a[i + 2]; } return new THREE.BufferAttribute(b.slice(0, n), 1); };
-    h.g.userData = { outside: keep((a, b, c) => (a === 1) + (b === 1) + (c === 1) < 2, out), indoors: keep((a, b, c) => !(a || b || c), within) }; h.g.setIndex(h.g.userData.outside);
+    out = trim(g, m, out, test); const now = g.attributes.position, within = out.map((_, i) => test(v.fromBufferAttribute(now, i).applyMatrix4(m), true)); const a = g.index.array, keep = (test, out) => { const b = new a.constructor(a.length); let n = 0; for (let i = 0; i < a.length; i += 3) if (test(out[a[i]], out[a[i + 1]], out[a[i + 2]])) { b[n++] = a[i]; b[n++] = a[i + 1]; b[n++] = a[i + 2]; } return new THREE.BufferAttribute(b.slice(0, n), 1); };
+    g.userData = { outside: hand ? g.index : keep((a, b, c) => (a === 1) + (b === 1) + (c === 1) < 2, out), indoors: keep((a, b, c) => !(a || b || c), within) }; g.setIndex(g.userData.outside);
   }
 }
 // Long triangles that start outside a room and end inside it are halved until the part inside can go and the rest can stay
@@ -80,5 +85,5 @@ function trim(g, m, out, test) {
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix), 1)); return Uint8Array.from(flags);
 }
 // Indoors: the rooms are clear, and the Cupola shows only its hand-built frame because you look out through the glass
-export const goIndoors = (S, inside) => { const el = S.els.get('cupola'); S.g.traverse(o => { const k = o.userData.fine && o.geometry.userData; if (k?.outside) o.geometry.setIndex(inside ? k.indoors : k.outside); }); el?.g.traverse(o => { if (o.userData.fine) o.visible = !inside; else if (o.userData.solid && !el.covers.includes(o)) o.layers.set(inside ? 0 : HAND); }); };
+export const goIndoors = (S, inside) => { const el = S.els.get('cupola'); S.g.traverse(o => { const k = (o.userData.fine || o.userData.hand) && o.geometry.userData; if (k?.outside) o.geometry.setIndex(inside ? k.indoors : k.outside); }); el?.g.traverse(o => { if (o.userData.fine) o.visible = !inside; else if (o.userData.solid && !el.covers.includes(o)) o.layers.set(inside ? 0 : HAND); }); };
 export const isDrawn = o => o.userData.fine || (o.userData.solid && (o.layers.isEnabled(0) || o.layers.isEnabled(CUT_AWAY)));
