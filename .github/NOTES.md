@@ -2599,7 +2599,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     is the part of the screen no button covers, and `fit()` stands far enough
     back for every part's box to land in it. A station's `tall` is the side
     a phone held upright looks from, `view` every other screen; pick one that
-    leaves Earth in the picture. `block()` keeps name tags off the buttons. A
+    leaves Earth in the picture. X-ray and Cutaway use `fit()` too, except on
+    the ISS, where they go closer, to its rooms (`near`). `block()` keeps name tags off the buttons. A
     room's `start` is how many metres in you begin, `look` which way you face.
     *Flying:* `flyTo()` swings round what it looks at and goes wider on a
     long way round, so it never cuts through the station. *Loading:* the page
