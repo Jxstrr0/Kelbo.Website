@@ -29,10 +29,10 @@ def lin(h):
 # ---------------------------------------------------------------- the picture sheet
 class Sheet:
     """Tiles laid out on a table. 1 unit on the table is 1000 pixels of the sheet."""
-    def __init__(s, size=2048, pad=6):
-        s.size, s.pad, s.tiles, s.uv, s.m, s.look = size, pad, [], {}, {}, {}
+    def __init__(s, size=2048, pad=6, zoom=1):
+        s.size, s.pad, s.zoom, s.tiles, s.uv, s.m, s.look = size, pad, zoom, [], {}, {}, {}
     def tile(s, name, w, h, ppm, look=(.6, 0)):  # look: how rough and how metal, for the outsides; a third number of 1 marks solar cells
-        def add(f): s.tiles.append((name, w, h, ppm, f)); s.look[name] = (*look, 0)[:3]; return f
+        def add(f): s.tiles.append((name, w, h, ppm * s.zoom, f)); s.look[name] = (*look, 0)[:3]; return f
         return add
     def pack(s):
         order = sorted(s.tiles, key=lambda t: (-round(t[2] * t[3]), -t[1] * t[3])); shelves = []; y = 0; P = s.pad

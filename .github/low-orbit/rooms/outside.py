@@ -1,7 +1,7 @@
 """What the outsides of the older stations share: the picture tiles and the parts that turn up on more than one of them.
 Every tile is close to white and takes its colour from the tint of the shape that wears it, so one sheet does for a whole station."""
 from kit import *
-X = lambda c: tuple(lin(c))
+X = lambda c: tuple(lin(c)); W3 = lambda p, *_: np.array(p, float)
 pol = lambda x, a, r: np.array([x, r * math.cos(math.radians(a)), r * math.sin(math.radians(a))]); rad = lambda a: np.array([0, math.cos(math.radians(a)), math.sin(math.radians(a))]); tan = lambda a: rad(a + 90); AX = np.array((1., 0, 0))
 WHITE, GREY, DARK, STEEL = X('#ffffff'), X('#9a9ea1'), X('#2b2d30'), X('#c3c6c8')
 

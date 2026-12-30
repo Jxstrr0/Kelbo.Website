@@ -26,5 +26,5 @@ export async function fetchRooms(id, load, lite) {
 }
 export async function finishRooms(S, load, lite) {
   if (!S.def.rooms || S.rooms) return; S.rooms = true;
-  try { for (const [id, o] of await fetchRooms(S.def.id, load, lite)) { const el = S.els.get(id); el.rm.layers.set(HAND); el.rm.add(o); el.walls = o; el.room.views = openings({ windows: el.d.room.panes }); const g = panes(el.room.views); if (g) o.add(g); } } catch (e) { S.rooms = false; throw e; }
+  try { for (const [id, o] of await fetchRooms(S.def.id, load, lite)) { const el = S.els.get(id); el.rm.layers.set(HAND); el.rm.add(o); el.walls = o; el.room.views = openings({ windows: el.d.room.panes }); const g = panes(el.room.views); if (g) { g.scale.divide(o.scale); g.position.copy(o.position).negate().divide(o.scale); o.add(g); } } } catch (e) { S.rooms = false; throw e; }
 }
