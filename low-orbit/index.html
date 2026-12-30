@@ -54,8 +54,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <style>
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:16px;line-height:1;padding:6px 10px 7px;background:var(--veil);pointer-events:auto;will-change:transform}
-.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:rgba(255,255,255,.6)}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:16px;line-height:1;padding:6px 10px 7px;background:rgba(10,18,32,.86);pointer-events:auto;will-change:transform}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:var(--up,10px);background:rgba(255,255,255,.75)}
 .tag.door{background:var(--paper);color:var(--ink);font-weight:700;min-height:36px;padding:0 12px;display:flex;align-items:center}
 .tag.door::after{background:var(--paper);width:2px;left:var(--at,50%);margin-left:-1px}.tag.off::after{display:none}
 .tag.door::before{content:"";position:absolute;inset:-4px 0} /* a full finger tall */
@@ -126,7 +126,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;border-radius:0;backg
 .bare #top>#title,.bare #side,.bare #dock,.bare #tags,.bare #hint{opacity:0;pointer-events:none;visibility:hidden}
 .bare #hide{opacity:.55}
 .in #eras,.in #bField,.in #bSizes,.sizes #slide,.sizes #modes,.sizes #bParts,.sizes #bCrew,.sizes #bTags{display:none!important}
-.in #top{padding-bottom:50px;background:linear-gradient(rgba(3,4,6,.72),transparent)}
+#top{padding-bottom:50px;background:linear-gradient(rgba(3,4,6,.6),transparent)}.bare #top{background:none}
+@media (min-width:760px),(max-height:520px){body:has(#info:not([hidden])) #whole{display:none!important}}
 </style>
 <footer id="dock">
   <button id="whole" hidden>Whole station</button>
@@ -144,7 +145,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;border-radius:0;backg
 #hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:800;line-height:1.25;max-width:min(330px,calc(100vw - 150px));text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .5s}
 #info{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);padding:14px;max-width:430px;max-height:68vh;animation:up .28s ease-out;-webkit-user-select:text;user-select:text}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
-@media (max-width:759px) and (min-height:521px){body:has(#info:not([hidden])) #dock{visibility:hidden}} /* or it shows through the holes round the edge */
+@media (max-width:759px) and (min-height:521px){body:has(#info:not([hidden])) :is(#top,#dock,#side,#tags){visibility:hidden}} /* or they show through the holes round the edge, or are cut in half by it */
 /* The printed part of the stamp: the part itself, its name, its name at home and the year it flew */
 .face{flex:none;position:relative;height:186px;overflow:hidden;background:var(--sta);color:#fff;padding:13px 52px 0 15px;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:baseline;column-gap:14px;--cut:3px 0 var(--sta),-3px 0 var(--sta),0 3px var(--sta),0 -3px var(--sta),2px 2px var(--sta),-2px 2px var(--sta),2px -2px var(--sta),-2px -2px var(--sta)}
 .face canvas{position:absolute;left:0;top:0;width:100%;height:100%}.face>:not(canvas){position:relative;text-shadow:var(--cut)}
@@ -160,7 +161,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:1px 14px;font-size:1
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.hi{background:var(--sta);color:#fff}.btn.ln{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 @media (min-width:760px){#tour,#ask{left:28px}#info{left:28px;right:auto;width:400px;bottom:auto;top:128px;max-height:calc(100vh - 340px)}}
-@media (min-width:760px) and (min-height:521px) and (max-height:900px),(min-height:521px) and (max-height:700px){#info .face{height:128px}}
+@media (min-width:760px) and (min-height:521px) and (max-height:900px),(min-height:521px) and (max-height:700px){#info .face{height:128px}#info .face>.yr{left:15px;right:auto}}
 .docking #side,.docking #dock,.docking #tags{opacity:0;pointer-events:none;visibility:hidden}
 .touring #top,.touring #side,.touring #dock,.touring #tags,.touring #hint{opacity:0;pointer-events:none;visibility:hidden}
 #tour{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:var(--paper);color:var(--ink);padding:20px 20px 20px;max-width:430px;animation:up .28s ease-out}
@@ -175,7 +176,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .docking #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 28px);max-width:min(420px,calc(100vw - 40px))}
 .sizes #hint{top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px)}
 /* A phone held sideways */
-@media (max-height:520px){#tour{right:auto;width:min(360px,46vw)}#ask{left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 74px)}#title b{font-size:27px}body:not(.docking,.sizes,.in) #hint{left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 74px);transform:none;max-width:30vw}.face{height:112px}body:has(#info:not([hidden])) #title{visibility:hidden}.face .yr{font-size:22px}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(370px,48vw);max-height:calc(100vh - 24px)}}
+@media (max-height:520px){#tour{right:auto;width:min(360px,46vw)}#ask{left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 74px)}#title b{font-size:27px}body:not(.docking,.sizes,.in) #hint{left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 74px);transform:none;max-width:30vw}.face{height:112px}body:has(#info:not([hidden])) :is(#top,#dock,#side,#tags){visibility:hidden}#info .face>.yr{font-size:22px;left:15px;right:auto}#info{left:calc(env(safe-area-inset-left) + 12px);right:auto;top:12px;bottom:auto;width:min(370px,48vw);max-height:calc(100vh - 24px)}}
 </style>
 <div id="hint" role="status"></div>
 <section id="info" class="perf" hidden aria-live="polite"></section>
@@ -221,8 +222,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .picks{display:flex;gap:8px;margin:8px 20px 0}.picks button{flex:0 1 150px;min-height:46px;padding:0 8px;font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}.picks [aria-pressed=true]{background:var(--ink);color:#fff}
 .what{list-style:none;margin:10px 20px 0;padding:0;max-width:62ch}.what li{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--rule)}.what svg{flex:none;width:26px;height:26px;fill:none;stroke:var(--sta);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.what b{display:block}
 .cred{margin:20px 20px 0;font-size:16px;line-height:1.35;color:var(--soft);max-width:70ch}.cred a{color:var(--ink)}
+.made{margin:28px 20px 0;padding-top:16px;border-top:1px solid var(--rule)}.made h3{margin:0}.made dl{display:block;margin:0;font-size:17px;line-height:1.35}.made dt{padding-top:12px;font-weight:800;color:var(--ink)}.made dd{margin:1px 0 0;font-weight:400;color:var(--soft);max-width:62ch}.made a{color:var(--ink)}
+@media (min-width:900px){.story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.story .face{display:flex;flex-direction:column}.story .face{justify-content:flex-end}.story .face canvas{flex:1;height:auto;min-height:0;object-fit:contain}.story .face p{margin-top:0}.made{grid-column:1/-1}.made dl{columns:2;column-gap:40px}.made dt{break-after:avoid}.made dd{break-inside:avoid}}
 @media (min-width:900px){.sheet{align-items:center;justify-items:center}.sheet>div{width:min(1040px,94vw)}}
-#boot{position:fixed;inset:0;background:#07080b;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;transition:opacity .7s;z-index:9}
+#boot{position:fixed;inset:0;background:linear-gradient(rgba(3,4,6,0) 30%,rgba(3,4,6,.5)),#07080b url(tex/loading.webp) center/cover;display:grid;align-content:start;justify-content:center;justify-items:center;gap:14px;text-align:center;padding:20vh 24px 24px;transition:opacity .9s;z-index:9}
+@media (orientation:landscape){#boot{background-image:linear-gradient(rgba(3,4,6,0) 30%,rgba(3,4,6,.5)),url(tex/loading-wide.webp);padding-top:15vh}}
 #boot b{font:400 clamp(46px,13vw,104px)/1 var(--name)}
 #boot p{margin:0;font-size:19px;max-width:34ch}
 #lost{position:fixed;inset:0;z-index:9;background:#07080b;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}#lost b{font:400 32px/1.05 var(--name)}#lost p{margin:0;max-width:34ch}#lost .btn{box-shadow:inset 0 0 0 2px var(--line)}
@@ -234,7 +238,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <div id="about" class="sheet" role="dialog" aria-modal="true" aria-label="About this station" hidden></div>
 <div id="boot"><b>Low Orbit</b><p id="bootT">Loading the 3D engine…</p><div id="bar"><i></i></div></div>
 <script>addEventListener('error',e=>{if(e.target.dataset&&e.target.dataset.cfBeacon)return;const b=document.getElementById('boot'),t=document.getElementById('bootT');if(!t||b.style.opacity==='0'||b.dataset.off)return;b.dataset.off=1;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')&&HTMLScriptElement.supports('importmap')}catch(x){}t.textContent=ok?'Something didn\u2019t load. Check your connection, then try again.':'This browser can\u2019t show the 3D here. A newer browser should, or this one with 3D graphics (WebGL) turned on.';const g=document.createElement('button');g.className='btn hi';g.textContent='Try again';g.onclick=()=>location.reload();b.append(g);if(e.message&&!/object Event/.test(e.message))console.warn(e.message)},true)</script>
-<script type="module" src="js/main.js?v=15"></script>
+<script type="module" src="js/main.js?v=16"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
 </body>
 </html>

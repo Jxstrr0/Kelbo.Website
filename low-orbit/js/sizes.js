@@ -17,7 +17,7 @@ export function sizes(lo) {
   }
   function view() { // far enough back for the lot, between the title and the buttons
     const box = laid.reduce((b, s) => b.union(s.box), new Box3()), c = box.getCenter(new V()).setY(0), z = box.getSize(new V()), a = innerWidth / innerHeight, half = Math.tan(19 * Math.PI / 180), short = innerHeight <= 520;
-    const far = Math.max(z.x / 2 / half / (short ? .6 : .66), z.z / 2 / half / a / (a < 1 ? .96 : .84)); if (a < 1) c.x += far * half * .06; // a little lower, clear of the buttons
+    const far = Math.max(z.x / 2 / half / (short ? .6 : .66), z.z / 2 / half / a / (a < 1 ? .96 : .84)); if (a < 1) c.x += far * half * .19; // lower, with room for the ISS's name under the buttons
     if (short) c.x += far * half * .2;
     return { p: c.clone().addScaledVector(DOWN, far), t: c };
   }

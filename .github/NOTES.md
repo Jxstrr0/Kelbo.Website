@@ -2613,6 +2613,15 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     Cutaway, `trim()` moves a mesh that is wholly cut away to layer
     `CUT_AWAY`, which the camera doesn't draw but a tap still finds. `sw.js`
     checks every file in `js/` is the newest, because they must match.
+    *Last polish* (30 Dec 2026, Kelbo): `arrive()` is the opening camera move,
+    and `tex/loading*.webp` the Earth on the loading screen. Picking a part
+    from the list flies to the first side it can really be seen from:
+    `clearSide()` in `handy.js` draws the station tiny, once from each of 14
+    sides, and counts the part's own pixels. `fit()` given boxes turns round
+    those boxes, not the station's middle. On a phone held sideways an open
+    card hides the buttons under it, and `engrave()` keeps its drawing clear of
+    the name. A module changed here needs its `?v=` raised in every file that
+    imports it.
   - *Sound* (`js/sound.js`, `sound/`, 0.8 MB): off, and not downloaded,
     until the speaker button is tapped. Seven ElevenLabs sounds (Kelbo's
     yes, 29 Dec 2026; a new one needs a quote and his yes), trimmed and

@@ -12,13 +12,13 @@ import { sound } from './sound.js';
 import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=3';
 import { CREW, poster } from './cards.js';
-import { handy } from './handy.js';
-import { sizes } from './sizes.js';
+import { handy } from './handy.js?v=2';
+import { sizes } from './sizes.js?v=2';
 import { finishRooms } from './interiors.js';
 import { windowsLit, unlit } from './windows-lit.js';
 import { docking, docks } from './dock.js';
-import { tour as tours } from './tour.js';
-import { engrave } from './stamp.js';
+import { tour as tours } from './tour.js?v=2';
+import { engrave } from './stamp.js?v=2';
 import { kept, keep, units, reword, openSettings, watch } from './settings.js';
 
 const $ = id => document.getElementById(id), STATIONS = [SALYUT1, SKYLAB, SALYUT7, MIR, ISS, TIANGONG];
@@ -116,7 +116,7 @@ function pose(dt) { // fly pieces in and out
 
 /* ---------- views: outside, X-ray, cutaway, inside ---------- */
 function setMode(m) {
-  if (m === st.mode && m !== 'in') return; const prev = st.mode; st.mode = m; document.body.classList.toggle('in', m === 'in');
+  if (m === st.mode && m !== 'in') return; before = null; const prev = st.mode; st.mode = m; document.body.classList.toggle('in', m === 'in');
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   if (m === 'xray' && prev !== 'xray') { st.peel = calm ? 1 : 0; peelTo = 1; } if (m === 'cut') st.slice = .5;
   if ((m === 'xray' || m === 'cut') && prev === 'out' && cam.position.distanceTo(orbit.target) > cur.def.size * .62) {
@@ -168,18 +168,20 @@ function trim() {
 let tween = null; const homeOf = d => V(...d.home);
 // The part of the screen the buttons leave free, in pixels. The camera's middle is moved to the middle of it (aim), so a station is never behind the buttons
 const free = () => {
-  const w = innerWidth, h = innerHeight; if (tour.on) return { l: 8, r: w - 8, t: 14, b: h <= 520 ? h - 14 : $('tour').getBoundingClientRect().top || h * .68 };
+  const w = innerWidth, h = innerHeight; if (tour.on) return { l: 8, r: w - 8, t: 14, b: h - 14, ...(h <= 520 ? { l: $('tour').getBoundingClientRect().right + 16 } : { b: $('tour').getBoundingClientRect().top || h * .68 }) };
+  const card = !$('info').hidden && $('info'); if (card) { const c = card.getBoundingClientRect(); return h > 520 && w < 760 ? { l: 24, r: w - 24, t: $('top').firstElementChild.getBoundingClientRect().top + 4, b: h - card.offsetHeight - 26 } : { l: c.right + 16, r: w - (h <= 520 ? 16 : 100), t: h <= 520 ? 14 : 76, b: h - (h <= 520 ? 14 : $('dock').offsetHeight - 40) }; }
   const s = $('side').getBoundingClientRect(), low = $('dock').offsetHeight - 40; // the dock starts with a fade that hides nothing
   return h <= 520 ? { l: 14, r: w - 14, t: 66, b: h - low } : { l: 8, r: (s.width ? s.left : w) - 8, t: s.width ? s.top : 70, b: h - low };
 };
-const PLAIN = () => [0, innerHeight * (innerWidth < innerHeight ? .035 : .03)]; // inside, in the tour, beside a card and in Sizes the middle stays the middle
+const PLAIN = () => [0, innerHeight * (innerWidth < innerHeight ? .035 : .03)]; // inside, and in Sizes the middle stays the middle
 const aim = { x: 0, y: 0, want: [0, 0] };
-function lookAt(jump) { const f = free(), plain = st.mode === 'in' || st.sizes || st.sel || tour.on && !tour.wide || dock.on || document.body.classList.contains('bare'); aim.want = plain ? PLAIN() : [innerWidth / 2 - (f.l + f.r) / 2, innerHeight / 2 - (f.t + f.b) / 2]; if (jump || calm) { [aim.x, aim.y] = aim.want; offset(); } }
+function lookAt(jump) { const f = free(), plain = st.mode === 'in' || st.sizes || dock.on || document.body.classList.contains('bare'); aim.want = plain ? PLAIN() : [innerWidth / 2 - (f.l + f.r) / 2, innerHeight / 2 - (f.t + f.b) / 2]; if (jump || calm) { [aim.x, aim.y] = aim.want; offset(); } }
 const offset = () => { cam.setViewOffset(innerWidth, innerHeight, aim.x, aim.y, innerWidth, innerHeight); cam.updateProjectionMatrix(); };
-// Where to stand to see the whole station from a side: every part's box inside the free part of the screen
-function fit(d, side = V(...(innerWidth < innerHeight && d.tall || d.view))) {
+// Where to stand to see the whole station from a side: every part's box inside the free part of the screen. Or only the boxes it's given
+function fit(d, side = V(...(innerWidth < innerHeight && d.tall || d.view)), boxes = built[d.id]?.frame) {
   const v = side.clone().normalize(), right = V(0, 1).cross(v).normalize(), top = v.clone().cross(right), t = homeOf(d), f = free(), one = Math.tan(38 * Math.PI / 360) / (innerHeight / 2), hw = (f.r - f.l) / 2 * one, hh = (f.b - f.t) / 2 * one, c = V(); let far = d.size * 1.6;
-  const boxes = built[d.id]?.frame; if (!boxes?.length) return { p: t.clone().addScaledVector(v, far), t };
+  if (boxes?.length && boxes !== built[d.id]?.frame) { const b = new THREE.Box3(); for (const o of boxes) b.union(o); b.getCenter(t); far = b.getSize(c).length() * 2; } // one part: turn round the part itself
+  if (!boxes?.length) return { p: t.clone().addScaledVector(v, far), t };
   for (let n = 0; n < 9; n++) {
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const b of boxes) for (let i = 0; i < 8; i++) { c.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(t); const z = Math.max(1, far - c.dot(v)), x = c.dot(right) / z, y = c.dot(top) / z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     t.addScaledVector(right, (x0 + x1) / 2 * far).addScaledVector(top, (y0 + y1) / 2 * far); far *= Math.max((x1 - x0) / 2 / hw, (y1 - y0) / 2 / hh);
@@ -192,22 +194,32 @@ function flyTo(p, t, s = 1.3) {
   const from = new THREE.Spherical().setFromVector3(cam.position.clone().sub(orbit.target)), to = new THREE.Spherical().setFromVector3(p.clone().sub(t)), turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
   tween = { t0: orbit.target.clone(), p, t, k: 0, s, from, to, turn, wide: Math.min(1, Math.hypot(turn, to.phi - from.phi) / Math.PI) * cur.def.size * .55 };
 }
+// The first thing anyone sees: the station a little way off, then the camera comes round and in
+function arrive() { if (calm || st.sel || st.sizes || st.mode === 'in') return; const p = cam.position.clone(), t = orbit.target.clone(); cam.position.copy(p.clone().sub(t).applyAxisAngle(V(0, 1), .5).multiplyScalar(1.75).add(t)); flyTo(p, t, 3.4); tween.wide = 0; }
 const way = new THREE.Spherical();
 function fly(w, k) { // k: 0 to 1, eased
   orbit.target.lerpVectors(w.t0, w.t, k); if (k >= 1) return cam.position.copy(w.p);
   way.set(lerp(w.from.radius, w.to.radius, k) + Math.sin(k * Math.PI) * w.wide, lerp(w.from.phi, w.to.phi, k), w.from.theta + w.turn * k); cam.position.setFromSpherical(way).add(orbit.target);
 }
-// Where to stand to look at one part from a side. With clear, it's moved out from behind the card that covers part of a phone
-function shot(el, dir, clear) {
-  const w = innerWidth, h = innerHeight, c = el.box.getCenter(V()), dist = Math.max(3, el.box.getSize(V()).length() * .5) * 2.6 / Math.min(1, w / h * 1.25), half = dist * Math.tan(38 * Math.PI / 360);
-  if (clear && (h <= 520 || w < 760)) { const right = V().crossVectors(V(0, 1), dir).normalize(); c.addScaledVector(...h <= 520 ? [right, -half * w / h * .42] : [V().crossVectors(dir, right), -half * .45]); }
-  return { p: c.clone().addScaledVector(dir, dist), t: c };
+// Where to stand to look at one part from a side, with some room round it. Small parts keep more of their neighbours in view
+function shot(el, dir, room = 1.35) {
+  const box = el.box.clone(), z = box.getSize(V()); box.expandByVector(V(Math.max(0, 3 - z.x), Math.max(0, 3 - z.y), Math.max(0, 3 - z.z)).multiplyScalar(.5)); const f = fit(cur.def, dir, [box]);
+  return { p: f.t.clone().addScaledVector(f.p.sub(f.t), room), t: f.t };
 }
 const side = () => cam.position.clone().sub(orbit.target).normalize();
-function closeUp(el, dir = side(), clear = false) { const s = shot(el, dir, clear); flyTo(s.p, s.t); st.spin = false; }
-function measure() { cur.g.updateMatrixWorld(true); const all = new THREE.Box3(), b = new THREE.Box3(); for (const el of cur.els.values()) { el.box.makeEmpty(); for (const g of el.parts) g.traverse(o => { if (o.isMesh && o.userData.solid) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); el.box.union(b); } }); if (el.want) all.union(el.box); } cur.bounds = all; }
+function closeUp(el, dir = side(), room) { const s = shot(el, dir, room); flyTo(s.p, s.t); st.spin = false; before = null; }
+// A tap brings the part into the open beside its card, no closer than it has to. Closing the card takes you back to where you were
+let before = null;
+function glance(el) {
+  const was = before || { p: (tween?.p || cam.position).clone(), t: (tween?.t || orbit.target).clone(), spin: st.spin }, dir = side(), near = shot(el, dir, 1.35), far = cam.position.distanceTo(orbit.target), lo = near.p.distanceTo(near.t);
+  flyTo(near.t.clone().addScaledVector(dir, clamp(far, lo, lo * 2.4)), near.t, 1.1); before = was;
+}
+function unpick() { const b = before; select(null); if (b) { flyTo(b.p, b.t, 1.1); st.spin = b.spin; } }
+// How much room a part takes up as it stands now. The arms move, so theirs is measured again when they're picked
+function sizeUp(el, b = new THREE.Box3()) { el.g.updateWorldMatrix(true, true); el.box.makeEmpty(); for (const g of el.parts) g.traverse(o => { if (o.isMesh && o.userData.solid) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); el.box.union(b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); }
+function measure() { cur.g.updateMatrixWorld(true); cur.bounds = new THREE.Box3(); for (const el of cur.els.values()) { sizeUp(el); if (el.want) cur.bounds.union(el.box); } }
 function show(def) {
-  if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
+  before = null; if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
   cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); cur.frame ||= [...cur.els.values()].filter(e => e.want && !e.box.isEmpty()).map(e => e.box.clone()); layField(); dress();
   const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; lookAt(true); shade(def.size * .62); ui(true); tags();
   const S = cur, lite = kept.picture === 'saver'; for (const p of [finishHull(S, load, lite).then(on => on && reskin(S)), finishRooms(S, load, lite)]) p.catch(e => console.warn(e));
@@ -256,14 +268,14 @@ const rayAt = (x, y) => { ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 
 canvas.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); if (st.mode === 'in') tour.hold(); if (drag.pts.size === 1) Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), multi: false }); else { drag.multi = true; drag.d = dist(); } if (st.mode === 'in') canvas.setPointerCapture(e.pointerId); });
 const dist = () => { const [a, b] = [...drag.pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
 canvas.addEventListener('pointermove', e => {
-  const p = drag.pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; drag.pts.set(e.pointerId, [e.clientX, e.clientY]); drag.moved += Math.abs(dx) + Math.abs(dy); if (st.mode !== 'in') return;
+  const p = drag.pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; drag.pts.set(e.pointerId, [e.clientX, e.clientY]); drag.moved += Math.abs(dx) + Math.abs(dy); if (drag.moved > 9) before = null; if (st.mode !== 'in') return;
   if (drag.pts.size > 1) { const d = dist(); zoomIn(drag.d / d); drag.d = d; return; }
   const k = cam.fov / innerHeight * Math.PI / 180 * 1.15; walk.q.multiply(tq.setFromAxisAngle(V(0, 1), dx * k)).multiply(tq.setFromAxisAngle(V(1), dy * k)).normalize(); if (walk.path && !walk.path.free) walk.path = null;
 });
 const zoomIn = f => { cam.fov = clamp(cam.fov * f, 24, 98); cam.updateProjectionMatrix(); };
 const up = e => { drag.pts.delete(e.pointerId); if (drag.pts.size) return; drag.on = false; if (e.type === 'pointerup' && !drag.multi && drag.moved < 9 && performance.now() - drag.t < 450) tap(e.clientX, e.clientY); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('wheel', e => { if (st.mode === 'in') { e.preventDefault(); zoomIn(Math.exp(e.deltaY * .0012)); } }, { passive: false });
+canvas.addEventListener('wheel', e => { before = null; if (st.mode === 'in') { e.preventDefault(); zoomIn(Math.exp(e.deltaY * .0012)); } }, { passive: false });
 const owner = o => { while (o) { if (o.userData.el) return o.userData.el; o = o.parent; } }, crewOf = o => { while (o) { if (o.userData.crew) return o.userData.crew; o = o.parent; } };
 const solids = () => { const o = []; for (const el of cur.els.values()) if (el.want && el.g.visible) for (const g of el.parts) g.traverse(m => m.isMesh && m.userData.solid && m.visible && o.push(m)); return o; };
 function tap(x, y) {
@@ -271,10 +283,10 @@ function tap(x, y) {
   const folk = [...(st.mode === 'out' ? [] : cur.people), ...cur.outs].filter(o => o.visible && o.parent.visible), h = r.intersectObjects(folk, true).find(q => q.object.visible);
   if (st.mode === 'in') { const w = r.intersectObjects(walls(), false)[0]; if (h && (!w || h.distance < w.distance) && h.distance < 6) return openCrew(crewOf(h.object)); return goRay(r); }
   const w = r.intersectObjects(solids(), false).find(q => q.point.y < cut.constant); if (h && (st.mode !== 'out' || !w || h.distance < w.distance)) return openCrew(crewOf(h.object));
-  select(w ? owner(w.object) : null);
+  const el = w && owner(w.object); if (el) { select(el); glance(el); } else unpick();
 }
 const now2 = { t: 0 }; canvas.addEventListener('dblclick', () => { if (st.sel) closeUp(st.sel); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (tour.on) tour.end(); else if (st.sel) select(null); else if (st.sizes) row.toggle(); else if (walk.win) offWindow(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const s = openSheet(); if (s) close(s.id); else if (tour.on) tour.end(); else if (st.sel) unpick(); else if (st.sizes) row.toggle(); else if (walk.win) offWindow(); else if (st.mode === 'in') setMode('out'); } if (e.target !== canvas && e.target !== document.body) return; const k = { ArrowLeft: [-.09, 0], ArrowRight: [.09, 0], ArrowUp: [0, -.07], ArrowDown: [0, .07] }[e.key]; if (k) { e.preventDefault(); st.spin = false; if (st.mode === 'in') walk.q.multiply(tq.setFromAxisAngle(V(0, 1), -k[0])).multiply(tq.setFromAxisAngle(V(1), -k[1])); else { const s = new THREE.Spherical().setFromVector3(tv.copy(cam.position).sub(orbit.target)); s.theta -= k[0]; s.phi = clamp(s.phi + k[1], .05, 3.09); cam.position.setFromSpherical(s).add(orbit.target); } } if (e.key === '+' || e.key === '=' || e.key === '-') { const f = e.key === '-' ? 1.12 : .89; if (st.mode === 'in') zoomIn(f); else cam.position.sub(orbit.target).multiplyScalar(f).add(orbit.target); } if (e.key === 'h') bare(!document.body.classList.contains('bare')); });
 
 /* ---------- selection and the info card ---------- */
 const glow = [];
@@ -282,20 +294,21 @@ const tongue = t => /[\u0400-\u04ff]/.test(t) ? 'ru' : /[\u3040-\u30ff]/.test(t)
 // Puts the engraving in once the card is on screen, so a tap never waits for it
 function print(face, el, still) {
   requestAnimationFrame(() => setTimeout(() => {
-    if (!still() || !face.clientWidth) return; const at = face.getBoundingClientRect().top, low = Math.max(0, ...[...face.querySelectorAll('h2,.own')].map(e => e.getBoundingClientRect().bottom - at)), tall = el.whole ? Math.max(150, Math.min(230, innerHeight * .24)) : face.clientHeight, small = tall < 150;
-    try { const c = engrave(R, el, face.clientWidth * 2, Math.round(tall * 2), { top: low * 2 * (small ? .6 : .9), foot: 18, pad: el.whole ? 40 : 26, from: el.d?.id === 'cupola' ? [-.62, -.62, 1] : undefined }); if (c) face.prepend(c); } catch (e) { console.warn(e); } // the card reads fine without it
+    if (!still() || !face.clientWidth) return; const at = face.getBoundingClientRect(), tall = el.whole ? innerWidth < 900 ? Math.max(150, Math.min(230, innerHeight * .24)) : face.clientHeight - face.lastElementChild.offsetHeight - 16 : face.clientHeight, small = !el.whole && tall < 150, left = small ? face.clientWidth * .37 : 0; // a short card has its picture on the right, beside the name
+    const low = Math.max(small ? 8 : 0, ...[...face.querySelectorAll('h2,.own')].map(e => e.getBoundingClientRect()).filter(b => b.right - at.left > left + 24).map(b => b.bottom - at.top));
+    try { const c = engrave(R, el, face.clientWidth * 2, Math.round(tall * 2), { top: low * 2 * .9, left: left * 2, right: small ? 68 : 0, foot: 18, pad: el.whole ? 40 : 26, from: el.d?.id === 'cupola' ? [-.62, -.62, 1] : undefined }); if (c) face.prepend(c); } catch (e) { console.warn(e); } // the card reads fine without it
   }));
 }
-function select(el) {
-  for (const g of glow) g.parent?.remove(g); glow.length = 0; st.sel = el; place?.moved(); const box = $('info'); if (!el) { box.hidden = true; return; }
+function select(el) { if (el?.d.cat === 'arm') sizeUp(el);
+  for (const g of glow) g.parent?.remove(g); glow.length = 0; st.sel = el; place?.moved(); const box = $('info'); if (!el) { box.hidden = true; before = null; return; }
   for (const p of el.parts) p.traverse(o => { if (o.isMesh && isDrawn(o)) glow.push(Object.assign(new THREE.Mesh(o.geometry, picked), { renderOrder: 6, _p: o })); }); for (const g of glow) g._p.add(g);
   // The card is a stamp: the part engraved, its name, its name at home and the year it flew. The words go under it
   const d = el.d, own = d.ru || d.jp; box.replaceChildren(); let on; const add = (tag, txt, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; on.append(e); return e; };
-  on = box; const face = add('div', '', 'face' + (d.name.length > 16 ? ' longer' : d.name.length > 12 ? ' long' : '')), x = add('button', '', 'x'); x.setAttribute('aria-label', 'Close'); x.innerHTML = X; x.onclick = () => select(null); const more = add('div', '', 'more');
+  on = box; const face = add('div', '', 'face' + (d.name.length > 16 ? ' longer' : d.name.length > 12 ? ' long' : '')), x = add('button', '', 'x'); x.setAttribute('aria-label', 'Close'); x.innerHTML = X; x.onclick = unpick; const more = add('div', '', 'more');
   on = face; add('h2', d.name); if (own) add('p', own, 'own').lang = tongue(own); const year = d.when?.match(/(?:19|20)\d\d/)?.[0] || Math.floor(cur.def.steps.find((_, i) => present(d, i))?.[0] || 0); if (year) add('span', year, 'yr');
   on = more; if (own) add('p', `The name means “${d.mean}”.`, 'mean'); else if (d.sub) add('p', d.sub + '.', 'mean');
   add('p', d.text); const dl = add('dl'); for (const [k, v] of [[d.cat === 'ship' ? 'When' : 'Launched', d.when], ['Ride', d.ride], ['Size', d.size], ['By', d.by]]) if (v) { dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); }
-  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { closeUp(el); if (innerWidth < 760) select(null); }; if (docks(d)) { const w = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Watch it dock' }); w.onclick = () => dock.start(el); a.append(w); } const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); reword(box); box.hidden = false; hint(''); print(face, el, () => st.sel === el);
+  const a = add('div', '', 'acts'); if (el.room) { const b = Object.assign(document.createElement('button'), { className: 'btn hi', textContent: 'Go inside' }); b.onclick = () => setMode('in'); a.append(b); } const c = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Look closer' }); c.onclick = () => { if (innerWidth < 760) select(null); closeUp(el, side(), 1.15); }; if (docks(d)) { const w = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Watch it dock' }); w.onclick = () => dock.start(el); a.append(w); } const s = Object.assign(document.createElement('button'), { className: 'btn ln', textContent: 'Share' }); s.onclick = () => place.share(s); a.append(c, s); reword(box); box.hidden = false; hint(''); print(face, el, () => st.sel === el);
 }
 const X = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>';
 
@@ -307,16 +320,18 @@ function tags() {
   if (st.mode === 'in' && walk.win) { tagEls.push({ e: mk('Back into the room', 'door fix', offWindow), p: V(), fix: 1 }); return; }
   if (st.mode === 'in' && st.room) { for (const v of views(st.room)) tagEls.push({ e: mk('Look out', 'door out', () => goWindow(v)), p: v.p, door: 1, near: 4.8 }); // only the windows close by, or a long room is all tags
  for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
-  if (!st.tags) return; for (const el of cur.els.values()) if (!el.d.minor && !el.d.same) tagEls.push({ e: mk(el.d.name.replace(' solar wings', ''), '', () => select(el)), el, pr: el.d.truss ? 1 : el.d.cat ? 2 : 3 }); tagEls.sort((a, b) => b.pr - a.pr);
+  if (!st.tags) return; for (const el of cur.els.values()) if (!el.d.minor && !el.d.same) tagEls.push({ e: mk(el.d.name.replace(/^(.+) solar wings$/, 'Solar wings $1'), '', () => select(el)), el, pr: el.d.truss ? 1 : el.d.cat ? 2 : KNOWN.has(el.d.id) ? 4 : 3 }); tagEls.sort((a, b) => b.pr - a.pr);
 }
 // Where the title and the buttons are, so no tag sits on them
 let blocks; const block = () => blocks ||= ['title', 'bSet', 'hide', 'side', 'whole', 'ask', 'dock'].map(id => $(id)).filter(e => e?.offsetWidth).map(e => { const r = e.getBoundingClientRect(), fade = e.id === 'dock' ? 40 : 0; return [r.left, r.top + fade, r.width, r.height - fade]; });
+const KNOWN = new Set(['kibo', 'columbus', 'cupola', 'destiny', 'zvezda']); // the ISS has too many names for a phone, so these get their place first
+const RISE = [0, 32, 64, 96, 128], clear = (taken, x, y, w, h) => y > 4 && !taken.some(([a, b, c, d]) => x < a + c + 4 && x + w + 4 > a && y < b + d + 4 && y + h + 4 > b); // a name with no room where it belongs goes up on a longer line
 function tagTick() {
   const taken = [...block()], col = st.sizes || innerHeight <= 520 ? null : $('side').offsetWidth && blocks.find(b => b[0] > innerWidth / 2 && b[3] > 90); for (const t of tagEls) {
     if (t.fix) { t.e.style.transform = `translate(${(innerWidth - (t.w ||= t.e.offsetWidth)) / 2}px,${innerHeight - 170}px)`; continue; }
     if (t.el) { if (!t.el.want || !t.el.g.visible) { t.e.style.visibility = 'hidden'; continue; } t.el.box.getCenter(tv); tv.y = t.el.d.truss ? tv.y : t.el.box.max.y; if (t.el.d.truss) { const z = t.el.box.getCenter(V()).z; tv.set(cur.def.spinAxis[0], cur.def.spinAxis[1] + 2, z); } if (st.mode === 'cut') tv.y = Math.min(tv.y, cut.constant); } else { tv.copy(t.p); if (t.near && tv.distanceTo(cam.position) > t.near) { t.e.style.visibility = 'hidden'; continue; } }
-    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; const px = x, py = y; x -= w / 2; y -= h + 10; if (t.door) { y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); x = clamp(x, 6, (col && y < col[1] + col[3] + 6 ? col[0] : innerWidth) - w - 6); t.e.style.setProperty('--at', clamp(px - x, 8, w - 8).toFixed(0) + 'px'); t.e.classList.toggle('off', py < y + h); }
-    if (ok) for (const [a, b, c, d] of taken) if (x < a + c + 4 && x + w + 4 > a && y < b + d + 4 && y + h + 4 > b) { ok = false; break; } if (ok) { taken.push([x, y, w, h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } t.e.style.visibility = ok ? 'visible' : 'hidden';
+    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; const px = x, py = y; x -= w / 2; y -= h + 10; if (t.el && (x < 4 || x + w > innerWidth - 4)) ok = false; if (ok && t.el) { const at = [t.up || 0, ...RISE.slice(0, t.pr > 2 ? 5 : 1)].find(u => clear(taken, x, y - u, w, h) && (!u || clear(taken, px - 5, y - u + h + 5, 10, u))); if (ok = at !== undefined) { if (at !== t.up) t.e.style.setProperty('--up', 10 + (t.up = at) + 'px'); y -= at; } } if (t.door) { y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); x = clamp(x, 6, (col && y < col[1] + col[3] + 6 ? col[0] : innerWidth) - w - 6); t.e.style.setProperty('--at', clamp(px - x, 8, w - 8).toFixed(0) + 'px'); t.e.classList.toggle('off', py < y + h); }
+    if (ok && clear(taken, x, y, w, h)) { taken.push([x, y, w, h]); if (t.up) taken.push([px - 1, y + h, 2, t.up]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } else ok = false; t.e.style.visibility = ok ? 'visible' : 'hidden';
   }
 }
 
@@ -364,8 +379,18 @@ function life(box, id) {
   const row = box.querySelector('.row'), go = (i, b) => { const c = row.children[i]; row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: b }); }; go(ids.indexOf(id), 'instant');
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
+const MADE = [
+  ['The ISS outside', '<a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. NASA doesn’t endorse this page.'],
+  ['Everything else', 'The newest parts, the other stations and all the rooms were built by hand in Blender from published sizes and NASA’s photos. They’re close, not exact.'],
+  ['Facts', 'ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia.'],
+  ['People', 'The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0).'],
+  ['Earth', 'NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). It’s drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93.'],
+  ['Stars', 'The Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds are our own, and so are the exact spots of the lit windows.'],
+  ['Materials', 'Blanket creases, and the metal and cloth indoors: ambientCG (CC0).'],
+  ['Sounds', 'Made with ElevenLabs. Space itself is silent, so the hum outside is invented.'],
+  ['Who', 'Made by Kelbo with Claude.']];
 function openAbout() { const d = cur.def; st.playing = 0;
-  const e = sheet('about', `<h2>${esc(d.name)}</h2><div class="face"><p>${d.ru ? `<span lang="${tongue(d.ru)}">${esc(d.ru)}</span>` : ''}<span>${esc(d.years)}</span></p></div><p class="lead">${d.ru ? `<b>The name means “${esc(d.mean)}”.</b> ` : ''}${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<dl class="facts">${d.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts and the other stations are modelled by hand from published sizes and NASA’s photos. So are the rooms inside, down to the switches: we built every rack and wall in Blender after NASA’s photos of the real ones, so they’re close, not exact. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases, and the metal and cloth indoors: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); };
+  const e = sheet('about', `<h2>${esc(d.name)}</h2><div class="story"><div class="face"><p>${d.ru ? `<span lang="${tongue(d.ru)}">${esc(d.ru)}</span>` : ''}<span>${esc(d.years)}</span></p></div><div class="told"><p class="lead">${d.ru ? `<b>The name means “${esc(d.mean)}”.</b> ` : ''}${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<dl class="facts">${d.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p></div><section class="made"><h3>How it was made</h3><dl>${MADE.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section></div>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); };
   print(e.querySelector('.face'), { parts: [...cur.els.values()].filter(o => o.want).flatMap(o => o.parts), whole: true }, () => !e.hidden);
 }
 
@@ -437,9 +462,9 @@ function plant([hip, knee]) { const a = hip.rotation.x, b = a + knee.rotation.x;
 await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; reskin(S); };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
-place = handy({ unblock() { blocks = null; }, st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
+place = handy({ get flying() { return !!tween; }, unblock() { blocks = null; }, st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, unpick, glance, shot, side, closeUp, measure, present, R, sun: () => tv.copy(sun.position).sub(sun.target.position).normalize(), fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
 whole.then(([day, aux]) => sky.swap({ day, aux })).catch(e => console.warn(e));
-await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || tour.on || tour.invite() || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
+await boot('Ready', 100); arrive(); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 1000); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || tour.on || tour.invite() || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
 self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row, tour };
