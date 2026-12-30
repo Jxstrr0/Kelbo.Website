@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
+import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, CUT_AWAY, picked } from './parts.js';
 import { FIT } from './fit.js';
 import { nose } from './windows.js';
 import { Room, roomSharpness } from './rooms.js?v=2';
@@ -33,8 +33,9 @@ R.autoClear = false; R.localClippingEnabled = true; R.toneMapping = THREE.ACESFi
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const best = Math.min(devicePixelRatio || 1, 2); let dpr = best, floor = best; watch(canvas);
 const L = new THREE.TextureLoader(), load = u => L.loadAsync(u).catch(() => new Promise(r => setTimeout(r, 1500)).then(() => L.loadAsync(u))); // a dropped download gets a second try
-const fine = loadStation(load('tex/station.jpg')).catch(e => console.warn(e)); // the detailed station; the page doesn't wait for it long
-const [day, aux, blanket] = await Promise.all(['day', 'land-clouds', 'blanket'].map(n => load(`tex/${n}.jpg`)));
+const fine = loadStation(load('tex/station.webp')).catch(e => console.warn(e)); // the detailed station; the page doesn't wait for it long
+// A small Earth to start with. The full one takes its place as soon as it's here, so nobody waits for 4 MB of clouds
+const [day, aux, blanket] = await Promise.all(['day-first.webp', 'land-clouds-first.jpg', 'blanket.jpg'].map(n => load('tex/' + n))), whole = Promise.all(['day.webp', 'land-clouds.jpg'].map(n => load('tex/' + n)));
 await boot('Painting hull panels…', 38);
 makeMaterials(blanket); roomSharpness(Math.min(1, R.capabilities.maxTextureSize / 4096) * (touch ? .75 : 1)); roomGrain(Math.min(8, R.capabilities.getMaxAnisotropy()));
 await boot('Lighting the scene…', 58);
@@ -147,10 +148,51 @@ function clips() {
   cut.constant = m === 'cut' ? lerp(cur.def.id === 'iss' ? 3 : 3.2, -1.4, st.slice) : 1e4; shadowDirty = 2;
 }
 
+// X-ray and Cutaway cut the hull away pixel by pixel, after all of it has been drawn. A piece that's cut away whole is skipped instead: it moves to a layer the camera doesn't draw
+let trimNow = false, trimmed = false; const ball = new THREE.Sphere();
+function trim() {
+  const on = st.mode === 'xray' || st.mode === 'cut'; if (!on && !trimmed) return; trimmed = on;
+  scene.updateMatrixWorld();
+  scene.traverse(o => {
+    const planes = o.isMesh && !o.isSkinnedMesh && o.material.clippingPlanes; if (!planes?.length || !(o.layers.isEnabled(0) || o.layers.isEnabled(CUT_AWAY))) return;
+    if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); ball.copy(o.boundingSphere); } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); ball.copy(o.geometry.boundingSphere); }
+    ball.applyMatrix4(o.matrixWorld); o.layers.set(planes.some(p => p.distanceToPoint(ball.center) < -ball.radius - .02) ? CUT_AWAY : 0);
+  });
+}
+
 /* ---------- camera ---------- */
 let tween = null; const homeOf = d => V(...d.home);
-function fit(d) { const a = innerWidth / innerHeight, v = V(...d.view).normalize(), h = Math.tan(cam.fov * Math.PI / 360); const across = d.size * (a < .8 ? .64 : .84); return { p: homeOf(d).addScaledVector(v, Math.max(across / 2 / (h * a), d.size * .42 / h * .62) + d.size * .46), t: homeOf(d) }; }
-function flyTo(p, t, s = 1.3) { if (calm) { cam.position.copy(p); orbit.target.copy(t); return; } tween = { p0: cam.position.clone(), t0: orbit.target.clone(), p, t, k: 0, s }; }
+// The part of the screen the buttons leave free, in pixels. The camera's middle is moved to the middle of it (aim), so a station is never behind the buttons
+const free = () => {
+  const w = innerWidth, h = innerHeight; if (tour.on) return { l: 8, r: w - 8, t: 14, b: h <= 520 ? h - 14 : $('tour').getBoundingClientRect().top || h * .68 };
+  const s = $('side').getBoundingClientRect(), low = $('dock').offsetHeight - 40; // the dock starts with a fade that hides nothing
+  return h <= 520 ? { l: 14, r: w - 14, t: 66, b: h - low } : { l: 8, r: (s.width ? s.left : w) - 8, t: s.width ? s.top : 70, b: h - low };
+};
+const PLAIN = () => [0, innerHeight * (innerWidth < innerHeight ? .035 : .03)]; // inside, in the tour, beside a card and in Sizes the middle stays the middle
+const aim = { x: 0, y: 0, want: [0, 0] };
+function lookAt(jump) { const f = free(), plain = st.mode === 'in' || st.sizes || st.sel || tour.on && !tour.wide || dock.on || document.body.classList.contains('bare'); aim.want = plain ? PLAIN() : [innerWidth / 2 - (f.l + f.r) / 2, innerHeight / 2 - (f.t + f.b) / 2]; if (jump || calm) { [aim.x, aim.y] = aim.want; offset(); } }
+const offset = () => { cam.setViewOffset(innerWidth, innerHeight, aim.x, aim.y, innerWidth, innerHeight); cam.updateProjectionMatrix(); };
+// Where to stand to see the whole station from a side: every part's box inside the free part of the screen
+function fit(d, side = V(...(innerWidth < innerHeight && d.tall || d.view))) {
+  const v = side.clone().normalize(), right = V(0, 1).cross(v).normalize(), top = v.clone().cross(right), t = homeOf(d), f = free(), one = Math.tan(38 * Math.PI / 360) / (innerHeight / 2), hw = (f.r - f.l) / 2 * one, hh = (f.b - f.t) / 2 * one, c = V(); let far = d.size * 1.6;
+  const boxes = built[d.id]?.frame; if (!boxes?.length) return { p: t.clone().addScaledVector(v, far), t };
+  for (let n = 0; n < 9; n++) {
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const b of boxes) for (let i = 0; i < 8; i++) { c.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(t); const z = Math.max(1, far - c.dot(v)), x = c.dot(right) / z, y = c.dot(top) / z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    t.addScaledVector(right, (x0 + x1) / 2 * far).addScaledVector(top, (y0 + y1) / 2 * far); far *= Math.max((x1 - x0) / 2 / hw, (y1 - y0) / 2 / hh);
+  }
+  return { p: t.clone().addScaledVector(v, far), t };
+}
+// Flies to a new spot, swinging round what it's looking at. A long way round goes a little wider, so it never cuts through the station
+function flyTo(p, t, s = 1.3) {
+  if (calm) { cam.position.copy(p); orbit.target.copy(t); return; }
+  const from = new THREE.Spherical().setFromVector3(cam.position.clone().sub(orbit.target)), to = new THREE.Spherical().setFromVector3(p.clone().sub(t)), turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta));
+  tween = { t0: orbit.target.clone(), p, t, k: 0, s, from, to, turn, wide: Math.min(1, Math.hypot(turn, to.phi - from.phi) / Math.PI) * cur.def.size * .55 };
+}
+const way = new THREE.Spherical();
+function fly(w, k) { // k: 0 to 1, eased
+  orbit.target.lerpVectors(w.t0, w.t, k); if (k >= 1) return cam.position.copy(w.p);
+  way.set(lerp(w.from.radius, w.to.radius, k) + Math.sin(k * Math.PI) * w.wide, lerp(w.from.phi, w.to.phi, k), w.from.theta + w.turn * k); cam.position.setFromSpherical(way).add(orbit.target);
+}
 // Where to stand to look at one part from a side. With clear, it's moved out from behind the card that covers part of a phone
 function shot(el, dir, clear) {
   const w = innerWidth, h = innerHeight, c = el.box.getCenter(V()), dist = Math.max(3, el.box.getSize(V()).length() * .5) * 2.6 / Math.min(1, w / h * 1.25), half = dist * Math.tan(38 * Math.PI / 360);
@@ -162,8 +204,8 @@ function closeUp(el, dir = side(), clear = false) { const s = shot(el, dir, clea
 function measure() { cur.g.updateMatrixWorld(true); const all = new THREE.Box3(), b = new THREE.Box3(); for (const el of cur.els.values()) { el.box.makeEmpty(); for (const g of el.parts) g.traverse(o => { if (o.isMesh && o.userData.solid) { o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); el.box.union(b); } }); if (el.want) all.union(el.box); } cur.bounds = all; }
 function show(def) {
   if (st.sizes) row.clear(); if (cur) cur.g.visible = false; select(null); st.playing = 0; if (st.mode === 'in') { document.body.classList.remove('in'); orbit.enabled = true; st.mode = 'out'; st.room = null; cam.near = .5; cam.fov = 38; } st.mode = 'out'; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === 'out');
-  cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); layField(); dress();
-  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; shade(def.size * .62); ui(true); tags();
+  cur = build(def); st.s = def; cur.g.visible = true; setStep(def.start ?? def.steps.length - 1, true); for (const s of cur.spins || []) s.rotation.z = 0; measure(); cur.frame ||= [...cur.els.values()].filter(e => e.want && !e.box.isEmpty()).map(e => e.box.clone()); layField(); dress();
+  const f = fit(def); orbit.minDistance = 3; orbit.maxDistance = def.size * 6; cam.position.copy(f.p); orbit.target.copy(f.t); tween = null; orbit.autoRotate = st.spin; lookAt(true); shade(def.size * .62); ui(true); tags();
   const S = cur, lite = kept.picture === 'saver'; for (const p of [finishHull(S, load, lite).then(on => on && reskin(S)), finishRooms(S, load, lite)]) p.catch(e => console.warn(e));
 }
 function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 }); sun.shadow.camera.updateProjectionMatrix(); shadowDirty = 2; } // how far around the middle shadows fall
@@ -172,13 +214,14 @@ function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: 
 const walk = { q: new THREE.Quaternion(), path: null, up: V(0, 1), look: null, win: null, slack: 0 };
 const startRoom = () => st.sel?.room ? st.sel.d.id : cur.def.id === 'iss' && visible('destiny') ? 'destiny' : [...cur.els.values()].find(e => e.want && e.room && !e.d.room.tube)?.d.id || 'core';
 const at = (el, x, y = 0, z = 0) => V(x, y, z).applyQuaternion(el.q).add(el.p);
-const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L * .3 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
+// Where you arrive in a room: a third of the way along, or right back by the door when the far end is a closed hatch
+const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L * .3 : !r.to[1] ? r.a + .45 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
 const axis = el => V(1, 0, 0).applyQuaternion(el.q);
 const upOf = el => V(...el.d.room.up || [0, 1, 0]).applyQuaternion(el.q); // Skylab's floors lay across the station, not along it
 const face = (dir, up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), dir, up));
 async function enter(id) {
   const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await Promise.all([new Promise(r => setTimeout(r, calm ? 0 : 280)), Promise.race([indoors(), new Promise(r => setTimeout(r, 2500))])]); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
-  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(el.d.room.look ? V(...el.d.room.look).applyQuaternion(el.q).normalize() : axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
+  if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(el.d.room.look ? V(...el.d.room.look).applyQuaternion(el.q).normalize() : axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); if (!walk.told) { walk.told = 1; hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200); }
 }
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
 function doors(el) { const r = el.d.room, o = []; r.to.forEach((t, i) => { if (visible(t)) o.push({ to: t, p: at(el, i ? r.L : 0), a: at(el, i ? r.b - .4 : r.a + .4) }); }); for (const p of r.ports || []) if (visible(p.to)) { const n = V(0, 1, 0).applyAxisAngle(V(1), FACE[p.f]); o.push({ to: p.to, p: at(el, p.x, n.y * p.d, n.z * p.d), a: at(el, p.x) }); }
@@ -204,7 +247,7 @@ function insideTick(dt) {
 }
 
 /* ---------- pointer ---------- */
-const drag = { on: false, x: 0, y: 0, moved: 0, t: 0, pts: new Map() }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); ray.layers.enable(1);
+const drag = { on: false, x: 0, y: 0, moved: 0, t: 0, pts: new Map() }, ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); ray.layers.enable(1); ray.layers.enable(CUT_AWAY);
 const rayAt = (x, y) => { ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(ndc, cam); return ray; };
 canvas.addEventListener('pointerdown', e => { drag.pts.set(e.pointerId, [e.clientX, e.clientY]); if (st.mode === 'in') tour.hold(); if (drag.pts.size === 1) Object.assign(drag, { on: true, x: e.clientX, y: e.clientY, moved: 0, t: performance.now(), multi: false }); else { drag.multi = true; drag.d = dist(); } if (st.mode === 'in') canvas.setPointerCapture(e.pointerId); });
 const dist = () => { const [a, b] = [...drag.pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
@@ -258,14 +301,17 @@ function tags() {
   $('tags').replaceChildren(); tagEls = []; const mk = (txt, cls, f) => { const b = document.createElement('button'); b.className = 'tag ' + cls; b.textContent = txt; b.onclick = f; $('tags').append(b); return b; };
   if (st.sizes) { for (const t of row.labels()) tagEls.push({ e: mk(units(t.text), 'door size', t.go), p: t.p, door: 1 }); return; }
   if (st.mode === 'in' && walk.win) { tagEls.push({ e: mk('Back into the room', 'door fix', offWindow), p: V(), fix: 1 }); return; }
-  if (st.mode === 'in' && st.room) { for (const v of views(st.room)) tagEls.push({ e: mk('Look out', 'door out', () => goWindow(v)), p: v.p, door: 1 }); for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
+  if (st.mode === 'in' && st.room) { for (const v of views(st.room)) tagEls.push({ e: mk('Look out', 'door out', () => goWindow(v)), p: v.p, door: 1, near: 4.8 }); // only the windows close by, or a long room is all tags
+ for (const d of doors(st.room)) tagEls.push({ e: mk(cur.els.get(d.to).d.name, 'door', () => goRoom(d.to)), p: d.p, door: 1 }); return; }
   if (!st.tags) return; for (const el of cur.els.values()) if (!el.d.minor && !el.d.same) tagEls.push({ e: mk(el.d.name.replace(' solar wings', ''), '', () => select(el)), el, pr: el.d.truss ? 1 : el.d.cat ? 2 : 3 }); tagEls.sort((a, b) => b.pr - a.pr);
 }
+// Where the title and the buttons are, so no tag sits on them
+let blocks; const block = () => blocks ||= ['title', 'bSet', 'hide', 'side', 'whole', 'ask', 'dock'].map(id => $(id)).filter(e => e?.offsetWidth).map(e => { const r = e.getBoundingClientRect(), fade = e.id === 'dock' ? 40 : 0; return [r.left, r.top + fade, r.width, r.height - fade]; });
 function tagTick() {
-  const taken = []; for (const t of tagEls) {
+  const taken = [...block()], col = st.sizes || innerHeight <= 520 ? null : $('side').offsetWidth && blocks.find(b => b[0] > innerWidth / 2 && b[3] > 90); for (const t of tagEls) {
     if (t.fix) { t.e.style.transform = `translate(${(innerWidth - (t.w ||= t.e.offsetWidth)) / 2}px,${innerHeight - 170}px)`; continue; }
-    if (t.el) { if (!t.el.want || !t.el.g.visible) { t.e.style.visibility = 'hidden'; continue; } t.el.box.getCenter(tv); tv.y = t.el.d.truss ? tv.y : t.el.box.max.y; if (t.el.d.truss) { const z = t.el.box.getCenter(V()).z; tv.set(cur.def.spinAxis[0], cur.def.spinAxis[1] + 2, z); } if (st.mode === 'cut') tv.y = Math.min(tv.y, cut.constant); } else tv.copy(t.p);
-    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; x -= w / 2; y -= h + 10; if (t.door) { x = clamp(x, 6, innerWidth - w - 6); y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); }
+    if (t.el) { if (!t.el.want || !t.el.g.visible) { t.e.style.visibility = 'hidden'; continue; } t.el.box.getCenter(tv); tv.y = t.el.d.truss ? tv.y : t.el.box.max.y; if (t.el.d.truss) { const z = t.el.box.getCenter(V()).z; tv.set(cur.def.spinAxis[0], cur.def.spinAxis[1] + 2, z); } if (st.mode === 'cut') tv.y = Math.min(tv.y, cut.constant); } else { tv.copy(t.p); if (t.near && tv.distanceTo(cam.position) > t.near) { t.e.style.visibility = 'hidden'; continue; } }
+    const far = tv.distanceTo(cam.position); tv.project(cam); let x = (tv.x + 1) / 2 * innerWidth, y = (1 - tv.y) / 2 * innerHeight, ok = tv.z < 1 && Math.abs(tv.x) < 1.05 && Math.abs(tv.y) < 1.02; if (t.door && far < .5) ok = false; const w = t.w ||= t.e.offsetWidth, h = t.door ? t.h ||= t.e.offsetHeight : 28; const px = x, py = y; x -= w / 2; y -= h + 10; if (t.door) { y = clamp(y, innerHeight > 520 ? 120 : 66, innerHeight - (st.sizes ? 130 : 200)); x = clamp(x, 6, (col && y < col[1] + col[3] + 6 ? col[0] : innerWidth) - w - 6); t.e.style.setProperty('--at', clamp(px - x, 8, w - 8).toFixed(0) + 'px'); t.e.classList.toggle('off', py < y + h); }
     if (ok) for (const [a, b, c, d] of taken) if (x < a + c + 4 && x + w + 4 > a && y < b + d + 4 && y + h + 4 > b) { ok = false; break; } if (ok) { taken.push([x, y, w, h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } t.e.style.visibility = ok ? 'visible' : 'hidden';
   }
 }
@@ -302,7 +348,7 @@ function openCrew(id, page = id ? 'life' : crewPage) {
   const e = sheet('crew', `<h2>The crews</h2><div class="tabs" role="group" aria-label="Pages">${PAGES.map(([k, n]) => `<button data-page="${k}">${n}</button>`).join('')}</div><div class="page"></div>`), box = e.querySelector('.page');
   const api = { cur: cur.def, STATIONS, reword, top: () => e.firstElementChild.scrollTop = 0, visit(def) { close('crew'); if (cur.def !== def) show(def); } };
   const turn = async page => {
-    crewPage = page; e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
+    crewPage = page; api.top(); e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
     box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
     try { const book = await import('./crewbook.js?v=3'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
   };
@@ -323,11 +369,11 @@ function openAbout() { const d = cur.def; st.playing = 0;
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t || tour?.on) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
 const bare = on => { document.body.classList.toggle('bare', on); $('hide').setAttribute('aria-pressed', on); $('hide').setAttribute('aria-label', on ? 'Show the controls again' : 'Hide everything but the view'); $('hide').lastElementChild.textContent = on ? 'Show' : 'Hide'; if (on) select(null); };
 function ui(full) {
-  place?.moved();
+  place?.moved(); blocks = null;
   sound.place(st.mode === 'in' && st.room ? st.room.d.room.style || 'us' : null);
-  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { document.body.dataset.s = D.id; $('tName').textContent = innerWidth < 760 && D.name.length > 16 ? 'Space Station' : D.name; if (D.id === 'iss' && innerWidth < 760) $('tName').textContent = 'The ISS'; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D && !st.sizes; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
-  $('tSub').innerHTML = m === 'in' && st.room ? `You’re in <i>${esc(st.room.d.name)}</i>` : `${esc(D.years)} <i class="go">About it</i>`;
-  document.body.classList.toggle('sizes', st.sizes); $('bSizes').setAttribute('aria-pressed', st.sizes); if (st.sizes) { $('tName').textContent = 'Side by side'; $('tSub').textContent = 'Six stations, one scale. Tap one.'; }
+  const D = cur.def, r = $('range'), m = st.mode, s = D.steps[st.step]; if (full) { document.body.dataset.s = D.id; $('tName').textContent = D.id === 'iss' && (innerWidth < 760 || innerHeight <= 520) ? 'The ISS' : D.name; [...$('eras').children].forEach((b, i) => { const on = STATIONS[i] === D && !st.sizes; b.setAttribute('aria-pressed', on); if (on) $('eras').scrollTo({ left: b.offsetLeft - ($('eras').clientWidth - b.offsetWidth) / 2, behavior: calm ? 'instant' : 'smooth' }); }); }
+  $('tSub').innerHTML = m === 'in' && st.room ? `${st.room.d.name.length > 15 ? '' : 'You’re in '}<i>${esc(st.room.d.name)}</i>` : `${esc(D.years)} <i class="go">About it</i>`;
+  document.body.classList.toggle('sizes', st.sizes); $('bSizes').setAttribute('aria-pressed', st.sizes); if (st.sizes) { $('tName').textContent = 'Side by side'; $('tSub').textContent = 'All to one scale. Tap one.'; }
   const tl = m === 'out' || m === 'in'; $('play').hidden = m !== 'out'; $('slide').style.visibility = m === 'in' ? 'hidden' : ''; $('slide').style.display = m === 'in' ? 'none' : '';
   if (tl) { r.max = D.steps.length - 1; r.step = 1; r.value = st.step; r.setAttribute('aria-label', 'Build timeline'); $('sA').textContent = s[1]; $('sB').textContent = Math.floor(s[0]); r.setAttribute('aria-valuetext', `${Math.floor(s[0])}: ${s[1]}`); }
   else { r.max = 1; r.step = .005; r.value = m === 'xray' ? st.peel : st.slice; r.setAttribute('aria-label', m === 'xray' ? 'How much hull is peeled' : 'Slice height'); $('sA').textContent = m === 'xray' ? 'Slide to peel the hull, front to back' : 'Slide to slice, top to bottom'; $('sB').textContent = ''; r.removeAttribute('aria-valuetext'); }
@@ -337,7 +383,7 @@ const bar = () => { const r = $('range'); r.style.setProperty('--p', r.value / r
 $('range').oninput = e => { const v = +e.target.value; bar(); st.spin = st.spin && st.mode === 'out'; if (st.mode === 'xray') { st.peel = v; peelTo = null; clips(); } else if (st.mode === 'cut') { st.slice = v; clips(); } else { st.playing = 0; setStep(v); } };
 $('play').onclick = () => { if (st.playing) st.playing = 0; else { if (st.step >= cur.def.steps.length - 1) setStep(0); st.playing = 1.5; select(null); frameUp(); } ui(); };
 // Stay close while the station is small, then back away as it grows
-let framed; function frameUp() { const k = cur.def.id === 'iss' ? lerp(.46, 1, smooth(4, 14, st.step)) : 1, f = fit(cur.def); if (st.playing && (k !== framed || !tween)) { framed = k; const d = cam.position.clone().sub(orbit.target).normalize(); flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t) * k), f.t, 1.9); } }
+let framed; function frameUp() { const k = cur.def.id === 'iss' ? lerp(.46, 1, smooth(4, 14, st.step)) : 1, d = side(), f = fit(cur.def, d); if (st.playing && (k !== framed || !tween)) { framed = k; flyTo(f.t.clone().addScaledVector(d, f.p.distanceTo(f.t) * k), f.t, 1.9); } }
 // Dips to black while the scene changes, so nobody sees it being built
 async function travel(change, line) { if (st.busy) return; st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 30 : 290)); change(); await R.compileAsync(scene, cam).catch(() => 0); $('fade').style.opacity = 0; st.busy = false; hint(line, 6500); }
 const row = sizes({ st, cam, orbit, STATIONS, get cur() { return cur; }, show, travel, flyTo, shade, redraw() { ui(true); tags(); } }); $('bSizes').onclick = row.toggle;
@@ -353,11 +399,11 @@ $('bField').onclick = e => { st.field = !st.field; field.visible = st.field; e.c
 
 const dock = docking({ st, cam, orbit, select, flyTo, say: hint, sound: k => sound.hit(k), calm: () => calm, outside: () => { st.playing = 0; setMode('out'); ui(); } });
 
-const tour = tours({ st, ISS, X, canvas, calm, kept, keep, units, hint, ui, get cur() { return cur; }, travel, show, select, setStep, setMode, measure, fit, shot, flyTo, moved: () => place.moved(), goTo: (id, inside) => place.goTo(id, inside) });
+const tour = tours({ get sunAt() { return phi; }, set sunAt(v) { phi = v; }, side, st, ISS, X, canvas, calm, kept, keep, units, hint, ui, get cur() { return cur; }, travel, show, select, setStep, setMode, measure, fit, shot, flyTo, moved: () => place.moved(), goTo: (id, inside) => place.goTo(id, inside) });
 
 /* ---------- loop ---------- */
 let still = 2; // frames left to draw behind an open sheet, where the picture then rests to save heat
-function size() { still = 2; const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const off = w < h ? h * .035 : h * .03; cam.setViewOffset(w, h, 0, off, w, h); cam.updateProjectionMatrix(); for (const t of tagEls) t.w = 0; }
+function size() { still = 2; const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; lookAt(true); blocks = null; for (const t of tagEls) t.w = 0; }
 addEventListener('resize', () => { const turned = innerWidth < innerHeight !== cam.aspect < 1; size(); if (cur) ui(true); if (st.sizes && turned) { row.again(); tags(); } });
 let last = 0, slow = .016, n = 0, wasMoving = false;
 // How hard the phone works. Auto lowers the sharpness by itself when frames come slowly; Saver starts low and draws 30 times a second
@@ -375,17 +421,19 @@ function frame(t) {
   if (moved && n % 6 === 0 || moved !== wasMoving) measure(); wasMoving = moved;
   for (const p of cur.people) { const u = p.userData; if (!u.p.run && !calm) { p.position.y = u.y0 + (u.lift || 0) + Math.sin(st.t * .5 + u.ph) * .035; p.rotation.x = Math.sin(st.t * .31 + u.ph) * .05; } if (u.p.run) runTick(u, p); if (!calm && p.visible) idle(p, st.t, dt, st.mode === 'in' && cam.position); if (st.mode === 'cut') p.visible = p.getWorldPosition(tv).y < cut.constant + .8; if (st.mode === 'in') p.visible = p.getWorldPosition(tv).distanceTo(cam.position) > (u.p.tilt ? 1.9 : .75); }
   const T = stepT(st.step); for (const o of cur.outs) { const p = o.userData.p; if (p) o.visible = T >= p.t; else if (o.userData.t) o.visible = T >= o.userData.t; if (st.mode === 'cut' && (p?.at ? p.at[1] : o.getWorldPosition(tv).y) > cut.constant) o.visible = false; if (p && o.userData.crew && !calm) { o.position.y = o.userData.y0 + Math.sin(st.t * .4) * .06; o.rotation.z = p.rot[2] + Math.sin(st.t * .27) * .06; } }
-  if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; cam.position.lerpVectors(tween.p0, tween.p, k); orbit.target.lerpVectors(tween.t0, tween.t, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
-  sky.update(dt); lightTick(dt); if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty--; }
-  R.clear(); sky.render(R, cam); R.clearDepth(); R.render(scene, cam); if (tagEls.length) tagTick();
+  lookAt(); if (Math.abs(aim.want[0] - aim.x) + Math.abs(aim.want[1] - aim.y) > .3) { const k = 1 - Math.exp(-dt * 6); aim.x = lerp(aim.x, aim.want[0], k); aim.y = lerp(aim.y, aim.want[1], k); offset(); }
+  if (st.mode === 'in') { if (!st.busy) insideTick(dt); } else { if (tween) { tween.k = Math.min(1, tween.k + dt / tween.s); const k = tween.k < .5 ? 4 * tween.k ** 3 : 1 - Math.pow(-2 * tween.k + 2, 3) / 2; fly(tween, k); if (tween.k >= 1) tween = null; } orbit.autoRotate = st.spin && !st.sel; orbit.update(); }
+  sky.update(dt); lightTick(dt); if (shadowDirty) { R.shadowMap.needsUpdate = true; shadowDirty--; trimNow = true; }
+  R.clear(); sky.render(R, cam); if (trimNow) { trimNow = false; trim(); } R.clearDepth(); R.render(scene, cam); if (tagEls.length) tagTick();
 }
 function runTick(u, p) { const t = st.t * (calm ? 0 : 9), { A, G } = u.fig.userData, s = Math.sin(t), c = Math.cos(t); G[0][0].rotation.x = -.35 + s * .75; G[1][0].rotation.x = -.35 - s * .75; G[0][1].rotation.x = .75 - c * .6; G[1][1].rotation.x = .75 + c * .6; A[0][0].rotation.x = -.1 - s * .6; A[1][0].rotation.x = -.1 + s * .6; p.position.y = u.y0 + Math.abs(c) * .04; }
 
 await boot('Bolting modules together…', 74); show(ISS);
 const refit = k => { if (!k) return; const S = built.iss; fitStation(S, k); S.fine = k.mat; reskin(S); };
 await Promise.race([fine.then(refit), new Promise(r => setTimeout(r, 7000))]);
-place = handy({ st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
+place = handy({ unblock() { blocks = null; }, st, cam, orbit, STATIONS, touch, get cur() { return cur; }, show, setStep, setMode, enter, select, shot, side, closeUp, measure, present, solids, owner, fit, flyTo, sheet, close, openSheet, esc, hint, row, tour });
 await boot('Waking the crew…', 92); if (st.tags) tags(); place.start(); lightTick(0);
 await R.compileAsync(scene, cam).catch(() => 0); requestAnimationFrame(t => { last = t; frame(t); });
+whole.then(([day, aux]) => sky.swap({ day, aux })).catch(e => console.warn(e));
 await boot('Ready', 100); $('boot').style.opacity = 0; setTimeout(() => $('boot').remove(), 750); setTimeout(() => st.sel || st.sizes || st.mode === 'in' || tour.on || tour.invite() || hint(touch ? 'Drag to turn, pinch to size, tap any part.' : 'Drag to turn, scroll to size, click any part.'), 900);
 self.LO = { st, cam, orbit, sky, show, STATIONS, setMode, setStep, select, get cur() { return cur; }, set phi(v) { phi = v; }, walk, goRoom, goWindow, offWindow, views, closeUp, R, scene, openCrew, openAbout, clips, place, row, tour };

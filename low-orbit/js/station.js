@@ -1,7 +1,7 @@
 // NASA's own model of the station, prepared by .github/low-orbit/station.py. It arrives after the page is up. Until then, and if it
 // never comes, the hand-built shapes in iss.js stand in. They also stay on, unseen, for taps and X-ray.
 import * as THREE from 'three';
-import { B, scan, cut, DIR } from './parts.js';
+import { B, scan, cut, CUT_AWAY, DIR } from './parts.js';
 import { FIT, reach } from './fit.js';
 
 export const HAND = 1; // the layer nothing draws: hand-built shapes that a better one has replaced
@@ -81,4 +81,4 @@ function trim(g, m, out, test) {
 }
 // Indoors: the rooms are clear, and the Cupola shows only its hand-built frame because you look out through the glass
 export const goIndoors = (S, inside) => { const el = S.els.get('cupola'); S.g.traverse(o => { const k = o.userData.fine && o.geometry.userData; if (k?.outside) o.geometry.setIndex(inside ? k.indoors : k.outside); }); el?.g.traverse(o => { if (o.userData.fine) o.visible = !inside; else if (o.userData.solid && !el.covers.includes(o)) o.layers.set(inside ? 0 : HAND); }); };
-export const isDrawn = o => o.userData.fine || (o.userData.solid && o.layers.isEnabled(0));
+export const isDrawn = o => o.userData.fine || (o.userData.solid && (o.layers.isEnabled(0) || o.layers.isEnabled(CUT_AWAY)));

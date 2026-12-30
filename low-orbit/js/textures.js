@@ -1,4 +1,4 @@
-// Every surface here is drawn in code on a canvas. The pictures in tex/ are the rest: NASA's Earth, NASA's station model (station.jpg,
+// Every surface here is drawn in code on a canvas. The pictures in tex/ are the rest: NASA's Earth, NASA's station model (station.webp,
 // made by .github/low-orbit/station.py) and the creases of a real foil blanket (blanket.jpg, from ambientCG's CC0 scan, blanket.py).
 import * as THREE from 'three';
 

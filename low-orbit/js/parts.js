@@ -14,6 +14,8 @@ export const scan = new THREE.Plane(V(-1, 0, 0), 1e4);     // keeps x < constant
 export const scanInv = new THREE.Plane(V(1, 0, 0), -1e4);  // keeps x > constant
 export const cut = new THREE.Plane(V(0, -1, 0), 1e4);      // keeps y < constant
 
+export const CUT_AWAY = 3; // the layer for pieces that are wholly cut away: not drawn, but a finger still finds them
+
 export let M, glass, picked, liner;
 export function makeMaterials(blanket) {
   blanket.wrapS = blanket.wrapT = THREE.RepeatWrapping; blanket.anisotropy = 8; const crease = k => ({ normalMap: blanket, normalScale: new THREE.Vector2(k, k) });
