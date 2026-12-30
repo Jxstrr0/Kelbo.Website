@@ -160,7 +160,7 @@ class Module extends Room {
 }
 
 // The ways between modules (PMA-1): narrow and packed
-class Tunnel extends Module { constructor(L, h = .39) { super('pma1', { L, w: h, a: 0, b: L, h, ends: [h, h] }); } life() { for (const s of [-1, 1]) this.rail(.3, this.o.L - .3, .12, s, '#2f6fc0'); } }
+class Tunnel extends Module { constructor(L, h = .36) { super('pma1', { L, w: h, a: 0, b: L, h, ends: [h, h] }); } life() { for (const s of [-1, 1]) this.rail(.3, this.o.L - .3, .12, s, '#2f6fc0'); } }
 
 // Seven windows facing Earth. Local +x points down at the planet
 class Cupola extends Module {
