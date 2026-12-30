@@ -3,7 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { V, B, DIR, FACE, M, makeMaterials, scan, scanInv, cut, picked } from './parts.js';
 import { FIT } from './fit.js';
 import { nose } from './windows.js';
-import { Room, CupolaRoom, tube, makeRoomMaterial } from './rooms.js';
+import { Room, roomSharpness } from './rooms.js?v=2';
+import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js';
 import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=3';
 import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js';
@@ -34,7 +35,7 @@ const L = new THREE.TextureLoader(), load = u => L.loadAsync(u).catch(() => new 
 const fine = loadStation(load('tex/station.jpg')).catch(e => console.warn(e)); // the detailed station; the page doesn't wait for it long
 const [day, aux, blanket] = await Promise.all(['day', 'land-clouds', 'blanket'].map(n => load(`tex/${n}.jpg`)));
 await boot('Painting hull panels…', 38);
-makeMaterials(blanket); const roomMat = makeRoomMaterial(Math.min(1, R.capabilities.maxTextureSize / 4096) * (touch ? .75 : 1));
+makeMaterials(blanket); roomSharpness(Math.min(1, R.capabilities.maxTextureSize / 4096) * (touch ? .75 : 1)); roomGrain(Math.min(8, R.capabilities.getMaxAnisotropy()));
 await boot('Lighting the scene…', 58);
 const sky = new Sky({ day, aux }, R.capabilities.getMaxAnisotropy(), R);
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .5, 900), pm = new THREE.PMREMGenerator(R);
@@ -61,7 +62,7 @@ function build(def) {
     if (d.make) d.make(el.g, S.anims);
     if (d.buildSpin) for (const [k, s] of [[0, -1], [1, 1]]) if (d.spin === 'both' || d.spin === 'PS'[k]) { const b = new B(i + 40 + k); d.buildSpin(b, s); const g = new THREE.Group(); b.mesh(g); g.userData.el = el; g.userData.side = s; S.spins[k].add(g); el.parts.push(g); }
     if (d.room) {
-      const r = d.room; el.room = r.tube ? tube(r.L) : r.cupola ? new CupolaRoom() : new Room({ ...r, fit: FIT[def.id]?.[d.id] }); el.rm = el.room.mesh(); if (r.at) el.rm.position.set(...r.at); el.g.add(el.rm); el.rm.visible = false;
+      const r = d.room; const fit = FIT[def.id]?.[d.id]; el.room = def === ISS && isModule(d.id) ? moduleRoom(d, fit) : new Room({ ...r, fit }); el.rm = el.room.mesh(); if (r.at) el.rm.position.set(...r.at); el.g.add(el.rm); el.rm.visible = false;
     }
     addCovers(el); S.els.set(d.id, el);
   });
@@ -130,7 +131,10 @@ function reachOut(rm, r, y) {
   const P = rm.geometry.attributes.position; rm.userData.tips ||= Array.from({ length: P.count }, (_, i) => i).filter(i => r.ports.some(p => Math.abs(P.getY(i) - (p.f === 'u' ? p.d : -p.d)) < .01 && Math.abs(P.getX(i) - p.x) < p.h + .02 && Math.abs(P.getZ(i)) < p.h + .02)).map(i => [i, P.getY(i)]);
   for (const [i, y0] of rm.userData.tips) P.setY(i, y0 - y); P.needsUpdate = true;
 }
+// The pictures for the ISS rooms are big, so they come when you first look indoors and go when you leave for another station
+const indoors = () => cur?.def === ISS ? st.mode !== 'out' && furnish({ light: kept.picture === 'saver', small: touch }) : unfurnish();
 function dress() {
+  indoors();
   const m = st.mode, B0 = cur.bounds;
   cur.g.traverse(o => { const t = o.userData.twin; if (o.userData.sleeve) o.visible = m !== 'in'; if (t === 'glass') o.visible = m === 'xray'; else if (t === 'liner') o.visible = m === 'cut'; else if (/^node/.test(o.userData.mat)) o.visible = m !== 'in'; });
   for (const el of cur.els.values()) if (el.rm) { el.rm.visible = m !== 'out'; if (el.d.room.cupola && cur.fine) el.rm.scale.set(1, m === 'in' ? 1 : .82, m === 'in' ? 1 : .82); } for (const p of cur.people) p.visible = m !== 'out';
@@ -167,12 +171,12 @@ function shade(r) { Object.assign(sun.shadow.camera, { left: -r, right: r, top: 
 const walk = { q: new THREE.Quaternion(), path: null, up: V(0, 1), look: null, win: null, slack: 0 };
 const startRoom = () => st.sel?.room ? st.sel.d.id : cur.def.id === 'iss' && visible('destiny') ? 'destiny' : [...cur.els.values()].find(e => e.want && e.room && !e.d.room.tube)?.d.id || 'core';
 const at = (el, x, y = 0, z = 0) => V(x, y, z).applyQuaternion(el.q).add(el.p);
-const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L / 2 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
+const mid = el => { const r = el.d.room; return at(el, r.start ? r.start : r.cupola ? .1 : r.tube ? r.L * .3 : clamp((r.a + r.b) / 2 - (r.b - r.a) * .16, r.a + .7, r.b - .7)); };
 const axis = el => V(1, 0, 0).applyQuaternion(el.q);
 const upOf = el => V(...el.d.room.up || [0, 1, 0]).applyQuaternion(el.q); // Skylab's floors lay across the station, not along it
 const face = (dir, up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), dir, up));
 async function enter(id) {
-  const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await new Promise(r => setTimeout(r, calm ? 0 : 280)); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
+  const el = cur.els.get(id); st.busy = true; $('fade').style.opacity = 1; await Promise.all([new Promise(r => setTimeout(r, calm ? 0 : 280)), Promise.race([indoors(), new Promise(r => setTimeout(r, 2500))])]); if (st.mode !== 'in') { $('fade').style.opacity = 0; st.busy = false; return; }
   if (!st.room) walk.back = { p: cam.position.clone(), t: orbit.target.clone() }; orbit.enabled = false; orbit.autoRotate = false; tween = null; st.room = el; walk.up = upOf(el); walk.path = walk.win = null; cam.fov = innerWidth < innerHeight ? 82 : 68; cam.near = .04; cam.updateProjectionMatrix(); cam.position.copy(mid(el)); walk.q.copy(face(el.d.room.look ? V(...el.d.room.look).applyQuaternion(el.q).normalize() : axis(el), walk.up)); cam.quaternion.copy(walk.q); $('fade').style.opacity = 0; st.busy = false; ui(); tags(); hint(touch ? 'Drag to look around. Tap where you want to float.' : 'Drag to look around. Click where you want to float, scroll to zoom.', 5200);
 }
 function leave() { st.room = null; orbit.enabled = true; cam.fov = 38; cam.near = .5; cam.updateProjectionMatrix(); const b = walk.back || fit(cur.def); cam.position.copy(b.p); orbit.target.copy(b.t); tags(); }
@@ -300,7 +304,7 @@ function life(box, id) {
   box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const w = row.children[1].offsetLeft - row.children[0].offsetLeft; row.scrollBy({ left: b.dataset.d * w, behavior: calm ? 'instant' : 'smooth' }); });
 }
 function openAbout() { const d = cur.def; st.playing = 0;
-  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts, the rooms and the other stations are modelled by hand from published sizes and NASA’s photos. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); }; }
+  sheet('about', `<h2>${esc(d.name)}</h2>${d.ru ? `<p class="lead"><b>${esc(d.ru)}</b> means “${esc(d.mean)}”.</p>` : ''}<p class="lead">${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<div class="stats">${d.stats.map(([k, v]) => `<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="cred">The outside of the ISS is <a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. The newest parts and the other stations are modelled by hand from published sizes and NASA’s photos. So are the rooms inside, down to the switches: we built every rack and wall in Blender after NASA’s photos of the real ones, so they’re close, not exact. NASA doesn’t endorse this page. Earth is drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0). The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia. Earth: NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Stars: the Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds and the exact spots of the lit windows are our own. Blanket creases, and the metal and cloth indoors: ambientCG (CC0). Sounds: made with ElevenLabs. Space itself is silent, so the hum outside is invented. Made by Kelbo with Claude.</p><p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); }; }
 
 /* ---------- controls ---------- */
 let hintT; function hint(t, ms = 6000) { clearTimeout(hintT); const h = $('hint'); if (!t || tour?.on) { h.style.opacity = 0; return; } h.textContent = units(t); h.style.opacity = 1; hintT = setTimeout(() => h.style.opacity = 0, ms); }
@@ -346,7 +350,7 @@ let last = 0, slow = .016, n = 0, wasMoving = false;
 // How hard the phone works. Auto lowers the sharpness by itself when frames come slowly; Saver starts low and draws 30 times a second
 function quality() {
   const q = kept.picture; dpr = q === 'saver' ? Math.min(best, 1.3) : best; floor = q === 'full' ? best : Math.min(dpr, 1.5); slow = .016; n = 0; R.setPixelRatio(dpr); size();
-  sun.shadow.mapSize.setScalar(q === 'saver' ? 1024 : touch ? 2048 : 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; shadowDirty = 2;
+  sun.shadow.mapSize.setScalar(q === 'saver' ? 1024 : touch ? 2048 : 4096); sun.shadow.map?.dispose(); sun.shadow.map = null; shadowDirty = 2; indoors();
 }
 quality();
 function frame(t) {
