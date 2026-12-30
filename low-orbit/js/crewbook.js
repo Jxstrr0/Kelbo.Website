@@ -1,6 +1,6 @@
 // The real people behind the stations: bios by country, the record book and the firsts. main.js loads this when one of those pages is opened,
 // and hands over the box to fill plus the few things it needs from the station itself.
-import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js?v=2';
+import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js?v=3';
 
 const who = new Map(PEOPLE.map(p => [p.id, p])), land = new Map(COUNTRIES.map(c => [c[0], c]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -10,7 +10,7 @@ const fit = t => Math.min(24, 80 / Math.max(...t.split(/\s+/).map(w => [...w].re
 const nopic = (t, cls) => { t = t.replace('、', '、 '); return `<span class="nopic ${cls}" aria-hidden="true"><i style="--fs:${fit(t)}cqw">${esc(t)}</i></span>`; };
 const face = (p, big) => p.ph || CREDIT[p.id] ? `<img class="perf${big ? '' : ' small'}" src="people/${p.id}.webp" width="480" height="600" alt="${big ? 'Photo of ' + esc(p.n) : ''}" loading="lazy" decoding="async">` : nopic(last(p), big ? 'perf' : 'perf small');
 const site = u => u.includes('nasa.gov') ? 'NASA' : u.includes('asc-csa') ? 'the Canadian Space Agency' : u.includes('esa.int') ? 'the European Space Agency' : u.includes('jaxa') ? 'JAXA' : 'Wikipedia';
-const credit = p => { const c = CREDIT[p.id]; return c ? `Photo: <a href="${c.page}">${esc(c.by)}</a>, ${c.url ? `<a href="${c.url}">${esc(c.lic)}</a>` : esc(c.lic)}, cropped.` : p.ph ? `Photo: <a href="https://images.nasa.gov/details/${p.ph}">NASA${p.by ? '/' + esc(p.by) : ''}</a>, cropped.` : 'No photo here: we couldn’t find one that is free to use.'; };
+const credit = p => { const c = CREDIT[p.id]; return c ? `Photo: <a href="${c.page}">${esc(c.by)}</a>, ${c.url ? `<a href="${c.url}">${esc(c.lic)}</a>` : esc(c.lic)}, ${c.how || 'cropped'}.` : p.ph ? `Photo: <a href="https://images.nasa.gov/details/${p.ph}">NASA${p.by ? '/' + esc(p.by) : ''}</a>, cropped.` : 'No photo here: we couldn’t find one that is free to use.'; };
 const thumb = (id, name) => { const p = who.get(id); return `<span class="mini">${p && (p.ph || CREDIT[id]) ? face(p) : nopic((p?.n || name).split(' ').slice(0, 2).map(w => w[0]).join(''), 'perf small')}</span>`; };
 
 // The Suits page. Pictures: models/crew/suits.webp, our own suits in this order. A patch is where it sits in models/crew/marks.webp (see .github/low-orbit/marks.json), its name, and what it shows.

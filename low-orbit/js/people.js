@@ -115,8 +115,14 @@ export const PEOPLE = [
   { id: 'zeeshan', c: 'xx', w: 'Pakistan', n: 'Muhammad Zeeshan Ali', b: '1986, Pakistan', fl: 'Shenzhou 24 (2026)', st: ['tiangong'], k: 'First visitor to Tiangong from another country', t: 'He spent about five days in space in November 2026, most of it on China’s station. He is the first Pakistani to reach orbit.', u: 'https://en.wikipedia.org/wiki/Muhammad_Zeeshan_Ali' },
 ];
 
-// Photos that are not NASA's: { by, lic, url (the licence), page (where it came from) }
+// Photos that are not NASA's: { by, lic, url (the licence), page (where it came from), how (if more than cropped) }
 export const CREDIT = {
+  gagarin: { by: 'Museum of Cosmonautics, mos.ru', page: 'https://www.mos.ru/en/news/item/72416073/', lic: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }, // with Mars Rafikov
+  titov: { by: 'Anno Domkirkeodden', page: 'https://digitaltmuseum.org/011012777448', lic: 'public domain', url: 'https://creativecommons.org/publicdomain/mark/1.0/' }, // October 1961
+  savitskaya: { by: 'Moscow Department of Culture, mos.ru', page: 'https://www.mos.ru/en/news/item/166940073/', lic: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/', how: 'cropped and made black and white' }, // 1984, the colours had faded to pink
+  dzhanibekov: { by: 'mos.ru', page: 'https://mos.ru/mayor/themes/3299/5191050', lic: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' }, // 2018
+  remek: { by: '© European Union, European Parliament', page: 'https://www.europarl.europa.eu/meps/en/28330', lic: 'free to reuse', url: 'https://www.europarl.europa.eu/legal-notice/en/' },
+  sharma: { by: 'Public.Resource.Org', page: 'https://archive.org/details/propix.30159635673', lic: 'CC0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' }, // July 1983: the officer on the right. Ravish Malhotra, on the left, has the moustache
 };
 
 // The record book. [holder, figure, note, person id]
