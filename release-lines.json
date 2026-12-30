@@ -748,5 +748,10 @@
     "line": "Eight problems found while playtesting a small airline late in the game are now fixed.",
     "title": "v0.21.0.0 - Fix eight findings from a playtest of a small late airline (0.21.0.0)",
     "at": "2026-12-30T00:57:29.587Z"
+  },
+  "Tired-Metal@v0.22.0.0": {
+    "line": "Money is now more forgiving of ordinary mistakes, and inventions pay.",
+    "title": "v0.22.0.0 - Make the money forgive ordinary mistakes, and pay for inventions (0.22.0.0)",
+    "at": "2026-12-30T12:57:18.966Z"
   }
 }
