@@ -10,7 +10,7 @@ import { Sky, LIMB } from './earth.js';
 import { ISS } from './iss.js?v=2';
 import { sound } from './sound.js';
 import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
-import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=2';
+import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=3';
 import { CREW, poster } from './cards.js';
 import { handy } from './handy.js';
 import { sizes } from './sizes.js';
@@ -119,7 +119,11 @@ function setMode(m) {
   if (m === st.mode && m !== 'in') return; const prev = st.mode; st.mode = m; document.body.classList.toggle('in', m === 'in');
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   if (m === 'xray' && prev !== 'xray') { st.peel = calm ? 1 : 0; peelTo = 1; } if (m === 'cut') st.slice = .5;
-  if ((m === 'xray' || m === 'cut') && prev === 'out' && cam.position.distanceTo(orbit.target) > cur.def.size * .62) { const c = cur.def.near || [cur.def.home, 1], t = V(...c[0]), a = Math.max(1, 1.5 / (innerWidth / innerHeight)); flyTo(t.clone().addScaledVector(m === 'cut' ? V(.42, 1, .55).normalize() : V(...cur.def.view).setY(.5).normalize(), (cur.def.id === 'iss' ? (m === 'cut' ? 44 : 50) : cur.def.size * 1.25) * Math.min(a, m === 'cut' ? 2 : 2.1)), t, 1.8); }
+  if ((m === 'xray' || m === 'cut') && prev === 'out' && cam.position.distanceTo(orbit.target) > cur.def.size * .62) {
+    const iss = cur.def.id === 'iss', upright = innerWidth < innerHeight, s = m === 'xray' ? V(...cur.def.view).setY(.5) : !upright ? V(.42, 1, .55) : V(.85, 1, .6);
+    if (iss) { const c = cur.def.near || [cur.def.home, 1], t = V(...c[0]), a = Math.max(1, 1.5 / (innerWidth / innerHeight)); flyTo(t.clone().addScaledVector(s.normalize(), (m === 'cut' ? 44 : 50) * Math.min(a, m === 'cut' ? 2.3 : 2.1)), t, 1.8); }
+    else { const f = fit(cur.def, m === 'xray' ? undefined : s); if (innerHeight <= 520) f.p.lerp(f.t, .28); flyTo(f.p, f.t, 1.8); } // sideways there's little room, so a bit closer
+  }
   if (m === 'in') { const go = startRoom(); select(null); enter(go); } else if (prev === 'in') leave();
   dress(); ui(); shadowDirty = 2;
 }
