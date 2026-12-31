@@ -2675,7 +2675,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   volume 5 on. No "AI-written" or "AI-assisted" label in a Lab title,
   tagline or cover (Kelbo, 16 Dec 2026): cover subtitles read "Proofs of
   open problems, each checked step by step". The one line each summary
-  ends with, saying the checks were AI-assisted, stays as the disclosure.
+  ends with, saying the work was done with help from Claude (Anthropic), stays as the disclosure.
 - Topics are projects (Kelbo, 15 Dec 2026): each Research `topic` is one
   project, the same split as the folders of Kelbo's research repo, so the
   page's § headings and filter chips read as projects: "Cap sets",
