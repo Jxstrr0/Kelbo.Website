@@ -2672,7 +2672,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   All four were retitled the same day to one series (Kelbo's pick):
   "Erdős proofs checked, vol. N: #…" with the problem numbers, and the
   covers to "Erdős proofs, vol. 1" to "vol. 4". Keep that pattern for
-  volume 5 on. No "AI-written" or "AI-assisted" label in a Lab title,
+  volume 5 on. Volume 5 (31 Dec 2026, #177, #585, #609, #713, #792 and
+  #917, slug `erdos-verifications-5`, `assets/lab/erdos-verifications-5.pdf`,
+  cover `lab-erdos-verifications-5` with six cards) follows it. It has no
+  `credit`: Erdős Problem a Day doesn't list it. No "AI-written" or "AI-assisted" label in a Lab title,
   tagline or cover (Kelbo, 16 Dec 2026): cover subtitles read "Proofs of
   open problems, each checked step by step". The one line each summary
   ends with, saying the work was done with help from Claude (Anthropic), stays as the disclosure.
@@ -2681,7 +2684,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   page's § headings and filter chips read as projects: "Cap sets",
   "Constant-weight codes" and "Erdős problems" (the first two were
   "Combinatorics" and "Coding theory"; "Erdős problems" stays because it
-  holds the four verification volumes and the #366 search note), and
+  holds the five verification volumes and the #366 search note), and
   "Tao’s list" (16 Dec 2026: one note, `taolist-confirmations`, checking the
   starred rows 3c, 42a and 84a of Tao's optimization constants list; stage
   Note; the bounds are their authors' work). A new
