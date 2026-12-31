@@ -43,6 +43,8 @@ const CORE = [
   "tools.html",
   "about.html",
   "whats-new.html",
+  "2026.html",
+  "year.css",
   "devlog.html",
   "press.html",
   "gallery.html",

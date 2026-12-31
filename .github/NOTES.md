@@ -1318,6 +1318,19 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   elevator and four games on their colours; `OWN_PREVIEW` in `check-site.mjs`).
   Linked from Other ("Work together") and every footer. In `sitemap.xml`
   and `sw.js` `CORE`.
+- **The year in review (2026.html, Kelbo, 31 Dec 2026).** A fixed page with
+  its own `year.css` and share picture (`assets/social-2026.jpg`, listed in
+  `OWN_PREVIEW`). Nothing on it updates. Where the numbers came from, all
+  read early on 31 December: games and their dates on the site from the
+  history of `projects.json` (Regina time; "on the site" is public or on
+  the Workbench, never hidden); 1,100 versions, the 208 and the 110 in a
+  day from the version tags in the fourteen game repos (the first are from
+  9 November); 96 days from the first commit in Prairie Engine Works' repo
+  (26 September); the Lab's numbers from `lab.json`; the brief's from
+  `briefs/` and `report-cards/index.json`. "Nine more never got that far"
+  are the games that were only ever `hidden`; they aren't named. Linked
+  from Other and from "From the studio" on the home page; that home line
+  can come off when it stops being news.
 - Games each live in their own repo with their own GitHub Pages site
   (350Chev, SeasonTicket, FrontierLab,
   Lombard, Scrapline). Lombard's card clip, cover (the clip's first
