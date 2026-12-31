@@ -442,6 +442,31 @@
     ]
   },
   {
+    "slug": "erdos-verifications-5",
+    "title": "Erdős proofs checked, vol. 5: #177, #585, #609, #713, #792 and #917",
+    "author": "Kelbo",
+    "date": "2026-12-31",
+    "kind": "Research",
+    "genre": "Research · Math",
+    "topic": "Erdős problems",
+    "stage": "note",
+    "stageNote": "A check of other people's proofs, not a new proof",
+    "tagline": "Volume 5: six more proofs on open Erdős problems, each checked step by step. All six hold up, but five settle only part of their problem. Not refereed.",
+    "price": "free",
+    "image": "assets/covers/lab-erdos-verifications-5.jpg",
+    "file": "assets/lab/erdos-verifications-5.pdf",
+    "fileLabel": "Read the paper (PDF)",
+    "summary": "The fifth volume of checks on proofs posted for problems on the Erdős problems site. This 28-page note checks six more against their sources: #177 (how evenly two colours can be spread along evenly spaced numbers), #585 (how many edges force two edge-disjoint cycles on the same points), #609 (short one-colour odd cycles), #713 (how many edges a graph can have without containing a given one), #792 (large sum-free subsets) and #917 (the most edges a critical graph can have). All six proofs are correct. Only #585 claims a full answer, up to a constant factor, and its authors are still checking it themselves. The other five settle one question or improve a bound and leave the rest open. Others have since posted stronger bounds for #609 and #792, which this note did not check, and an earlier computer-checked proof had already answered the same question of #713. #585 and #792 also lean on published theorems whose proofs were not checked. Each problem got a full check and a separate blind check, and the three Lean proofs that exist (#609, #713 and #917) were rebuilt and machine-checked. The proofs belong to their authors; this note only checks them. The checks, both readings of each proof included, were done with help from Claude (Anthropic). No referee has read the note yet, and no check by a person is recorded.",
+    "facts": "Not refereed · 28 pages · 31 December 2026",
+    "insideTitle": "What's in it",
+    "inside": [
+      "A table of the six claims: who made them, the verdict, how much of the problem each one settles and where it stands in Lean.",
+      "For each problem: the statement, the claimed proof, a step-by-step check and the slips found.",
+      "The outside theorems each proof leans on, plus numerical checks and three Lean builds.",
+      "The limits that apply, such as #585 having no Lean proof and the Erdős problems site's own pages not being read for this volume."
+    ]
+  },
+  {
     "slug": "erdos-366-search",
     "title": "Erdős #366: no new powerful neighbour among almost 10 billion 3-full numbers",
     "author": "Kelbo",
