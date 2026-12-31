@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Security: the browser only loads scripts, data and frames from the
+       places listed here, so a bad link or injected code can't pull in
+       anything else. A new outside service (an API, a script) must be added
+       here or it will be blocked. See .github/NOTES.md, "Security tag". -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-9LgghwqBu/sauqLGxZMadCSn7UhgeaaHWXAjkRPgpbA=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Longlight 2026: the year in review</title>
+  <meta name="description" content="Longlight Interactive's year in review: 14 games, 1,100 versions, a little math, and the twelve games that didn't make it.">
+  <!-- Link preview: the card that shows up when this page is shared in a
+       text, Discord, X, etc. These links have to be full web addresses
+       (not relative), because the apps that read them aren't on this site.
+       The picture is assets/social-2026.jpg (1200x630), made for this page. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Longlight Interactive">
+  <meta property="og:title" content="Longlight 2026: the year in review">
+  <meta property="og:description" content="Longlight Interactive's year in review: 14 games, 1,100 versions, a little math, and the twelve games that didn't make it.">
+  <meta property="og:url" content="https://longlight.games/2026.html">
+  <meta property="og:image" content="https://longlight.games/assets/social-2026.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="2026 painted on a grain elevator under a purple prairie sky, beside the words 14 games, 1,100 versions, 12 that didn't make it.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+  <!-- Home-screen icon and app details, for when someone adds the site
+       to their phone's home screen. -->
+  <link rel="apple-touch-icon" href="assets/icon-180.png?v=3">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- The one true address of this page, for search engines. Full web
+       address on purpose, like the og: tags above. -->
+  <link rel="canonical" href="https://longlight.games/2026.html">
+  <link rel="alternate" type="application/rss+xml" title="Longlight Interactive" href="feed.xml">
+  <meta name="theme-color" content="#7B3FC4">
+
+  <!-- Font: Schibsted Grotesk, the site's typeface. The file lives on
+       this site (assets/fonts/) and style.css sets it up; asking for it
+       here gets it downloading before the page needs it. -->
+  <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="year.css">
+  <!-- If the visitor has chosen a theme with the ☀/☾ button, apply it
+       before anything draws so the page doesn't flash. -->
+  <script>
+    try {
+      var t = localStorage.getItem("kelbo.theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+    // Sound on and the sting not played yet this visit: keep the logo's
+    // sun below its line from the very first frame, so it rises together
+    // with the sound (main.js setUpSound lets it go).
+    try {
+      if (localStorage.getItem("kelbo.sound") === "on" && sessionStorage.getItem("kelbo.stingPlayed") !== "1")
+        document.documentElement.classList.add("logo--sting", "logo--hold");
+    } catch (e) {}
+  </script>
+  <script src="main.js" defer></script>
+  <script src="analytics.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="wordmark" href="./" aria-label="Longlight Interactive, home">
+        <!-- The Longlight logo: sun on a horizon line, with a soft glow and
+             a halo ring. Phones show the short mark, wider screens the full
+             lockup with the name. -->
+        <svg class="logo logo--full" viewBox="0 21.72 236.87 60.06" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path class="logo__glow" d="M6 62A26 26 0 0 1 58 62Z" filter="url(#logo-glow)"/>
+          <path class="logo__halo" d="M3 62A29 29 0 0 1 61 62"/>
+          <path class="logo__sun" d="M10 62A22 22 0 0 1 54 62Z"/>
+          <polygon class="logo__ray" points="64,50.3 236.87,52.4 236.87,55.1 64,54.8"/>
+          <rect class="logo__line" x="0" y="62" width="236.87" height="3.5"/>
+          <use class="logo__word" href="#ll-word" transform="translate(0 -9)"/>
+          <use class="logo__sub" href="#ll-sub"/>
+        </svg>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="games.html">Games</a></li>
+          <li><a href="trading.html">Trading</a></li>
+          <li><a href="lab.html">Lab</a></li>
+          <li><a href="other.html" aria-current="page">Other</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+      <!-- main.js fills this in: auto (follows the sun) → light → dark -->
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Theme: follows the sun" title="Theme: follows the sun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head page-head--clay" style="--w: 1.68">
+      <div class="wrap">
+        <h1><span class="visually-hidden">Longlight </span>2026</h1>
+        <p class="page-head__line">
+          What Longlight made this year: the games, the numbers, and the
+          ones that didn't make it.
+        </p>
+        <!-- The live horizon: main.js puts the sun where the real sun is
+             over Saskatoon right now. -->
+        <div class="horizon" data-horizon aria-hidden="true">
+          <div class="horizon__stars">
+            <i style="left:8%;top:18%"></i><i style="left:30%;top:52%"></i><i style="left:47%;top:14%"></i>
+            <i style="left:63%;top:44%"></i><i style="left:79%;top:16%"></i><i style="left:92%;top:48%"></i>
+          </div>
+          <div class="horizon__ray"></div>
+          <div class="horizon__sun"></div>
+          <div class="horizon__moon"></div>
+          <div class="horizon__line"></div>
+          <div class="horizon__ground"></div>
+          <div class="horizon__glint horizon__glint--sun"></div>
+          <div class="horizon__glint horizon__glint--moon"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The year in review (Kelbo, 31 Dec 2026). A fixed page: every number
+         was counted on 31 December 2026 and stays as it was, so nothing here
+         is filled in by main.js. Where each number came from is in
+         .github/NOTES.md, "The year in review (2026.html)". -->
+    <section class="section wrap band band--purple" aria-labelledby="year-numbers-heading">
+      <h2 id="year-numbers-heading">The year in numbers</h2>
+      <ul class="year-numbers">
+        <li><strong>14</strong> <span>games to play: ten for everyone, four on the Workbench</span></li>
+        <li><strong>1,100</strong> <span>versions of them since November 9</span></li>
+        <li><strong>110</strong> <span>of those on one day, December 21</span></li>
+        <li><strong>96</strong> <span>days since we started the oldest of the 14</span></li>
+        <li><strong>12</strong> <span>more games that came and went</span></li>
+      </ul>
+      <p class="year-note">Counted on December 31, 2026.</p>
+    </section>
+
+    <!-- Every game's time on the site, one bar each. The track is 79 days
+         wide, October 14 to December 31: --from is the day a bar starts
+         (October 14 is 0) and --days how long it runs. -->
+    <section class="section wrap" aria-labelledby="year-runs-heading">
+      <h2 id="year-runs-heading">Every game, start to finish</h2>
+      <p class="year-intro">The site opened on October 14. Each bar is a game's time on it. A bar that reaches the right edge is still here, and a gap is a break.</p>
+      <div class="runs">
+        <p class="runs__months" aria-hidden="true"><span style="--from: 0">Oct</span><span style="--from: 18">Nov</span><span style="--from: 48">Dec</span></p>
+        <h3 class="runs__head">Still here</h3>
+        <ul class="runs__list">
+          <li class="run">
+            <a class="run__name" href="game.html?g=prairie-engine-works">Prairie Engine Works</a>
+            <span class="visually-hidden">On the site since October 14.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 0; --days: 79; --paint: #F26A1B"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=season-ticket">Season Ticket</a>
+            <span class="visually-hidden">On the site since October 15.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 1; --days: 78; --paint: #5B9D7C"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=frontier-lab">Frontier Lab</a>
+            <span class="visually-hidden">On the site October 26 to November 15, then on the Workbench since December 8.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 12; --days: 20; --paint: #7FC2A8"></i><i class="run__bar" style="--from: 55; --days: 24; --paint: #7FC2A8"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=lombard">Lombard</a>
+            <span class="visually-hidden">On the site since November 4.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 21; --days: 58; --paint: #A48B65"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=scrapline">Scrapline</a>
+            <span class="visually-hidden">On the site since November 6.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 23; --days: 56; --paint: #5CC1FF"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=funded">Funded</a>
+            <span class="visually-hidden">On the site since November 12.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 29; --days: 50; --paint: #14A8BA"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=burn-rate">Burn Rate</a>
+            <span class="visually-hidden">On the site since November 15, now on the Workbench.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 32; --days: 47; --paint: #EA614B"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=bump-stop">Bump Stop</a>
+            <span class="visually-hidden">On the site since November 27.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 44; --days: 35; --paint: #FF4FB2"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=on-the-record">On the Record</a>
+            <span class="visually-hidden">On the site since December 4.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 51; --days: 28; --paint: #C9A45C"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=late-checkout">Late Checkout</a>
+            <span class="visually-hidden">On the site since December 5.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 52; --days: 27; --paint: #E36A63"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=hull-down">Hull Down</a>
+            <span class="visually-hidden">On the Workbench since December 8.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 55; --days: 24; --paint: #A3AE6C"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=flare-stack">Flare Stack</a>
+            <span class="visually-hidden">On the site since December 17.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 64; --days: 15; --paint: #F2C230"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=tired-metal">Tired Metal</a>
+            <span class="visually-hidden">On the site since December 25.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 72; --days: 7; --paint: #F6A01A"></i></span>
+          </li>
+          <li class="run">
+            <a class="run__name" href="game.html?g=nosebleed-stakes">Nosebleed Stakes</a>
+            <span class="visually-hidden">On the Workbench since December 25.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 72; --days: 7; --paint: #7FD9BC"></i></span>
+          </li>
+        </ul>
+        <h3 class="runs__head">Came and went</h3>
+        <ul class="runs__list">
+          <li class="run run--gone">
+            <span class="run__name">Red Skies</span>
+            <span class="visually-hidden">October 14 to November 15.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 0; --days: 32"></i><span class="run__days" style="--from: 32">32 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Garage to Glory</span>
+            <span class="visually-hidden">October 14 to November 5.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 0; --days: 22"></i><span class="run__days" style="--from: 22">22 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Penthouse Baccarat</span>
+            <span class="visually-hidden">October 14 to 29.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 0; --days: 15"></i><span class="run__days" style="--from: 15">15 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Outpost</span>
+            <span class="visually-hidden">October 15 to 29.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 1; --days: 14"></i><span class="run__days" style="--from: 15">14 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Scratch</span>
+            <span class="visually-hidden">October 18 to 23.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 4; --days: 5"></i><span class="run__days" style="--from: 9">5 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Quorum</span>
+            <span class="visually-hidden">October 20, for just under six hours.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 6; --days: 0.6"></i><span class="run__days" style="--from: 6.6">6 hours</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">The Whip</span>
+            <span class="visually-hidden">October 21 to November 10.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 7; --days: 20"></i><span class="run__days" style="--from: 27">20 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Vault Street</span>
+            <span class="visually-hidden">October 24 to 27.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 10; --days: 3"></i><span class="run__days" style="--from: 13">3 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">61</span>
+            <span class="visually-hidden">October 30 to November 5.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 16; --days: 6"></i><span class="run__days" style="--from: 22">6 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Station Keeper</span>
+            <span class="visually-hidden">November 5 to 10.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 22; --days: 5"></i><span class="run__days" style="--from: 27">5 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Escapement</span>
+            <span class="visually-hidden">November 5 to 10.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 22; --days: 5"></i><span class="run__days" style="--from: 27">5 days</span></span>
+          </li>
+          <li class="run run--gone">
+            <span class="run__name">Ink</span>
+            <span class="visually-hidden">November 6 to 10.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 23; --days: 4"></i><span class="run__days" style="--from: 27">4 days</span></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="year-hits-heading">
+      <h2 id="year-hits-heading">The big ones</h2>
+      <ul class="tiles tiles--games">
+        <li class="tile" style="--stripe: #F26A1B">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/prairie-engine-works.webp 1x, assets/covers/prairie-engine-works@2x.webp 2x"><img src="assets/covers/prairie-engine-works.jpg" srcset="assets/covers/prairie-engine-works.jpg 1x, assets/covers/prairie-engine-works@2x.jpg 2x" alt="A drag car launching at a night strip in Prairie Engine Works" width="640" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title"><a href="game.html?g=prairie-engine-works">Prairie Engine Works</a></h3>
+            <p class="tile__genre"><span class="year-when">October 16.</span> The oldest of the 14, and still the biggest.</p>
+          </div>
+        </li>
+        <li class="tile" style="--stripe: #5B9D7C">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/season-ticket.webp 1x, assets/covers/season-ticket@2x.webp 2x"><img src="assets/covers/season-ticket.jpg" srcset="assets/covers/season-ticket.jpg 1x, assets/covers/season-ticket@2x.jpg 2x" alt="A goal in a floodlit 3D match in Season Ticket" width="640" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title"><a href="game.html?g=season-ticket">Season Ticket</a></h3>
+            <p class="tile__genre"><span class="year-when">October 19.</span> Reached 1.0 with a whole club career that plays offline.</p>
+          </div>
+        </li>
+        <li class="tile" style="--stripe: #C9A45C">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/on-the-record.webp 1x, assets/covers/on-the-record@2x.webp 2x"><img src="assets/covers/on-the-record.jpg" srcset="assets/covers/on-the-record.jpg 1x, assets/covers/on-the-record@2x.jpg 2x" alt="The courtroom in On the Record" width="640" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title"><a href="game.html?g=on-the-record">On the Record</a></h3>
+            <p class="tile__genre"><span class="year-when">December 6.</span> Reached 1.0 with 118 cases. At 208 versions, no game had more.</p>
+          </div>
+        </li>
+        <li class="tile" style="--stripe: #F2C230">
+          <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/flarestack.webp 1x, assets/covers/flarestack@2x.webp 2x"><img src="assets/covers/flarestack.jpg" srcset="assets/covers/flarestack.jpg 1x, assets/covers/flarestack@2x.jpg 2x" alt="A drilling rig at night in Flare Stack" width="640" height="480" loading="lazy" decoding="async"></picture></div>
+          <div class="tile__words">
+            <h3 class="tile__title"><a href="game.html?g=flare-stack">Flare Stack</a></h3>
+            <p class="tile__genre"><span class="year-when">December 19.</span> From its first file to 1.0 in three days.</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="year-else-heading">
+      <h2 id="year-else-heading">Not just games</h2>
+      <ul class="offers">
+        <li class="offer"><h3>A live sky over Saskatoon</h3><p>The real sun, moon, stars and weather, with a freight train past the grain elevator. Swipe it to wind the day.</p><p class="offer__time">Since October</p></li>
+        <li class="offer"><h3>A home of our own</h3><p>The studio moved to longlight.games, and every game got its own address.</p><p class="offer__time">November 8</p></li>
+        <li class="offer"><h3><a href="passport.html">The Longlight Passport</a></h3><p>Play a game, collect its stamp, earn badges and share your card.</p><p class="offer__time">November 24</p></li>
+        <li class="offer"><h3>Cloud saves</h3><p>Free in every game, with no account. Start on one phone and carry on with another.</p><p class="offer__time">December 8</p></li>
+        <li class="offer"><h3><a href="low-orbit/">Low Orbit</a></h3><p>Six space stations in 3D. Slice them open, float through them, and meet the crews in 89 short bios.</p><p class="offer__time">December 29</p></li>
+        <li class="offer"><h3><a href="briefs.html">The pre-market brief</a></h3><p>44 briefs since November 1. Of the 41 graded so far, 33 called the opening gap right.</p><p class="offer__time">Weekday mornings</p></li>
+      </ul>
+    </section>
+
+    <section class="section wrap band band--lilac" aria-labelledby="year-lab-heading">
+      <h2 id="year-lab-heading">Then we did some math</h2>
+      <p class="year-intro">The Lab opened on December 12. None of it is refereed, and it was made with AI help.</p>
+      <ul class="year-numbers">
+        <li><strong>16</strong> <span>new codes added to Brouwer's table, the standard list. Twelve were still there on December 26</span></li>
+        <li><strong>22</strong> <span>Erdős problems whose posted proofs we checked, step by step. The proofs are other people's</span></li>
+        <li><strong>2</strong> <span>asterisks taken off Terence Tao's list of constants after our checks</span></li>
+      </ul>
+      <p class="year-intro">And one that got away: our new bound for cap sets was beaten twice the day we sent it.</p>
+      <p><a class="button button--send" href="lab.html">Read the papers</a></p>
+    </section>
+
+    <section class="section wrap" aria-labelledby="year-gone-heading">
+      <h2 id="year-gone-heading">The ones that didn't make it</h2>
+      <p class="year-intro">Twelve games had a spot on the site this year and lost it. Nine more never got that far.</p>
+      <ul class="year-gone">
+        <li><h3>Red Skies</h3><p>Run an air-defence battery. Watch the radar, and hold your fire until you're sure.</p><p class="year-gone__dates">October 14 to November 15</p></li>
+        <li><h3>Garage to Glory</h3><p>You're the drummer. Ten years with one band, from a Saskatoon garage to arenas, or to a breakup in a parking lot.</p><p class="year-gone__dates">October 14 to November 5</p></li>
+        <li><h3>Penthouse Baccarat</h3><p>A 3D baccarat table over the Shanghai skyline, with an android dealing the cards.</p><p class="year-gone__dates">October 14 to 29</p></li>
+        <li><h3>Outpost</h3><p>Keep an arctic weather station running for five nights, and find out what happened to the last keeper.</p><p class="year-gone__dates">October 15 to 29</p></li>
+        <li><h3>Scratch</h3><p>Night clerk at a lonely prairie gas station, scratching tickets to pay off the owner by sunrise.</p><p class="year-gone__dates">October 18 to 23</p></li>
+        <li><h3>Quorum</h3><p>A galactic council where every fight is an argument, an amendment or a vote.</p><p class="year-gone__dates">October 20, for just under six hours</p></li>
+        <li><h3>The Whip</h3><p>Rookie MP to Chief Whip. Every MP remembers what you promised.</p><p class="year-gone__dates">October 21 to November 10</p></li>
+        <li><h3>Vault Street</h3><p>One storefront branch, grown into a bank, on a map engraved like a banknote.</p><p class="year-gone__dates">October 24 to 27</p></li>
+        <li><h3>61</h3><p>A quiz show against two rivals who race you to the buzzer.</p><p class="year-gone__dates">October 30 to November 5</p></li>
+        <li><h3>Station Keeper</h3><p>A space station full of paying guests, where one failure pulls down the rest.</p><p class="year-gone__dates">November 5 to 10</p></li>
+        <li><h3>Escapement</h3><p>Build watch movements part by part, from a shared repair bench to your own calibres.</p><p class="year-gone__dates">November 5 to 10</p></li>
+        <li><h3>Ink</h3><p>A tattoo career where every piece ages, and keeps walking back through your door.</p><p class="year-gone__dates">November 6 to 10</p></li>
+      </ul>
+    </section>
+
+    <section class="section wrap band band--clay" aria-labelledby="year-next-heading">
+      <h2 id="year-next-heading">On to 2027</h2>
+      <p class="year-intro">Tired Metal and Nosebleed Stakes are still being built, and the other twelve keep getting better a version at a time. Thanks for playing.</p>
+      <p><a class="button button--send" href="games.html">Play the games</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <!-- The Longlight horizon lockup -->
+      <a class="lockup" href="games.html" aria-label="Longlight Interactive games">
+        <svg class="logo logo--full" viewBox="0 21.72 236.87 60.06" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Shared logo parts: the blur behind the sun, and the letters of
+               LONGLIGHT and INTERACTIVE (drawn as shapes, not typed text).
+               The header logo borrows them too (with <use href="#...">), so
+               they live here in the footer, which is always shown. To change
+               the letters, change them here only. -->
+          <defs>
+            <filter id="logo-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5"/>
+            </filter>
+            <path id="ll-word" d="M70 55V31.2H74.49V50.92H85.37V55ZM95.84 55.48Q91.35 55.48 88.7 53.01Q86.05 50.55 86.05 45.96V40.24Q86.05 35.65 88.7 33.19Q91.35 30.72 95.84 30.72Q100.33 30.72 102.98 33.19Q105.63 35.65 105.63 40.24V45.96Q105.63 50.55 102.98 53.01Q100.33 55.48 95.84 55.48ZM95.84 51.46Q98.36 51.46 99.75 50Q101.14 48.54 101.14 46.09V40.11Q101.14 37.66 99.75 36.2Q98.36 34.74 95.84 34.74Q93.36 34.74 91.95 36.2Q90.54 37.66 90.54 40.11V46.09Q90.54 48.54 91.95 50Q93.36 51.46 95.84 51.46ZM108.56 55V31.2H117.09L121.82 51.94H122.43V31.2H126.85V55H118.31L113.59 34.26H112.98V55ZM138.54 55.48Q136.1 55.48 134.11 54.37Q132.12 53.27 130.94 51.14Q129.77 49.02 129.77 45.96V40.24Q129.77 35.65 132.36 33.19Q134.94 30.72 139.36 30.72Q143.75 30.72 146.14 33.05Q148.54 35.38 148.54 39.36V39.5H144.12V39.22Q144.12 37.97 143.59 36.95Q143.07 35.93 142.01 35.33Q140.96 34.74 139.36 34.74Q136.98 34.74 135.62 36.2Q134.26 37.66 134.26 40.18V46.02Q134.26 48.51 135.62 50.02Q136.98 51.53 139.43 51.53Q141.88 51.53 143 50.24Q144.12 48.95 144.12 46.98V46.64H138.48V42.83H148.54V55H144.39V52.72H143.78Q143.54 53.3 143.01 53.95Q142.49 54.59 141.43 55.03Q140.38 55.48 138.54 55.48ZM151.8 55V31.2H156.29V50.92H167.17V55ZM169.21 55V31.2H173.7V55ZM185.4 55.48Q182.95 55.48 180.96 54.37Q178.97 53.27 177.8 51.14Q176.62 49.02 176.62 45.96V40.24Q176.62 35.65 179.21 33.19Q181.79 30.72 186.21 30.72Q190.6 30.72 193 33.05Q195.39 35.38 195.39 39.36V39.5H190.97V39.22Q190.97 37.97 190.44 36.95Q189.92 35.93 188.86 35.33Q187.81 34.74 186.21 34.74Q183.83 34.74 182.47 36.2Q181.11 37.66 181.11 40.18V46.02Q181.11 48.51 182.47 50.02Q183.83 51.53 186.28 51.53Q188.73 51.53 189.85 50.24Q190.97 48.95 190.97 46.98V46.64H185.33V42.83H195.39V55H191.24V52.72H190.63Q190.39 53.3 189.87 53.95Q189.34 54.59 188.29 55.03Q187.23 55.48 185.4 55.48ZM198.66 55V31.2H203.14V41.03H211.98V31.2H216.47V55H211.98V45.11H203.14V55ZM225.45 55V35.28H218.51V31.2H236.87V35.28H229.94V55Z"/>
+            <path id="ll-sub" d="M70 81.6V72.5H71.4V81.6ZM82.37 81.6V72.5H85.08L87.55 80.66H87.75V72.5H89.15V81.6H86.44L83.97 73.42H83.76V81.6ZM102.29 81.6V73.77H99.49V72.5H106.48V73.77H103.69V81.6ZM116.83 81.6V72.5H122.56V73.77H118.23V76.39H122.2V77.66H118.23V80.33H122.63V81.6ZM133.17 81.6V72.5H136.99Q137.83 72.5 138.48 72.79Q139.12 73.08 139.48 73.63Q139.84 74.18 139.84 74.93V75.07Q139.84 75.93 139.43 76.45Q139.02 76.96 138.43 77.17V77.38Q138.93 77.4 139.22 77.71Q139.52 78.01 139.52 78.58V81.6H138.11V78.78Q138.11 78.43 137.92 78.22Q137.74 78.01 137.34 78.01H134.57V81.6ZM134.57 76.74H136.83Q137.59 76.74 138 76.35Q138.42 75.97 138.42 75.31V75.2Q138.42 74.54 138.01 74.16Q137.6 73.77 136.83 73.77H134.57ZM149.78 81.6 152.38 72.5H154.85L157.43 81.6H155.99L155.39 79.45H151.83L151.23 81.6ZM152.18 78.16H155.04L153.72 73.37H153.51ZM171.02 81.78Q169.35 81.78 168.38 80.84Q167.4 79.9 167.4 78.12V75.98Q167.4 74.2 168.38 73.26Q169.35 72.32 171.02 72.32Q172.65 72.32 173.54 73.23Q174.43 74.14 174.43 75.71V75.79H173.04V75.67Q173.04 74.75 172.54 74.16Q172.04 73.58 171.02 73.58Q169.97 73.58 169.39 74.21Q168.81 74.84 168.81 75.96V78.14Q168.81 79.25 169.39 79.88Q169.97 80.52 171.02 80.52Q172.04 80.52 172.54 79.93Q173.04 79.34 173.04 78.43V78.21H174.43V78.39Q174.43 79.96 173.54 80.87Q172.65 81.78 171.02 81.78ZM187.04 81.6V73.77H184.25V72.5H191.24V73.77H188.44V81.6ZM201.58 81.6V72.5H202.99V81.6ZM215.82 81.6 213.28 72.5H214.74L216.95 80.72H217.12L219.31 72.5H220.77L218.25 81.6ZM231.07 81.6V72.5H236.81V73.77H232.48V76.39H236.44V77.66H232.48V80.33H236.87V81.6Z"/>
+          </defs>
+          <path class="logo__glow" d="M6 62A26 26 0 0 1 58 62Z" filter="url(#logo-glow)"/>
+          <path class="logo__halo" d="M3 62A29 29 0 0 1 61 62"/>
+          <path class="logo__sun" d="M10 62A22 22 0 0 1 54 62Z"/>
+          <polygon class="logo__ray" points="64,50.3 236.87,52.4 236.87,55.1 64,54.8"/>
+          <rect class="logo__line" x="0" y="62" width="236.87" height="3.5"/>
+          <use class="logo__word" href="#ll-word" transform="translate(0 -9)"/>
+          <use class="logo__sub" href="#ll-sub"/>
+        </svg>
+      </a>
+      <!-- Made in Canada (Kelbo, 17 Dec 2026): one maple leaf, the same drawing in every game -->
+      <p class="made-in"><svg class="made-in__leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z"/></svg>Made in Canada</p>
+      <ul class="footer-links" data-footer-links>
+        <li><a href="work.html">Work with me</a></li>
+        <li><a href="support.html">Support the studio</a></li>
+        <li><a href="other.html">Other pages</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+      <p>&copy; <span data-year>2026</span> Kelbo / Longlight Interactive. Built by hand and hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+  <!-- Cloudflare Web Analytics: counts visits, no cookies (Kelbo said yes,
+       Nov 2026). The token is public by design; it only lets the page send counts. -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9bfee231b90d4123905202aad20e8fbf"}'></script>
+</body>
+</html>

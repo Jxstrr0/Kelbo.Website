@@ -631,7 +631,8 @@ const homeOg = exists("index.html") ? ogVersion(readFileSync(join(ROOT, "index.h
 // Pages allowed their own link preview picture instead of the site's one
 // (each must still be a real file; the link check below covers that).
 // work.html: the Work with Longlight page's card for clients (8 Dec 2026).
-const OWN_PREVIEW = new Set(["work.html"]);
+// 2026.html: the year in review's own card (31 Dec 2026).
+const OWN_PREVIEW = new Set(["work.html", "2026.html"]);
 for (const f of files.filter((f) => extname(f) === ".html")) {
   const html = readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, "");
   const top = dirname(f) === ROOT;

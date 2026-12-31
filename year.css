@@ -1,0 +1,164 @@
+/* The year in review (2026.html). Everything else on the page is style.css:
+   the wall, the bands, the game panels and the .offers list. */
+
+.year-intro { max-width: 40rem; }
+.year-note { margin: 1.5rem 0 0; color: var(--muted); }
+
+/* Room before a painted band */
+.section:not(.band):has(+ .band) { padding-bottom: 3rem; }
+
+/* ---------- Big numbers ---------- */
+.year-numbers {
+  display: grid;
+  gap: 1.4rem 2.5rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-numbers strong {
+  display: block;
+  font-family: var(--font-paint);
+  font-size: clamp(5rem, 24vw, 8rem);
+  font-weight: 900;
+  line-height: 0.82;
+  white-space: nowrap;
+}
+
+.year-numbers span {
+  display: block;
+  max-width: 22rem;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@media (min-width: 48rem) {
+  .year-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .year-numbers strong { font-size: clamp(5rem, 11vw, 8rem); }
+}
+
+/* ---------- Every game's time on the site ----------
+   One day is 1/79 of the track. The two upright lines are November 1 and
+   December 1 (days 18 and 48). */
+.runs {
+  --name: 9.4rem;
+  --day: calc(100% / 79);
+  margin-top: 1.5rem;
+}
+
+.runs__months {
+  position: relative;
+  height: 1.6rem;
+  margin: 0 0 0 var(--name);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.runs__months span {
+  position: absolute;
+  left: calc(var(--from) * var(--day));
+}
+
+.runs__head { margin: 0.5rem 0 0.35rem; font-size: 1.1rem; }
+.runs__list + .runs__head { margin-top: 1.4rem; }
+.runs__list { margin: 0; padding: 0; list-style: none; }
+
+.run {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 2rem;
+}
+
+.run__name {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  font-family: var(--font-paint);
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+a.run__name:hover { text-decoration: underline; }
+
+.run__track {
+  position: relative;
+  background:
+    linear-gradient(var(--rule) 0 0) calc(18 / 79 * 100%) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule) 0 0) calc(48 / 79 * 100%) 0 / 1px 100% no-repeat;
+}
+
+.run__bar {
+  position: absolute;
+  inset-block: 0.3rem;
+  left: calc(var(--from) * var(--day));
+  width: calc(var(--days) * var(--day));
+  background: var(--paint, var(--muted));
+}
+
+.run__days {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--from) * var(--day) + 0.45rem);
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+/* The bars draw themselves from the left as they scroll in, where the
+   browser can do it without a script. Everywhere else they are just there. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .run__bar {
+      transform-origin: left;
+      animation: run-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+@keyframes run-draw { from { transform: scaleX(0); } }
+
+@media (min-width: 48rem) {
+  .runs { --name: 13rem; }
+  .run__name { font-size: 1.6rem; }
+}
+
+/* ---------- The big ones, and the ones that didn't make it ---------- */
+.year-when { display: block; font-weight: 800; }
+
+.year-gone {
+  display: grid;
+  gap: 1.7rem 2.5rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.year-gone h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-paint);
+  font-size: 2.3rem;
+  font-weight: 900;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.year-gone p { margin: 0; }
+.year-gone .year-gone__dates { margin-top: 0.25rem; color: var(--muted); }
+
+@media (min-width: 48rem) {
+  .year-gone { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .year-gone { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
