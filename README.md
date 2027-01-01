@@ -28,7 +28,7 @@ from their releases, then publishes the files as they are (see
 | `trading.html` | The Trading section: every project with `"category": "Trading"` |
 | `tools.html` | The Tools section (menu: Tools): every project with `"category": "Tool"`. Hidden for now: it's not in the menu, on the home page or in the sitemap (and asks search engines to skip it), but the page still works. It used to be `ai.html`; old links to that address land here |
 | `projects.json` | **The list of projects.** Edit this to add or change one |
-| `game.html` | **One game's own page** (`game.html?g=burn-rate`). It fills itself from `projects.json`, so a new game needs no new file |
+| `game.html` | **One game's own page** (`game.html?g=funded`). It fills itself from `projects.json`, so a new game needs no new file |
 | `game-look.css` | **Each game page's own colours.** One block per game: change a colour there and only that game's page changes |
 | `now.json` | **The Games line of the "Lately" strip** on the home page. Edit this to say what you're working on |
 | `style.css` | Colours, fonts, and layout for every page |

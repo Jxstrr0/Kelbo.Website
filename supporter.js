@@ -181,6 +181,26 @@
     if (location.hash === "#supporter" && scrollY < 10) box.scrollIntoView();
   }
 
+  // ---- This phone's Supporter note -----------------------------------------
+  // The small "thanks" mark in every page's footer (setUpSupporterMark
+  // in main.js) reads this note on the visitor's own phone, so the site
+  // never has to ask the Worker on every page. It only says a kind and
+  // how long it lasts: no email, nothing that identifies anyone.
+  function rememberSupporter(who) {
+    try {
+      if (!who || !who.supporter) { localStorage.removeItem("kelbo.supporter"); return; }
+      // One-time support lasts; monthly lasts until its next date, plus
+      // three days for Stripe's card retries. The account page, the thank-you
+      // page and the Workbench all update it, so the Games page knows a new
+      // Supporter straight away.
+      const lasts = who.once || who.gifted;
+      const end = lasts ? null : (who.monthlyRenews || who.monthlyEnds || 0) * 1000;
+      const until = lasts ? null : (end ? end + 3 * 86400000 : Date.now() + 35 * 86400000);
+      localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.gifted ? "gifted" : who.once ? "once" : "monthly", until }));
+    } catch (e) {}
+  }
+  function forgetSupporter() { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} }
+
   // ---- Thank-you page ----------------------------------------------------
   async function setUpThanks() {
     const box = one("[data-thanks]");
@@ -200,7 +220,7 @@
       try {
         const me = await ask("/api/me");
         if (!me.signedIn) { say(status, "Sign in on the account page to see your Supporter status."); return; }
-        if (me.supporter) { say(status, "Supporter is on. Thank you!", "done"); return; }
+        if (me.supporter) { rememberSupporter(me); say(status, "Supporter is on. Thank you!", "done"); return; }
       } catch (err) { console.error("Couldn't check Supporter:", err); }
       await new Promise((r) => setTimeout(r, 2000));
     }
@@ -310,25 +330,6 @@
       } catch (e) { return false; }
     }
 
-    // The small "thanks" mark in every page's footer (setUpSupporterMark
-    // in main.js) reads this note on the visitor's own phone, so the site
-    // never has to ask the Worker on every page. It only says a kind and
-    // how long it lasts: no email, nothing that identifies anyone.
-    function rememberSupporter(who) {
-      try {
-        if (!who || !who.supporter) { localStorage.removeItem("kelbo.supporter"); return; }
-        // One-time support lasts; monthly lasts until its next date, plus
-        // three days for Stripe's card retries. Visiting this page updates it.
-        const lasts = who.once || who.gifted;
-        const end = lasts ? null : (who.monthlyRenews || who.monthlyEnds || 0) * 1000;
-        const until = lasts ? null : (end ? end + 3 * 86400000 : Date.now() + 35 * 86400000);
-        localStorage.setItem("kelbo.supporter", JSON.stringify({ kind: who.gifted ? "gifted" : who.once ? "once" : "monthly", until }));
-      } catch (e) {}
-    }
-    // A function declaration (not a const) so it can be used above, where a
-    // signed-out visitor is first seen: a const there threw and hid the form.
-    function forgetSupporter() { try { localStorage.removeItem("kelbo.supporter"); } catch (e) {} }
-
     function showSignedIn(who) {
       show("in");
       rememberSupporter(who);
@@ -395,7 +396,8 @@
       say(status, "Couldn't check right now. Please try again in a minute.", "error");
       return;
     }
-    if (me.supporter) {
+    rememberSupporter(me);
+    if (me.supporter === true) {
       lock.hidden = true;
       inside.hidden = false;
       return;

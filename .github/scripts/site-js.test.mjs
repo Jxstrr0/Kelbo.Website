@@ -182,3 +182,28 @@ test("a scan is old once the next one should have come", () => {
   assert.equal(page.scanIsOld("2026-10-30"), true);
   assert.equal(page.scanIsOld(""), false);
 });
+
+// ---- main.js: who may be offered the last game played ------------------
+test("Continue forgets a game that left, and keeps a Supporter game for Supporters", async () => {
+  const wrote = [];
+  const page = vm.createContext({
+    URL, location: { href: "https://longlight.games/", hostname: "longlight.games" },
+    LAST_KEY: "last", writeJSON: (key, value) => wrote.push([key, value]),
+    yes: false, asks: 0, askSupporter: async () => { page.asks += 1; return page.yes; },
+  });
+  vm.runInContext(slice("main.js", "async function mayContinue(", '// "projects" is every project'), page);
+  const games = [
+    { link: "https://open.longlight.games/" },
+    { link: "https://level2.longlight.games/", supporters: true },
+    { title: "No link" },
+  ];
+  assert.equal(await page.mayContinue("https://open.longlight.games/?a=1", games), true);
+  assert.equal(await page.mayContinue("https://longlight.games/low-orbit/", games), true);
+  assert.equal(page.asks, 0); // a public game never asks the Worker
+  assert.equal(await page.mayContinue("https://level2.longlight.games/", games), false);
+  assert.equal(wrote.length, 0); // kept, in case they sign in later
+  page.yes = true;
+  assert.equal(await page.mayContinue("https://level2.longlight.games/", games), true);
+  assert.equal(await page.mayContinue("https://gone.longlight.games/", games), false);
+  assert.deepEqual(wrote, [["last", null]]);
+});

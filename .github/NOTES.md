@@ -153,7 +153,8 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   `sync-releases.mjs`), a copy of `game.html` with that game's title,
   summary, cover (640×480) and address in the `<head>` and `data-game` on
   the box, plus a schema.org `VideoGame` block (`application/ld+json`:
-  name, summary, cover, free, plays in a browser, genre from `kind`,
+  name, summary, cover, plays in a browser, genre from `kind`, and, except
+  for a Supporter game, free and its play address,
   version; 8 Dec 2026, speed audit) for search engines, and adds them to
   the deployed `sitemap.xml`. `index.html` carries the studio's own
   `Organization` and `WebSite` block. JSON blocks never run, so the CSP
@@ -789,7 +790,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   "Continue?" memory card (`kelbo.lastPlayed`, `kelbo.visits`, set when any
   Play button is tapped; the saved link is only kept and shown when it
   points at this site or a `<name>.longlight.games` game, and its cover only
-  when it is a file under `assets/`: `isOurLink`, `isOurPicture`), the
+  when it is a file under `assets/`: `isOurLink`, `isOurPicture`;
+  since 1 Jan 2027 a game that has left the site is forgotten, and a
+  Supporter game shows only on the Worker's yes: `mayContinue`), the
   "Your badges" dialog (`[data-badges]`, opened from the Badges chip in
   the ticker, which shows `[data-badges-count]`; `BADGES` + `badgeChecks` in `main.js`: games played from
   `kelbo.played` (Play it and Play here call `notePlayed`), Completionist
@@ -2328,7 +2331,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `daily` (Kelbo, 24 Dec 2026: Supporter lists only, never on home).
 - `supporter.js` (`setUpWorkbench`) asks `/api/me` and shows the list
   (`[data-workbench-in]`) only on a Supporter yes; everyone else keeps the
-  locked card with Become a Supporter and Sign in.
+  locked card with Become a Supporter and Sign in. The rows, with their
+  Play links, aren't put in the page at all before that yes (1 Jan 2027).
 - Ways in for a Supporter (Kelbo, 22 Dec 2026: signed in, he couldn't find
   the games): the Games page shows them under the featured game as "Your
   Supporter games" (`setUpSupporterGames`, `main.js`; it asks the Worker

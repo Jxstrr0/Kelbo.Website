@@ -2450,10 +2450,10 @@ async function setUpTrading() {
 
 // The Workbench (workbench.html, Kelbo, 8 Dec 2026): Level 2, the games
 // marked "supporters": true in projects.json, in projects.json order, for
-// Longlight Supporters. This fills the list and the locked card's blurred
-// covers; supporter.js asks the account Worker whether the visitor is a
-// Supporter and then shows the list ([data-workbench-in]) or keeps the
-// locked card. Only the list is locked: each game's own page and address
+// Longlight Supporters. This fills the locked card's blurred covers, and
+// the list once the account Worker says yes; supporter.js asks the Worker
+// too and then shows the list ([data-workbench-in]) or keeps the locked
+// card. Only the list is locked: each game's own page and address
 // stay open to anyone with the link, and projects.json is public.
 function setUpWorkbench(listEl, games) {
   listEl.replaceChildren();
@@ -2481,9 +2481,13 @@ function setUpWorkbench(listEl, games) {
       peek.append(img);
     });
   }
-  const list = el("ul", "shelf__list");
-  games.forEach((p) => list.append(shelfRow(p, { note: true })));
-  listEl.append(list);
+  // The rows hold Play links, so they're only built once the Worker says yes.
+  askSupporter().then((yes) => {
+    if (!yes) return;
+    const list = el("ul", "shelf__list");
+    games.forEach((p) => list.append(shelfRow(p, { note: true })));
+    listEl.replaceChildren(list);
+  });
 }
 
 // Games page, for a Supporter only (Kelbo, 22 Dec 2026: signed in, he
@@ -8274,7 +8278,22 @@ function rememberPlays() {
   });
 }
 
-function setUpContinue() {
+// Whether the last game played may still be offered here. A game that has
+// left the site is forgotten; a Supporter game (Level 2) is offered only to
+// a Supporter. Pages on this site itself are always fine.
+async function mayContinue(link, projects) {
+  const host = (href) => new URL(href, location.href).hostname;
+  if (host(link) === location.hostname) return true;
+  const game = projects.find((p) => p.link && host(p.link) === host(link));
+  if (!game) {
+    writeJSON(LAST_KEY, null);
+    return false;
+  }
+  return game.supporters !== true || askSupporter();
+}
+
+// "projects" is every project on the site, Supporter games included.
+async function setUpContinue(projects) {
   const box = document.querySelector("[data-continue]");
   if (!box) return;
 
@@ -8293,6 +8312,7 @@ function setUpContinue() {
   // A saved link that isn't one of ours is thrown away, not shown.
   if (!isOurLink(last.link)) return writeJSON(LAST_KEY, null);
   if (!isOurPicture(last.image)) last.image = "";
+  if (!(await mayContinue(last.link, projects))) return;
 
   box.querySelector("[data-continue-title]").textContent = last.title;
   box.querySelector("[data-continue-when]").textContent = `Last played ${agoText(Date.now() - last.at)}`;
@@ -9363,7 +9383,6 @@ async function init() {
   setUpSkyWeek();
   setUpAlert();
   rememberPlays();
-  setUpContinue();
   setUpMarketLight();
   setUpFx();
   setUpBriefAlert();
@@ -9453,6 +9472,7 @@ async function init() {
     return;
   }
 
+  setUpContinue(gamePageProjects);
   setUpSpotlight(projects);
   setUpToday(projects);
   setUpSupporterGames(supporterGames);
