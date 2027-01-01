@@ -225,13 +225,13 @@ that part, and update it when how something works changes. The short map:
   Bump Stop, Lombard and Late Checkout back on the Games page for their
   real traffic). Kelbo's lineup since 1 Jan 2027: everyone = Flare
   Stack, Prairie Engine Works, Tired Metal (in development), Scrapline,
-  Season Ticket, On the Record, Funded, Lombard, Late Checkout, Bump Stop;
-  Supporters = none, so the Workbench is empty and nothing links to it;
+  Season Ticket, On the Record, Lombard, Late Checkout;
+  Supporters = Funded, Bump Stop (moved that day);
   hidden = Nosebleed Stakes, Burn Rate, Hull Down, Frontier Lab (Kelbo
   archived their repos and took them off the site on 1 Jan 2027; the repos
   are read-only and the games still open at their own addresses). Tired Metal (added 25 Dec 2026 for Supporters) and
   Bump Stop swapped levels on 26 Dec 2026 (Kelbo), and Bump Stop came back for
-  everyone on 28 Dec. Flare Stack (added 17 Dec 2026
+  everyone from 28 Dec to 1 Jan. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
   went public on 19 Dec 2026 in Bump Stop's place, and Bump Stop moved to
   Supporters (Kelbo) until 22 Dec 2026, when it came back to everyone
@@ -316,7 +316,7 @@ that part, and update it when how something works changes. The short map:
   saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
   after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
   `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
-  own addresses. It has been empty since 1 Jan 2027. Notes: "Supporter and accounts".
+  own addresses. Notes: "Supporter and accounts".
 - **Play analytics:** `analytics.js` (PostHog, Kelbo, 11 Dec 2026) on every
   page, after `main.js`. Cookieless anonymous counts only, sent as one
   small POST the file builds itself (no SDK, no banner). **No screen

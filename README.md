@@ -191,8 +191,8 @@ Paste it after the last one and change the values:
 Projects page, What's new and the home cards all follow it from top to
 bottom, so it's your own ranking (since 1 Jan 2027: Flare Stack,
 Prairie Engine Works, Tired Metal, Scrapline, Season Ticket, On the Record,
-Funded, Lombard, Late Checkout, Bump Stop; then the hidden ones,
-Nosebleed Stakes, Burn Rate, Hull Down and Frontier Lab; no Supporter games).
+Lombard, Late Checkout; the Supporter games, Funded and Bump Stop; and the
+hidden ones, Nosebleed Stakes, Burn Rate, Hull Down and Frontier Lab).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -270,8 +270,7 @@ move the same game in the other two files too.
 - **supporters**: `true` puts a game in Level 2: off the Games page, the
   home page, the feed and the robots, and listed on the Workbench for
   Longlight Supporters instead. Its game page and Passport stamp stay.
-  No game has it since 1 Jan 2027. Before using it again, see "The Workbench"
-  in `.github/NOTES.md` for the links to put back. Delete the line to put a game back on the Games page.
+  Since 1 Jan 2027: Funded and Bump Stop. Delete the line to put a game back on the Games page.
 - **hidden**: `true` takes a project off the site (cards, lists, the
   Workbench, its game page, the robots) but keeps its entry here. Delete
   the line to bring it back. Nosebleed Stakes, Burn Rate, Hull Down and

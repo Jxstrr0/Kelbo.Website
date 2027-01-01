@@ -1,6 +1,6 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development; Tired Metal listed for everyone in Bump Stop's place, and Bump Stop moved to Supporters. **1 January 2027**: Burn Rate, Hull Down, Frontier Lab and Nosebleed Stakes archived and taken off the site.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development; Tired Metal listed for everyone in Bump Stop's place, and Bump Stop moved to Supporters. **1 January 2027**: Burn Rate, Hull Down, Frontier Lab and Nosebleed Stakes archived and taken off the site; Funded and Bump Stop moved to Supporters.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
@@ -9,16 +9,16 @@
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
-> **The lineup (Kelbo, 1 January 2027).** Ten games are on the Games
+> **The lineup (Kelbo, 1 January 2027).** Eight games are on the Games
 > page for everyone, in this order: Flare Stack (the home spotlight, as
 > the first `featured` game), Prairie Engine Works, Tired Metal (in
-> development), Scrapline, Season Ticket, On the Record, Funded, Lombard,
-> Late Checkout and Bump Stop. Four are **archived**: Nosebleed Stakes,
+> development), Scrapline, Season Ticket, On the Record, Lombard and
+> Late Checkout. Two are Level 2 (`"supporters": true`, on the Workbench
+> for Supporters): Funded and Bump Stop. Four are **archived**: Nosebleed Stakes,
 > Burn Rate, Hull Down and Frontier Lab. They are off the site everywhere
 > (`"hidden": true` in `projects.json`) and their repos are read-only, but
 > the live games still open at their own addresses, and their names,
-> storage prefixes and save codes stay taken. No game is on Level 2
-> (`"supporters": true`, the Workbench) right now.
+> storage prefixes and save codes stay taken.
 >
 > **Escapement is retired.** Kelbo deleted its repo on 16 November 2026 and
 > it was taken off the site entirely. Scrapline now owns the Velmark and
@@ -93,9 +93,9 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Lombard | [Jxstrr0/Lombard](https://github.com/Jxstrr0/Lombard) | https://lombard.longlight.games/ | Listed |
 | Scrapline | [Jxstrr0/Scrapline](https://github.com/Jxstrr0/Scrapline) | https://scrapline.longlight.games/ | Listed |
 | Season Ticket | [Jxstrr0/SeasonTicket](https://github.com/Jxstrr0/SeasonTicket) | https://seasonticket.longlight.games/ | Listed |
-| Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
+| Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Level 2 (Workbench), since 1 January 2027 |
 | Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Archived 1 January 2027, off the site |
-| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
+| Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Level 2 (Workbench), since 1 January 2027 |
 | Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Archived 1 January 2027, off the site |
 | Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Archived 1 January 2027, off the site |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
@@ -238,7 +238,8 @@ cost nothing, keep old copies apart, and let a game move again safely.
 Status is the label in the studio site's `projects.json`; version is each
 game's newest GitHub Release on 11 December 2026 (the deploy fills versions
 from those releases). Order is Kelbo's own ranking from `projects.json`.
-**Archived** marks the games taken off the site on 1 January 2027; they still
+**Level 2** marks the Supporter games on the Workbench; they are still live at
+their own addresses. **Archived** marks the games taken off the site on 1 January 2027; they still
 open at their own addresses.
 
 | Game | Status | Version | Genre | Setting | Screen | Stack |
@@ -247,9 +248,9 @@ open at their own addresses.
 | Prairie Engine Works | Released | 1.76.171.1 | Engine builder, dyno, ten race events, race-team career | Prairie engine shop (Saskatoon) | Phone, both ways; desktop layout | Classic JS + `build.js`, three r128 (CDN) |
 | Season Ticket | Released | 1.14.0.0 | Football club owner/GM with live tactics | Valmere, a fictional northern republic | **Landscape** | TypeScript, Vite, three 0.186 |
 | Lombard | Released | 1.14.0.1 | First-person pawn shop sim: inspect, appraise, haggle; a crime layer | Mostograd, a 2010s Russian river city | Portrait first | TypeScript, Vite, three 0.187 (npm) |
-| Bump Stop | Released | 1.62.7.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
+| Bump Stop | Released, **Level 2** | 1.62.7.0 | Rally-raid truck builder: build, break it on the test track, read the trace, tune, then multi-day raids with damage that carries over | Birchland, a made-up English-flavoured northern country of forest, lakes and tundra (1985–2025; money in cr.) | Portrait first | TypeScript, Vite, three 0.187 (npm) |
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
-| Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
+| Funded | Polishing, **Level 2** | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
 | Hull Down | Prototype, **Archived** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
 | Burn Rate | Released, **Archived** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
@@ -551,7 +552,7 @@ are as of this snapshot.
 
 ### Funded
 
-- **Status:** listed on the site since 12 November 2026, "Polishing", for everyone; 0.16.0.0 on 21 December 2026. Save code `FND1:`. The design spec is `docs/HANDOFF.md`; progress is in the repo's `CLAUDE.md`.
+- **Status:** "Polishing", Level 2 (Supporters, on the Workbench) since 1 January 2027 (Kelbo); for everyone from 12 November 2026 until then; 0.16.0.0 on 21 December 2026. Save code `FND1:`. The design spec is `docs/HANDOFF.md`; progress is in the repo's `CLAUDE.md`.
 - **Pitch:** a prop-firm trading game. The firm gives you an account and five days: hit the target without breaking the daily loss limit or the drawdown floor. Pass to climb from the stock desk to futures, then options.
 - **Loop:** a roguelike career. Pick 1 of 3 edge cards after each day survived, optional mandates (handicaps) for more Reputation, a perk shop between careers; a firing sends the next career back to the first desk.
 - **Setting and tone:** a trading firm's desk that changes with the career (back row, mid-floor, window seat, the cardboard box). Fictional tickers only.
@@ -571,7 +572,7 @@ are as of this snapshot.
 
 ### Bump Stop (repo `BumpStop`)
 
-- **Status:** "Released", listed for everyone again since 28 December 2026 (Kelbo, tenth on the Games page); Level 2 (Supporters) on 26 and 27 December, for everyone from 22 to 26 December, Level 2 from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.62.0.0 on 24 December 2026 (`VERSION` file), with the daily "Shakedown" (day #1 is 24 December 2026). `docs/STATUS.md` says where it stands.
+- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 1 January 2027 (Kelbo); for everyone from 28 December until then, Level 2 on 26 and 27 December, for everyone from 22 to 26 December, Level 2 from 19 to 22 December; first listed 27 November 2026 (added hidden 25 November). 1.0 shipped on 26 November with the whole of `docs/BUMP-STOP-PLAN.md` built; 1.62.0.0 on 24 December 2026 (`VERSION` file), with the daily "Shakedown" (day #1 is 24 December 2026). `docs/STATUS.md` says where it stands.
 - **Pitch:** a rally-raid truck builder. Build the truck from about 12 part slots under the class weight and a budget, run it on the shop's rigs (shaker rig, washboard ladder, torture loop) until something lets go, read the trace, tune it, then enter multi-day raids where you call the pace and patch the truck at the bivouac each night. Three classes from day one: light 4x4, heavy truck, side-by-side. Damper heat and fade are the signature failure, shown as a trace. Design and watch only, no steering; nobody gets hurt.
 - **Setting and tone:** Birchland, a made-up northern country of boreal forest, lakes, eskers, muskeg and tundra, summer and winter raids, 1985 to 2025, with English-flavoured names (Kelbo's pick). Money is "cr." after the number. Places: Larchport (the capital), Great Larch Lake, Sawbuck (the garage's mill town), Gritstone, Ptarmigan Point. Raids (Kelbo, 26 November 2026): Cold Start 300, Frozen Knuckle, Washboard 800, Dust Supper, Polar Night Raid and the finale, the Whole Damn Country (the Blackfly Classic is free play only; the Gravel Pit Derby is out for now). Rival teams: the Ironwood Brothers, the Tundra Dogs, Goldpan Racing, Jackrabbit Sport. Sponsors: Two Pines Hardware, Loonlight Diner, Muskeg Tire Co., Hoarfrost Cola, Boreal Bolt & Nut, Ptarmigan Lard Oil. The full list is Bump Stop's `docs/NAMES.md`. Dusty, cold, hands-on and a bit funny. Fictional teams and parts makers; real suspension terms.
 - **Look:** "Works livery" (Kelbo, 22 December 2026, 1.55): a 1980s rally team's paint. Desert sand `#DCCDB0`, white panels with magenta `#FF4FB2`, orange `#FF8A1F` and yellow `#FFC83D` stripes, slanted lettering, the name on a tilted door plate, black for picks; light first with a warm dark mode. Traces are cool blue, amber and red, always with a word. Kanit italic, Overpass and Overpass Mono. It was "Roadbook" (birch paper, Big Shoulders) before.

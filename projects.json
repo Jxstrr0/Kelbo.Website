@@ -383,6 +383,7 @@
   },
   {
     "title": "Funded",
+    "supporters": true,
     "tagline": "Pass a prop-firm challenge without breaking the daily loss limit.",
     "kind": "a prop-firm trading challenge",
     "genre": "Trading sim",
@@ -550,6 +551,7 @@
   },
   {
     "title": "Bump Stop",
+    "supporters": true,
     "tagline": "Build a rally truck, find the speed where it breaks, then go racing.",
     "kind": "a rally-truck builder",
     "genre": "Rally · Vehicle builder",

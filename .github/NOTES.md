@@ -33,8 +33,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   first. Kelbo's lineup (2027-01-01), in three levels: everyone, Flare
   Stack (the home spotlight, the first `featured` game), Prairie Engine
   Works, Tired Metal (in development), Scrapline, Season Ticket, On the
-  Record, Funded, Lombard, Late Checkout, Bump Stop; Supporters
-  (`"supporters": true`, the Workbench), none; hidden, Nosebleed Stakes,
+  Record, Lombard, Late Checkout; Supporters
+  (`"supporters": true`, the Workbench), Funded and Bump Stop (moved there on
+  1 Jan 2027); hidden, Nosebleed Stakes,
   Burn Rate, Hull Down, Frontier Lab. Kelbo archived those four repos and
   took the games off the site on 1 Jan 2027. Their addresses, saves and
   Passport bridges were left alone: an old link to a game page lands on
@@ -44,7 +45,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   19 Dec in Bump Stop's place, and Bump Stop moved to Supporters; it came back
   to everyone on 22 Dec. On 26 Dec it swapped levels with Tired Metal (added
   25 Dec for Supporters); Kelbo turned the Release Writer on for it that day.
-  On 28 Dec Bump Stop came back for everyone, tenth. `genre` (32 letters at most) is
+  On 28 Dec Bump Stop came back for everyone, until 1 Jan 2027. `genre` (32 letters at most) is
   the pill on each finished game's card, on home and the Games page, in
   place of "Released" (`cardPill`; Kelbo, 21 Dec 2026). A game still in the
   works keeps its status pill, with the genre as the small line at the
@@ -1338,7 +1339,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   versions in all (1,100 less Burn Rate 55, Frontier Lab 35, Hull Down 120,
   Nosebleed Stakes 3), 109 on 21 December (110 less one of Burn Rate's).
   The four keep their bars under "Left on New Year's Day", without links.
-  The share picture was redrawn to match (`?v=2`). Linked
+  The share picture was redrawn to match (`?v=2`). Later that day Funded and
+  Bump Stop moved to the Workbench; they still count, so the ten are "eight
+  for everyone, two on the Workbench". Linked
   from Other and from "From the studio" on the home page; that home line
   can come off when it stops being news.
 - Games each live in their own repo with their own GitHub Pages site
@@ -2306,15 +2309,13 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 
 ### The Workbench (workbench.html, Kelbo, 8 Dec 2026)
 
-- **Empty since 1 Jan 2027**, when its last four games were hidden. The
-  page stays and says so, but nothing links to it, and the site no longer
-  tells Supporters they get more games. When a game is marked
-  `"supporters": true` again, put these back (the commit "Take the four
-  archived games off the site" shows the old words): the quiet line on
-  `games.html`, the Workbench card on `other.html`, the button on
-  `account.html` with its line in `supporter.js`, the words in
-  `support.html`, and the page's own intro and lock card.
-
+- On it since 1 Jan 2027: Funded and Bump Stop (Kelbo). It was empty for a
+  few hours that day, after its last four games were hidden. If it is ever
+  empty again, take out what promises more games: the quiet line on
+  `games.html`, the card on `other.html`, the button on `account.html` with
+  its line in `supporter.js`, the words in `support.html` and on home, and
+  the page's own intro and lock card (the commit "Take the four archived
+  games off the site" shows each one).
 - Level 2 for Longlight Supporters: every game marked
   `"supporters": true` in `projects.json` (Kelbo's lineup, 8 Dec 2026).
   Move a game to the Supporters group on the private Lineup page and it
@@ -2331,8 +2332,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
 - Ways in for a Supporter (Kelbo, 22 Dec 2026: signed in, he couldn't find
   the games): the Games page shows them under the featured game as "Your
   Supporter games" (`setUpSupporterGames`, `main.js`; it asks the Worker
-  only on a phone holding the `kelbo.supporter` note), the account page had
-  an Open the Workbench button (off while it's empty), and the locked card says when this browser
+  only on a phone holding the `kelbo.supporter` note), the account page has
+  an Open the Workbench button, and the locked card says when this browser
   isn't signed in.
 - Play links are locked too (Kelbo, 11 Dec 2026, after a play-check found
   Level 2 games opening free from the Passport): a Level 2 game's game page
@@ -2345,9 +2346,8 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   `projects.json` is public. A real lock would need a gate in front of each
   game's address (a Cloudflare Worker on its subdomain, plus moving the
   build off a public repo); see the 11 Dec thread for the options.
-- Until 1 Jan 2027 it was linked from a quiet line at the foot of
-  `games.html`, a card on `other.html` and the Supporter section of
-  `support.html`.
+- Linked from a quiet line at the foot of `games.html`, a card on
+  `other.html` (Supporters), and the Supporter section of `support.html`.
 ### The Lab (lab.html, Kelbo, 12 Dec 2026)
 
 - Things that aren't games (tools and research), in the menu
