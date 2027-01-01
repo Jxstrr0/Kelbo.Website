@@ -1,6 +1,6 @@
 # Longlight Interactive: studio catalogue
 
-> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development; Tired Metal listed for everyone in Bump Stop's place, and Bump Stop moved to Supporters.
+> **Snapshot: 7 November 2026**, tables refreshed 16 November (Hull Down, Funded, Burn Rate and Laminar added; Escapement retired); Mainline added 25 November; The Whip retired 25 November; Bump Stop added 25 November; Crumple added 26 November (its world moved to Varenia the same day); Outwash retired 26 November; Mainline retired 27 November; Bump Stop listed on the site 27 November; Crumple retired 28 November; Prairie Proof Works added hidden 28 November; Wrecker's names reserved 29 November; Wrecker built and added hidden 30 November; Wrecker and Laminar retired 2 December; On the Record added hidden 4 December and listed on the site the same day; Late Checkout added hidden 5 December. One reference file for every Longlight game. Late Checkout listed on the site 5 December; Prairie Proof Works retired 7 December. **Refreshed 11 December 2026**: the three-level lineup, the shared studio services, the Passport bridges for Hull Down and Frontier Lab, sections 4, 5 and 6 and each profile's status line. Doghouse added 17 December 2026 and listed for Supporters (the Workbench) the same day, in development; renamed **Flare Stack** on 18 December 2026 (a Steam name clash). **19 December 2026**: Flare Stack listed for everyone in Bump Stop's place; Bump Stop moved to Supporters. **25 December 2026**: Tired Metal added for Supporters, in development. **26 December 2026**: Nosebleed Stakes added for Supporters, in development; Tired Metal listed for everyone in Bump Stop's place, and Bump Stop moved to Supporters. **1 January 2027**: Burn Rate, Hull Down, Frontier Lab and Nosebleed Stakes archived and taken off the site.
 > The same file is dropped into each game repo. Versions and details drift;
 > when something matters, check the live repo. A game's own `CLAUDE.md` always
 > wins over this file inside that game's repo.
@@ -9,17 +9,16 @@
 > `projects.json`, Flare Stack included (for Supporters from 17 December 2026 as Doghouse, listed for everyone since 19 December 2026), and leaves out Kelbo's private and parked repos. Ask Kelbo
 > about those.
 >
-> **The lineup (Kelbo, 28 December 2026).** Ten games are on the Games
+> **The lineup (Kelbo, 1 January 2027).** Ten games are on the Games
 > page for everyone, in this order: Flare Stack (the home spotlight, as
 > the first `featured` game), Prairie Engine Works, Tired Metal (in
 > development), Scrapline, Season Ticket, On the Record, Funded, Lombard,
-> Late Checkout and Bump Stop. Four are
-> Level 2 (`"supporters": true` in `projects.json`): Nosebleed Stakes (added
-> 26 December 2026), Burn Rate, Hull Down and Frontier Lab. They are off every public list but shown to Supporters on the
-> Workbench, and keep their game page and Passport stamp. No game is hidden
-> (`"hidden": true` takes a project off the site everywhere). A game's repo
-> and live game stay up whatever its level, and everything in this file
-> still applies to it.
+> Late Checkout and Bump Stop. Four are **archived**: Nosebleed Stakes,
+> Burn Rate, Hull Down and Frontier Lab. They are off the site everywhere
+> (`"hidden": true` in `projects.json`) and their repos are read-only, but
+> the live games still open at their own addresses, and their names,
+> storage prefixes and save codes stay taken. No game is on Level 2
+> (`"supporters": true`, the Workbench) right now.
 >
 > **Escapement is retired.** Kelbo deleted its repo on 16 November 2026 and
 > it was taken off the site entirely. Scrapline now owns the Velmark and
@@ -95,15 +94,15 @@ on its own subdomain of **longlight.games** (November 2026; the old
 | Scrapline | [Jxstrr0/Scrapline](https://github.com/Jxstrr0/Scrapline) | https://scrapline.longlight.games/ | Listed |
 | Season Ticket | [Jxstrr0/SeasonTicket](https://github.com/Jxstrr0/SeasonTicket) | https://seasonticket.longlight.games/ | Listed |
 | Funded | [Jxstrr0/Funded](https://github.com/Jxstrr0/Funded) | https://funded.longlight.games/ | Listed |
-| Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Hidden |
+| Burn Rate | [Jxstrr0/BurnRate](https://github.com/Jxstrr0/BurnRate) | https://burnrate.longlight.games/ | Archived 1 January 2027, off the site |
 | Bump Stop | [Jxstrr0/BumpStop](https://github.com/Jxstrr0/BumpStop) | https://bumpstop.longlight.games/ | Listed |
-| Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Level 2 (Workbench) |
-| Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Hidden |
+| Frontier Lab | [Jxstrr0/FrontierLab](https://github.com/Jxstrr0/FrontierLab) | https://frontierlab.longlight.games/ | Archived 1 January 2027, off the site |
+| Hull Down | [Jxstrr0/hull-down](https://github.com/Jxstrr0/hull-down) | https://hulldown.longlight.games/ | Archived 1 January 2027, off the site |
 | On the Record | [Jxstrr0/On-The-Record](https://github.com/Jxstrr0/On-The-Record) | https://ontherecord.longlight.games/ | Listed |
 | Late Checkout | [Jxstrr0/Late-Checkout](https://github.com/Jxstrr0/Late-Checkout) | https://latecheckout.longlight.games/ | Listed |
 | Flare Stack (was Doghouse) | [Jxstrr0/Flare-Stack](https://github.com/Jxstrr0/Flare-Stack) | https://flarestack.longlight.games/ (the old doghouse.longlight.games forwards, through the `longlight-moved` Worker) | Listed, since 19 December 2026 (Supporters from 17 December) |
 | Tired Metal | [Jxstrr0/Tired-Metal](https://github.com/Jxstrr0/Tired-Metal) | https://tiredmetal.longlight.games/ | Listed |
-| Nosebleed Stakes | [Jxstrr0/NosebleedStakes](https://github.com/Jxstrr0/NosebleedStakes) | https://nbs.longlight.games/ | Level 2 (Workbench), since 26 December 2026 |
+| Nosebleed Stakes | [Jxstrr0/NosebleedStakes](https://github.com/Jxstrr0/NosebleedStakes) | https://nbs.longlight.games/ | Archived 1 January 2027, off the site |
 | Studio site | [Jxstrr0/Kelbo.Website](https://github.com/Jxstrr0/Kelbo.Website) | https://longlight.games/ | — |
 
 Kelbo's private and parked repos are not covered here (section 11).
@@ -239,8 +238,8 @@ cost nothing, keep old copies apart, and let a game move again safely.
 Status is the label in the studio site's `projects.json`; version is each
 game's newest GitHub Release on 11 December 2026 (the deploy fills versions
 from those releases). Order is Kelbo's own ranking from `projects.json`.
-**Level 2** marks the Supporter games on the Workbench; they are still live at
-their own addresses.
+**Archived** marks the games taken off the site on 1 January 2027; they still
+open at their own addresses.
 
 | Game | Status | Version | Genre | Setting | Screen | Stack |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -252,12 +251,12 @@ their own addresses.
 | Scrapline | Polishing | 0.1.77.0 | Combat-robot builder, arena fights, career | Velmark and the Haldis | Portrait (side by side in landscape) | Classic JS + `build.js` (PEW stack), three r128 |
 | Funded | Polishing | 0.16.0.0 | Prop-firm trading roguelike: five-day evals, three desks, edge cards | A trading firm's desk (fictional tickers) | Portrait 9:16 frame | Plain ES modules, no build; Blender-rendered backdrops |
 | Late Checkout | Polishing | 1.51.0.1 | Tap-to-queue hotel time management: room guests, haul bags, answer requests, turn rooms; every shift generated from rules | The Tamarack Coast and the River Road, fifteen fictional hotels from a roadside motel to an ice hotel ($) | Portrait | Plain HTML, canvas and SVG, ES modules, no build |
-| Hull Down | Prototype, **Level 2** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
-| Burn Rate | Released, **Level 2** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
-| Frontier Lab | Released, **Level 2** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
+| Hull Down | Prototype, **Archived** | 1.13.0.0 | Tank design bureau: design to a weight limit, trial, after-action report | Tarnovia, 1980s to today | Portrait first | TypeScript, Vite; 2D office, three (npm) for trials |
+| Burn Rate | Released, **Archived** | 1.9.0.1 | Solid rocket motor design: design, predict, static fire, incident report | Aqsor Range (Site 41), a steppe salt flat, 2030s | Portrait first | Classic JS + `build.js` (PEW stack), three vendored in `lib/` |
+| Frontier Lab | Released, **Archived** | 1.0.0.0 | AI-lab tycoon (fork of Vault Street) | Real cities on procedural maps | Portrait | TypeScript, Preact, 2D canvas/SVG |
 | Flare Stack (was Doghouse) | Polishing | 0.10.0.1 | Driller's-cab career: run the brake, rotary, pumps and choke through a career of wells and catch the kick before it catches you | Tallgrass, an invented western province, then the wider world (offshore and the Arctic) | Portrait first; a landscape and desktop 3D cab | TypeScript, Vite, three 0.187 (npm) |
 | Tired Metal | In development | 0.12.1.0 | Airline tycoon where you design the planes: test fly them, send them out, and look for cracks as the metal wears | Northern Canada and then south, 1980 to 2050; invented places ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
-| Nosebleed Stakes | In development, **Level 2** | 0.9.0.0 | Poker career: no-limit hold'em at a table of four, room by room, against people who each play their own way | A casino at night; you're the night cleaner ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
+| Nosebleed Stakes | In development, **Archived** | 0.9.0.0 | Poker career: no-limit hold'em at a table of four, room by room, against people who each play their own way | A casino at night; you're the night cleaner ($) | Portrait first | Plain ES modules, no build; three.js vendored in `vendor/` |
 
 Studio site trading projects (not games): Pre-market brief, AI Trading Journal,
 Agent Fleet.
@@ -492,7 +491,7 @@ are as of this snapshot.
 
 ### Frontier Lab
 
-- **Status:** "Released", Level 2 (Supporters, on the Workbench; Kelbo kept it there on 24 December 2026). 1.0.0.0 on 24 December 2026, the race update (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
+- **Status:** archived and off the site since 1 January 2027. "Released", Level 2 (Supporters) until then. 1.0.0.0 on 24 December 2026, the race update (`gameVersion` in `package.json`). Its Passport bridge has been on since 0.1.70.0.
 - **Lineage:** a fork of Vault Street (a bank tycoon), which was itself a system-for-system remake of the mobile tycoon *Coffee Inc 2*. The upstream remote is read-only. Vault Street save codes are rejected.
 - **Pitch:** found an AI lab and race the others to the Threshold, the first model that can do research on its own.
 - **Loop:**
@@ -542,7 +541,7 @@ are as of this snapshot.
 
 ### Hull Down (repo `hull-down`)
 
-- **Status:** the site's label is "Prototype", Level 2 (Supporters, on the Workbench) since 8 December 2026; 1.13.0.0 on 11 December 2026, when its Passport bridge went on. Plan of record `docs/HULL-DOWN-PLAN.md` (staged PRs in section 14); progress in `docs/STATUS.md`.
+- **Status:** archived and off the site since 1 January 2027. The label was "Prototype", Level 2 (Supporters) from 8 December 2026; 1.13.0.0 on 11 December 2026, when its Passport bridge went on. Plan of record `docs/HULL-DOWN-PLAN.md` (staged PRs in section 14); progress in `docs/STATUS.md`.
 - **Pitch:** run a state tank design bureau. Design a tank against a weight limit, watch it at trial, read the after-action report, fix it. An engineering game about trade-offs.
 - **Setting and tone:** Tarnovia, from the 1980s to today. No real countries, wars, vehicles, companies or insignia; no gore, crew are status icons. Generic engineering terms are fine.
 - **Look:** a drawing office. Paper `#e9ece6`, grid `#c9d0c8`, ink `#1f3558`, pencil red `#b23a2e`, stamp green `#3d6b4f`; "blueprint" is the dark option (`#12305a`). Archivo Narrow, Archivo and Spline Sans Mono, self-hosted. The protection map never relies on colour alone.
@@ -562,7 +561,7 @@ are as of this snapshot.
 
 ### Burn Rate (repo `BurnRate`)
 
-- **Status:** "Released", Level 2 (Supporters, on the Workbench) since 8 December 2026; 1.9.0.1 on 22 December 2026. It was listed from 15 November (when it took Frontier Lab's place). The plan is `docs/BURN-RATE-PLAN.md`; progress in `docs/PROGRESS.md`.
+- **Status:** archived and off the site since 1 January 2027. "Released", Level 2 (Supporters) from 8 December 2026; 1.9.0.1 on 22 December 2026. It was listed from 15 November (when it took Frontier Lab's place). The plan is `docs/BURN-RATE-PLAN.md`; progress in `docs/PROGRESS.md`.
 - **Pitch:** a solid rocket motor design game. Clients bring a spec; you design a motor (grain, nozzle, case, igniter), the predictor draws the curve you expect, then you fire it for real and the real motor never quite matches.
 - **Setting and tone:** a two-person startup renting a stand at Aqsor Range, the old state programme's Site 41, on a steppe salt flat in the 2030s. Ruslan Abenov, the Range Safety Officer, signs the incident reports. **Propellants are stat blocks, never recipes**: fictional named grades with performance numbers only.
 - **Look:** "Blockhouse console" (Kelbo, 22 December 2026, 1.8): the old range's control desk. Pale green enamel `#A9CDBE`, ivory keys `#F4F1E4` that press down, near-black lettering, one red key `#C62A1B` a screen; a dark night shift. Measured traces red, predicted blue. Sofia Sans Condensed and Golos Text, self-hosted. The start screen is a night firing taken from the game's 3D stand. It was "Faded state-range" (concrete, Saira) before.
@@ -624,7 +623,7 @@ are as of this snapshot.
 
 ### Nosebleed Stakes (repo `NosebleedStakes`)
 
-- **Status:** "In development", Level 2 (Supporters, on the Workbench) since 26 December 2026 (Kelbo); 0.9.0.0. Called Nosebleeds until 22 December 2026. Address `https://nbs.longlight.games/`. How it plays now is its `docs/straight-poker.md`; how it's built is its `CLAUDE.md`.
+- **Status:** archived and off the site since 1 January 2027, still in development. Level 2 (Supporters) from 26 December 2026 (Kelbo); 0.9.0.0. Called Nosebleeds until 22 December 2026. Address `https://nbs.longlight.games/`. How it plays now is its `docs/straight-poker.md`; how it's built is its `CLAUDE.md`.
 - **Pitch:** a poker career. You're the night cleaner who has watched these tables for years, and tonight you sit down. Real no-limit hold'em at a table of four, and four rooms with higher stakes and better players: the staff game, the main floor, the high-limit room, the nosebleeds. Your bankroll and who you've beaten are the story.
 - **Rules worth knowing:** pretend money only, no buying chips, no gambling ads. The cards are never rigged and the computer players see only what a real player would (`viewFor()`). A daily table of 12 hands, the same for everyone, changes at midnight in Saskatoon.
 - **Look:** "Lit glass" (Kelbo, 23 December 2026): a dark room and a table made of one sheet of glass, lit from inside, in cold near-blacks and pale mint. One lit button a screen. Geist, self-hosted. The people are drawn and built in 3D by the game's own code.
