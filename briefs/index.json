@@ -1,11 +1,15 @@
 {
   "latest": {
-    "date": "2026-12-31",
-    "time": "2026-12-31T12:35:24.582Z",
-    "headline": "MU indicated 1.7% lower after eighth straight loss; oil, yields jump",
-    "tldr": "US markets are open for the last session of 2026; MU closed Wednesday at $698.22 (-1.98%), its eighth straight loss, and last printed $686.21 (-1.72%) at 7:28 ET, so I expect an open between about $672 and $702, with futures down about 0.4%, oil up more than 5% and jobless claims due at 8:30 ET."
+    "date": "2027-01-01",
+    "time": "2027-01-01T12:35:18.975Z",
+    "headline": "US markets closed; MU ended 2026 at $680.03, ninth straight loss",
+    "tldr": "US stock and bond markets are closed today for New Year's Day and reopen Monday, Jan. 4 at 9:30 ET (8:30 SK); MU closed Thursday at $680.03 (-2.61%), last printed $675.69 after hours at 7:57 PM ET, and the new input since then is TrendForce's cut to its first-quarter PC DRAM contract forecast."
   },
   "months": [
+    {
+      "month": "2027-01",
+      "count": 1
+    },
     {
       "month": "2026-12",
       "count": 23
