@@ -103,7 +103,7 @@ for (const p of projects) {
     html = swap(html, /(<meta property="og:image:alt" content=")[^"]*/, (_, start) => start + esc("Cover of " + p.title), "og:image:alt");
   }
   // Search engines: a small block of facts about the game (schema.org
-  // "VideoGame") so Google can show it as a game, free, played in a browser.
+  // "VideoGame") so Google can show it as a game played in a browser.
   // It is data, not a script: the browser never runs it, so the page's
   // security tag needs no fingerprint for it. "<" is written as \u003c so
   // a summary can never close the block early.
@@ -116,15 +116,19 @@ for (const p of projects) {
     gamePlatform: "Web browser",
     applicationCategory: "Game",
     operatingSystem: "Any (plays in a web browser)",
-    isAccessibleForFree: true,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
     author: { "@type": "Organization", name: "Longlight Interactive", url: SITE },
     publisher: { "@type": "Organization", name: "Longlight Interactive", url: SITE },
   };
   if (p.kind) facts.genre = String(p.kind).replace(/^(a|an) /i, ""); // "a pawn-shop sim" -> "pawn-shop sim"
   if (p.version) facts.softwareVersion = String(p.version).replace(/^v/i, "");
   if (p.image) facts.image = SITE + p.image;
-  if (p.link && /^https:\/\//.test(p.link)) facts.sameAs = p.link;
+  // Free, and where to play it: not said for a Supporter game, whose page
+  // shows a lock in place of Play.
+  if (p.supporters !== true) {
+    facts.isAccessibleForFree = true;
+    facts.offers = { "@type": "Offer", price: "0", priceCurrency: "CAD" };
+    if (p.link && /^https:\/\//.test(p.link)) facts.sameAs = p.link;
+  }
   const factsJson = JSON.stringify(facts).replace(/</g, "\\u003c");
   html = swap(html, /<\/head>/, () => `  <script type="application/ld+json">${factsJson}</script>\n</head>`, "</head>");
 
