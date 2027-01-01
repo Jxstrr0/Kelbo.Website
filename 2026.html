@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3rlhtGUdbq9NHBK+ibJeoY6zEA6VbYbancKaS4hDWiY=' 'sha256-9LgghwqBu/sauqLGxZMadCSn7UhgeaaHWXAjkRPgpbA=' 'sha256-EKFSpSFGlJ//fbclSr8dW+Er+7ao/Us1DJDdDMfvbv0=' 'sha256-U/TJwtLE6lTCV9bYCA9j64l71BIa6nyDk8kLnJTT1To=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://contact.longlight.games https://account.longlight.games https://cloudflareinsights.com https://sky.longlight.games https://api.open-meteo.com https://air-quality-api.open-meteo.com https://services.swpc.noaa.gov https://api.weather.gc.ca https://celestrak.org https://www.bankofcanada.ca https://us.i.posthog.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://contact.longlight.games; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Longlight 2026: the year in review</title>
-  <meta name="description" content="Longlight Interactive's year in review: 14 games, 1,100 versions, a little math, and the twelve games that didn't make it.">
+  <meta name="description" content="Longlight Interactive's year in review: 10 games, 887 versions, a little math, and the twelve games that didn't make it.">
   <!-- Link preview: the card that shows up when this page is shared in a
        text, Discord, X, etc. These links have to be full web addresses
        (not relative), because the apps that read them aren't on this site.
@@ -18,12 +18,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Longlight Interactive">
   <meta property="og:title" content="Longlight 2026: the year in review">
-  <meta property="og:description" content="Longlight Interactive's year in review: 14 games, 1,100 versions, a little math, and the twelve games that didn't make it.">
+  <meta property="og:description" content="Longlight Interactive's year in review: 10 games, 887 versions, a little math, and the twelve games that didn't make it.">
   <meta property="og:url" content="https://longlight.games/2026.html">
-  <meta property="og:image" content="https://longlight.games/assets/social-2026.jpg?v=1">
+  <meta property="og:image" content="https://longlight.games/assets/social-2026.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="2026 painted on a grain elevator under a purple prairie sky, beside the words 14 games, 1,100 versions, 12 that didn't make it.">
+  <meta property="og:image:alt" content="2026 painted on a grain elevator under a purple prairie sky, beside the words 10 games, 887 versions, 12 that didn't make it.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
   <!-- Home-screen icon and app details, for when someone adds the site
@@ -127,19 +127,20 @@
     </section>
 
     <!-- The year in review (Kelbo, 31 Dec 2026). A fixed page: every number
-         was counted on 31 December 2026 and stays as it was, so nothing here
-         is filled in by main.js. Where each number came from is in
+         was counted on 31 December 2026, so nothing here is filled in by
+         main.js. Changed once, on 1 January 2027, when four games came off
+         the site (Kelbo): they are out of the counts. Where each number came from is in
          .github/NOTES.md, "The year in review (2026.html)". -->
     <section class="section wrap band band--purple" aria-labelledby="year-numbers-heading">
       <h2 id="year-numbers-heading">The year in numbers</h2>
       <ul class="year-numbers">
-        <li><strong>14</strong> <span>games to play: ten for everyone, four on the Workbench</span></li>
-        <li><strong>1,100</strong> <span>versions of them since November 9</span></li>
-        <li><strong>110</strong> <span>of those on one day, December 21</span></li>
-        <li><strong>96</strong> <span>days since we started the oldest of the 14</span></li>
+        <li><strong>10</strong> <span>games to play, free for everyone</span></li>
+        <li><strong>887</strong> <span>versions of them since November 9</span></li>
+        <li><strong>109</strong> <span>of those on one day, December 21</span></li>
+        <li><strong>96</strong> <span>days since we started the oldest of the 10</span></li>
         <li><strong>12</strong> <span>more games that came and went</span></li>
       </ul>
-      <p class="year-note">Counted on December 31, 2026.</p>
+      <p class="year-note">Counted on December 31, 2026, without the four games that left the next day.</p>
     </section>
 
     <!-- Every game's time on the site, one bar each. The track is 79 days
@@ -147,7 +148,7 @@
          (October 14 is 0) and --days how long it runs. -->
     <section class="section wrap" aria-labelledby="year-runs-heading">
       <h2 id="year-runs-heading">Every game, start to finish</h2>
-      <p class="year-intro">The site opened on October 14. Each bar is a game's time on it. A bar that reaches the right edge is still here, and a gap is a break.</p>
+      <p class="year-intro">The site opened on October 14. Each bar is a game's time on it. A gap is a break.</p>
       <div class="runs">
         <p class="runs__months" aria-hidden="true"><span style="--from: 0">Oct</span><span style="--from: 18">Nov</span><span style="--from: 48">Dec</span></p>
         <h3 class="runs__head">Still here</h3>
@@ -161,11 +162,6 @@
             <a class="run__name" href="game.html?g=season-ticket">Season Ticket</a>
             <span class="visually-hidden">On the site since October 15.</span>
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 1; --days: 78; --paint: #5B9D7C"></i></span>
-          </li>
-          <li class="run">
-            <a class="run__name" href="game.html?g=frontier-lab">Frontier Lab</a>
-            <span class="visually-hidden">On the site October 26 to November 15, then on the Workbench since December 8.</span>
-            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 12; --days: 20; --paint: #7FC2A8"></i><i class="run__bar" style="--from: 55; --days: 24; --paint: #7FC2A8"></i></span>
           </li>
           <li class="run">
             <a class="run__name" href="game.html?g=lombard">Lombard</a>
@@ -183,11 +179,6 @@
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 29; --days: 50; --paint: #14A8BA"></i></span>
           </li>
           <li class="run">
-            <a class="run__name" href="game.html?g=burn-rate">Burn Rate</a>
-            <span class="visually-hidden">On the site since November 15, now on the Workbench.</span>
-            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 32; --days: 47; --paint: #EA614B"></i></span>
-          </li>
-          <li class="run">
             <a class="run__name" href="game.html?g=bump-stop">Bump Stop</a>
             <span class="visually-hidden">On the site since November 27.</span>
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 44; --days: 35; --paint: #FF4FB2"></i></span>
@@ -203,11 +194,6 @@
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 52; --days: 27; --paint: #E36A63"></i></span>
           </li>
           <li class="run">
-            <a class="run__name" href="game.html?g=hull-down">Hull Down</a>
-            <span class="visually-hidden">On the Workbench since December 8.</span>
-            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 55; --days: 24; --paint: #A3AE6C"></i></span>
-          </li>
-          <li class="run">
             <a class="run__name" href="game.html?g=flare-stack">Flare Stack</a>
             <span class="visually-hidden">On the site since December 17.</span>
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 64; --days: 15; --paint: #F2C230"></i></span>
@@ -217,9 +203,27 @@
             <span class="visually-hidden">On the site since December 25.</span>
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 72; --days: 7; --paint: #F6A01A"></i></span>
           </li>
+        </ul>
+        <h3 class="runs__head">Left on New Year's Day</h3>
+        <ul class="runs__list">
           <li class="run">
-            <a class="run__name" href="game.html?g=nosebleed-stakes">Nosebleed Stakes</a>
-            <span class="visually-hidden">On the Workbench since December 25.</span>
+            <span class="run__name">Frontier Lab</span>
+            <span class="visually-hidden">October 26 to November 15, then December 8 to the end of the year.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 12; --days: 20; --paint: #7FC2A8"></i><i class="run__bar" style="--from: 55; --days: 24; --paint: #7FC2A8"></i></span>
+          </li>
+          <li class="run">
+            <span class="run__name">Burn Rate</span>
+            <span class="visually-hidden">November 15 to the end of the year.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 32; --days: 47; --paint: #EA614B"></i></span>
+          </li>
+          <li class="run">
+            <span class="run__name">Hull Down</span>
+            <span class="visually-hidden">December 8 to the end of the year.</span>
+            <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 55; --days: 24; --paint: #A3AE6C"></i></span>
+          </li>
+          <li class="run">
+            <span class="run__name">Nosebleed Stakes</span>
+            <span class="visually-hidden">December 25 to the end of the year.</span>
             <span class="run__track" aria-hidden="true"><i class="run__bar" style="--from: 72; --days: 7; --paint: #7FD9BC"></i></span>
           </li>
         </ul>
@@ -296,7 +300,7 @@
           <div class="tile__pic"><picture><source type="image/webp" srcset="assets/covers/prairie-engine-works.webp 1x, assets/covers/prairie-engine-works@2x.webp 2x"><img src="assets/covers/prairie-engine-works.jpg" srcset="assets/covers/prairie-engine-works.jpg 1x, assets/covers/prairie-engine-works@2x.jpg 2x" alt="A drag car launching at a night strip in Prairie Engine Works" width="640" height="480" loading="lazy" decoding="async"></picture></div>
           <div class="tile__words">
             <h3 class="tile__title"><a href="game.html?g=prairie-engine-works">Prairie Engine Works</a></h3>
-            <p class="tile__genre"><span class="year-when">October 16.</span> The oldest of the 14, and still the biggest.</p>
+            <p class="tile__genre"><span class="year-when">October 16.</span> The oldest of the 10, and still the biggest.</p>
           </div>
         </li>
         <li class="tile" style="--stripe: #5B9D7C">
@@ -349,7 +353,7 @@
 
     <section class="section wrap" aria-labelledby="year-gone-heading">
       <h2 id="year-gone-heading">The ones that didn't make it</h2>
-      <p class="year-intro">Twelve games had a spot on the site this year and lost it. Nine more never got that far.</p>
+      <p class="year-intro">Twelve games had a spot on the site this year and lost it. Nine more never got that far, and four left on New Year's Day.</p>
       <ul class="year-gone">
         <li><h3>Red Skies</h3><p>Run an air-defence battery. Watch the radar, and hold your fire until you're sure.</p><p class="year-gone__dates">October 14 to November 15</p></li>
         <li><h3>Garage to Glory</h3><p>You're the drummer. Ten years with one band, from a Saskatoon garage to arenas, or to a breakup in a parking lot.</p><p class="year-gone__dates">October 14 to November 5</p></li>
@@ -368,7 +372,7 @@
 
     <section class="section wrap band band--clay" aria-labelledby="year-next-heading">
       <h2 id="year-next-heading">On to 2027</h2>
-      <p class="year-intro">Tired Metal and Nosebleed Stakes are still being built, and the other twelve keep getting better a version at a time. Thanks for playing.</p>
+      <p class="year-intro">Tired Metal is still being built, and the other nine keep getting better a version at a time. Thanks for playing.</p>
       <p><a class="button button--send" href="games.html">Play the games</a></p>
     </section>
   </main>

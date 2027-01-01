@@ -223,11 +223,13 @@ that part, and update it when how something works changes. The short map:
   game page and Passport stamp stay); `"hidden": true` takes a project off
   the site everywhere. Lineup of 2026-12-08 (later that day Kelbo put
   Bump Stop, Lombard and Late Checkout back on the Games page for their
-  real traffic). Kelbo's lineup since 28 Dec 2026: everyone = Flare
+  real traffic). Kelbo's lineup since 1 Jan 2027: everyone = Flare
   Stack, Prairie Engine Works, Tired Metal (in development), Scrapline,
   Season Ticket, On the Record, Funded, Lombard, Late Checkout, Bump Stop;
-  Supporters = Nosebleed Stakes (added 26 Dec 2026, in development), Burn
-  Rate, Hull Down, Frontier Lab; hidden = none. Tired Metal (added 25 Dec 2026 for Supporters) and
+  Supporters = none, so the Workbench is empty and nothing links to it;
+  hidden = Nosebleed Stakes, Burn Rate, Hull Down, Frontier Lab (Kelbo
+  archived their repos and took them off the site on 1 Jan 2027; the repos
+  are read-only and the games still open at their own addresses). Tired Metal (added 25 Dec 2026 for Supporters) and
   Bump Stop swapped levels on 26 Dec 2026 (Kelbo), and Bump Stop came back for
   everyone on 28 Dec. Flare Stack (added 17 Dec 2026
   as Doghouse for Supporters, renamed 18 Dec 2026 for a Steam name clash)
@@ -236,9 +238,8 @@ that part, and update it when how something works changes. The short map:
   in its new "works livery" look. Since 21 Dec 2026 Flare Stack is first
   and `featured`, so it's the home spotlight (Kelbo; Prairie Engine Works,
   second, led before); `projects.json` is the order to go by. A finished
-  game's card shows its `genre` in place of "Released" (Kelbo, 2026-12-21). Older history: Frontier Lab
-  was hidden (see below), and so is
-  Hull Down (added 2026-11-28), until it's more built. On the Record (added hidden 2026-12-04) went on the site the
+  game's card shows its `genre` in place of "Released" (Kelbo, 2026-12-21). Older history: Hull Down was added
+  hidden on 2026-11-28. On the Record (added hidden 2026-12-04) went on the site the
   same day (Kelbo) as the home spotlight. Late Checkout (added hidden
   2026-12-05) went on the site the same day (Kelbo), last of the listed
   games, so the site listed nine games. On 2026-12-08 Kelbo hid Burn Rate
@@ -315,7 +316,7 @@ that part, and update it when how something works changes. The short map:
   saves stay free. Run `node --test .github/scripts/account-worker.test.mjs`
   after changing the Worker. `workbench.html` (Kelbo, 8 Dec 2026) lists the
   `"supporters": true` games (Level 2) for Supporters only; only the list is locked, not the games'
-  own addresses. Notes: "Supporter and accounts".
+  own addresses. It has been empty since 1 Jan 2027. Notes: "Supporter and accounts".
 - **Play analytics:** `analytics.js` (PostHog, Kelbo, 11 Dec 2026) on every
   page, after `main.js`. Cookieless anonymous counts only, sent as one
   small POST the file builds itself (no SDK, no banner). **No screen

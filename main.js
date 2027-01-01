@@ -26,7 +26,7 @@
         their full lists in dialogs (setUpDialogs)
     13. stretches the hero's ray with the season, and shows a badge on the
         longest and shortest days of the year
-    14. fills game.html (one game's own page, game.html?g=burn-rate) from
+    14. fills game.html (one game's own page, game.html?g=funded) from
         projects.json
     15. plays a game's recorded clip on its cover while the card is on
         screen, and grows a tapped cover into the game page's cover
@@ -175,8 +175,8 @@ function isGame(project) {
 
 // "Trading OS" -> "TO". Shown on covers that don't have a screenshot.
 // Sharp pictures on high-density screens. Every cover and screenshot has a
-// twin at double size beside it, named with "@2x" ("frontier-lab.jpg" ->
-// "frontier-lab@2x.jpg"). This sets both: ordinary screens load the small
+// twin at double size beside it, named with "@2x" ("funded.jpg" ->
+// "funded@2x.jpg"). This sets both: ordinary screens load the small
 // one, phones like a big iPhone (3 real pixels per CSS pixel) load the big
 // one, so pictures aren't stretched and blurry there. The shape is the same,
 // so nothing moves. If a twin is missing, it falls back to the small file.
@@ -591,7 +591,7 @@ function addPlayButtons(links, project, title) {
   links.append(here);
 }
 
-// A game's own page (game.html?g=burn-rate): the cover, the story, every
+// A game's own page (game.html?g=funded): the cover, the story, every
 // screenshot open in a strip, the buttons, and links to the other games.
 // Everything comes from projects.json. Optional "story" in a project is a
 // longer write-up; a blank line (\n\n) starts a new paragraph.
@@ -604,8 +604,10 @@ function setUpGame(box, projects) {
 
   if (!project) {
     if (heading) heading.textContent = "Game not found";
+    const wall = document.querySelector(".page-head");
+    if (wall) wall.style.setProperty("--w", wallWidth("Game not found"));
     box.replaceChildren(
-      el("p", "game__note", "That game isn't in the list. It may have moved or been renamed.")
+      el("p", "game__note", "That game isn't on the site. It may have been renamed or taken off.")
     );
     const back = el("a", "button button--ghost", "See all games");
     back.href = "games.html";
@@ -2459,7 +2461,9 @@ function setUpWorkbench(listEl, games) {
   const peek = document.querySelector("[data-workbench-peek]");
   if (games.length === 0) {
     listEl.append(el("p", "project-list__note", "Nothing on the Workbench right now. Check back soon."));
-    if (count) count.textContent = "More games show up here";
+    if (count) count.textContent = "Nothing on the Workbench right now";
+    // No covers to peek at, and no rough games to warn about.
+    document.querySelectorAll("[data-workbench-peek], .workbench__note").forEach((n) => n.remove());
     return;
   }
   if (count) {

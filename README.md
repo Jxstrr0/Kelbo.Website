@@ -189,10 +189,10 @@ Paste it after the last one and change the values:
 
 **The order in this file is the order on the site.** The Games page,
 Projects page, What's new and the home cards all follow it from top to
-bottom, so it's your own ranking (since 28 Dec 2026: Flare Stack,
+bottom, so it's your own ranking (since 1 Jan 2027: Flare Stack,
 Prairie Engine Works, Tired Metal, Scrapline, Season Ticket, On the Record,
-Funded, Lombard, Late Checkout, Bump Stop; then the Supporter games
-Nosebleed Stakes, Burn Rate, Hull Down and Frontier Lab; nothing hidden).
+Funded, Lombard, Late Checkout, Bump Stop; then the hidden ones,
+Nosebleed Stakes, Burn Rate, Hull Down and Frontier Lab; no Supporter games).
 A new block pasted at the bottom shows up last. Only the Projects page's
 filter buttons run in progress order.
 
@@ -270,11 +270,12 @@ move the same game in the other two files too.
 - **supporters**: `true` puts a game in Level 2: off the Games page, the
   home page, the feed and the robots, and listed on the Workbench for
   Longlight Supporters instead. Its game page and Passport stamp stay.
-  Since 28 Dec 2026: Nosebleed Stakes, Burn Rate, Hull Down and Frontier Lab (Bump Stop was here on 26 and 27 Dec 2026, Tired Metal was here on 25 and 26 Dec 2026, Flare Stack from 17 to 19 Dec, as Doghouse). Delete the line to put a game back on the Games page.
+  No game has it since 1 Jan 2027. Before using it again, see "The Workbench"
+  in `.github/NOTES.md` for the links to put back. Delete the line to put a game back on the Games page.
 - **hidden**: `true` takes a project off the site (cards, lists, the
   Workbench, its game page, the robots) but keeps its entry here. Delete
-  the line to bring it back. Hull Down is hidden for now (still being
-  built). A game can't be both hidden and supporters. Hidden and Level 2
+  the line to bring it back. Nosebleed Stakes, Burn Rate, Hull Down and
+  Frontier Lab are hidden since 1 Jan 2027 (their repos are archived). A game can't be both hidden and supporters. Hidden and Level 2
   games' pictures drop out of the Gallery by themselves. Your private
   **Lineup** page has three groups: everyone, Supporters and hidden.
 - **genre**: an optional short label (32 letters at most), shown under
@@ -346,7 +347,7 @@ move the same game in the other two files too.
   like `prairie-engine-works`). A blank line starts a new paragraph. The page
   works without it, and shows the summary, cover, every screenshot, the
   buttons and links to the other games. On the live site each game also
-  gets its own address, like `game-frontier-lab.html`, made by the deploy:
+  gets its own address, like `game-funded.html`, made by the deploy:
   share that one and the link preview shows the game's cover and summary
   instead of the studio card. You never edit those files (they aren't in
   the repo); a new game gets one on the next deploy. Its **Play here** button opens the
