@@ -10197,8 +10197,9 @@ h2 {
   .spotlight__free { order: 1; }
   .spotlight__line { margin-top: 0.5rem; }
 
-  /* The game's colour only on its panel: behind the picture, a hair of it
-     showed above the picture on some phones */
+  /* Up 1px, and the game's colour only on its panel: on some phones a hair
+     of the page or of that colour showed above the picture */
+  .spotlight-band { margin-top: -1px; }
   .spotlight { background: var(--ll-slate); }
   .spotlight__body { background: var(--stripe, var(--ll-clay)); }
 
