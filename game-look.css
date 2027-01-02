@@ -303,3 +303,10 @@ body:not([data-look]) .game__genre { color: var(--accent-ink); }
     padding-top: 1.75rem;
   }
 }
+
+/* A phone held sideways: a smaller tagline and less air above it, for the
+   same reason */
+@media (max-height: 30rem) and (orientation: landscape) {
+  [data-look] .game__lead { padding-top: 0.75rem; }
+  [data-look] .game__tagline { font-size: 1.25rem; }
+}
