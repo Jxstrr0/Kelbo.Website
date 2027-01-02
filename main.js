@@ -699,6 +699,8 @@ function setUpGame(box, projects) {
     if (version) note.append(el("strong", null, "v" + version));
     if (version && latest) note.append(" · ");
     if (latest) note.append(latest);
+    const updated = updatedText(project);
+    if (updated) note.append(" · ", updated);
     info.append(note);
   }
 
@@ -911,6 +913,15 @@ async function loadDevlog() {
       });
   }
   return devlogPosts;
+}
+
+// "Updated January 2, 2027": the day of a game's newest release, for its
+// game page and its What's new row. The deploy writes "released" into the
+// live projects.json (sync-releases.mjs); the repo's file has none, so a
+// local copy shows no date.
+function updatedText(project) {
+  const day = String((project && project.released) || "");
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? "Updated " + devlogDate(day) : "";
 }
 
 // "2026-10-24" -> "October 24, 2026" (read as a calendar date, so the
@@ -2639,6 +2650,8 @@ function renderNews(project) {
   if (version) line.append(el("strong", null, "v" + version));
   if (version && latest) line.append(" · ");
   if (latest) line.append(latest);
+  const updated = updatedText(project);
+  if (updated && (version || latest)) line.append(" · ", updated);
   body.append(line);
   body.append(el("p", "news__status", status.label));
 
@@ -2684,6 +2697,30 @@ function formBody(form) {
   data.set("message", lines.length ? lines.join("\n") + "\n\n" + message : message);
   data.set("kind", "work");
   return data;
+}
+
+// The "I'm human" check (Turnstile) can take a few seconds, and on the
+// update-emails box it only starts loading once the box is touched. A
+// quick sender used to be told to press the button again; now the form
+// waits for the tick (CHECK_WAIT_MS at most) and sends by itself.
+// Answers true once the check's hidden answer is filled in.
+const CHECK_WAIT_MS = 12000;
+function checkPassed(form, onWait) {
+  const passed = () => {
+    const check = form.querySelector('[name="cf-turnstile-response"]');
+    return Boolean(check && check.value);
+  };
+  if (passed()) return Promise.resolve(true);
+  if (onWait) onWait();
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const timer = setInterval(() => {
+      const ok = passed();
+      if (!ok && Date.now() - started < CHECK_WAIT_MS) return;
+      clearInterval(timer);
+      resolve(ok);
+    }, 250);
+  });
 }
 
 function setUpContactForm() {
@@ -2732,16 +2769,43 @@ function setUpContactForm() {
     status.className = "contact-form__status" + (kind ? " is-" + kind : "");
   }
 
+  // A half-written message is kept for this tab (sessionStorage), so
+  // tapping a link on the page, going back or reloading doesn't lose it.
+  // It's dropped once the message is sent or the tab is closed, and it
+  // never leaves the phone. The spam trap and the "I'm human" answer are
+  // left out (a checkbox and a hidden box).
+  const draftKey = "kelbo.draft." + (form.dataset.contactKind || "hello");
+  const boxes = () => [...form.elements].filter((box) => box.name && /^(text|email|textarea|select-one)$/.test(box.type));
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null") || {};
+    boxes().forEach((box) => {
+      if (typeof draft[box.name] !== "string" || box.value) return;
+      box.value = draft[box.name];
+      // Tell the Longlight list (setUpPickers) so its button shows the pick.
+      if (box.type === "select-one") box.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  } catch (e) {}
+  const keepDraft = () => {
+    try {
+      const draft = {};
+      boxes().forEach((box) => { if (box.value) draft[box.name] = box.value; });
+      if (Object.keys(draft).length) sessionStorage.setItem(draftKey, JSON.stringify(draft));
+      else sessionStorage.removeItem(draftKey);
+    } catch (e) {}
+  };
+  form.addEventListener("input", keepDraft);
+  form.addEventListener("change", keepDraft);
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    // The "I'm human" check is still working (it says "Verifying…"): wait
-    // for it rather than sending something the Worker will turn down.
-    const check = form.querySelector('[name="cf-turnstile-response"]');
-    if (!check || !check.value) {
-      say("One moment: the “I'm human” check is still running. Press Send once it shows a tick.", "error");
+    button.disabled = true;
+    // The "I'm human" check may still be working (it says "Verifying…"):
+    // wait for it rather than sending something the Worker will turn down.
+    if (!(await checkPassed(form, () => say("One moment: checking you're human…")))) {
+      say("The “I'm human” check is still running. Press Send once it shows a tick.", "error");
+      button.disabled = false;
       return;
     }
-    button.disabled = true;
     say("Sending…");
     try {
       const response = await fetch(form.action, {
@@ -2756,6 +2820,7 @@ function setUpContactForm() {
         throw problem;
       }
       form.reset();
+      try { sessionStorage.removeItem(draftKey); } catch (e) {}
       say("Sent. Thanks for reaching out!", "sent");
     } catch (err) {
       console.error("Contact form didn't send:", err);
@@ -2816,12 +2881,12 @@ function setUpUpdatesForm() {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     loadCheck();
-    const check = form.querySelector('[name="cf-turnstile-response"]');
-    if (!check || !check.value) {
-      say("One moment: the “I'm human” check is still running. Press Sign up once it shows a tick.", "error");
+    button.disabled = true;
+    if (!(await checkPassed(form, () => say("One moment: checking you're human…")))) {
+      say("The “I'm human” check is still running. Press Sign up once it shows a tick.", "error");
+      button.disabled = false;
       return;
     }
-    button.disabled = true;
     say("Sending…");
     try {
       const response = await fetch(form.action, { method: "POST", headers: { Accept: "application/json" }, body: formBody(form) });
