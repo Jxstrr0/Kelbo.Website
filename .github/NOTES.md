@@ -2217,7 +2217,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Supporter back on. Someone who pays twice by accident keeps Supporter
   when either one is undone: the extra is noted as `spare:<id>` in the same
   table, and the Worker logs "paid twice" so Kelbo can refund it (26 Dec
-  2026). Supporter = `lifetime` or `sub_active`.
+  2026). Stripe can send two messages at the same moment, so a check
+  and the write that rests on it share one batch, and a subscription is
+  asked about once more after its state is written (`settleSub`; security
+  round, 1 Jan 2027). Supporter = `lifetime` or `sub_active`.
 - **Stripe side.** The two Supporter prices are found by their lookup keys,
   `supporter_once` and `supporter_monthly`, so a price can be changed in
   Stripe with no code change (move the lookup key to the new price). The
@@ -2262,7 +2265,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   "account" and "longlight" in its host fails, the Worker's reference copy
   must name the site as its one trusted page, and neither file may hold a
   key shape.
-- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (39
+- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (59
   tests, run by the Site check workflow) drives the Worker against a
   pretend Stripe and a real SQLite database (`node:sqlite`, Node 22.13 or
   newer). Change the Worker, run them.
@@ -2846,8 +2849,9 @@ account Worker lists both addresses while players move over.
   but another phone's copy can land in between. `PUT` takes an optional
   `over`: the `receivedAt` the game last saw (0 for none). If that isn't
   what's there, nothing is written and the answer is 409. Every answer to
-  a `GET` or a `PUT` carries `receivedAt`. No game sends `over` yet; each
-  can start on its own, and one that doesn't works as before.
+  a `GET` or a `PUT` carries `receivedAt`. Every game with cloud backup sends
+  `over` now; a PUT without it (an older copy of a game still open on a
+  phone) replaces as before.
 - **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game
