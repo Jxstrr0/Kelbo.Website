@@ -7,11 +7,11 @@ import { Room, roomSharpness } from './rooms.js?v=3';
 import { isModule, moduleRoom, furnish, unfurnish, roomGrain } from './modules.js?v=3';
 import { person, suit, bake, live, dressCrew, dressSuit, idle } from './crew.js?v=5';
 import { Sky, LIMB } from './earth.js';
-import { ISS } from './iss.js?v=3';
+import { ISS } from './iss.js?v=4';
 import { sound } from './sound.js';
 import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=4';
-import { CREW, poster } from './cards.js';
+import { CREW, poster } from './cards.js?v=2';
 import { handy } from './handy.js?v=3';
 import { sizes } from './sizes.js?v=2';
 import { finishRooms } from './interiors.js';
@@ -382,7 +382,7 @@ function life(box, id) {
 const MADE = [
   ['The ISS outside', '<a href="https://science.nasa.gov/resource/international-space-station-3d-model/">NASA’s own 3D model</a>, reworked in Blender to run on a phone. NASA doesn’t endorse this page.'],
   ['Everything else', 'The newest parts, the other stations and all the rooms were built by hand in Blender from published sizes and NASA’s photos. They’re close, not exact.'],
-  ['Facts', 'ISS dates, sizes and docked ships were checked in December 2026 against NASA and Wikipedia.'],
+  ['Facts', 'ISS dates, sizes and docked ships were checked in January 2027 against NASA, ESA, the Canadian Space Agency and Wikipedia.'],
   ['People', 'The people in the crew pages are real. Their photos are mostly NASA’s, each with its own credit, and none of them endorse this page. The figures and posters are invented people, posed in Blender from MakeHuman bodies and clothes (CC0).'],
   ['Earth', 'NASA Blue Marble, with clouds and city lights from Solar System Scope (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). It’s drawn a little farther away than it really is so you can see the curve, and one lap takes 5 minutes here instead of 93.'],
   ['Stars', 'The Yale Bright Star Catalogue, 5th edition. The Milky Way’s clouds are our own, and so are the exact spots of the lit windows.'],
@@ -390,7 +390,7 @@ const MADE = [
   ['Sounds', 'Made with ElevenLabs. Space itself is silent, so the hum outside is invented.'],
   ['Who', 'Made by Kelbo with Claude.']];
 function openAbout() { const d = cur.def; st.playing = 0;
-  const e = sheet('about', `<h2>${esc(d.name)}</h2><div class="story"><div class="face"><p>${d.ru ? `<span lang="${tongue(d.ru)}">${esc(d.ru)}</span>` : ''}<span>${esc(d.years)}</span></p></div><div class="told"><p class="lead">${d.ru ? `<b>The name means “${esc(d.mean)}”.</b> ` : ''}${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<dl class="facts">${d.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${d.id === 'iss' ? '<p class="note">NASA plans to run it until 2030, then steer it down into the ocean. Some in Congress want to park it in a higher orbit instead.</p>' : ''}<p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p></div><section class="made"><h3>How it was made</h3><dl>${MADE.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section></div>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); };
+  const e = sheet('about', `<h2>${esc(d.name)}</h2><div class="story"><div class="face"><p>${d.ru ? `<span lang="${tongue(d.ru)}">${esc(d.ru)}</span>` : ''}<span>${esc(d.years)}</span></p></div><div class="told"><p class="lead">${d.ru ? `<b>The name means “${esc(d.mean)}”.</b> ` : ''}${esc(d.line)}</p>${d.note ? `<p class="note">${esc(d.note)}</p>` : ''}<dl class="facts">${d.stats.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${d.id === 'iss' ? '<p class="note">A US law signed in December 2026 keeps it running through September 2032, as long as it stays safe. NASA’s plan after that is to steer it down into the ocean, but the law also asks for a study of leaving it in orbit.</p>' : ''}<p class="nav"><button class="btn hi" id="aTour">Take the tour</button><button class="btn" id="aShare">Share this view</button><a class="btn ln" href="../lab.html">More from the Lab</a></p></div><section class="made"><h3>How it was made</h3><dl>${MADE.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section></div>`); $('aShare').onclick = e => place.share(e.currentTarget); $('aTour').onclick = () => { close('about'); tour.start(); };
   print(e.querySelector('.face'), { parts: [...cur.els.values()].filter(o => o.want).flatMap(o => o.parts), whole: true }, () => !e.hidden);
 }
 
