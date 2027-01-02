@@ -10205,7 +10205,7 @@ h2 {
 
   /* The wall keeps its width; its roof and its letters are lower */
   .page-head:not(.page-head--sky) {
-    --roof: clamp(5rem, var(--fold) * 0.16 - 2.25rem, 7rem);
+    --roof: clamp(4.4rem, var(--fold) * 0.16 - 2.25rem, 7rem);
     --letters: min((var(--wall-w) - 2.5rem) / var(--w), 13rem, max(4rem, var(--fold) * 0.18 - 3.2rem));
   }
 
@@ -10214,12 +10214,12 @@ h2 {
      main.js) */
   .spotlight__cover {
     aspect-ratio: auto;
-    height: clamp(7rem, var(--fold) * 0.69 - 24.6rem, 75vw);
+    height: max(4.5rem, var(--fold) * 0.69 - 24.6rem);
   }
   .spotlight__body { padding-top: 0.9rem; }
   .spotlight__title { margin-bottom: 0.15rem; font-size: min(4.5rem, (100vw - 2.6rem) / var(--w, 4.7)); }
   /* (Home gives some of the picture's height to its headline) */
-  .hero--home ~ .spotlight-band .spotlight__cover { height: clamp(7rem, var(--fold) * 0.51 - 249px, 75vw); }
+  .hero--home ~ .spotlight-band .spotlight__cover { height: max(4.5rem, var(--fold) * 0.6 - 325px); }
 }
 
 /* A laptop, a small window, a tablet on its side */
@@ -10252,7 +10252,7 @@ h2 {
   .spotlight__body {
     align-items: flex-start;
     justify-content: flex-start;
-    padding: clamp(1.25rem, (var(--fold) - 50rem) * 1.6, 9rem) 2.5rem 1.25rem;
+    padding: clamp(1.25rem, var(--fold) - 50rem, 6rem) 2.5rem 1.25rem;
   }
   /* One line, however long the name: 44.4vw is the panel (1 of 2.25) */
   .spotlight__title { font-size: min(max(2.75rem, var(--fold) * 0.25 - 64px), (44.4vw - 5.3rem) / var(--w, 4.7), 10rem); }
