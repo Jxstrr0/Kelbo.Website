@@ -4187,6 +4187,7 @@ a.ticker__chip {
 .continue {
   display: none;
   margin-top: 1.25rem;
+  margin-bottom: 1.25rem; /* it sits between the sky and the featured game */
 }
 
 .continue.is-on {
@@ -4226,6 +4227,7 @@ a.ticker__chip {
 .continue__title {
   margin: 0.1rem 0 0;
   font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .continue__when {
@@ -4244,6 +4246,25 @@ a.ticker__chip {
 
 .continue__actions .button--ghost {
   color: var(--ink);
+}
+
+/* On a phone the card is a little tighter, so its Continue button is on
+   the first screen under the sky even at 360 by 740. */
+@media (max-width: 39.99rem) {
+  .continue {
+    margin-top: 0.75rem;
+  }
+
+  .continue__card {
+    grid-template-columns: 4rem 1fr;
+    gap: 0.7rem 0.9rem;
+    padding: 0.75rem;
+  }
+
+  .continue__cover {
+    width: 4rem;
+    height: 4rem;
+  }
 }
 
 /* ---------- Project cards ---------- */
@@ -4553,6 +4574,15 @@ a.ticker__chip {
   grid-column: 2;
   grid-row: 1;
   color: var(--muted);
+}
+
+/* An arrow after the bold words says the row can be tapped. The second
+   "content" keeps screen readers from reading the arrow aloud, where the
+   browser knows that form. (The studio lines below do the same.) */
+.today__name::after,
+.studio-line__title::after {
+  content: " \2192";
+  content: " \2192" / "";
 }
 
 .today__name {

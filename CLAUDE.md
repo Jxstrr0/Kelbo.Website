@@ -288,8 +288,10 @@ that part, and update it when how something works changes. The short map:
   directly if it's down. Notes: "The live sky", "Sky extras" and "Sky
   feed".
 - **Home page** (site refresh, Kelbo, 21 Dec 2026): the live sky, the
+  Continue card for a returning player (above the featured game since
+  2 Jan 2027, Kelbo), the
   featured game big right under it (first `featured` game; `setUpSpotlight`;
-  never over the sun, Kelbo, 19 Nov 2026), Continue card, "Pick a game"
+  never over the sun, Kelbo, 19 Nov 2026), "Pick a game"
   (every other game on a panel in its own `colour`; `setUpTiles`), "Today at
   Longlight" on purple (each game's `daily` in `projects.json`;
   `setUpToday`), the ticker strip (Lately: games from

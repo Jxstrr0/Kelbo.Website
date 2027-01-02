@@ -180,6 +180,25 @@
       </div>
     </dialog>
 
+    <!-- Memory card: shown by main.js if this phone opened a game
+         before ("Continue?"). Stays hidden otherwise. It sits above the
+         featured game (Kelbo, 2 Jan 2027; it was under "Pick a game"), so
+         a returning player finds their game on the first screen. -->
+    <div class="wrap continue" data-continue hidden>
+      <div class="continue__card">
+        <img class="continue__cover" data-continue-cover alt="" width="80" height="80">
+        <div>
+          <p class="continue__label">Continue? <span data-continue-visit></span></p>
+          <p class="continue__title" data-continue-title></p>
+          <p class="continue__when" data-continue-when></p>
+        </div>
+        <div class="continue__actions">
+          <a class="button button--ghost" data-continue-link href="#">Continue</a>
+          <button class="button button--ghost" type="button" data-continue-clear>Pick another</button>
+        </div>
+      </div>
+    </div>
+
     <!-- The featured game, big, right under the sky, with the page's one
          loud button. main.js fills it in (setUpSpotlight; the Games page
          has the same card); without JavaScript it stays hidden. -->
@@ -201,23 +220,6 @@
       <div class="section__head">
         <h2 id="games-heading">Pick a game</h2>
         <a class="more-link" href="games.html">All games</a>
-      </div>
-
-      <!-- Memory card: shown by main.js if this phone opened a game
-           before ("Continue?"). Stays hidden otherwise. -->
-      <div class="continue" data-continue hidden>
-        <div class="continue__card">
-          <img class="continue__cover" data-continue-cover alt="" width="80" height="80">
-          <div>
-            <p class="continue__label">Continue? <span data-continue-visit></span></p>
-            <h3 class="continue__title" data-continue-title></h3>
-            <p class="continue__when" data-continue-when></p>
-          </div>
-          <div class="continue__actions">
-            <a class="button button--ghost" data-continue-link href="#">Continue</a>
-            <button class="button button--ghost" type="button" data-continue-clear>Pick another</button>
-          </div>
-        </div>
       </div>
 
       <ul class="tiles tiles--home" data-projects="tiles">

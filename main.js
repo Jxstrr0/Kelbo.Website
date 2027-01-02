@@ -327,24 +327,24 @@ function renderProject(project) {
   field.append(el("span", "field__drive"), el("span", "field__ball"));
   body.append(field);
 
-  // Links: "link" is where to try the project ("Play it" for games),
+  // Links: "link" is where to try the project ("Play" for games),
   // and it is optional.
   // ("code", the GitHub repo, is kept in projects.json for the
   // robots and the studio report, but the site doesn't link it: Kelbo,
   // 2026-11-18, keep the repos findable, not advertised.)
   // Tapping the card opens the main link (project__main, see style.css):
   // a game's own info page, or "Take a look" for everything else. The
-  // "Play it" button still goes straight to the game.
+  // "Play" button still goes straight to the game.
   const links = el("p", "project__links");
   if (project.link) {
-    // Games get a big clay "Play it" button; everything else a plain link.
+    // Games get a big clay "Play" button; everything else a plain link.
     const link = isGame(project)
-      ? el("a", "button button--play", "Play it")
+      ? el("a", "button button--play", "Play")
       : el("a", "project__link project__main", "Take a look →");
     link.href = project.link;
     // The arrow is decoration; give screen readers a clear name that starts
-    // with the words on the button (so "tap Play it" works by voice too).
-    link.setAttribute("aria-label", (isGame(project) ? "Play it: " : "Take a look at ") + title);
+    // with the words on the button (so "tap Play" works by voice too).
+    link.setAttribute("aria-label", (isGame(project) ? "Play " : "Take a look at ") + title);
     links.append(link);
   }
   if (isGame(project)) {
@@ -574,19 +574,22 @@ function supporterLock(tag, title) {
   return box;
 }
 
-// The Play it / Play here pair on a game page.
+// The pair of buttons on a game page: "Play" goes to the game's own
+// address, "Play on this page" opens it in a frame here ("Play here" in
+// the notes and the code). One word, Play, on every Play button on the
+// site (Kelbo, 2 Jan 2027; they read "Play it" and "Play here" before).
 function addPlayButtons(links, project, title) {
-  const play = el("a", "button button--play", "Play it");
+  const play = el("a", "button button--play", "Play");
   play.href = project.link;
-  play.setAttribute("aria-label", "Play it: " + title);
+  play.setAttribute("aria-label", "Play " + title);
   play.dataset.title = title;
   play.dataset.image = project.image || "";
   links.append(play);
   // "Play here" opens the game inside this page (see openPlayer).
-  const here = el("button", "button button--ghost button--here", "Play here");
+  const here = el("button", "button button--ghost button--here", "Play on this page");
   here.type = "button";
-  here.setAttribute("aria-label", "Play here: " + title + ", on this page");
-  here.dataset.playHere = project.link; // analytics.js counts it like a tap on Play it
+  here.setAttribute("aria-label", "Play on this page: " + title);
+  here.dataset.playHere = project.link; // analytics.js counts it like a tap on Play
   here.addEventListener("click", () => openPlayer(project, here));
   links.append(here);
 }
@@ -2588,9 +2591,9 @@ function setUpPress(listEl, projects) {
     page.setAttribute("aria-label", title + " game page");
     links.append(page);
     if (project.link) {
-      const play = el("a", "project__link", "Play it →");
+      const play = el("a", "project__link", "Play →");
       play.href = project.link;
-      play.setAttribute("aria-label", "Play it: " + title);
+      play.setAttribute("aria-label", "Play " + title);
       links.append(play);
     }
     body.append(links);
@@ -2657,11 +2660,11 @@ function renderNews(project) {
 
   const links = el("p", "project__links");
   if (project.link) {
-    // A game row opens its info page when tapped; "Play it" goes to the game.
+    // A game row opens its info page when tapped; "Play" goes to the game.
     const link = el("a", (isGame(project) ? "button button--play" : "project__link project__main"),
-      isGame(project) ? "Play it" : "Take a look →");
+      isGame(project) ? "Play" : "Take a look →");
     link.href = project.link;
-    link.setAttribute("aria-label", (isGame(project) ? "Play it: " : "Take a look at ") + title);
+    link.setAttribute("aria-label", (isGame(project) ? "Play " : "Take a look at ") + title);
     links.append(link);
   }
   if (isGame(project)) {

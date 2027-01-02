@@ -143,8 +143,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - Whole cards are tappable: the main link (`.project__main`) stretches an
   invisible `::after` over its `.project` or `.news` card; the other links
   and `.shots` sit above it (`z-index: 2`). On a game that main link is
-  "About this game" (its info page), so "Play it" is a separate button; on
-  other projects it's "Take a look".
+  "About this game" (its info page), so "Play" is a separate button; on
+  other projects it's "Take a look". Every Play button on the site says
+  "Play" (Kelbo, 2 Jan 2027; cards, What's new and the press kit said
+  "Play it" before).
   Don't put a `transform` on `.project__main`, it would shrink that layer.
 - `game.html?g=<slug>` is one game's own page (`setUpGame` in `main.js`,
   slug from `projectSlug(title)`, e.g. `prairie-engine-works`). Games' cards
@@ -173,7 +175,9 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   tinted page. The sky, menu, logo and font stay the site's. Level 2 games
   get no `data-look`, so they keep the site's look. A new game works without
   a block (site colours); copy one to give it its own, words at 4.5:1 or
-  better in both themes. "Play here" (`openPlayer`: the game's
+  better in both themes. "Play here", whose button reads "Play on this
+  page" since 2 Jan 2027 (Kelbo; beside it the main button reads "Play")
+  (`openPlayer`: the game's
   `link` in a full-screen `.player` iframe with a slate bar of Full screen
   where `requestFullscreen` exists, New tab and Close; it pushes a history
   step so Back closes it, and removing the frame stops the game), an optional `story` (paragraphs split
@@ -787,7 +791,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   still moves masks: it only runs in that weather. The ☀/☾ button cycles auto → light → dark and is
   saved in `localStorage["kelbo.theme"]`; a tiny inline script in every
   page's `<head>` applies it before paint. The home page also has the
-  "Continue?" memory card (`kelbo.lastPlayed`, `kelbo.visits`, set when any
+  "Continue?" memory card (above the featured game since 2 Jan 2027,
+  Kelbo, so a returning player's game is on the first screen; it was under
+  "Pick a game") (`kelbo.lastPlayed`, `kelbo.visits`, set when any
   Play button is tapped; the saved link is only kept and shown when it
   points at this site or a `<name>.longlight.games` game, and its cover only
   when it is a file under `assets/`: `isOurLink`, `isOurPicture`;
@@ -1142,6 +1148,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   When a game changes its daily or when it opens, fix its `daily` here.
   Supporter games stay out of the strip; their dailies show on their
   Workbench rows (see "The Workbench").
+  Each row's bold name ends in an arrow, and so do the "From the studio"
+  titles (CSS `::after`, 2 Jan 2027), so the rows read as links.
 - `.hero--home .hero__top` keeps `pointer-events: none` (its children
   `auto`) so taps in its empty space reach the sky.
 - Page changes: cross-document view transitions (`@view-transition`)
@@ -1261,6 +1269,11 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   game's own 3D court view, run locally on a throwaway page). No AI art (taken off on 2026-11-27).
   Linked from the Other page and the bottom of `games.html`
   (`.games-more`), in `sitemap.xml` and `sw.js` `CORE`. Hidden games stay out.
+- "Updated January 2, 2027" (Kelbo, 2 Jan 2027): `updatedText` in
+  `main.js` reads a game's `released` day, which only the deploy's copy of
+  `projects.json` has (`sync-releases.mjs`), and adds it after the version
+  line on the game page and the What's new row. The repo's file has no
+  `released`, so a local copy shows no date; test with a `_site` copy.
 - `whats-new.html` is a `data-projects="news"` list: `setUpNews` in
   `main.js` shows every project with a `version` or `latest`, in
   `projects.json` order, with no dates (the file has none). Linked from
@@ -1355,7 +1368,7 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   thirtieth of a second per frame: a gold Pobeda wristwatch bought at the
   counter on the card, a brass samovar on the tall clip. Scrapline's is a live fight with the UI hidden: Splinter and Türkeil
   locked together in the corner by the SCRAPLINE boards. This site only links to
-  them via `link` (the pink Play it button) and `code` (the repo). The home
+  them via `link` (the Play button) and `code` (the repo). The home
   page "Pick a game" and the Games page show large tiles (`setUpTiles`, see
   "The featured game and the tiles"). While projects.json loads, the
   "Loading games..." note holds the space; without JavaScript only the
@@ -1532,6 +1545,13 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   header width it has its own row right across the screen: the logo row
   (`--logo-row`) scrolls away and the strip stays (`top` is minus the logo
   row). `.site-header` is a size container, so big text and zoom count.
+  A page that isn't in the menu lights the tab it lives under (Kelbo,
+  2 Jan 2027): the journal, the brief and Agent Fleet light Trading;
+  Devlog, What's new, Press, Gallery, Work, Support, Say hello, Passport,
+  Privacy, the Workbench, the account and thanks pages and the year in
+  review light Other. Give a new side page the same `aria-current="page"`
+  on its parent's link. The journal and the brief also carry a "Back to
+  Trading" link under their intro (`.page-head__back`).
 - Hold and slide (Kelbo, 12 Dec 2026; it replaced a page-wide side swipe
   the same day, at his ask): on touch phones `setUpPillScrub` in main.js
   lets a finger held on the menu or a filter row (`.filters`,
@@ -2992,6 +3012,18 @@ recordings, a stored id or a consent bar back without asking him.
   visitor IPs or user agents.
 
 ## Contact form, README
+
+- Waiting for the check, and drafts (Kelbo, 2 Jan 2027). Say hello, the
+  project form and the update-emails box no longer turn away a Send
+  pressed before the "I'm human" check has its tick: `checkPassed`
+  (`main.js`) waits up to 12 seconds (`CHECK_WAIT_MS`), the status line
+  says "One moment: checking you're human…", and the form then sends by
+  itself. Only after that does it ask for another press. A half-written
+  message on Say hello or the project form is kept in `sessionStorage`
+  (`kelbo.draft.hello`, `kelbo.draft.work`: the text boxes and lists,
+  never the spam trap or the check's answer) and put back when the page
+  is opened again in the same tab; it goes when the message is sent or
+  the tab closes. `privacy.html` says so under Messages.
 
 - The contact form lives on `contact.html` (moved off the home page in the
   Horizon plan's PR 5, 2026-11-19, unchanged; "Say hello" on the Other page,
