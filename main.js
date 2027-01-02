@@ -9473,6 +9473,7 @@ function setUpSpotlight(projects) {
   const name = card.querySelector("[data-spotlight-title]");
   name.textContent = title;
   name.href = gamePage(title);
+  card.style.setProperty("--w", wallWidth(title)); // so a short window can keep the name on one line
   card.querySelector("[data-spotlight-line]").textContent = gameTagline(game);
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;

@@ -2597,7 +2597,8 @@ picture {
 .train-path,
 .tumble-path,
 .harvest-path {
-  --elevator-h: clamp(50px, 12.5vw, 72.5px);
+  /* --elevator-max: lower under a low sky ("Short windows", near the end) */
+  --elevator-h: min(clamp(50px, 12.5vw, 72.5px), var(--elevator-max, 100px));
 }
 
 .page-head .horizon__elevator,
@@ -10170,7 +10171,8 @@ h2 {
    screen: svh is a phone's screen with its address bar showing.
    The sizes are worked out from --fold, so they grow back smoothly as the
    window gets taller. The sun shrinks with the sky but never under 44px,
-   so it is still easy to tap. */
+   so it is still easy to tap, and the little elevator on the home page
+   shrinks too, so it stays under the sun. */
 :root { --fold: 100vh; }
 @supports (height: 1svh) {
   :root { --fold: 100svh; }
@@ -10182,6 +10184,8 @@ h2 {
   .spotlight__free { order: 1; }
   .spotlight__line { margin-top: 0.5rem; }
 
+  .hero--home .horizon { --elevator-max: calc(var(--sky-height) * 0.36); }
+
   /* Every page head: less air above the wall and under the words */
   .page-head:not(.page-head--sky) { --above: 0.6rem; }
   .page-head:not(.page-head--sky) > .wrap { padding-bottom: 0.9rem; }
@@ -10191,7 +10195,7 @@ h2 {
 /* A phone held upright */
 @media (max-height: 56rem) and (max-width: 39.99rem) {
   .hero--home .hero__top { padding-top: 0.8rem; }
-  .hero--home .hero__name { margin-bottom: 0.5rem; font-size: clamp(2.75rem, var(--fold) * 0.1 - 1.5rem, 22.5vw); }
+  .hero--home .hero__name { margin-bottom: 0.5rem; font-size: clamp(2.75rem, var(--fold) * 0.21 - 105px, 22.5vw); }
   .hero--home .hero__line { margin-bottom: 0.5rem; }
   .hero--home .horizon {
     --sky-height: clamp(96px, var(--fold) * 0.15 - 15px, 140px);
@@ -10205,15 +10209,17 @@ h2 {
     --letters: min((var(--wall-w) - 2.5rem) / var(--w), 13rem, max(4rem, var(--fold) * 0.18 - 3.2rem));
   }
 
-  /* The featured game: a strip of its picture, its name on one line */
+  /* The featured game: a strip of its picture, its name on one line
+     however long it is (--w, its width at a letter height of 1, comes from
+     main.js) */
   .spotlight__cover {
     aspect-ratio: auto;
     height: clamp(7rem, var(--fold) * 0.69 - 24.6rem, 75vw);
   }
   .spotlight__body { padding-top: 0.9rem; }
-  .spotlight__title { margin-bottom: 0.15rem; font-size: min(4.5rem, 22vw); }
-  /* The home page has no wall above the game, so its picture gets more */
-  .hero--home ~ .spotlight-band .spotlight__cover { height: clamp(7rem, var(--fold) * 0.69 - 23.9rem, 75vw); }
+  .spotlight__title { margin-bottom: 0.15rem; font-size: min(4.5rem, (100vw - 2.6rem) / var(--w, 4.7)); }
+  /* (Home gives some of the picture's height to its headline) */
+  .hero--home ~ .spotlight-band .spotlight__cover { height: clamp(7rem, var(--fold) * 0.51 - 249px, 75vw); }
 }
 
 /* A laptop, a small window, a tablet on its side */
@@ -10240,18 +10246,16 @@ h2 {
   }
   .spotlight__cover {
     aspect-ratio: auto;
-    width: 100%;
-    height: 100%;
     min-height: min(34rem, var(--fold) * 0.62);
-    max-height: min(34rem, var(--fold) * 0.62);
+    max-height: none;
   }
   .spotlight__body {
     align-items: flex-start;
     justify-content: flex-start;
     padding: clamp(1.25rem, (var(--fold) - 50rem) * 1.6, 9rem) 2.5rem 1.25rem;
   }
-  /* 10.1vw - 18px: a name as long as FLARE STACK still fits the panel */
-  .spotlight__title { font-size: clamp(2.75rem, min(var(--fold) * 0.25 - 64px, 10.1vw - 18px), 10rem); }
+  /* One line, however long the name: 44.4vw is the panel (1 of 2.25) */
+  .spotlight__title { font-size: min(max(2.75rem, var(--fold) * 0.25 - 64px), (44.4vw - 5.3rem) / var(--w, 4.7), 10rem); }
   .spotlight .spotlight__play { padding-inline: 2.2rem; }
 }
 
@@ -10283,7 +10287,7 @@ h2 {
 
   .page-head:not(.page-head--sky) {
     --above: 0.4rem;
-    --wall-w: 10rem;
+    --wall-w: max(10rem, var(--w) * 1.6rem + 2.5rem); /* wider for a long name */
     --wall-h: calc(var(--roof) + var(--letters) * 0.8 + 1.2rem);
   }
   .page-head:not(.page-head--sky) > .wrap { padding-bottom: 0.5rem; }
@@ -10291,9 +10295,9 @@ h2 {
   .page-head:not(.page-head--sky) .horizon { --hz: 1; }
   .page-head__line { font-size: 1rem; }
 
-  .spotlight__cover { min-height: 0; max-height: none; }
+  .spotlight__cover { min-height: 0; }
   .spotlight__body { padding: 0.5rem 1.25rem 0.75rem; }
-  .spotlight__title { margin-bottom: 0; font-size: 2.75rem; }
+  .spotlight__title { margin-bottom: 0; }
   .spotlight .spotlight__play { min-height: 2.75rem; margin-top: 0.3rem; }
 
   .page-head + .section:has(> [data-projects="game"]) { padding-top: 0.75rem; }
