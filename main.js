@@ -2003,7 +2003,9 @@ function labSorted(listEl, items, how) {
     chips.setAttribute("role", "group");
     chips.setAttribute("aria-label", label);
     [["", "All", numbered.length], ...choices].forEach(([value, text, n]) => {
-      const b = el("button", "lab-filter", text);
+      // The space is a real one, so the chip reads "All 12" and its spoken
+      // name ("All, 12 papers") holds the words on it, for voice control.
+      const b = el("button", "lab-filter", text + " ");
       b.type = "button";
       b.dataset.value = value;
       b.setAttribute("aria-pressed", String(value === ""));
