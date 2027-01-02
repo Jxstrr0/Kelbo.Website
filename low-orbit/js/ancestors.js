@@ -89,9 +89,9 @@ export const MIR = {
 const lab = (b, seed) => { stepped(b, [[0, .8], [.4, 1.35], [3.2, 1.35], [4, 2.1], [12, 2.1], [12.6, 1.5], [15.4, 1.5], [15.8, 1.3], [17.9, .7]], 'white', { bands: true }); wings(b, 16.4, 55, 3.6, { root: 2.2, segs: 9, mats: ['ro', 'roB'] }); b.rails(4.2, 11.8, 2.1, 7).bits(1, 15, 2, 26); b.cyl('gold', 12.7, 13.6, 1.54); };
 export const TIANGONG = {
   id: 'tiangong', rooms: true, hull: true, name: 'Tiangong', ru: '天宫', mean: 'heavenly palace', short: 'Tiangong', years: '2021 to today', from: 2021, now: 2026.99, size: 56, home: [-3, 0, 0], view: [1, .5, .8], tall: [1, .52, .36], aboard: '3 aboard',
-  line: 'China’s station, up there right now like the ISS. It has about a quarter of the mass.',
-  note: 'The current Shenzhou-24 crew arrived in November 2026. China plans to grow it from three modules to six.',
-  stats: [['First piece', '29 Apr 2021'], ['Mass', 'About 100 tonnes'], ['Room inside', '340 m³'], ['Altitude', 'About 390 km'], ['Modules', '3'], ['Crew', '3']],
+  line: 'China’s station, up there right now like the ISS. With ships docked, it has about a quarter of the mass.',
+  note: 'Shenzhou-24 brought the newest crew in November 2026. China plans to add another module, which would turn its T shape into a cross. Its builders have proposed growing to six.',
+  stats: [['First piece', '29 Apr 2021'], ['Mass', 'About 100 tonnes with ships'], ['Room inside', 'About 340 m³'], ['Altitude', 'About 390 km'], ['Modules', '3'], ['Crew', '3']],
   elements: [
     { id: 'core', name: 'Tianhe', ru: '天和', mean: 'harmony of the heavens', t: 2021.33, when: '29 April 2021', ride: 'Long March 5B', size: '16.6 m long, 4.2 m wide', by: CN, at: [1.4, 0, 0], dir: 'aft', text: 'The core: beds, kitchen, control centre and a 10 m robot arm. The layout follows Mir’s idea of a ball of docking ports on the front.',
       build(b) { b.ball('nodeW', 1.4, 0, 0, 1.4).cyl('grey', 0, .3, .7, .8); stepped(b, [[2.5, 1.1], [3, 1.4], [8.6, 1.4], [9.6, 2.1], [15, 2.1], [15.6, 1.6], [16.6, .9]], 'white'); wings(b, 6.4, 30, 2.8, { root: 2.4, segs: 6, mats: ['ro', 'roB'] }); b.rails(9.8, 14.8, 2.1, 6).bits(3, 15, 1.95, 26); b.rod('white', V(4, 1.4, 0), V(4, 2.2, 0), .16, 10).rod('white', V(4, 2.2, 0), V(8.4, 3.6, .8), .14, 12).ball('grey', 8.4, 3.6, .8, .2, 12).rod('white', V(8.4, 3.6, .8), V(12.6, 2.7, 1), .14, 12); },
