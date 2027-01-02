@@ -3037,6 +3037,23 @@ recordings, a stored id or a consent bar back without asking him.
   PostHog (or reported in chat); never commit them, and never query
   visitor IPs or user agents.
 
+## Short windows: Play on the first screen
+
+- Kelbo, 2 Jan 2027 (site review item 4). In a window 56rem (896px) tall
+  or less, the sky, the title wall and the featured game's picture give up
+  height, so the featured game's Play (home, Games), a game page's Play and
+  the home page's Continue button are on the first screen at 360x740,
+  390x844, 1366x650, 1280x720 and 844x390. Taller windows are untouched:
+  keep it that way, and put short-window changes inside these rules
+  (`style.css` under "Short windows", plus small blocks in `game-look.css`).
+  Sizes come from `--fold`, the first screen's height (`100svh`).
+- The featured card gets `--w` from `wallWidth` in `main.js`, so any game
+  name stays on one line.
+- A returning player's Continue card has its room held from the first
+  frame (`.has-last`, set by the head script in `index.html`; `main.js`
+  lets it go). Changing an inline script means running
+  `node .github/scripts/csp-hashes.mjs`.
+
 ## Contact form, README
 
 - Waiting for the check, and drafts (Kelbo, 2 Jan 2027). Say hello, the
