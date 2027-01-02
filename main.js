@@ -444,16 +444,33 @@ function reveal(node) {
    frames a second, six to eight seconds) opens on the cover picture
    itself and its end melts back into its start, so the picture simply
    comes to life. The clip (up to about 1.5 MB) is only downloaded
-   the first time its card comes into view. Skipped with "reduce motion",
-   and when the phone has Data Saver on. */
-const SAVE_DATA = Boolean(navigator.connection && navigator.connection.saveData);
+   once its card has stayed in view for CLIP_WAIT (about 0.7 s), so
+   scrolling past a card downloads nothing, and it plays CLIP_LOOPS
+   (three) times, then the picture comes back; pointing at the cover
+   or tapping it plays it again. Skipped with "reduce motion", and when
+   the phone has Data Saver on (iPhones never say, which is why the
+   wait and the three loops are there for everyone). */
+const SAVE_DATA =
+  Boolean(navigator.connection && navigator.connection.saveData) || window.matchMedia("(prefers-reduced-data: reduce)").matches;
+const CLIP_WAIT = 700; // ms a card must stay in view before its clip is fetched
+const CLIP_LOOPS = 3; // times a clip plays before it rests
+const clipWaits = new WeakMap(); // cover -> the timer counting its CLIP_WAIT
 const clipObserver =
   !REDUCE_MOTION && !SAVE_DATA && "IntersectionObserver" in window
     ? new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.intersectionRatio >= 0.6) playClip(entry.target);
-            else pauseClip(entry.target);
+            const cover = entry.target;
+            if (entry.intersectionRatio < 0.6) pauseClip(cover);
+            else if (!clipWaits.has(cover)) {
+              clipWaits.set(
+                cover,
+                setTimeout(() => {
+                  clipWaits.delete(cover);
+                  playClip(cover);
+                }, CLIP_WAIT)
+              );
+            }
           });
         },
         { threshold: [0, 0.6] }
@@ -464,6 +481,13 @@ function watchClip(cover, src) {
   if (!clipObserver) return;
   cover.dataset.clip = src;
   clipObserver.observe(cover);
+  // A clip that has played its three loops starts again when pointed at
+  // or tapped (a tap on a tile also opens the game, as before)
+  cover.addEventListener("pointerenter", () => {
+    if (!("clipDone" in cover.dataset)) return;
+    delete cover.dataset.clipDone;
+    playClip(cover);
+  });
 }
 
 // No clip starts until the page has finished loading and the phone has a
@@ -508,12 +532,12 @@ if (TILE_WIDTH.addEventListener) TILE_WIDTH.addEventListener("change", onTileWid
 function playClip(cover) {
   if (!clipsReady) return; // letClipsPlay looks again once the page has loaded
   if ("clipWide" in cover.dataset && !TILE_WIDTH.matches) return;
+  if ("clipDone" in cover.dataset) return; // played its three loops: resting
   let video = cover.querySelector("video");
   if (!video) {
     video = el("video", "project__clip");
     // Phones only let a video start by itself if it's silent and inline
     video.muted = true;
-    video.loop = true;
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
@@ -522,14 +546,34 @@ function playClip(cover) {
     video.setAttribute("aria-hidden", "true"); // decoration, like the cover picture
     // Fade it in over the picture once it's really moving
     video.addEventListener("playing", () => cover.classList.add("is-playing"));
+    // Count the loops: the time jumping back to the start is one more
+    // done. The last one isn't looped, so it ends, and the picture (the
+    // clip's own first frame) fades back in over it.
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime < video.clipAt && ++video.clipLoops >= CLIP_LOOPS - 1) video.loop = false;
+      video.clipAt = video.currentTime;
+    });
+    video.addEventListener("ended", () => {
+      cover.dataset.clipDone = "";
+      cover.classList.remove("is-playing");
+    });
     video.src = cover.dataset.clip;
     cover.append(video);
+  }
+  if (video.ended || video.clipLoops === undefined) {
+    // New, or starting again after a rest: three fresh loops
+    video.clipLoops = 0;
+    video.clipAt = 0;
+    video.loop = true;
   }
   const started = video.play();
   if (started && started.catch) started.catch(() => {}); // refused: the picture stays
 }
 
 function pauseClip(cover) {
+  // Scrolled away before the wait was up: nothing is fetched
+  clearTimeout(clipWaits.get(cover));
+  clipWaits.delete(cover);
   const video = cover.querySelector("video");
   if (video) video.pause();
 }

@@ -4464,6 +4464,15 @@ a.ticker__chip {
   background: var(--ll-slate);
 }
 
+/* A video reached with the keyboard: the ring sits just inside the frame,
+   square like the frame, so it can't be cut off at the screen's edge */
+.game__clip video:focus-visible,
+.game__film video:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
 .game__clip-note {
   margin: 0.5rem 0 0;
   color: var(--muted);
