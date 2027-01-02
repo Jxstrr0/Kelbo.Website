@@ -4204,9 +4204,17 @@ a.ticker__chip {
   display: block;
 }
 
-/* Its room is kept while main.js checks the game is still on the site */
-.continue.is-held {
+/* The phone remembers a game (index.html sets .has-last before anything is
+   drawn): the card's room is kept, unseen, until main.js fills it in, so the
+   page doesn't jump down */
+.has-last .continue:not(.is-on) {
+  display: block;
   visibility: hidden;
+}
+
+.continue__title,
+.continue__when {
+  min-height: 1lh;
 }
 
 .continue__card {

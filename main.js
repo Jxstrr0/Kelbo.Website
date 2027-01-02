@@ -8468,10 +8468,8 @@ async function mayContinue(link, projects) {
   return game.supporters !== true || askSupporter();
 }
 
-// "projectsReady" is a promise for every project on the site, Supporter
-// games included (null if projects.json didn't load). The card takes its
-// room at once, unseen (.is-held), so nothing moves down when it shows.
-async function setUpContinue(projectsReady) {
+// "projects" is every project on the site, Supporter games included.
+async function setUpContinue(projects) {
   const box = document.querySelector("[data-continue]");
   if (!box) return;
 
@@ -8490,6 +8488,7 @@ async function setUpContinue(projectsReady) {
   // A saved link that isn't one of ours is thrown away, not shown.
   if (!isOurLink(last.link)) return writeJSON(LAST_KEY, null);
   if (!isOurPicture(last.image)) last.image = "";
+  if (!(await mayContinue(last.link, projects))) return;
 
   box.querySelector("[data-continue-title]").textContent = last.title;
   box.querySelector("[data-continue-when]").textContent = `Last played ${agoText(Date.now() - last.at)}`;
@@ -8502,20 +8501,13 @@ async function setUpContinue(projectsReady) {
   link.dataset.title = last.title;
   link.dataset.image = last.image || "";
   link.setAttribute("aria-label", "Continue " + last.title);
-  const hide = () => {
-    box.hidden = true;
-    box.classList.remove("is-on");
-  };
   box.querySelector("[data-continue-clear]").addEventListener("click", () => {
     writeJSON(LAST_KEY, null);
-    hide();
+    box.hidden = true;
+    box.classList.remove("is-on");
   });
   box.hidden = false;
-  box.classList.add("is-on", "is-held");
-
-  const projects = await projectsReady;
-  if (!projects || !(await mayContinue(last.link, projects))) hide();
-  box.classList.remove("is-held");
+  box.classList.add("is-on");
 }
 
 /* ---------- "Lately" strip (the home ticker) ----------
@@ -9627,8 +9619,6 @@ async function init() {
   let projects;
   let supporterGames = [];
   let gamePageProjects = [];
-  let projectsCame;
-  setUpContinue(new Promise((resolve) => { projectsCame = resolve; }));
   try {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -9647,7 +9637,7 @@ async function init() {
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
     console.error("Couldn't load projects.json:", err);
-    projectsCame(null);
+    document.documentElement.classList.remove("has-last");
     // The featured game's card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
@@ -9660,7 +9650,8 @@ async function init() {
     return;
   }
 
-  projectsCame(gamePageProjects);
+  // Shown or not, its held room (.has-last, set in index.html) is let go
+  setUpContinue(gamePageProjects).finally(() => document.documentElement.classList.remove("has-last"));
   setUpSpotlight(projects);
   setUpToday(projects);
   setUpSupporterGames(supporterGames);

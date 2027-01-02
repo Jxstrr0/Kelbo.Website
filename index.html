@@ -61,6 +61,10 @@
     // away (style.css), so the page doesn't jump down when main.js fills
     // them in a moment later.
     document.documentElement.classList.add("js");
+    // A game played before: hold the Continue card's room the same way.
+    try {
+      if ((JSON.parse(localStorage.getItem("kelbo.lastPlayed")) || {}).link) document.documentElement.classList.add("has-last");
+    } catch (e) {}
   </script>
   <script src="main.js" defer></script>
   <script src="analytics.js" defer></script>
