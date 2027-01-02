@@ -254,7 +254,7 @@ move the same game in the other two files too.
 - **link**: a web address, or leave it as `""` for no link. A link can
   also point to a page in this repo later, like `tools/my-tool/`.
   Tapping anywhere on a project card opens this link. On a game card,
-  tapping the card opens the game's info page instead, and only the "Play it"
+  tapping the card opens the game's info page instead, and only the "Play"
   button goes straight to the game (the code link and the screenshots still
   work on their own).
 - **code**: the GitHub repo address, or `""`. Used by the robots and the studio report; the site no longer links it (Kelbo, 2026-11-18).
@@ -349,12 +349,12 @@ move the same game in the other two files too.
   gets its own address, like `game-funded.html`, made by the deploy:
   share that one and the link preview shows the game's cover and summary
   instead of the studio card. You never edit those files (they aren't in
-  the repo); a new game gets one on the next deploy. Its **Play here** button opens the
+  the repo); a new game gets one on the next deploy. Its **Play on this page** button opens the
   game inside the page, over the whole screen, with Full screen, New tab
   and Close on a bar at the top (the phone's Back button closes it too).
 
 **Adding a game:** use `"category": "Game"` and it shows up on the Games
-page automatically, with a big clay "Play it" button. Each game lives in its
+page automatically, with a big clay "Play" button. Each game lives in its
 own repo with GitHub Pages turned on, so `link` is that game's Pages address
 (like `https://lombard.longlight.games/`) and `code` is the repo address.
 
@@ -911,7 +911,8 @@ Under it is the wish counter, with badges at 1, 10, 25, 50 and 100 wishes
 Two small extras ride along on the home page:
 
 - **Continue?** When someone taps Play on a game, their phone remembers it,
-  and next time the home page offers that game again under "Pick a game".
+  and next time the home page offers that game again right under the sky,
+  above the featured game.
   **Pick another** clears it. Nothing is sent anywhere.
 - **Market light** on the Trading tile says "Market open" during New York
   Stock Exchange hours (9:30 to 4:00 Eastern, Monday to Friday). It knows the
