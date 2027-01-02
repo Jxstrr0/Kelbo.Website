@@ -2523,8 +2523,12 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     seen, NASA's unless `CREDIT` says otherwise; no AI pictures. Someone
     with no free photo gets a card with their name in their own script.
     A new photo needs a caption that names them and a licence that allows
-    it (30 Dec 2026: six from mos.ru, which is CC BY 4.0 throughout, the Anno
-    museum, the European Parliament and Public.Resource.Org). 14 have none.
+    it, given by whoever owns the photo (30 Dec 2026: five from mos.ru, which
+    is CC BY 4.0 throughout, the Anno museum and the European Parliament).
+    15 have none. A tag put on by someone who only re-posted a photo isn't a
+    licence: read the picture file's own copyright line too (2 Jan 2027:
+    Sharma's came off. An archive had marked it CC0, but the file says it
+    belongs to India's Photo Division).
     NASA's library also holds its partners' pictures (ESA, Roscosmos,
     SpaceX, GCTC): read the "Credit:" at the end of the record, and give
     `ph` only to one that says NASA (2 Jan 2027: Kikina's was ESA's, and was
