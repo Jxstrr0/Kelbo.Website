@@ -195,6 +195,151 @@
   font-size: 1.5rem;
 }
 
+/* ---------- Folded entries ----------
+   Each entry is a <details> (journal.js, renderEntry). Its row, the
+   <summary>, holds the date, title, TLDR and grade and is the part you
+   tap; the newest entry starts open and the older ones are rows. The row
+   reaches out to the card's edges, so the whole card is the tap target. */
+.entry[id] {
+  scroll-margin-top: 5rem; /* a link to an entry lands clear of the header */
+}
+
+.entry__head {
+  display: grid;
+  gap: 0.75rem;
+  margin: -1.15rem -1.15rem -1.25rem;
+  padding: 1.15rem 1.15rem 1.25rem;
+  list-style: none; /* our own "Open" line stands in for the triangle */
+  cursor: pointer;
+}
+
+.entry__head::-webkit-details-marker {
+  display: none;
+}
+
+.entry__head > * {
+  margin: 0;
+}
+
+.entry__head:focus-visible {
+  outline: 3px solid var(--pylon-text);
+  outline-offset: -3px;
+}
+
+/* The small pixel labels in the row: 12px, the smallest text the site uses */
+.entry__head .entry__date,
+.entry__head .tldr__label {
+  font-size: 0.75rem;
+}
+
+.entry__fold[open] > .entry__head {
+  margin-bottom: 0;
+  padding-bottom: 0.75rem;
+}
+
+/* A closed row shows the first three lines of its TLDR */
+.entry__fold:not([open]) .tldr__text {
+  display: none;
+}
+
+.entry__fold:not([open]) .tldr__label + .tldr__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.entry__grade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+}
+
+/* "Open the full entry" / "Close the entry", with a + or a − */
+.entry__more {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem; /* 44px */
+  margin-bottom: -0.5rem;
+  font-weight: 700;
+  color: var(--pylon-text);
+}
+
+.entry__more::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.entry__fold[open] .entry__more::before {
+  content: "\2212";
+}
+
+.entry__head:hover .entry__more {
+  text-decoration: underline;
+}
+
+.entry__more-close,
+.entry__fold[open] .entry__more-open {
+  display: none;
+}
+
+.entry__fold[open] .entry__more-close {
+  display: inline;
+}
+
+.entry__body {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.entry__body > * {
+  margin: 0;
+}
+
+/* Above the list: how many entries there are, and Open all / Close all */
+.entries__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  max-width: 44rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.entries__all {
+  min-height: 2.75rem; /* 44px */
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--pylon-text);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pylon-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.entries__all:hover {
+  background: var(--surface);
+}
+
+.entries__all:focus-visible {
+  outline: 3px solid var(--pylon-text);
+  outline-offset: 2px;
+}
+
 /* ---------- Trades ---------- */
 .trades {
   display: grid;
@@ -339,6 +484,7 @@
 }
 
 .tldr__text {
+  display: block; /* a span inside the entry's row */
   font-weight: 500;
 }
 

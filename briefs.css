@@ -268,7 +268,7 @@
 }
 
 .brief-card th {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--secondary);
@@ -407,7 +407,7 @@
 
 .brief__jump {
   --tone: var(--rule);
-  min-height: 2.25rem;
+  min-height: 2.75rem; /* 44 px: a full tap target */
   padding: 0.3rem 0.8rem;
   border: 1px solid var(--rule);
   border-left: 4px solid var(--tone);
@@ -461,11 +461,49 @@
 
 .brief-card .brief__label {
   margin-bottom: 0.25rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* MU's News list is long. On a phone it shows its first five lines and a
+   "Show all" button (capNews in briefs.js; the 6 below is its NEWS_SHOWN
+   plus one). From 64rem the sections sit side by side, so the whole list
+   shows and the button goes. */
+.brief__more {
+  display: none;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.brief__more:hover {
+  border-color: var(--tone);
+}
+
+.brief__more:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 63.99rem) {
+  .brief__news--short > li:nth-child(n + 6) {
+    display: none;
+  }
+
+  .brief__more {
+    display: block;
+  }
 }
 
 /* The gap call is the point of the brief: biggest box, clay wash */
@@ -618,7 +656,7 @@
   border-radius: 0;
   background: var(--tone-soft);
   color: var(--tone-ink);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -785,7 +823,7 @@
   background: none;
   color: var(--tone-ink);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-align: left;
@@ -834,7 +872,7 @@
   border-radius: 0;
   background: var(--accent);
   color: var(--ll-slate);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -854,7 +892,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   width: 100%;
-  min-height: 2.25rem;
+  min-height: 2.75rem; /* 44 px: a full tap target */
   padding: 0;
   border: 0;
   background: none;

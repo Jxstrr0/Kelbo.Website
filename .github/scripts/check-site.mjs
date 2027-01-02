@@ -403,7 +403,9 @@ if (now !== undefined) {
       }
     }
   }
-  if (now.updated) {
+  // An empty list has nothing to go out of date: the deploy fills the line
+  // from the games' newest releases (make-now.mjs).
+  if (now.updated && Array.isArray(now.items) && now.items.length) {
     const days = Math.floor((Date.now() - new Date(now.updated)) / 86400000);
     if (days > 21) warn("now.json", `The Lately strip's Games line was last updated ${days} days ago.`);
   }

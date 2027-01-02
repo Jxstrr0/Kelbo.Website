@@ -216,14 +216,16 @@
 /* A game page without its own look: the accent made for text, readable in light mode */
 body:not([data-look]) .game__genre { color: var(--accent-ink); }
 
-[data-look] .game__top .button--play {
+[data-look] .game__top .button--play,
+[data-look] .game__play-end .button--play {
   min-height: 3.1rem;
   padding-inline: 1.7rem;
   font-size: 1.08rem;
 }
 
 /* "Play here" is the quieter of the two: underlined words */
-[data-look] .game__top .button--here {
+[data-look] .game__top .button--here,
+[data-look] .game__play-end .button--here {
   padding-inline: 0.6rem;
   border-color: transparent;
   text-decoration: underline;
@@ -269,6 +271,21 @@ body:not([data-look]) .game__genre { color: var(--accent-ink); }
 [data-look] .game__guide li::marker {
   color: var(--accent-ink);
   font-weight: 700;
+}
+
+/* Play again at the end of the page: a panel in the band's paint, so the
+   last thing about the game looks like the first. The band's colours are
+   the same in both themes. */
+[data-look] .game__play-end {
+  --ink: var(--b-ink);
+  --muted: var(--b-ink);
+  --accent: var(--b-acc);
+  --on-accent: var(--b-on);
+  --focus: var(--b-acc);
+  padding: 1.5rem var(--gutter) 1.6rem;
+  border-top: 4px solid var(--b-acc);
+  background: var(--b-bg);
+  color: var(--b-ink);
 }
 
 /* A computer: words on the left, the cover on the right */
