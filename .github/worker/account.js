@@ -627,11 +627,47 @@ const subIsOn = async (env, id) => SUB_ON.includes((await stripe(env, "GET", `/s
 // payment and one subscription, so the extra one is noted in stripe_events
 // ("spare:<Stripe's id>", with the customer as its type). It takes over if
 // the first is undone, and Kelbo can refund it in Stripe.
-async function keepSpare(env, id, customer, now) {
-  const kept = await env.DB.prepare("INSERT OR IGNORE INTO stripe_events (id, type, received_at) SELECT ?, stripe_customer, ? FROM users WHERE stripe_customer = ?").bind("spare:" + id, now, customer).run();
-  if (kept.meta.changes) console.warn("Supporter paid twice by one customer: look for the extra one in Stripe");
+//
+// Stripe can send several messages at the same moment, and another one may be
+// handled between any two steps here. So a check and the write that depends on
+// it go in one statement or one batch (D1 runs a batch as a single step).
+//
+// Puts a paid checkout on the account, or notes it as a spare when the account
+// already has one. `column` is lifetime_pi or sub_id. A payment that was
+// undone before this message came is left out.
+async function keepPaid(env, flag, column, id, on, customer, now) {
+  const fine = "NOT EXISTS (SELECT 1 FROM stripe_events WHERE id = ?)";
+  const [, spare] = await env.DB.batch([
+    env.DB.prepare(`UPDATE users SET ${flag} = ?, ${column} = ?, updated_at = ? WHERE stripe_customer = ? AND (${flag} = 0 OR ${column} = ?) AND ${fine}`).bind(on, id, now, customer, id, "undone:" + id),
+    env.DB.prepare(`INSERT OR IGNORE INTO stripe_events (id, type, received_at) SELECT ?, stripe_customer, ? FROM users WHERE stripe_customer = ? AND ? = 1 AND ${column} IS NOT ? AND ${fine}`).bind("spare:" + id, now, customer, on, id, "undone:" + id),
+  ]);
+  if (spare.meta.changes) console.warn("Supporter paid twice by one customer: look for the extra one in Stripe");
 }
 const dropSpare = (env, id) => env.DB.prepare("DELETE FROM stripe_events WHERE id = ?").bind("spare:" + id);
+// Writes down how a subscription stands, then asks Stripe once more: it may
+// have been cancelled while the first answer was on its way here. Once it has
+// ended, a second one paid by accident takes its place.
+async function settleSub(env, id, now) {
+  let on = await subIsOn(env, id);
+  for (let tries = 0; tries < 3; tries++) {
+    await env.DB.prepare("UPDATE users SET sub_active = ?, updated_at = ? WHERE sub_id = ?").bind(on ? 1 : 0, now, id).run();
+    const before = on;
+    on = await subIsOn(env, id);
+    if (on === before) break;
+  }
+  if (on) return;
+  await dropSpare(env, id).run();
+  const who = await env.DB.prepare("SELECT stripe_customer FROM users WHERE sub_id = ?").bind(id).first();
+  for (const other of who ? await spares(env, "sub_", who.stripe_customer) : []) {
+    if (!(await subIsOn(env, other))) { await dropSpare(env, other).run(); continue; }
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = 1, updated_at = ? WHERE sub_id = ? AND sub_active = 0").bind(other, now, id),
+      env.DB.prepare("DELETE FROM stripe_events WHERE id = ? AND EXISTS (SELECT 1 FROM users WHERE sub_id = ?)").bind("spare:" + other, other),
+    ]);
+    // The same second look for this one. If it has just ended, the next is tried.
+    return settleSub(env, other, now);
+  }
+}
 async function spares(env, kind, customer) {
   const { results } = await env.DB.prepare("SELECT id FROM stripe_events WHERE type = ? AND id LIKE ? ORDER BY received_at").bind(customer, `spare:${kind}%`).all();
   return results.map((row) => row.id.slice("spare:".length));
@@ -664,42 +700,19 @@ async function webhook(request, env) {
     // the "async_payment_succeeded" message.
     if ((kind === "supporter_once" || kind === "supporter_monthly") && thing.payment_status !== "unpaid" && typeof thing.customer === "string") {
       if (kind === "supporter_once" && thing.mode === "payment") {
-        const pi = String(thing.payment_intent || "");
-        // This message can come late, after the payment was already undone.
-        if (!(await env.DB.prepare("SELECT 1 AS undone FROM stripe_events WHERE id = ?").bind("undone:" + pi).first())) {
-          const set = await env.DB.prepare("UPDATE users SET lifetime = 1, lifetime_pi = ?, updated_at = ? WHERE stripe_customer = ? AND (lifetime = 0 OR lifetime_pi = ?)").bind(pi, now, thing.customer, pi).run();
-          if (!set.meta.changes) await keepSpare(env, pi, thing.customer, now);
-        }
+        await keepPaid(env, "lifetime", "lifetime_pi", String(thing.payment_intent || ""), 1, thing.customer, now);
       } else if (kind === "supporter_monthly" && thing.mode === "subscription" && SUB_SHAPE.test(thing.subscription)
         && (await env.DB.prepare("SELECT 1 AS known FROM users WHERE stripe_customer = ?").bind(thing.customer).first())) {
-        // The same goes here, so ask how the subscription stands right now.
-        const on = await subIsOn(env, thing.subscription) ? 1 : 0;
-        const set = await env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = ?, updated_at = ? WHERE stripe_customer = ? AND (sub_active = 0 OR sub_id = ?)").bind(thing.subscription, on, now, thing.customer, thing.subscription).run();
-        if (!set.meta.changes && on) await keepSpare(env, thing.subscription, thing.customer, now);
+        // This message can come late, after the subscription already ended,
+        // so ask how it stands right now.
+        await keepPaid(env, "sub_active", "sub_id", thing.subscription, (await subIsOn(env, thing.subscription)) ? 1 : 0, thing.customer, now);
+        await settleSub(env, thing.subscription, now);
       }
     }
   } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
     // Messages can arrive out of order, so ask Stripe how the subscription
     // stands right now instead of trusting this message's snapshot.
-    if (SUB_SHAPE.test(thing.id)) {
-      const on = await subIsOn(env, thing.id) ? 1 : 0;
-      await env.DB.prepare("UPDATE users SET sub_active = ?, updated_at = ? WHERE sub_id = ?").bind(on, now, thing.id).run();
-      if (!on) {
-        await dropSpare(env, thing.id).run();
-        // Subscribed twice by accident: the other one still counts.
-        const who = await env.DB.prepare("SELECT stripe_customer FROM users WHERE sub_id = ?").bind(thing.id).first();
-        for (const other of who ? await spares(env, "sub_", who.stripe_customer) : []) {
-          if (await subIsOn(env, other)) {
-            await env.DB.batch([
-              env.DB.prepare("UPDATE users SET sub_id = ?, sub_active = 1, updated_at = ? WHERE sub_id = ?").bind(other, now, thing.id),
-              dropSpare(env, other),
-            ]);
-            break;
-          }
-          await dropSpare(env, other).run();
-        }
-      }
-    }
+    if (SUB_SHAPE.test(thing.id)) await settleSub(env, thing.id, now);
   } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created") {
     // A one-time Supporter payment that was refunded in full, or disputed
     // with the bank, is undone. (A refunded month doesn't end a monthly
@@ -707,19 +720,15 @@ async function webhook(request, env) {
     const whole = event.type === "charge.dispute.created" || thing.refunded === true;
     if (whole && typeof thing.payment_intent === "string" && thing.payment_intent) {
       const pi = thing.payment_intent;
+      // Paid twice by accident: the other payment still counts, so it takes
+      // over here. All one batch, so two refunds at once can't miss each other.
+      const other = "(SELECT substr(id, 7) FROM stripe_events WHERE type = users.stripe_customer AND id LIKE 'spare:pi_%' ORDER BY received_at LIMIT 1)";
       await env.DB.batch([
         env.DB.prepare("INSERT OR IGNORE INTO stripe_events (id, type, received_at) VALUES (?, 'undone', ?)").bind("undone:" + pi, now),
         dropSpare(env, pi),
+        env.DB.prepare(`UPDATE users SET lifetime = ${other} IS NOT NULL, lifetime_pi = COALESCE(${other}, lifetime_pi), updated_at = ? WHERE lifetime_pi = ?`).bind(now, pi),
+        env.DB.prepare("DELETE FROM stripe_events WHERE id LIKE 'spare:pi_%' AND id IN (SELECT 'spare:' || lifetime_pi FROM users WHERE stripe_customer = stripe_events.type)"),
       ]);
-      const who = await env.DB.prepare("SELECT stripe_customer FROM users WHERE lifetime_pi = ?").bind(pi).first();
-      // Paid twice by accident: the other payment still counts.
-      const [other] = who ? await spares(env, "pi_", who.stripe_customer) : [];
-      if (other) {
-        await env.DB.batch([
-          env.DB.prepare("UPDATE users SET lifetime = 1, lifetime_pi = ?, updated_at = ? WHERE lifetime_pi = ?").bind(other, now, pi),
-          dropSpare(env, other),
-        ]);
-      } else await env.DB.prepare("UPDATE users SET lifetime = 0, updated_at = ? WHERE lifetime_pi = ?").bind(now, pi).run();
     }
   }
 

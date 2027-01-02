@@ -46,6 +46,19 @@ test("a release fills in the version and its words", () => {
   assert.equal(game.latest, "Night mode");
 });
 
+test("invisible marks in a release never reach a card, and a family emoji stays whole", () => {
+  const title = "v1.9.1.0 - Night\u200B\uFEFF mo\u00ADde\u{E0041}\u202E \u{1F468}\u200D\u{1F467}";
+  assert.equal(run([{ ...RELEASE, name: title }]).game.latest, "Night mode \u{1F468}\u200D\u{1F467}");
+  assert.equal(run([{ ...RELEASE, name: "v1.9.1.0", body: title }]).game.latest, "Night mode \u{1F468}\u200D\u{1F467}");
+});
+
+test("very long, odd release notes don't hold up the deploy, and an unfinished comment stays hidden", () => {
+  const start = Date.now();
+  for (const odd of ["<!--", "[", "[](", "(#1)", " (1.1)"]) run([{ ...RELEASE, name: "v1.9.1.0", body: "a" + odd.repeat(120000 / odd.length) + "b" }]);
+  assert.ok(Date.now() - start < 5000, `took ${Date.now() - start} ms`); // it was about 35 seconds
+  assert.equal(run([{ ...RELEASE, name: "v1.9.1.0", body: "Lanterns. <!-- note to self " + "x".repeat(5000) + " -->" }]).game.latest, "Lanterns");
+});
+
 test("one stumble is asked again", () => {
   assert.equal(run([502, RELEASE]).game.version, "1.9.1.0");
 });

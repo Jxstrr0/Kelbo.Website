@@ -597,6 +597,69 @@ test("subscribed twice by accident: ending either one leaves the other counting"
   }
 });
 
+// Security round, 1 Jan 2027: Stripe can send two messages at the same moment.
+// `meanwhile` runs the second one in the middle of the first: right after the
+// first database answer whose SQL matches, or right after Stripe's answer
+// about one subscription.
+function meanwhile(where, other) {
+  let done = false;
+  const once = async (value) => { if (!done) { done = true; await other(); } return value; };
+  if (typeof where === "string") {
+    const real = globalThis.fetch;
+    globalThis.fetch = async (url, init) => { const res = await real(url, init); return String(url).endsWith("/subscriptions/" + where) ? once(res) : res; };
+  } else {
+    const real = env.DB.prepare.bind(env.DB);
+    env.DB.prepare = (sql) => {
+      const made = real(sql);
+      if (!where.test(sql)) return made;
+      const { bind } = made;
+      made.bind = (...args) => {
+        const st = bind.apply(made, args);
+        for (const how of ["first", "all"]) { const run = st[how].bind(st); st[how] = async () => once(await run()); }
+        return st;
+      };
+      return made;
+    };
+  }
+  return async () => { await once(); };
+}
+test("paid twice and both refunded at the same moment: nothing is left switched on", async () => {
+  const { cookie } = await signedInWithCustomer();
+  await hook(paidOnce("evt_a", "pi_1"));
+  await hook(paidOnce("evt_b", "pi_2"));
+  const finish = meanwhile(/^SELECT id .* LIKE/, () => refund("evt_d", "pi_2"));
+  await refund("evt_c", "pi_1");
+  await finish();
+  assert.equal((await me(cookie)).once, false);
+});
+test("a refund that lands while the paid message is being handled still counts", async () => {
+  const { cookie } = await signedInWithCustomer();
+  const finish = meanwhile(/^SELECT 1 AS undone/, () => refund("evt_r", "pi_1"));
+  await hook(paidOnce());
+  await finish();
+  assert.equal((await me(cookie)).supporter, false);
+});
+test("a subscription cancelled while another message about it is being handled ends up off", async () => {
+  const end = (id, sub) => { net.subs[sub] = "canceled"; return hook({ id, type: "customer.subscription.deleted", data: { object: { id: sub } } }); };
+  // during the first "paid" message
+  const { cookie } = await signedInWithCustomer("monthly");
+  meanwhile("sub_1", () => end("evt_e1", "sub_1"));
+  await hook(paidMonthly("evt_a", "sub_1"));
+  assert.equal((await me(cookie)).supporter, false);
+  // during an "updated" message
+  await hook(paidMonthly("evt_b", "sub_2"));
+  assert.equal((await me(cookie)).supporter, true);
+  meanwhile("sub_2", () => end("evt_e2", "sub_2"));
+  await hook({ id: "evt_u", type: "customer.subscription.updated", data: { object: { id: "sub_2" } } });
+  assert.equal((await me(cookie)).supporter, false);
+  // two at once: the spare ends while it is taking over
+  await hook(paidMonthly("evt_c", "sub_3"));
+  await hook(paidMonthly("evt_d", "sub_4"));
+  meanwhile("sub_4", () => end("evt_e4", "sub_4"));
+  await end("evt_e3", "sub_3");
+  assert.equal((await me(cookie)).supporter, false);
+});
+
 test("a message Stripe sends twice is only acted on once", async () => {
   const { cookie } = await signedInWithCustomer();
   await hook(paidOnce("evt_same"));

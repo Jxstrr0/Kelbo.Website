@@ -1479,6 +1479,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   and, if it still fails, keeps what the live `projects.json` shows for that game; a line that would trip the privacy scan
   is left out for the next choice. It takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
+  It reads only the first 4,000 characters of a title or of the notes, and takes every
+  invisible character out (the joiner inside an emoji stays).
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
   hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
@@ -1687,7 +1689,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   it from web searches; see "The robots". Until December 2026 it was a Claude
   routine on Kelbo's own plan. Writing it by hand: only touch `scan.json`, use
   real figures from sources (list them in `sources`), never guess a number, and
-  leave out anything that can't be confirmed.
+  leave out anything that can't be confirmed. The Scanner refuses text with a web
+  address (`PLANTED`), invisible characters, or letters made to look like English
+  ones (`DISGUISED`).
 - The pre-market brief is `briefs.html` + `briefs.js` + `briefs.css`. The
   **Morning Writer** workflow (`.github/workflows/premarket-brief.yml`,
   started by the Robot Timer weekdays at 12:30 and 13:15 UTC = 6:30 and
@@ -2213,7 +2217,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   Supporter back on. Someone who pays twice by accident keeps Supporter
   when either one is undone: the extra is noted as `spare:<id>` in the same
   table, and the Worker logs "paid twice" so Kelbo can refund it (26 Dec
-  2026). Supporter = `lifetime` or `sub_active`.
+  2026). Stripe can send two messages at the same moment, so a check
+  and the write that rests on it share one batch, and a subscription is
+  asked about once more after its state is written (`settleSub`; security
+  round, 1 Jan 2027). Supporter = `lifetime` or `sub_active`.
 - **Stripe side.** The two Supporter prices are found by their lookup keys,
   `supporter_once` and `supporter_monthly`, so a price can be changed in
   Stripe with no code change (move the lookup key to the new price). The
@@ -2258,7 +2265,7 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
   "account" and "longlight" in its host fails, the Worker's reference copy
   must name the site as its one trusted page, and neither file may hold a
   key shape.
-- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (39
+- **Tests.** `node --test .github/scripts/account-worker.test.mjs` (59
   tests, run by the Site check workflow) drives the Worker against a
   pretend Stripe and a real SQLite database (`node:sqlite`, Node 22.13 or
   newer). Change the Worker, run them.
@@ -2842,8 +2849,9 @@ account Worker lists both addresses while players move over.
   but another phone's copy can land in between. `PUT` takes an optional
   `over`: the `receivedAt` the game last saw (0 for none). If that isn't
   what's there, nothing is written and the answer is 409. Every answer to
-  a `GET` or a `PUT` carries `receivedAt`. No game sends `over` yet; each
-  can start on its own, and one that doesn't works as before.
+  a `GET` or a `PUT` carries `receivedAt`. Every game with cloud backup sends
+  `over` now; a PUT without it (an older copy of a game still open on a
+  phone) replaces as before.
 - **itch.io copies** (9 Dec 2026, Kelbo): itch plays an uploaded game from
   `https://html-classic.itch.zone` inside a frame. It is shared by all itch
   games, and itch.io isn't on the Public Suffix List, so another itch game
