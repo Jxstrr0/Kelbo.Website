@@ -10197,8 +10197,10 @@ h2 {
   .spotlight__free { order: 1; }
   .spotlight__line { margin-top: 0.5rem; }
 
-  /* Up 1px: on some phones a hair of the panel's colour showed above it */
-  .spotlight__cover { margin-top: -1px; }
+  /* The game's colour only on its panel: behind the picture, a hair of it
+     showed above the picture on some phones */
+  .spotlight { background: var(--ll-slate); }
+  .spotlight__body { background: var(--stripe, var(--ll-clay)); }
 
   .hero--home .horizon { --elevator-max: calc(var(--sky-height) * 0.36); }
 
