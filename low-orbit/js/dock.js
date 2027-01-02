@@ -6,6 +6,7 @@ import { Vector3 as V } from 'three';
 const RING = new Set(['crewdragon', 'atlantis', 'sz24', 'tz10']), HELD = {
   crewdragon: 'Contact. A soft ring takes hold first, then 12 latches pull the ship tight.',
   ring: 'Contact. A soft ring takes hold first, then latches pull the ship tight.',
+  csm: 'Contact. The probe on its nose slides into a cone, then 12 latches lock the ship on.',
   probe: 'Contact. The probe on its nose slides into a cone, then hooks pull the ship tight.',
 }, COMING = {
   crewdragon: 'Sped up. In real life Dragon does the last 20 m at about 10 cm a second, and flies itself.', // SpaceNews and the Planetary Society on its first docking, 2019
