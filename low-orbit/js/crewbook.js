@@ -16,7 +16,7 @@ const thumb = (id, name) => { const p = who.get(id); return `<span class="mini">
 // The Suits page. Pictures: models/crew/suits.webp, our own suits in this order. A patch is where it sits in models/crew/marks.webp (see .github/low-orbit/marks.json), its name, and what it shows.
 const SUITS = [
   ['The American suit', 'International Space Station', 'On a spacewalk one person usually wears red stripes and the other wears none, so people watching on camera can tell them apart. The flag is on the left arm. Ours on the robot arm wears a Canadian flag.'],
-  ['Orlan, the Russian suit', 'Salyut 7, Mir and the ISS', 'One wears red stripes and the other blue. You climb in through a door in the back, with the backpack hinged to it. The flag changes from Soviet on Mir to Russian on the ISS.'],
+  ['Orlan, the Russian suit', 'Salyut 7, Mir and the ISS', 'One wears red stripes and the other blue. You climb in through a door in the back, with the backpack hinged to it. The flag was Soviet when Mir was new, and Russian by the time of the ISS.'],
   ['Feitian, the Chinese suit', 'Tiangong', 'It looks a lot like the Russian one, back door and all. Ours has blue stripes and the flag on the chest and arm.'],
   ['The Skylab suit', 'Skylab, 1973', 'An Apollo moon suit, changed for a space station. A long hose from Skylab brought the air, so there was no big backpack.'],
 ];
