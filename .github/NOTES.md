@@ -2518,6 +2518,10 @@ night (Kelbo's go). Three pieces: the Worker, the site's pages, and the Site che
     A new photo needs a caption that names them and a licence that allows
     it (30 Dec 2026: six from mos.ru, which is CC BY 4.0 throughout, the Anno
     museum, the European Parliament and Public.Resource.Org). 14 have none.
+    NASA's library also holds its partners' pictures (ESA, Roscosmos,
+    SpaceX, GCTC): read the "Credit:" at the end of the record, and give
+    `ph` only to one that says NASA (2 Jan 2027: Kikina's was ESA's, and was
+    swapped for a NASA portrait).
     *Clothes and places* (30 Dec 2026, Kelbo: "let's clean these up").
     `crew.py` fits every garment to the body before it's packed: skin under
     cloth is dropped, cloth is let out where a limb pokes through, and long

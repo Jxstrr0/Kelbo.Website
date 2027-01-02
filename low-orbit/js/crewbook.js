@@ -1,6 +1,6 @@
 // The real people behind the stations: bios by country, the record book and the firsts. main.js loads this when one of those pages is opened,
 // and hands over the box to fill plus the few things it needs from the station itself.
-import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js?v=3';
+import { AS_OF, COUNTRIES, CREDIT, PEOPLE, RECORDS, FIRSTS } from './people.js?v=4';
 
 const who = new Map(PEOPLE.map(p => [p.id, p])), land = new Map(COUNTRIES.map(c => [c[0], c]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
