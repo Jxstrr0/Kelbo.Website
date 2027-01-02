@@ -10219,7 +10219,9 @@ h2 {
   .spotlight__body { padding-top: 0.9rem; }
   .spotlight__title { margin-bottom: 0.15rem; font-size: min(4.5rem, (100vw - 2.6rem) / var(--w, 4.7)); }
   /* (Home gives some of the picture's height to its headline) */
-  .hero--home ~ .spotlight-band .spotlight__cover { height: max(4.5rem, var(--fold) * 0.6 - 325px); }
+  .hero--home ~ .spotlight-band .spotlight__cover { height: max(4.5rem, var(--fold) * 0.6 - 325px - var(--alert-row, 0px)); }
+  /* A weather warning takes a row of the ground: the picture gives it up */
+  .hero--home:has(.horizon--alert) ~ .spotlight-band { --alert-row: 2.6rem; }
 }
 
 /* A laptop, a small window, a tablet on its side */
