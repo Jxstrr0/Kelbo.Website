@@ -2654,7 +2654,7 @@ function renderNews(project) {
   if (version && latest) line.append(" · ");
   if (latest) line.append(latest);
   const updated = updatedText(project);
-  if (updated && (version || latest)) line.append(" · ", updated);
+  if (updated) line.append(" · ", updated);
   body.append(line);
   body.append(el("p", "news__status", status.label));
 
