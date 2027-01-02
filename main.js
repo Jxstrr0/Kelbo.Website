@@ -1040,8 +1040,11 @@ function renderPost(post, games) {
     // The rest waits behind a real button. It goes away once pressed, and
     // the place in the page moves to the newly shown words, so a keyboard
     // or screen reader carries straight on from there.
+    // "until-found" still hides it, but lets the browser's find-in-page
+    // look inside and open the post; an older browser just hides it.
     const rest = el("div", "post__rest");
-    rest.hidden = true;
+    rest.setAttribute("hidden", "until-found");
+    rest.addEventListener("beforematch", () => openPost(item));
     rest.tabIndex = -1;
     paras.slice(POST_FOLD_KEEP).forEach((para) => rest.append(el("p", null, para)));
     const more = el("button", "button post__more", "Read on");
@@ -1121,7 +1124,7 @@ async function setUpDevlog() {
     reveal(item);
     return item;
   });
-  setUpDevlogSide(posts, items, games);
+  const showPosts = setUpDevlogSide(posts, items, games);
   // Opened from a link to one post: unfold it if it is a long one and bring
   // it into view now that it exists. The same for a link followed while
   // the page is open (By month, or an address typed in).
@@ -1133,6 +1136,7 @@ async function setUpDevlog() {
     } catch (e) {} // a stray "%" in the address: use it as typed
     const target = document.getElementById(id);
     if (!target) return;
+    if (target.hidden && showPosts) showPosts("All"); // the picked game's chip was hiding it
     openPost(target);
     target.scrollIntoView();
   };
@@ -1152,6 +1156,8 @@ async function setUpDevlog() {
 // as a row of chips above the posts that wraps: the page was about
 // 34,000 px tall on a phone with no way to narrow it. The picked game
 // stays picked when the window changes width.
+// Hands back its show(key), so a link to a post the chips are hiding can
+// bring every post back (setUpDevlog).
 const DEVLOG_STUDIO = "Studio news";
 
 function setUpDevlogSide(posts, items, games) {
@@ -1253,6 +1259,7 @@ function setUpDevlogSide(posts, items, games) {
   fillMonths();
   side.append(filterHead, filters, status, monthHead, months, followHead, follow);
   side.hidden = false;
+  return show;
 }
 
 // On a game's page: "Under the hood", from "engine" in projects.json:
