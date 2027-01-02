@@ -9480,6 +9480,7 @@ function setUpSpotlight(projects) {
   const name = card.querySelector("[data-spotlight-title]");
   name.textContent = title;
   name.href = gamePage(title);
+  card.style.setProperty("--w", wallWidth(title)); // so a short window can keep the name on one line
   card.querySelector("[data-spotlight-line]").textContent = gameTagline(game);
   const play = card.querySelector("[data-spotlight-link]");
   play.href = game.link;
@@ -9643,6 +9644,7 @@ async function init() {
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
     console.error("Couldn't load projects.json:", err);
+    document.documentElement.classList.remove("has-last");
     // The featured game's card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
@@ -9655,7 +9657,8 @@ async function init() {
     return;
   }
 
-  setUpContinue(gamePageProjects);
+  // Shown or not, its held room (.has-last, set in index.html) is let go
+  setUpContinue(gamePageProjects).finally(() => document.documentElement.classList.remove("has-last"));
   setUpSpotlight(projects);
   setUpToday(projects);
   setUpSupporterGames(supporterGames);

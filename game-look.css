@@ -312,6 +312,12 @@ body:not([data-look]) .game__genre { color: var(--accent-ink); }
   [data-look] .game__tagline { font-size: clamp(1.6rem, 3.2vw, 2.3rem); }
 }
 
+/* Up 1px in a short window, where a hair of the page's colour could show
+   between the head and the band */
+@media (max-height: 56rem) {
+  [data-look] .page-head + .section { margin-top: -1px; }
+}
+
 /* A laptop's short window: words at the top of the band, so Play is on the
    first screen */
 @media (min-width: 48rem) and (max-height: 56rem) {
@@ -319,4 +325,11 @@ body:not([data-look]) .game__genre { color: var(--accent-ink); }
     align-self: start;
     padding-top: 1.75rem;
   }
+}
+
+/* A phone held sideways: a smaller tagline and less air above it, for the
+   same reason */
+@media (max-height: 30rem) and (orientation: landscape) {
+  [data-look] .game__lead { padding-top: 0.75rem; }
+  [data-look] .game__tagline { font-size: 1.25rem; }
 }
