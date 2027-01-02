@@ -529,11 +529,41 @@ function foldout(parent, text) {
 }
 
 /* ---------- One entry ---------- */
+// "4 Hits, 1 Miss" for an entry's folded row, in the same words and colours
+// as the week line in the record. "Not graded yet" until a call has a grade.
+function entryGrade(entry) {
+  const calls = listOf(entry, "calls");
+  if (!calls.length) return null;
+  const graded = calls.filter(gradeOf);
+  const line = el("span", "entry__grade");
+  if (!graded.length) {
+    line.append(el("span", "week__open", "Not graded yet"));
+    return line;
+  }
+  Object.keys(GRADES).forEach((key) => {
+    const n = graded.filter((c) => gradeOf(c) === key).length;
+    if (!n) return;
+    const label = GRADES[key].label + (n === 1 ? "" : key === "miss" ? "es" : "s");
+    line.append(el("span", "call__grade call__grade--" + key, n + " " + label));
+  });
+  if (graded.length < calls.length) {
+    line.append(el("span", "week__open", `${graded.length} of ${calls.length} graded`));
+  }
+  return line;
+}
+
+// Each entry is a <details>: its row (date, title, TLDR, grade) is the part
+// you tap, and the rest folds away under it. The newest one starts open
+// (initJournal). The row is a <summary>, so a keyboard and a screen reader
+// get "collapsed / expanded" for free.
 function renderEntry(entry) {
-  const item = el("li", "entry");
+  const row = el("li", "entry");
+  const fold = el("details", "entry__fold");
+  const head = el("summary", "entry__head");
+  const item = el("div", "entry__body"); // everything under the row
 
   // Date and market lean
-  const top = el("p", "entry__top");
+  const top = el("span", "entry__top");
   if (entry.date) {
     const time = el("time", "entry__date", formatDay(entry.date));
     time.dateTime = entry.date;
@@ -541,17 +571,29 @@ function renderEntry(entry) {
   }
   const bias = String(entry.bias || "").trim();
   if (bias) top.append(el("span", "entry__bias entry__bias--" + bias.toLowerCase(), bias));
-  item.append(top);
+  head.append(top);
 
-  if (entry.title) item.append(el("h3", "entry__title", entry.title));
+  if (entry.title) head.append(el("h3", "entry__title", entry.title));
 
-  // TLDR box
+  // TLDR box (spans, because a <summary> can't hold paragraphs)
   if (entry.summary) {
-    const box = el("div", "tldr");
-    box.append(el("p", "tldr__label", "TLDR"));
-    addParagraphs(box, entry.summary, "tldr__text");
-    item.append(box);
+    const box = el("span", "tldr");
+    box.append(el("span", "tldr__label", "TLDR"));
+    String(entry.summary)
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .forEach((p) => box.append(el("span", "tldr__text", p)));
+    head.append(box);
   }
+
+  const grade = entryGrade(entry);
+  if (grade) head.append(grade);
+
+  // "Open the full entry" / "Close the entry": journal.css shows the one that fits
+  const more = el("span", "entry__more");
+  more.append(el("span", "entry__more-open", "Open the full entry"), el("span", "entry__more-close", "Close the entry"));
+  head.append(more);
 
   if (entry.view) {
     subhead(item, "Where things stand");
@@ -721,7 +763,62 @@ function renderEntry(entry) {
     box.append(list);
   }
 
-  return item;
+  fold.append(head, item);
+  row.append(fold);
+  return row;
+}
+
+/* ---------- Folded entries: links, open all, printing ---------- */
+// The entry a link points at: journal.html#entry-2026-12-21 (or just
+// #2026-12-21). Opens it and scrolls to it, so a link to an older entry
+// never lands on a closed row.
+function openEntryFromHash() {
+  let id = "";
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch (err) {
+    return; // a broken %-code in the address: nothing to open
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(id)) id = "entry-" + id;
+  if (!/^entry-[\w-]+$/.test(id)) return;
+  const row = document.getElementById(id);
+  const fold = row && row.querySelector(".entry__fold");
+  if (!fold) return;
+  fold.open = true;
+  row.scrollIntoView(); // the browser's own jump; style.css decides smooth or not
+}
+
+// "Open all" above the list, for reading straight through or for a
+// browser whose find-in-page can't look inside a closed row.
+function entryTools(listEl, count) {
+  const folds = () => [...listEl.querySelectorAll(".entry__fold")];
+  const bar = el("p", "entries__tools");
+  const note = el("span", "entries__count", `${count} entries, newest first. Tap one to open it.`);
+  const button = el("button", "entries__all");
+  button.type = "button";
+  const label = () => {
+    button.textContent = folds().every((f) => f.open) ? "Close all" : "Open all";
+  };
+  button.addEventListener("click", () => {
+    const open = !folds().every((f) => f.open);
+    folds().forEach((f) => (f.open = open));
+  });
+  // "toggle" doesn't bubble, so listen on the way down
+  listEl.addEventListener("toggle", label, true);
+  label();
+  bar.append(note, button);
+  listEl.before(bar);
+
+  // A printout gets every entry in full; the rows fold back afterwards
+  let closed = [];
+  window.addEventListener("beforeprint", () => {
+    closed = folds().filter((f) => !f.open);
+    closed.forEach((f) => (f.open = true));
+  });
+  window.addEventListener("afterprint", () => {
+    closed.forEach((f) => (f.open = false));
+    closed = [];
+  });
 }
 
 /* ---------- Start here ---------- */
@@ -775,11 +872,25 @@ async function initJournal() {
     listEl.append(el("li", "project-list__note", "First entry coming soon."));
     return;
   }
-  sorted.forEach((entry) => {
+  const ids = new Set();
+  sorted.forEach((entry, i) => {
     const item = renderEntry(entry);
+    // An address for each entry: #entry-2026-12-21 (-2, -3 if a day has more than one)
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(String(entry.date)) ? entry.date : "";
+    if (day) {
+      let id = "entry-" + day;
+      for (let n = 2; ids.has(id); n++) id = "entry-" + day + "-" + n;
+      ids.add(id);
+      item.id = id;
+    }
+    // The newest entry is open; every older one is a short row until tapped
+    if (i === 0) item.querySelector(".entry__fold").open = true;
     listEl.append(item);
     reveal(item);
   });
+  if (sorted.length > 1) entryTools(listEl, sorted.length);
+  openEntryFromHash();
+  window.addEventListener("hashchange", openEntryFromHash);
 }
 
 initJournal();
