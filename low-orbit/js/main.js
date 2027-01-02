@@ -11,7 +11,7 @@ import { ISS } from './iss.js?v=3';
 import { sound } from './sound.js';
 import { loadStation, fitStation, finishHull, goIndoors, isDrawn } from './station.js';
 import { SALYUT1, SKYLAB, SALYUT7, MIR, TIANGONG } from './ancestors.js?v=6';
-import { CREW, poster } from './cards.js?v=3';
+import { CREW, poster } from './cards.js?v=4';
 import { handy } from './handy.js?v=3';
 import { sizes } from './sizes.js?v=2';
 import { finishRooms } from './interiors.js';
@@ -369,7 +369,7 @@ function openCrew(id, page = id ? 'life' : crewPage) {
   const turn = async page => {
     crewPage = page; api.top(); e.querySelectorAll('[data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === page)); if (page === 'life') return life(box, id);
     box.innerHTML = '<p class="lead">Fetching the crew files…</p>';
-    try { const book = await import('./crewbook.js?v=6'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
+    try { const book = await import('./crewbook.js?v=7'); if (crewPage === page) book.fill(box, page, api); } catch (err) { console.warn(err); box.innerHTML = '<p class="lead">These pages didn’t load. Check your connection, then close this and try again.</p>'; }
   };
   e.querySelectorAll('[data-page]').forEach(b => b.onclick = () => turn(b.dataset.page)); return turn(page);
 }
