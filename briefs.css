@@ -471,9 +471,11 @@
 /* MU's News list is long. On a phone it shows its first five lines and a
    "Show all" button (capNews in briefs.js; the 6 below is its NEWS_SHOWN
    plus one). From 64rem the sections sit side by side, so the whole list
-   shows and the button goes. */
+   shows and the button goes. Screens only: a sheet of paper is narrow too,
+   and a printed brief should hold every line. */
 .brief__more {
   display: none;
+  scroll-margin-block: 5rem; /* after "Show fewer": clear of the sticky menu */
   min-height: 2.75rem;
   margin-top: 0.5rem;
   padding: 0.3rem 0.9rem;
@@ -496,7 +498,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 63.99rem) {
+@media screen and (max-width: 63.99rem) {
   .brief__news--short > li:nth-child(n + 6) {
     display: none;
   }
@@ -926,8 +928,11 @@
   transform: rotate(-45deg); /* pointing right: folded */
 }
 
-.brief__part--folded > :not(h3) {
-  display: none;
+/* Screens only: folded sections still print in full */
+@media screen {
+  .brief__part--folded > :not(h3) {
+    display: none;
+  }
 }
 
 .brief-card .brief__part--folded > h3 {

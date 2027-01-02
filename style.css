@@ -6694,6 +6694,18 @@ a.quest__top:focus-visible .quest__name {
   outline: none;
 }
 
+/* On paper a button can't be pressed: long posts print in full */
+@media print {
+  .post__more {
+    display: none;
+  }
+
+  .post__rest[hidden] {
+    display: block;
+    content-visibility: visible;
+  }
+}
+
 /* Find a post (main.js setUpDevlogSide). On phones and tablets it is
    the game chips alone, above the posts, wrapping onto as many rows as
    they need, each 44 px tall. From 64rem wide the posts and the panel sit
@@ -8047,6 +8059,15 @@ html.bp .horizon > .bp-hz {
   .reveal.is-in {
     opacity: 1;
     translate: 0 0;
+  }
+
+  /* A printout has no scrolling, so nothing on it waits to be revealed */
+  @media print {
+    .reveal {
+      opacity: 1;
+      translate: none;
+      transition: none;
+    }
   }
 
   /* The clay dot on "Now building" breathes slowly: the disc behind it

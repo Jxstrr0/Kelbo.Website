@@ -1243,7 +1243,11 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   A long post folds: `renderPost` shows the first `POST_FOLD_KEEP` (2)
   paragraphs of a body over `POST_FOLD_AT` (2,400) characters, then a
   "Read on" button. `openPost` unfolds one, and a link to a post
-  (`#devlogId`) always lands on it open.
+  (`#devlogId`) always lands on it open, switching the chips back to All
+  if they were hiding it. The folded part is `hidden="until-found"`, so
+  find-in-page opens it in browsers that know that value. On paper every
+  post, journal entry and brief section prints in full (`@media print`);
+  the brief's Sources print only when open.
   Linked from the Other page and the What's new intro; in
   `sitemap.xml` and `sw.js` `CORE`.
 - `feed.xml` is the RSS feed (devlog posts plus each listed game's newest
