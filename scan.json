@@ -1,41 +1,42 @@
 {
-  "week": "2026-12-24",
-  "updated": "2026-12-26",
-  "summary": "Stocks rose in a four-day holiday week. The S&P 500 gained 1.78%, the Dow 1.95% and the Nasdaq Composite 1.2%, helped by a six-month extension of the US-China trade truce. Chip stocks fell after Congress passed tighter limits on AI chip exports to China, and Cadence Design Systems had the biggest loss in the S&P 500. In the coming week almost no well-known companies report results, and US stocks do not trade on Jan 1.",
+  "week": "2026-12-31",
+  "updated": "2027-01-02",
+  "summary": "Stocks fell in the last week of 2026, a four-session week. The S&P 500 lost 2.22%, the Nasdaq Composite 2.76% and the Dow 2.02%. Bets on more Fed rate hikes in 2027 firmed and Treasury yields rose, oil jumped on Thursday on reports of possible new strikes on Iran, and chip stocks sold off on new export limits. The coming week is light on earnings, with the December jobs report due Friday.",
   "indexes": [
-    { "name": "S&P 500", "change": 1.8 },
-    { "name": "Nasdaq Composite", "change": 1.2 },
-    { "name": "Dow", "change": 2 }
+    { "name": "S&P 500", "change": -2.2 },
+    { "name": "Nasdaq Composite", "change": -2.8 },
+    { "name": "Dow", "change": -2 }
   ],
   "up": [
-    { "symbol": "HPQ", "name": "HP", "change": 10.4 },
-    { "symbol": "COIN", "name": "Coinbase Global", "change": 8.6, "why": "The gain is tied to a rebound in bitcoin." },
-    { "symbol": "GM", "name": "General Motors", "change": 7.7, "why": "The gain is tied to the company joining the Nasdaq-100." },
-    { "symbol": "TPR", "name": "Tapestry", "change": 7.2 }
+    { "symbol": "FCX", "name": "Freeport-McMoRan", "change": 9, "why": "The shares jumped on Thursday after a new US tariff on refined copper imports." },
+    { "symbol": "OKTA", "name": "Okta", "change": 8 },
+    { "symbol": "TPR", "name": "Tapestry", "change": 8 }
   ],
   "down": [
-    { "symbol": "CDNS", "name": "Cadence Design Systems", "change": -13.8, "why": "Chip-related stocks fell after Congress passed tighter limits on AI chip exports to China." },
-    { "symbol": "SNPS", "name": "Synopsys", "change": -11.5, "why": "The chip-design software maker fell with rival Cadence after Congress passed tighter limits on AI chip exports to China." },
-    { "symbol": "AMAT", "name": "Applied Materials", "change": -9.4 }
+    { "symbol": "RDDT", "name": "Reddit", "change": -9 },
+    { "symbol": "COHR", "name": "Coherent", "change": -9 },
+    { "symbol": "NCLH", "name": "Norwegian Cruise Line Holdings", "change": -8, "why": "Travel stocks were hit after US strikes on Cuba on Monday and a jump in oil on Thursday." },
+    { "symbol": "HOOD", "name": "Robinhood Markets", "change": -8 }
   ],
   "earnings": [],
   "economy": [
-    { "when": "Mon Dec 28", "what": "Advance goods trade balance (November), 8:30 AM ET" },
-    { "when": "Mon Dec 28", "what": "Preliminary wholesale inventories (November), 8:30 AM ET" },
-    { "when": "Mon Dec 28", "what": "Dallas Fed manufacturing index (December), 10:30 AM ET" },
-    { "when": "Tue Dec 29", "what": "FHFA monthly home price index and Case-Shiller 20-city index (October), 9:00 AM ET" },
-    { "when": "Tue Dec 29", "what": "Dallas Fed services survey (December), 10:30 AM ET" },
-    { "when": "Wed Dec 30", "what": "Chicago PMI (December), 9:45 AM ET" },
-    { "when": "Wed Dec 30", "what": "Fed meeting minutes, 2:00 PM (time zone not stated)" },
-    { "when": "Thu Dec 31", "what": "Weekly jobless claims, 8:30 AM ET" }
+    { "when": "Mon Jan 4", "what": "Construction spending (November), 10:00 a.m. ET" },
+    { "when": "Tue Jan 5", "what": "ISM manufacturing PMI (December), 10:00 a.m. ET" },
+    { "when": "Tue Jan 5", "what": "Job openings, JOLTS (November), 10:00 a.m. ET" },
+    { "when": "Wed Jan 6", "what": "ADP private employment change (December), 8:15 a.m. ET" },
+    { "when": "Thu Jan 7", "what": "US international trade (November), 8:30 a.m. ET" },
+    { "when": "Thu Jan 7", "what": "Initial jobless claims (weekly), 8:30 a.m. ET" },
+    { "when": "Thu Jan 7", "what": "ISM services PMI (December), 10:00 a.m. ET" },
+    { "when": "Thu Jan 7", "what": "Factory orders (November), 10:00 a.m. ET" },
+    { "when": "Fri Jan 8", "what": "Jobs report (December), 8:30 a.m. ET" }
   ],
   "sources": [
-    { "name": "Wall Street Ends Higher in Shortened Christmas Eve Session as Dow Gains 432.69 Points to 50,539.15", "url": "https://gsmglobalnews.com/article/d20261224-mktclose1.html" },
-    { "name": "Weekly Winners", "url": "https://www.itiger.com/news/1191373602" },
-    { "name": "S&P 500: 422 Winners Defy the Chip Sell-Off", "url": "https://aktiencheck.de/en/artikel/sp-500-analyse-der-woche-26-12-2026" },
-    { "name": "US Weekend Wrap 26 Dec 2026: S&P 500 +1.78%", "url": "https://swingfolio.com/daily/us/2026-12-26/weekend" },
-    { "name": "Weekly Event Calendar: 12/27/2026 - 12/31/2026 - Investrade", "url": "https://investrade.com/weekly-event-calendar-12-27-2026-12-31-2026/" },
-    { "name": "Maybe Santa came early: What investors are watching heading into the final week of 2026", "url": "https://cnbc.com/2026/12/24/stock-market-next-week-outlook-for-dec-28-2026-jan-1-2027.html" },
-    { "name": "Calendar of Economic Release Dates (December 2026)", "url": "https://www.scotiabank.com/ca/en/about/economics/economics-publications/post.other-publications.calendar-of-economic-release-dates.calendar-of-economic-release-dates--december-2026-.html" }
+    { "name": "Factbox-S&P 500 advances for 2026 despite losses in final four months", "url": "https://finance.yahoo.com/markets/world-indices/articles/factbox-p-500-advances-2026-234209562.html" },
+    { "name": "What Moved Markets This Week", "url": "https://seekingalpha.com/article/4981516-what-moved-markets-this-week" },
+    { "name": "Futures Economic Calendar: FOMC, CPI, NFP & CME Holidays", "url": "https://waypointquant.com/calendar" },
+    { "name": "Economic calendar this week (4 to 8 Jan 2027): plan around payrolls · TradeEasy Blog", "url": "https://tradeeasyai.net/blog/plan-trading-week-economic-calendar" },
+    { "name": "Equities Events Calendar - News Daily About eQuities", "url": "https://ndaq.com/events-calendar/" },
+    { "name": "Economic Calendar Next Week, Jan 4 to 8: ISM and Jobs Report", "url": "https://waypointquant.com/calendar/next-week" },
+    { "name": "Economic Calendar January 2027: Release Dates", "url": "https://economyfacts.us/calendar/2027-01" }
   ]
 }
