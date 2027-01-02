@@ -122,8 +122,12 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
 - A game can also carry a `cardClip` (`assets/clips/<slug>-card.mp4`,
   silent H.264, 1280×960 like the `@2x` cover, 30 frames a second, 6 to 9
   seconds, under 1.5 MB, the best moment inside the first two seconds). `watchClip`/`playClip` fade it in over the card's
-  cover while the card is 60% on screen (not with reduced motion or Data
-  Saver); without one the tall `clip` stands in. The cover picture
+  cover once the cover has stayed 60% on screen for 0.7 s (`CLIP_WAIT`), so
+  scrolling past downloads nothing (Kelbo, 2 Jan 2027: one scroll of the
+  home page used to fetch all eight, about 9 MB). A clip plays three times
+  (`CLIP_LOOPS`), then the still comes back; pointing at the cover or
+  tapping it plays three more. Not with reduced motion or Data Saver
+  (iPhones never report it, hence the wait and the three loops for all); without one the tall `clip` stands in. The cover picture
   (`assets/covers/<slug>.jpg` and `@2x`) is the card clip's first frame,
   so the still simply starts moving, and the clip's last half second is
   cross-faded into its lead-in so the loop has no jump. Recorded from the
@@ -133,8 +137,7 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   ffmpeg. Re-record the cover and the card clip together.
 - The home and Games tiles (`gameTile`) play a game's `cardClip` (not the
   tall `clip`) over the cover at every size, phones too (Kelbo, 22 Dec
-  2026): each clip downloads the first time its tile is 60% in view, and
-  stops off screen. The Workbench's rows (`shelfRow`) play it only when
+  2026): the same wait and three loops, and it pauses off screen. The Workbench's rows (`shelfRow`) play it only when
   they are big tiles (64rem and wider, `TILE_WIDTH`, `data-clip-wide`);
   on a phone they keep the small still.
 - Game cards with a `link` say "Plays in your browser" beside the category
@@ -175,7 +178,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   tinted page. The sky, menu, logo and font stay the site's. Level 2 games
   get no `data-look`, so they keep the site's look. A new game works without
   a block (site colours); copy one to give it its own, words at 4.5:1 or
-  better in both themes. "Play here", whose button reads "Play on this
+  better in both themes. The same pair comes
+  again after the screenshots (`.game__play-end`, 2 Jan 2027, made by the
+  same `addPlayButtons`; a Supporter game shows its lock there too).
+  "Play here", whose button reads "Play on this
   page" since 2 Jan 2027 (Kelbo; beside it the main button reads "Play")
   (`openPlayer`: the game's
   `link` in a full-screen `.player` iframe with a slate bar of Full screen
@@ -202,8 +208,10 @@ the short map in `CLAUDE.md` in step if a file or rule moves.
   characters), linked to `lab-<slug>.html`. A line whose file fails stays
   out; the strip hides only when both do. It sits above the chip row, so
   a phone never cuts it off. `now.json` has an `updated` date plus
-  `items`, each `text` with an optional `link`; empty items drop the
-  Games line. The Devlog Writer proposes new lines weekly in its draft PR;
+  `items`, each `text` with an optional `link`; an empty list is
+  fine (2 Jan 2027): the deploy fills the line from the two newest releases
+  and the Site check's "last updated N days ago" warning is skipped. When
+  a listed game becomes Released, drop its line. The Devlog Writer proposes new lines weekly in its draft PR;
   also refresh it when Kelbo says what he's working on. Once now.json is a
   week old (`KEEP_DAYS` 7), the deploy fills the `_site` copy from the two
   newest releases of games on the site (`.github/scripts/make-now.mjs`,
@@ -1165,8 +1173,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   `data-projects="game"` on the box: `make-game-pages.mjs` looks for it.
 - Moving covers: a project with `clip` gets `data-clip` on its cover
   (`watchClip`); `clipObserver` plays a muted looping `<video
-  class="project__clip">` over the picture at 60% in view and pauses it
-  below that. Off with reduce motion and Data Saver (`SAVE_DATA`).
+  class="project__clip">` over the picture once it has been 60% in view
+  for 0.7 s, three times through, and pauses it below that. Off with reduce motion and Data Saver (`SAVE_DATA`).
   `.project.reveal .project__cover::before` is the one-time light sweep.
 - The scroll sun: `setUpScrollSun` adds `.scroll-sun` (fixed, right
   gutter, `--p` 0 to 1, `--top` under the header) on pages with more than
@@ -1226,13 +1234,16 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   Longlight games". A post whose `game` is a hidden project is left off
   the page (and the feed) until that game is un-hidden. Posts speak as Longlight and report only real changes.
   `check-site.mjs` checks the fields, the order and the `game` titles.
-  On a computer (64rem and wider) a side panel, `.devlog-side`
-  (`setUpDevlogSide`; Kelbo, 8 Dec 2026), sits right of the posts and
-  stays in view: game buttons (All, Studio news for posts with no game,
-  then each game with posts) that hide the other posts, a By month list
-  linking to each month's first shown post, and the feed, What's new and
-  Games links. Phones never show it, and narrowing the window shows every
-  post again.
+  "Find a post" is `.devlog-side` (`setUpDevlogSide`; Kelbo, 8 Dec 2026;
+  on phones since 2 Jan 2027). Below 64rem wide it is only the game chips,
+  above the posts (All, Studio news for posts with no game, then each game
+  with posts); a tap hides the other posts. From 64rem it is a panel right
+  of the posts that stays in view: the same chips, a By month list, and the
+  feed, What's new and Games links.
+  A long post folds: `renderPost` shows the first `POST_FOLD_KEEP` (2)
+  paragraphs of a body over `POST_FOLD_AT` (2,400) characters, then a
+  "Read on" button. `openPost` unfolds one, and a link to a post
+  (`#devlogId`) always lands on it open.
   Linked from the Other page and the What's new intro; in
   `sitemap.xml` and `sw.js` `CORE`.
 - `feed.xml` is the RSS feed (devlog posts plus each listed game's newest
@@ -1684,6 +1695,13 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   entry and an honest "ai" coach note. Never invent trades or results, and
   prefer percentages over dollar amounts. `journal.js` borrows `el()` and
   `reveal()` from `main.js`, so load `main.js` first.
+- Journal entries fold (2 Jan 2027): each is a `<details>` whose row
+  (`.entry__head`) has the date, lean, title, TLDR and grade tally
+  (`entryGrade`). `initJournal` opens the newest only. Each has an address,
+  `journal.html#entry-2026-12-21`, and `openEntryFromHash` opens it.
+  `entryTools` adds Open all / Close all and opens everything for a
+  printout. Anything new that reads entries off the page must open the
+  rows first, or read `journal.json`.
 - Write every "ai" coach note in a general voice, not to Kelbo: judge the
   trade or idea ("winners averaged +21.5%", "holding overnight without a
   planned exit was the mistake"), never "you" or "your". Same honesty, same
@@ -1777,7 +1795,11 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   turns "ET (SK)" round inside lines too); `foldSources` folds Sources
   shut; `markChanges` colours signed % changes purple (up) and clay
   (down); `addFolds` makes each heading a fold button, remembered in
-  localStorage `kelbo.briefFolds`; `markNew` loads the brief before
+  localStorage `kelbo.briefFolds` (since 2 Jan 2027 a phone starts with only
+  the first section, MU, open; `NARROW`, under 64rem); `capNews` shows five
+  lines of a long News list on a phone with a "Show all" button
+  (`NEWS_SHOWN` must match the `li:nth-child` rule in `briefs.css`);
+  `openHashPart` opens the section an address names (`#brief-part-2`); `markNew` loads the brief before
   (`briefBefore`) and tags Overnight, MU news and watchlist news lines
   whose words (`wordSet`, `SAME_SHARE` 0.45) weren't mostly in one of its
   lines, skipping futures/close lines. The Grader is told to ignore the

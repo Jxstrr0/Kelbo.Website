@@ -131,6 +131,11 @@
       <!-- main.js fills this from devlog.json (setUpDevlog). To add a post,
            add it at the top of the "posts" list in devlog.json. -->
       <div class="devlog-layout">
+        <!-- Find a post. main.js fills it (setUpDevlogSide). On a phone it
+             is a row of chips above the posts, one per game. On a computer
+             it is a panel beside the posts that stays in view while you
+             scroll (the chips, jump to a month, the feed). -->
+        <aside class="devlog-side" data-devlog-side aria-label="Find a post" hidden></aside>
         <div class="devlog-layout__posts">
           <ol class="devlog" data-devlog>
             <li class="project-list__note is-loading">Loading&hellip;</li>
@@ -139,10 +144,6 @@
             <p>Turn on JavaScript to read the devlog, or <a href="devlog.json">view the raw posts</a>.</p>
           </noscript>
         </div>
-        <!-- On a computer only: a panel beside the posts that stays in view
-             while you scroll (show one game's posts, jump to a month, the
-             feed). main.js fills it (setUpDevlogSide); phones never show it. -->
-        <aside class="devlog-side" data-devlog-side aria-label="Find a post" hidden></aside>
       </div>
     </section>
   </main>

@@ -656,6 +656,15 @@ picture {
   background: rgba(250, 249, 245, 0.12);
 }
 
+/* The button is drawn 40 px; this reaches 2 px past each edge, so a thumb
+   has 44 px to hit and nothing in the header moves. */
+.theme-toggle { position: relative; }
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -0.125rem;
+}
+
 .theme-toggle svg {
   width: 1.1rem;
   height: 1.1rem;
@@ -4464,6 +4473,15 @@ a.ticker__chip {
   background: var(--ll-slate);
 }
 
+/* A video reached with the keyboard: the ring sits just inside the frame,
+   square like the frame, so it can't be cut off at the screen's edge */
+.game__clip video:focus-visible,
+.game__film video:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
 .game__clip-note {
   margin: 0.5rem 0 0;
   color: var(--muted);
@@ -4882,6 +4900,14 @@ a.ticker__chip {
   align-items: center;
   gap: 0.75rem 1rem;
   margin: 0.4rem 0 0;
+}
+
+/* Play again at the end of a game page (setUpGame in main.js): a heading,
+   one line, and the same pair of buttons as the top. A game with its own
+   look paints it as a panel in game-look.css. */
+.game__play-end-note {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
 }
 
 /* A Supporter game's lock on its game page, in place of Play (Kelbo,
@@ -6625,13 +6651,38 @@ a.quest__top:focus-visible .quest__name {
   margin-bottom: 0;
 }
 
-/* Hidden by the side panel's game buttons (devlog.html, computers only) */
+/* Hidden by the game chips (devlog.html) */
 .post[hidden] {
   display: none;
 }
 
-/* The side panel beside the posts (main.js setUpDevlogSide). Phones and
-   tablets never show it; from 64rem wide the posts and the panel sit
+/* A long post folded to its opening (main.js renderPost): the "Read on"
+   button, and the rest of the post it opens. The button is gone once
+   pressed; [hidden] needs saying because .button sets a display. */
+.post__more {
+  border-color: var(--secondary);
+  background: transparent;
+  color: var(--secondary);
+}
+
+.post__more:hover {
+  background: var(--secondary);
+  color: var(--bg);
+}
+
+.post__more[hidden] {
+  display: none;
+}
+
+/* "Read on" moves the place in the page here so reading carries on; a
+   ring round half a post would only be noise. */
+.post__rest:focus {
+  outline: none;
+}
+
+/* Find a post (main.js setUpDevlogSide). On phones and tablets it is
+   the game chips alone, above the posts, wrapping onto as many rows as
+   they need, each 44 px tall. From 64rem wide the posts and the panel sit
    side by side, the posts as wide as they can be while lines stay easy
    to read, and the panel stays in view under the header while you
    scroll (Kelbo, 8 Dec 2026: the posts used to sit in a narrow column
@@ -6646,6 +6697,15 @@ a.quest__top:focus-visible .quest__name {
     grid-template-columns: minmax(0, 1fr) 18rem;
     gap: 2.5rem;
     align-items: start;
+  }
+
+  /* The panel comes first in the page, and sits on the right */
+  .devlog-layout__posts {
+    grid-area: 1 / 1;
+  }
+
+  .devlog-side {
+    grid-area: 1 / 2;
   }
 
   .devlog-layout .devlog {
@@ -6689,6 +6749,11 @@ a.quest__top:focus-visible .quest__name {
   font-size: 0.85rem;
 }
 
+/* The picked chip has a tick as well as its colour */
+.devlog-side__filters button[aria-pressed="true"]::before {
+  content: "\2713\00a0";
+}
+
 .devlog-side__months,
 .devlog-side__links {
   display: grid;
@@ -6715,6 +6780,28 @@ a.quest__top:focus-visible .quest__name {
   color: var(--muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Phones and tablets: the chips alone, above the posts (after the rules
+   above, so its sizes win) */
+@media (max-width: 63.99rem) {
+  .devlog-side:not([hidden]) {
+    display: block;
+    margin-bottom: 2rem;
+  }
+
+  /* By month and Follow along are for the wide panel */
+  .devlog-side__filters ~ :not(.visually-hidden) {
+    display: none;
+  }
+
+  .filters.devlog-side__filters button {
+    min-height: 2.75rem;
+  }
+
+  .devlog-side__filters .game-filters__count {
+    display: inline;
+  }
 }
 
 .game__devlog-list {
@@ -9325,11 +9412,12 @@ html.bp .horizon > .bp-hz {
 }
 .lab-index .lab-filters { margin: 0; }
 .lab-index .lab-filter { padding: 0 0.8rem; }
+/* The count is quieter by its weight alone: faded, it fell under 4.5:1.
+   The space before it is in the text (main.js), plus this small gap. */
 .lab-filter__n {
-  margin-left: 0.45em;
+  margin-left: 0.2em;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
 }
 .lab-index__shown {
   margin: 0;

@@ -444,16 +444,33 @@ function reveal(node) {
    frames a second, six to eight seconds) opens on the cover picture
    itself and its end melts back into its start, so the picture simply
    comes to life. The clip (up to about 1.5 MB) is only downloaded
-   the first time its card comes into view. Skipped with "reduce motion",
-   and when the phone has Data Saver on. */
-const SAVE_DATA = Boolean(navigator.connection && navigator.connection.saveData);
+   once its card has stayed in view for CLIP_WAIT (about 0.7 s), so
+   scrolling past a card downloads nothing, and it plays CLIP_LOOPS
+   (three) times, then the picture comes back; pointing at the cover
+   or tapping it plays it again. Skipped with "reduce motion", and when
+   the phone has Data Saver on (iPhones never say, which is why the
+   wait and the three loops are there for everyone). */
+const SAVE_DATA =
+  Boolean(navigator.connection && navigator.connection.saveData) || window.matchMedia("(prefers-reduced-data: reduce)").matches;
+const CLIP_WAIT = 700; // ms a card must stay in view before its clip is fetched
+const CLIP_LOOPS = 3; // times a clip plays before it rests
+const clipWaits = new WeakMap(); // cover -> the timer counting its CLIP_WAIT
 const clipObserver =
   !REDUCE_MOTION && !SAVE_DATA && "IntersectionObserver" in window
     ? new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.intersectionRatio >= 0.6) playClip(entry.target);
-            else pauseClip(entry.target);
+            const cover = entry.target;
+            if (entry.intersectionRatio < 0.6) pauseClip(cover);
+            else if (!clipWaits.has(cover)) {
+              clipWaits.set(
+                cover,
+                setTimeout(() => {
+                  clipWaits.delete(cover);
+                  playClip(cover);
+                }, CLIP_WAIT)
+              );
+            }
           });
         },
         { threshold: [0, 0.6] }
@@ -464,6 +481,13 @@ function watchClip(cover, src) {
   if (!clipObserver) return;
   cover.dataset.clip = src;
   clipObserver.observe(cover);
+  // A clip that has played its three loops starts again when pointed at
+  // or tapped (a tap on a tile also opens the game, as before)
+  cover.addEventListener("pointerenter", () => {
+    if (!("clipDone" in cover.dataset)) return;
+    delete cover.dataset.clipDone;
+    playClip(cover);
+  });
 }
 
 // No clip starts until the page has finished loading and the phone has a
@@ -508,12 +532,12 @@ if (TILE_WIDTH.addEventListener) TILE_WIDTH.addEventListener("change", onTileWid
 function playClip(cover) {
   if (!clipsReady) return; // letClipsPlay looks again once the page has loaded
   if ("clipWide" in cover.dataset && !TILE_WIDTH.matches) return;
+  if ("clipDone" in cover.dataset) return; // played its three loops: resting
   let video = cover.querySelector("video");
   if (!video) {
     video = el("video", "project__clip");
     // Phones only let a video start by itself if it's silent and inline
     video.muted = true;
-    video.loop = true;
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
@@ -522,14 +546,34 @@ function playClip(cover) {
     video.setAttribute("aria-hidden", "true"); // decoration, like the cover picture
     // Fade it in over the picture once it's really moving
     video.addEventListener("playing", () => cover.classList.add("is-playing"));
+    // Count the loops: the time jumping back to the start is one more
+    // done. The last one isn't looped, so it ends, and the picture (the
+    // clip's own first frame) fades back in over it.
+    video.addEventListener("timeupdate", () => {
+      if (video.currentTime < video.clipAt && ++video.clipLoops >= CLIP_LOOPS - 1) video.loop = false;
+      video.clipAt = video.currentTime;
+    });
+    video.addEventListener("ended", () => {
+      cover.dataset.clipDone = "";
+      cover.classList.remove("is-playing");
+    });
     video.src = cover.dataset.clip;
     cover.append(video);
+  }
+  if (video.ended || video.clipLoops === undefined) {
+    // New, or starting again after a rest: three fresh loops
+    video.clipLoops = 0;
+    video.clipAt = 0;
+    video.loop = true;
   }
   const started = video.play();
   if (started && started.catch) started.catch(() => {}); // refused: the picture stays
 }
 
 function pauseClip(cover) {
+  // Scrolled away before the wait was up: nothing is fetched
+  clearTimeout(clipWaits.get(cover));
+  clipWaits.delete(cover);
   const video = cover.querySelector("video");
   if (video) video.pause();
 }
@@ -862,6 +906,30 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
+  // Play again at the end: after How to play and the screenshots the pair
+  // at the top is a long scroll back (Kelbo, 2 Jan 2027). The same buttons
+  // from the same function, or the same lock on a Supporter game; a game
+  // with no link has nothing at the top, so nothing here either.
+  if (project.link) {
+    const section = el("section", "game__play-end");
+    section.append(el("h2", null, "Play " + title));
+    const again = el("p", "project__links");
+    if (project.supporters === true) {
+      const lock = supporterLock("p", title);
+      section.append(lock);
+      askSupporter().then((yes) => {
+        if (!yes) return;
+        addPlayButtons(again, project, title);
+        lock.replaceWith(again);
+      });
+    } else {
+      section.append(el("p", "game__play-end-note", "Free, nothing to download."));
+      addPlayButtons(again, project, title);
+      section.append(again);
+    }
+    box.append(section);
+  }
+
   // The other games, as plain links. Only the public ones: Level 2 games
   // ("supporters": true) stay off this list, like every other public list,
   // and hidden games never reach here at all.
@@ -940,6 +1008,12 @@ function devlogId(post) {
   return post.date + "-" + projectSlug(post.title);
 }
 
+// A long post (the "Behind the build" ones ran to about 3,500 px each on a
+// phone) folds to its opening paragraphs with a "Read on" button. A link
+// to the post (the feed, a game's page, the home page, By month) opens it.
+const POST_FOLD_AT = 2400; // fold a body longer than this many characters
+const POST_FOLD_KEEP = 2; // paragraphs left showing
+
 function renderPost(post, games) {
   const item = el("li", "post");
   item.id = devlogId(post);
@@ -955,11 +1029,41 @@ function renderPost(post, games) {
     head.append(link);
   }
   item.append(head, el("h2", "post__title", post.title || "Update"));
-  String(post.body || "")
+  const body = String(post.body || "");
+  const paras = body
     .split(/\n\s*\n/)
-    .filter((para) => para.trim())
-    .forEach((para) => item.append(el("p", null, para.trim())));
+    .map((para) => para.trim())
+    .filter(Boolean);
+  const fold = body.length > POST_FOLD_AT && paras.length > POST_FOLD_KEEP;
+  paras.slice(0, fold ? POST_FOLD_KEEP : paras.length).forEach((para) => item.append(el("p", null, para)));
+  if (fold) {
+    // The rest waits behind a real button. It goes away once pressed, and
+    // the place in the page moves to the newly shown words, so a keyboard
+    // or screen reader carries straight on from there.
+    const rest = el("div", "post__rest");
+    rest.hidden = true;
+    rest.tabIndex = -1;
+    paras.slice(POST_FOLD_KEEP).forEach((para) => rest.append(el("p", null, para)));
+    const more = el("button", "button post__more", "Read on");
+    more.type = "button";
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-label", "Read on: " + (post.title || "Update"));
+    more.addEventListener("click", () => {
+      openPost(item);
+      rest.focus({ preventScroll: true });
+    });
+    item.append(more, rest);
+  }
   return item;
+}
+
+// Unfold a post. Safe on a short post or one that is already open.
+function openPost(item) {
+  const more = item.querySelector(".post__more");
+  const rest = item.querySelector(".post__rest");
+  if (!more || !rest) return;
+  more.hidden = true;
+  rest.hidden = false;
 }
 
 // The art gallery (gallery.html) is plain HTML, one <h3> and its pictures
@@ -1018,27 +1122,36 @@ async function setUpDevlog() {
     return item;
   });
   setUpDevlogSide(posts, items, games);
-  // Opened from a link to one post: bring it into view now that it exists.
-  if (location.hash) {
+  // Opened from a link to one post: unfold it if it is a long one and bring
+  // it into view now that it exists. The same for a link followed while
+  // the page is open (By month, or an address typed in).
+  const toLinkedPost = () => {
+    if (!location.hash) return;
     let id = location.hash.slice(1);
     try {
       id = decodeURIComponent(id);
     } catch (e) {} // a stray "%" in the address: use it as typed
     const target = document.getElementById(id);
-    if (target) target.scrollIntoView();
-  }
+    if (!target) return;
+    openPost(target);
+    target.scrollIntoView();
+  };
+  toLinkedPost();
+  window.addEventListener("hashchange", toLinkedPost);
 }
 
-// The side panel on devlog.html (computers only, Kelbo, 8 Dec 2026: the
-// posts sat in a narrow column with an empty right half). It stays in
-// view while you scroll and holds three things:
+// The side panel on devlog.html (Kelbo, 8 Dec 2026: on a computer the
+// posts sat in a narrow column with an empty right half). There it stays
+// in view while you scroll and holds three things:
 //   1. "Show posts about": one button per game that has posts, plus
 //      "Studio news" for posts with no game. A tap hides the other posts.
 //   2. "By month": a link to the first shown post of each month, with how
 //      many posts that month has (it follows the game buttons).
 //   3. "Follow along": the RSS feed, What's new and the Games page.
-// style.css hides the panel below 64rem wide, and the posts all come back
-// if the window gets that narrow, so phones never see a filtered list.
+// Below 64rem wide (phones and tablets) style.css shows only the first,
+// as a row of chips above the posts that wraps: the page was about
+// 34,000 px tall on a phone with no way to narrow it. The picked game
+// stays picked when the window changes width.
 const DEVLOG_STUDIO = "Studio news";
 
 function setUpDevlogSide(posts, items, games) {
@@ -1140,13 +1253,6 @@ function setUpDevlogSide(posts, items, games) {
   fillMonths();
   side.append(filterHead, filters, status, monthHead, months, followHead, follow);
   side.hidden = false;
-
-  // Narrowed to phone size (the panel goes away): show every post again.
-  const wide = window.matchMedia("(min-width: 64rem)");
-  const onChange = () => {
-    if (!wide.matches && current !== "All") show("All");
-  };
-  if (wide.addEventListener) wide.addEventListener("change", onChange);
 }
 
 // On a game's page: "Under the hood", from "engine" in projects.json:
@@ -1897,7 +2003,9 @@ function labSorted(listEl, items, how) {
     chips.setAttribute("role", "group");
     chips.setAttribute("aria-label", label);
     [["", "All", numbered.length], ...choices].forEach(([value, text, n]) => {
-      const b = el("button", "lab-filter", text);
+      // The space is a real one, so the chip reads "All 12" and its spoken
+      // name ("All, 12 papers") holds the words on it, for voice control.
+      const b = el("button", "lab-filter", text + " ");
       b.type = "button";
       b.dataset.value = value;
       b.setAttribute("aria-pressed", String(value === ""));

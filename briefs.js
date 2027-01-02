@@ -571,6 +571,7 @@ async function showBrief(date) {
     // the tags it makes itself.
     article.innerHTML = renderMarkdown(await loadBriefFile(date + ".md"));
     groupParts(article);
+    openHashPart(); // an address ending in a section's id opens that section
     markNew(date, article); // tags what's new since the brief before; finishes on its own
   } catch (error) {
     article.textContent = "";
@@ -754,6 +755,8 @@ function dressCalls(part) {
     f.remove();
   }
 
+  for (const f of fields.filter((f) => f.dataset.field === "news")) capNews(f);
+
   fields.sort((a, b) => CALL_ORDER.indexOf(a.dataset.field) - CALL_ORDER.indexOf(b.dataset.field));
   const box = el("div", "brief__fields");
   for (const f of fields) box.append(f);
@@ -766,6 +769,31 @@ function dressCalls(part) {
     pair.append(bull, bear);
   }
   part.append(box);
+}
+
+// MU's News list runs to about 20 lines, a long scroll on a phone. So a
+// long list gets a "Show all 20" button under it, and on a phone briefs.css
+// shows only the first NEWS_SHOWN lines until it's pressed (the
+// li:nth-child rule there must match this number). On a wide screen the
+// whole list always shows and the button is hidden. Nothing is removed
+// from the page.
+const NEWS_SHOWN = 5;
+function capNews(field) {
+  const list = field.querySelector(":scope > ul");
+  if (!list || list.children.length < NEWS_SHOWN + 3) return; // never a button that hides a line or two
+  const button = el("button", "brief__more");
+  button.type = "button";
+  const setShort = (short) => {
+    list.classList.toggle("brief__news--short", short);
+    button.textContent = short ? `Show all ${list.children.length}` : "Show fewer";
+    button.setAttribute("aria-expanded", String(!short));
+  };
+  button.addEventListener("click", () => {
+    setShort(!list.classList.contains("brief__news--short"));
+    button.scrollIntoView({ block: "nearest" }); // after "Show fewer" the button has moved up
+  });
+  setShort(true);
+  list.after(button);
 }
 
 // "Resistance at about $690–$695: Friday's close ..." -> the part before
@@ -1100,24 +1128,42 @@ function addJumps(lead, parts) {
     const button = el("button", "brief__jump brief__jump--" + name, label);
     button.type = "button";
     button.addEventListener("click", () => {
-      const fold = part.querySelector("details");
-      if (fold) fold.open = true;
-      if (part.classList.contains("brief__part--folded")) {
-        setFolded(part, false);
-        saveFold(name, false);
-      }
-      part.scrollIntoView({ behavior: REDUCE_MOTION ? "auto" : "smooth", block: "start" }); // REDUCE_MOTION: main.js
+      if (part.classList.contains("brief__part--folded")) saveFold(name, false);
+      openPart(part);
     });
     nav.append(button);
   }
   lead.append(nav);
 }
 
+// Unfolds a section and scrolls to it, so a section button or a link never
+// lands on a folded heading.
+function openPart(part) {
+  const fold = part.querySelector("details"); // Sources
+  if (fold) fold.open = true;
+  setFolded(part, false);
+  part.scrollIntoView({ behavior: REDUCE_MOTION ? "auto" : "smooth", block: "start" }); // REDUCE_MOTION: main.js
+}
+
+// An address ending in a section's own id (briefs.html#brief-part-2) opens
+// that section of the brief that's showing. It isn't remembered as a fold
+// choice: following a link isn't the same as choosing to keep it open.
+function openHashPart() {
+  const id = location.hash.slice(1);
+  const part = /^brief-part-\d+$/.test(id) && document.getElementById(id);
+  if (part) openPart(part);
+}
+
 // Folding: tap a section's heading to fold it shut. The page remembers
 // which sections are folded on this phone (localStorage "kelbo.briefFolds",
 // { overnight: true, sources: false, ... }), so a section Kelbo never reads
 // stays out of the way on the next brief too. Sources starts folded.
+// On a phone a brief with every section open is about 15,000 px of scroll,
+// so there a section nobody has folded or opened by hand starts shut, all
+// but the first (MU: the gap call is what the brief is for). From 64rem the
+// sections sit side by side (briefs.css), so they all start open.
 const FOLDS_KEY = "kelbo.briefFolds";
+const NARROW = window.matchMedia("(max-width: 63.99rem)");
 
 function readFolds() {
   try {
@@ -1163,7 +1209,7 @@ function addFolds(parts) {
       setFolded(part, folded);
       saveFold(name, folded);
     });
-    setFolded(part, folds[name] === true);
+    setFolded(part, typeof folds[name] === "boolean" ? folds[name] : NARROW.matches && part !== parts[0]);
   }
 }
 
@@ -1609,6 +1655,7 @@ async function showFromHash() {
     let date = latest.date;
     if (want.date && want.date !== date && (await briefEntry(want.date))) date = want.date;
     if (date !== shownDate) showBrief(date);
+    else openHashPart(); // same brief: the address may name one of its sections
   }
 }
 
