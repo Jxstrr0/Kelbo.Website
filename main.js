@@ -940,6 +940,12 @@ function devlogId(post) {
   return post.date + "-" + projectSlug(post.title);
 }
 
+// A long post (the "Behind the build" ones ran to about 3,500 px each on a
+// phone) folds to its opening paragraphs with a "Read on" button. A link
+// to the post (the feed, a game's page, the home page, By month) opens it.
+const POST_FOLD_AT = 2400; // fold a body longer than this many characters
+const POST_FOLD_KEEP = 2; // paragraphs left showing
+
 function renderPost(post, games) {
   const item = el("li", "post");
   item.id = devlogId(post);
@@ -955,11 +961,41 @@ function renderPost(post, games) {
     head.append(link);
   }
   item.append(head, el("h2", "post__title", post.title || "Update"));
-  String(post.body || "")
+  const body = String(post.body || "");
+  const paras = body
     .split(/\n\s*\n/)
-    .filter((para) => para.trim())
-    .forEach((para) => item.append(el("p", null, para.trim())));
+    .map((para) => para.trim())
+    .filter(Boolean);
+  const fold = body.length > POST_FOLD_AT && paras.length > POST_FOLD_KEEP;
+  paras.slice(0, fold ? POST_FOLD_KEEP : paras.length).forEach((para) => item.append(el("p", null, para)));
+  if (fold) {
+    // The rest waits behind a real button. It goes away once pressed, and
+    // the place in the page moves to the newly shown words, so a keyboard
+    // or screen reader carries straight on from there.
+    const rest = el("div", "post__rest");
+    rest.hidden = true;
+    rest.tabIndex = -1;
+    paras.slice(POST_FOLD_KEEP).forEach((para) => rest.append(el("p", null, para)));
+    const more = el("button", "button post__more", "Read on");
+    more.type = "button";
+    more.setAttribute("aria-expanded", "false");
+    more.setAttribute("aria-label", "Read on: " + (post.title || "Update"));
+    more.addEventListener("click", () => {
+      openPost(item);
+      rest.focus({ preventScroll: true });
+    });
+    item.append(more, rest);
+  }
   return item;
+}
+
+// Unfold a post. Safe on a short post or one that is already open.
+function openPost(item) {
+  const more = item.querySelector(".post__more");
+  const rest = item.querySelector(".post__rest");
+  if (!more || !rest) return;
+  more.hidden = true;
+  rest.hidden = false;
 }
 
 // The art gallery (gallery.html) is plain HTML, one <h3> and its pictures
@@ -1018,27 +1054,36 @@ async function setUpDevlog() {
     return item;
   });
   setUpDevlogSide(posts, items, games);
-  // Opened from a link to one post: bring it into view now that it exists.
-  if (location.hash) {
+  // Opened from a link to one post: unfold it if it is a long one and bring
+  // it into view now that it exists. The same for a link followed while
+  // the page is open (By month, or an address typed in).
+  const toLinkedPost = () => {
+    if (!location.hash) return;
     let id = location.hash.slice(1);
     try {
       id = decodeURIComponent(id);
     } catch (e) {} // a stray "%" in the address: use it as typed
     const target = document.getElementById(id);
-    if (target) target.scrollIntoView();
-  }
+    if (!target) return;
+    openPost(target);
+    target.scrollIntoView();
+  };
+  toLinkedPost();
+  window.addEventListener("hashchange", toLinkedPost);
 }
 
-// The side panel on devlog.html (computers only, Kelbo, 8 Dec 2026: the
-// posts sat in a narrow column with an empty right half). It stays in
-// view while you scroll and holds three things:
+// The side panel on devlog.html (Kelbo, 8 Dec 2026: on a computer the
+// posts sat in a narrow column with an empty right half). There it stays
+// in view while you scroll and holds three things:
 //   1. "Show posts about": one button per game that has posts, plus
 //      "Studio news" for posts with no game. A tap hides the other posts.
 //   2. "By month": a link to the first shown post of each month, with how
 //      many posts that month has (it follows the game buttons).
 //   3. "Follow along": the RSS feed, What's new and the Games page.
-// style.css hides the panel below 64rem wide, and the posts all come back
-// if the window gets that narrow, so phones never see a filtered list.
+// Below 64rem wide (phones and tablets) style.css shows only the first,
+// as a row of chips above the posts that wraps: the page was about
+// 34,000 px tall on a phone with no way to narrow it. The picked game
+// stays picked when the window changes width.
 const DEVLOG_STUDIO = "Studio news";
 
 function setUpDevlogSide(posts, items, games) {
@@ -1140,13 +1185,6 @@ function setUpDevlogSide(posts, items, games) {
   fillMonths();
   side.append(filterHead, filters, status, monthHead, months, followHead, follow);
   side.hidden = false;
-
-  // Narrowed to phone size (the panel goes away): show every post again.
-  const wide = window.matchMedia("(min-width: 64rem)");
-  const onChange = () => {
-    if (!wide.matches && current !== "All") show("All");
-  };
-  if (wide.addEventListener) wide.addEventListener("change", onChange);
 }
 
 // On a game's page: "Under the hood", from "engine" in projects.json:
