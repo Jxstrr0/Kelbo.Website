@@ -67,13 +67,18 @@ function fourPart(v) {
 
 // A release's words come from another repo, so they are tidied before they
 // go on a card and into the feed. Out come: control characters (XML has no
-// way to write them, so a single one would break feed.xml), the invisible
-// marks that flip or hide text, and halves of a broken emoji. What is left
+// way to write them, so a single one would break feed.xml), every invisible
+// mark that flips, splits or hides text (all but the joiner inside an emoji
+// such as a family), and halves of a broken emoji. What is left
 // is put on one line and cut to a card's length.
 const MAX_LATEST = 140;
+// Only this much of a title or of the notes is looked at. Notes can be
+// 125,000 characters long, and odd ones took the clean-up 12 seconds a game.
+const MAX_READ = 4000;
 function tidy(text) {
   const clean = (typeof text === "string" ? text : "")
     .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069\uFFFE\uFFFF]/g, " ")
+    .replace(/(?!\u200D)\p{Cf}/gu, "")
     .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -94,7 +99,7 @@ function realDay(text) {
 // commit's "(#140)" and a repeated "(0.90.8.0)" off its end
 // ("v0.90.8.0: Voice lines (0.90.8.0) (#140)" -> "Voice lines").
 function cleanTitle(title, tag) {
-  let text = (typeof title === "string" ? title : "")
+  let text = (typeof title === "string" ? title.slice(0, MAX_READ) : "")
     .replace(/\s+/g, " ") // one line: it is shown on a card and printed in the run log
     .replace(new RegExp(`^\\s*${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`, "i"), "");
   // Some titles carry the version twice ("v1.45.0.0 - 1.45.0.0: Start
@@ -121,8 +126,8 @@ function saysSomething(line, game) {
 // The first line of a release's notes, without its Markdown. When it opens
 // with a bold headline ("**Night mode.** Kelbo asked...") that is the line.
 function firstNote(body, tag) {
-  const line = (typeof body === "string" ? body : "")
-    .replace(/<!--[\s\S]*?-->/g, "")
+  const line = (typeof body === "string" ? body.slice(0, MAX_READ) : "")
+    .replace(/<!--[\s\S]*?(?:-->|$)/g, "")
     .split(/\r?\n/).map((l) => l.replace(/^[\s#>*+-]+(?=\s)/, "").trim()).find(Boolean) || "";
   const bold = line.match(/^\*\*(.+?)\*\*/);
   const plain = (bold ? bold[1] : line)

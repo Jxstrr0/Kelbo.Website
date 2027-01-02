@@ -285,12 +285,15 @@ const PLANTED = new RegExp([
   String.raw`\b(?:javascript|vbscript)\s*:|\b(?:data|mailto|tel|sms|file|ftp|tg|intent|blob):(?=\S)`,
   String.raw`[\p{L}\d-]\.\p{L}{2,}(?::\d|[/\\#]|\?\w)`, // evil.com/now, t.me/group
   String.raw`(?:[\p{L}\d-]+\.)+[\p{L}\d-]{2,}\.\p{L}{2,}`, // join.evil.com
-  String.raw`[\p{L}\d-]\.(?:me|ly|gg|link|xyz|top|club|site|online|shop|app|biz|info|ru|cc|tk|io|co|net|org)(?![\p{L}\d])`,
+  String.raw`[\p{L}\d-]\.(?:me|ly|gg|link|xyz|top|club|site|online|shop|app|biz|info|ru|cc|tk|io|co|net|org|pro|vip|finance|financial|money|cash|fund|trade|trading|exchange|capital|news|live|dev|page|web|win|fun|icu|cloud|tech|digital|network|store|space|website|tv)(?![\p{L}\d])`,
   String.raw`\b\d{1,3}(?:\.\d{1,3}){3}\b`,
   String.raw`(?:^|\s)@\w`,
 ].join("|"), "iu");
 const INVISIBLE = /[\p{Cf}\p{Co}\p{Default_Ignorable_Code_Point}]/u; // zero-width, right-to-left marks and the like
-const isPlanted = (s) => INVISIBLE.test(s) || hasLink(s) || PLANTED.test(s.normalize("NFKC")); // NFKC: look-alike dots and slashes
+// Letters made to look like English ones (a Cyrillic "Buy"), words struck
+// through, and heaps of accents that spill over the page. US market news has none.
+const DISGUISED = /[\p{Script=Cyrillic}\p{Script=Armenian}\p{Script=Cherokee}\u0334-\u0338]|\p{M}{3}/u;
+const isPlanted = (s) => INVISIBLE.test(s) || DISGUISED.test(s) || hasLink(s) || PLANTED.test(s.normalize("NFKC").replace(/[\u3002\uFF61]/g, ".")); // NFKC: look-alike dots and slashes, and browsers read 。 as a dot too
 const oneDecimal = (n) => Math.round(n * 10) / 10;
 
 // Builds the scan from the model's answer. Returns { scan, problems }; the

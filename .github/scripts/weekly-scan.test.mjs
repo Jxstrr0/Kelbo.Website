@@ -321,6 +321,7 @@ test("planted addresses and orders to buy or sell are refused, ordinary news isn
     "Up on [news](//evil.com).", "Up on [news][1].", "Seen on //evil.com today.", "javascript:alert(1)", "Write to mailto:x for more.",
     "The group is t.me for members.", "More on join.evil-pump.com for members.", "More at evil\u2024com\uff0fnow.", "Up, says @pumpgroup on social media.",
     "Up on\u200b news.", "Up on \u202enews.", "Up on\u00ad news.", "Up on \u2066news.", "Up on\u3164 news.",
+    "See pumpcoin.pro for more.", "More at pumpcoin.finance.", "More at evil\u3002com/now.", "More at evil\uff61com/now.", "The \u0412uy signal is in.", "B\u0336u\u0336y it.", "Up on news" + "\u0301".repeat(9),
     "Buy AAA.", "It rose. Sell it.", "Traders say buy AAA now.", "A stock to buy before it doubles.", "Hold it while it climbs.", "A strong buy.", "A must-own stock.", "Buy the dip.", "Load up on it.", "Get in early.",
   ]) assert.notDeepEqual(why(text), [], `${JSON.stringify(text)} got through`);
   for (const text of [

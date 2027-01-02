@@ -1479,6 +1479,8 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   and, if it still fails, keeps what the live `projects.json` shows for that game; a line that would trip the privacy scan
   is left out for the next choice. It takes a merge commit's "(#140)" and a repeated
   "(0.90.8.0)" off the end of a release title.
+  It reads only the first 4,000 characters of a title or of the notes, and takes every
+  invisible character out (the joiner inside an emoji stays).
   Late Checkout (the hotel time-management game,
   latecheckout.longlight.games, repo `Jxstrr0/Late-Checkout`) was added
   hidden (Kelbo, 2026-12-05), status Polishing, last of the hidden games.
@@ -1687,7 +1689,9 @@ To check: in Chrome's Performance panel, Home at rest should show almost no
   it from web searches; see "The robots". Until December 2026 it was a Claude
   routine on Kelbo's own plan. Writing it by hand: only touch `scan.json`, use
   real figures from sources (list them in `sources`), never guess a number, and
-  leave out anything that can't be confirmed.
+  leave out anything that can't be confirmed. The Scanner refuses text with a web
+  address (`PLANTED`), invisible characters, or letters made to look like English
+  ones (`DISGUISED`).
 - The pre-market brief is `briefs.html` + `briefs.js` + `briefs.css`. The
   **Morning Writer** workflow (`.github/workflows/premarket-brief.yml`,
   started by the Robot Timer weekdays at 12:30 and 13:15 UTC = 6:30 and
