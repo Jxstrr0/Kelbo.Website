@@ -862,6 +862,30 @@ function setUpGame(box, projects) {
     box.append(section);
   }
 
+  // Play again at the end: after How to play and the screenshots the pair
+  // at the top is a long scroll back (Kelbo, 2 Jan 2027). The same buttons
+  // from the same function, or the same lock on a Supporter game; a game
+  // with no link has nothing at the top, so nothing here either.
+  if (project.link) {
+    const section = el("section", "game__play-end");
+    section.append(el("h2", null, "Play " + title));
+    const again = el("p", "project__links");
+    if (project.supporters === true) {
+      const lock = supporterLock("p", title);
+      section.append(lock);
+      askSupporter().then((yes) => {
+        if (!yes) return;
+        addPlayButtons(again, project, title);
+        lock.replaceWith(again);
+      });
+    } else {
+      section.append(el("p", "game__play-end-note", "Free, nothing to download."));
+      addPlayButtons(again, project, title);
+      section.append(again);
+    }
+    box.append(section);
+  }
+
   // The other games, as plain links. Only the public ones: Level 2 games
   // ("supporters": true) stay off this list, like every other public list,
   // and hidden games never reach here at all.

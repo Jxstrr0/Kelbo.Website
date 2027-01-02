@@ -4884,6 +4884,14 @@ a.ticker__chip {
   margin: 0.4rem 0 0;
 }
 
+/* Play again at the end of a game page (setUpGame in main.js): a heading,
+   one line, and the same pair of buttons as the top. A game with its own
+   look paints it as a panel in game-look.css. */
+.game__play-end-note {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+}
+
 /* A Supporter game's lock on its game page, in place of Play (Kelbo,
    11 Dec 2026; supporterLock in main.js). */
 .supporter-lock {
