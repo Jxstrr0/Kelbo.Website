@@ -8468,8 +8468,10 @@ async function mayContinue(link, projects) {
   return game.supporters !== true || askSupporter();
 }
 
-// "projects" is every project on the site, Supporter games included.
-async function setUpContinue(projects) {
+// "projectsReady" is a promise for every project on the site, Supporter
+// games included (null if projects.json didn't load). The card takes its
+// room at once, unseen (.is-held), so nothing moves down when it shows.
+async function setUpContinue(projectsReady) {
   const box = document.querySelector("[data-continue]");
   if (!box) return;
 
@@ -8488,7 +8490,6 @@ async function setUpContinue(projects) {
   // A saved link that isn't one of ours is thrown away, not shown.
   if (!isOurLink(last.link)) return writeJSON(LAST_KEY, null);
   if (!isOurPicture(last.image)) last.image = "";
-  if (!(await mayContinue(last.link, projects))) return;
 
   box.querySelector("[data-continue-title]").textContent = last.title;
   box.querySelector("[data-continue-when]").textContent = `Last played ${agoText(Date.now() - last.at)}`;
@@ -8501,13 +8502,20 @@ async function setUpContinue(projects) {
   link.dataset.title = last.title;
   link.dataset.image = last.image || "";
   link.setAttribute("aria-label", "Continue " + last.title);
-  box.querySelector("[data-continue-clear]").addEventListener("click", () => {
-    writeJSON(LAST_KEY, null);
+  const hide = () => {
     box.hidden = true;
     box.classList.remove("is-on");
+  };
+  box.querySelector("[data-continue-clear]").addEventListener("click", () => {
+    writeJSON(LAST_KEY, null);
+    hide();
   });
   box.hidden = false;
-  box.classList.add("is-on");
+  box.classList.add("is-on", "is-held");
+
+  const projects = await projectsReady;
+  if (!projects || !(await mayContinue(last.link, projects))) hide();
+  box.classList.remove("is-held");
 }
 
 /* ---------- "Lately" strip (the home ticker) ----------
@@ -9619,6 +9627,8 @@ async function init() {
   let projects;
   let supporterGames = [];
   let gamePageProjects = [];
+  let projectsCame;
+  setUpContinue(new Promise((resolve) => { projectsCame = resolve; }));
   try {
     const response = await fetch("projects.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -9637,6 +9647,7 @@ async function init() {
   } catch (err) {
     // Most likely a typo in projects.json (a missing comma or quote).
     console.error("Couldn't load projects.json:", err);
+    projectsCame(null);
     // The featured game's card has nothing to show: take it away.
     const band = document.querySelector("[data-spotlight-band]");
     if (band) band.hidden = true;
@@ -9649,7 +9660,7 @@ async function init() {
     return;
   }
 
-  setUpContinue(gamePageProjects);
+  projectsCame(gamePageProjects);
   setUpSpotlight(projects);
   setUpToday(projects);
   setUpSupporterGames(supporterGames);

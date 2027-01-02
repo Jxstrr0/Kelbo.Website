@@ -4204,6 +4204,11 @@ a.ticker__chip {
   display: block;
 }
 
+/* Its room is kept while main.js checks the game is still on the site */
+.continue.is-held {
+  visibility: hidden;
+}
+
 .continue__card {
   display: grid;
   grid-template-columns: 5rem 1fr;
